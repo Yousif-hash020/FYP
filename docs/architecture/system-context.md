@@ -1,0 +1,24 @@
+# System context — architecture version 3.0
+
+NeuroProctor Enterprise uses a React web client, a FastAPI modular core, and separately deployable media, recording, inference, temporal-processing, delivery, and session-intelligence workers. Sprint 01 creates only the web preservation boundary and API foundation; later domains must integrate through versioned contracts rather than each other's persistence internals.
+
+```text
+University users -> HTTPS gateway -> React web + FastAPI modular core
+                                      | Postgres (transactional records)
+                                      | Redis (ephemeral state/rate limits)
+                                      | RabbitMQ (durable jobs/outbox delivery)
+                                      | Private S3-compatible evidence storage
+Student media -> LiveKit SFU/TURN -> authorized invigilator / recorder / AI sampler
+Approved model bundles -> quarantined registry -> private inference adapters
+```
+
+Trust boundaries:
+
+1. Browsers are untrusted and never establish institution, role, assignment, resource ownership, recording key, room grant, or trusted observation.
+2. The public API validates an IdP-backed session and authorizes every object action; Sprint 01 has no protected business actions.
+3. Infrastructure dependencies are private in deployment. Development port mappings bind only to loopback.
+4. Media is encrypted in transit but readable by authorized SFU, recording, and inference services; this is not server-blind end-to-end encryption.
+5. Model artifacts and media are untrusted inputs. Models cannot create human decisions or obtain general database mutation privileges.
+
+The 16 GB/no-GPU development laptop runs only the profiles needed for the current check. Production capacity and 30-stream operation remain unverified and require university-owned hardware, networking, measurements, and approval.
+

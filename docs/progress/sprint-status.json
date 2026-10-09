@@ -1,0 +1,72 @@
+{
+  "project": "NeuroProctor Enterprise",
+  "architecture_version": "3.0",
+  "current_sprint": 2,
+  "sprints": {
+    "01": {
+      "status": "PASS",
+      "started_at": "2026-10-10T00:00:00+05:00",
+      "completed_at": "2026-10-10T02:21:06+05:00",
+      "commit": "PENDING_CHECKPOINT",
+      "gates": {
+        "format": "PASS",
+        "lint": "PASS",
+        "typecheck": "PASS",
+        "build_api_web": "PASS",
+        "unit_api": "PASS_5_OF_5",
+        "unit_web": "PASS_2_OF_2",
+        "contract_openapi_source_boundary": "PASS",
+        "e2e_chromium_desktop_mobile": "PASS_8_OF_8",
+        "security_bandit": "PASS_0_FINDINGS",
+        "security_pip_audit": "PASS_0_KNOWN_VULNERABILITIES",
+        "security_npm_audit": "PASS_0_VULNERABILITIES",
+        "security_secret_scan": "PASS_0_FINDINGS",
+        "visual_baseline_current": "PASS_REVIEWED",
+        "compose_smoke": "PASS_5_SERVICES_HEALTHY_API_READY"
+      },
+      "blockers": [],
+      "artifacts": [
+        "docs/frontend/source-provenance.md",
+        "docs/frontend/route-inventory.md",
+        "docs/visual-baseline/landing-desktop.png",
+        "docs/visual-baseline/landing-mobile.png",
+        "docs/visual-baseline/login-desktop.png",
+        "docs/visual-current/landing-desktop.png",
+        "docs/visual-current/landing-mobile.png",
+        "docs/visual-current/login-desktop.png",
+        "artifacts/test-results/api-pytest.xml",
+        "artifacts/test-results/web-vitest.xml",
+        "artifacts/test-results/web-playwright.xml"
+      ]
+    },
+    "02": {
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "completed_at": null,
+      "commit": null,
+      "gates": {},
+      "blockers": [],
+      "artifacts": []
+    }
+  },
+  "environment": {
+    "runner": "Windows 10 / PowerShell",
+    "local_ram_gb": 16,
+    "local_storage_gb": 256,
+    "local_discrete_gpu": false,
+    "external_training_gpu_vram_gb": 8,
+    "staging_authorized": false,
+    "production_authorized": false
+  },
+  "external_model_readiness": {
+    "person_object_detector": "MISSING",
+    "face_embedding_verifier": "MISSING",
+    "presentation_attack_detector": "MISSING",
+    "pose_estimator": "MISSING",
+    "visual_explainer": "MISSING",
+    "text_summarizer": "MISSING"
+  },
+  "deferred_model_validation": [],
+  "production_release": "NOT_AUTHORIZED"
+}
+

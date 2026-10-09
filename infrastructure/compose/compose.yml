@@ -1,0 +1,91 @@
+name: neuroproctor-enterprise
+
+services:
+  postgres:
+    image: mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+    profiles: ["infra"]
+    environment:
+      POSTGRES_DB: ${NEUROPROCTOR_POSTGRES_DB:?set NEUROPROCTOR_POSTGRES_DB}
+      POSTGRES_USER: ${NEUROPROCTOR_POSTGRES_USER:?set NEUROPROCTOR_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${NEUROPROCTOR_POSTGRES_PASSWORD:?set NEUROPROCTOR_POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+
+  redis:
+    image: mirror.gcr.io/library/redis:8-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0
+    profiles: ["infra"]
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 192m
+    cpus: 0.5
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+
+  rabbitmq:
+    image: mirror.gcr.io/library/rabbitmq:4-management-alpine@sha256:3ef7f7e89fed709a78f79b8b5f4e30e1312a1d4089da752e23595566d9d61a95
+    profiles: ["infra"]
+    environment:
+      RABBITMQ_DEFAULT_USER: ${NEUROPROCTOR_RABBITMQ_USER:?set NEUROPROCTOR_RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${NEUROPROCTOR_RABBITMQ_PASSWORD:?set NEUROPROCTOR_RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+
+  api:
+    build:
+      context: ../../apps/api
+    profiles: ["app"]
+    environment:
+      NEUROPROCTOR_ENVIRONMENT: development
+      NEUROPROCTOR_ALLOWED_ORIGINS: '["http://localhost:5173"]'
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs: ["/tmp:size=32m,noexec,nosuid"]
+    mem_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+
+  web:
+    build:
+      context: ../../apps/web
+    profiles: ["app"]
+    ports:
+      - "127.0.0.1:5173:8080"
+    read_only: true
+    tmpfs: ["/var/cache/nginx:size=16m", "/var/run:size=1m"]
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  postgres-data:
+

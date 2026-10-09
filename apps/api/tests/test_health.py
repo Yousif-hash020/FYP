@@ -1,0 +1,51 @@
+import re
+import uuid
+
+from fastapi.testclient import TestClient
+
+from neuroproctor.common.config import Settings
+from neuroproctor.main import create_app
+
+
+def client() -> TestClient:
+    return TestClient(create_app(Settings(environment="test")), raise_server_exceptions=False)
+
+
+def test_liveness_has_secure_headers_and_request_id() -> None:
+    response = client().get("/health/live")
+    assert response.status_code == 200
+    assert response.json()["status"] == "alive"
+    uuid.UUID(response.headers["x-request-id"])
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["cache-control"] == "no-store"
+
+
+def test_valid_uuid_request_id_is_propagated() -> None:
+    request_id = str(uuid.uuid4())
+    response = client().get("/api/v1/meta", headers={"X-Request-ID": request_id})
+    assert response.status_code == 200
+    assert response.headers["x-request-id"] == request_id
+    assert "not misconduct findings" in response.json()["ai_disclaimer"]
+
+
+def test_untrusted_request_id_is_replaced() -> None:
+    response = client().get("/health/ready", headers={"X-Request-ID": "log\ninjection"})
+    assert response.status_code == 200
+    assert response.headers["x-request-id"] != "log\ninjection"
+    assert re.fullmatch(r"[0-9a-f-]{36}", response.headers["x-request-id"])
+
+
+def test_not_found_uses_safe_error_envelope() -> None:
+    response = client().get("/does-not-exist")
+    assert response.status_code == 404
+    assert response.json()["code"] == "NOT_FOUND"
+    assert response.json()["message"] == "Resource not found"
+    assert "traceback" not in response.text.lower()
+    uuid.UUID(response.json()["request_id"])
+
+
+def test_openapi_contains_only_sprint_one_routes() -> None:
+    response = client().get("/openapi.json")
+    assert response.status_code == 200
+    assert set(response.json()["paths"]) == {"/health/live", "/health/ready", "/api/v1/meta"}

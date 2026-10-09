@@ -59,5 +59,5 @@ The initial dependency audit found 13 high JavaScript advisories and Python advi
 2. The preserved frontend builds one approximately 804 kB minified chunk. It is functional but needs measured code-splitting work before performance release gates.
 3. Docker Hub returned transient HTTP 500 token errors for several official-library repositories. Verified equivalent public-mirror images were digest-pinned; ongoing supply-chain/SBOM work remains scheduled for Sprint 25.
 
-Checkpoint commit is recorded in the sprint ledger after creation.
+Checkpoint commit: `6e065a649813d5913fd82a530d1b8a0606ff5030`.
 

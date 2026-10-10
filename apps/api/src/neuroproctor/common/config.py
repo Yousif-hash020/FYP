@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
     redis_url: str = "redis://localhost:6379/0"
+    authorization_database_url: SecretStr | None = None
     oidc_issuer: str | None = None
     oidc_client_id: str = "neuroproctor-web"
     oidc_client_secret: SecretStr | None = None

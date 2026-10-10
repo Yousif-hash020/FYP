@@ -9,6 +9,7 @@ The only third-party missing lock metadata, `xmlhttprequest-ssl@2.1.2`, was insp
 ## Reviewed components
 
 - FastAPI, Starlette, HTTPX, PyJWT, Redis Python client, Pydantic, Uvicorn: permissive open-source code licenses (MIT/BSD family). Cryptography has Apache-2.0/BSD licensing. Runtime dependency versions are pinned in `apps/api/uv.lock`.
+- SQLAlchemy 2.1.4, Alembic 1.20.0, asyncpg 0.32.0, Greenlet and Mako: MIT/BSD-family licenses; exact transitive versions are locked and included in the inventory. openapi-typescript 7.13.0 is MIT; generated contracts are checked for drift and are not a separate authorization authority.
 - React, React Router, Axios, Vite, Tailwind, Framer Motion, Recharts and the frontend development tools: permissive MIT/BSD/ISC-family code; resolved versions and transitive metadata are recorded in `apps/web/package-lock.json`. Original frontend provenance remains separately documented.
 - Python: PSF; Alpine/musl and OS packages: component-specific notices retained in their images; nginx: BSD-2-Clause.
 - Frontend builds use digest-pinned Node 24.21.0 on patched Alpine; the builder is scanned separately from the nginx runtime. The Windows developer's installed Node 24.12.0 is tested for compatibility but is not the shipped runtime. CI uses Node 24.21.0.

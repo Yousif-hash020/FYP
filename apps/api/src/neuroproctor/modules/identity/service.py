@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import secrets
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from urllib.parse import unquote, urlsplit
 
@@ -36,6 +37,7 @@ class IdentityService:
         session_ttl: int,
         login_rate_limit: int = 20,
         login_rate_window: int = 60,
+        current_status: Callable[[UserSession], Awaitable[bool]] | None = None,
     ) -> None:
         self._store = store
         self._provider = provider
@@ -43,6 +45,7 @@ class IdentityService:
         self._session_ttl = session_ttl
         self._login_rate_limit = login_rate_limit
         self._login_rate_window = login_rate_window
+        self._current_status = current_status
 
     async def begin_login(self, return_to: str, client_key: str = "unknown") -> LoginStart:
         permitted = await self._store.consume_rate_limit(
@@ -111,7 +114,10 @@ class IdentityService:
             email=identity.email,
             authenticated_at=identity.authenticated_at,
             expires_at=now + self._session_ttl,
+            issued_at_ms=time.time_ns() // 1_000_000,
         )
+        if self._current_status is not None and not await self._current_status(session):
+            raise ApiError("IDENTITY_DEACTIVATED", "Institutional access is inactive", 401)
         await self._store.save_session(session, self._session_ttl)
         return LoginComplete(session=session, return_to=challenge.return_to)
 
@@ -123,6 +129,9 @@ class IdentityService:
             if session is not None:
                 await self._store.delete_session(session_id)
             raise ApiError("SESSION_EXPIRED", "Session is invalid or expired", 401)
+        if self._current_status is not None and not await self._current_status(session):
+            await self._store.delete_subject_sessions(session.issuer, session.subject)
+            raise ApiError("IDENTITY_DEACTIVATED", "Institutional access is inactive", 401)
         return session
 
     async def logout(self, session_id: str) -> None:
@@ -131,6 +140,15 @@ class IdentityService:
     async def revoke_identity(self, issuer: str, subject: str) -> None:
         """Invalidate every browser session after a trusted revocation signal."""
         await self._store.delete_subject_sessions(issuer, subject)
+
+    async def enforce_action_rate(self, current: UserSession, action: str, limit: int = 30) -> None:
+        allowed = await self._store.consume_rate_limit(
+            f"action:{current.issuer}\0{current.subject}\0{action}",
+            limit,
+            60,
+        )
+        if not allowed:
+            raise ApiError("ACTION_RATE_LIMITED", "Too many requests; retry later", 429)
 
     async def deactivate_identity(self, issuer: str, subject: str) -> None:
         """Deny future logins and existing sessions after trusted deactivation."""

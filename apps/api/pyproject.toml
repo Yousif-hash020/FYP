@@ -15,6 +15,9 @@ dependencies = [
   "redis==8.1.0",
   "starlette==1.7.0",
   "uvicorn[standard]==0.38.0",
+  "sqlalchemy[asyncio]==2.1.4",
+  "asyncpg==0.32.0",
+  "alembic==1.20.0",
 ]
 
 [dependency-groups]
@@ -44,6 +47,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "S"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101"]
+"integration_tests/**/*.py" = ["S101"]
 
 [tool.mypy]
 python_version = "3.12"

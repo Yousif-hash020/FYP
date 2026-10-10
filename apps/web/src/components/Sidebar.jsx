@@ -11,12 +11,14 @@ import {
   Users,
   Activity,
   Bell,
+  Shield,
 } from "lucide-react";
 import clsx from "clsx";
 import { AuthContext } from "../context/AuthContext";
+import { hasRole } from "../services/authorizationService";
 
 const Sidebar = ({ isOpen }) => {
-  const { user, logout } = useContext(AuthContext);
+  const { user, logout, authorization } = useContext(AuthContext);
   const navigate = useNavigate();
   const [logoutError, setLogoutError] = useState(false);
 
@@ -30,11 +32,18 @@ const Sidebar = ({ isOpen }) => {
   };
 
   const allNavItems = [
+    { name: "Institutional Access", path: "/app/access", icon: Shield },
     {
       name: "Dashboard",
       path: "/app/dashboard",
       icon: LayoutDashboard,
-      roles: ["admin", "invigilator"],
+      roles: [
+        "university_admin",
+        "exam_admin",
+        "invigilator",
+        "reviewer",
+        "student",
+      ],
     },
     { name: "Admin Panel", path: "/app/admin", icon: Users, roles: ["admin"] },
     {
@@ -65,9 +74,12 @@ const Sidebar = ({ isOpen }) => {
     },
   ];
 
-  // Sprint 02 establishes identity only. Role-specific navigation is enabled in Sprint 03.
+  // Future module links remain unavailable until their owning sprint implements them.
   const navItems = allNavItems.filter(
-    (item) => user && ["Dashboard", "Profile"].includes(item.name),
+    (item) =>
+      user &&
+      (["Institutional Access", "Profile"].includes(item.name) ||
+        (item.name === "Dashboard" && hasRole(authorization, item.roles))),
   );
 
   return (

@@ -128,7 +128,11 @@ def bootstrap() -> None:
 
 
 def fmt() -> None:
-    run(uv("ruff", "format", "--check", "src", "tests"), cwd=API)
+    run(
+        uv("ruff", "format", "--check", "src", "tests", "integration_tests", "alembic"),
+        cwd=API,
+    )
+    run(uv("ruff", "format", "--check", str(ROOT / "scripts")))
     run(
         npm(
             "exec",
@@ -140,9 +144,12 @@ def fmt() -> None:
             "src/context/AuthContext.jsx",
             "src/components/ProtectedRoute.jsx",
             "src/components/Sidebar.jsx",
+            "src/components/Topbar.jsx",
             "src/pages/Login.jsx",
             "src/pages/Register.jsx",
             "src/pages/Profile.jsx",
+            "src/pages/AccessStatus.jsx",
+            "src/App.jsx",
             "tests",
             "vite.config.js",
             "playwright.config.ts",
@@ -154,7 +161,8 @@ def fmt() -> None:
 
 
 def lint() -> None:
-    run(uv("ruff", "check", "src", "tests"), cwd=API)
+    run(uv("ruff", "check", "src", "tests", "integration_tests", "alembic"), cwd=API)
+    run(uv("ruff", "check", str(ROOT / "scripts")))
     run(npm("run", "lint"), cwd=WEB)
 
 
@@ -166,7 +174,7 @@ def build_all() -> None:
 
 
 def typecheck() -> None:
-    run(uv("mypy", "src", "tests"), cwd=API)
+    run(uv("mypy", "src", "tests", "integration_tests"), cwd=API)
     run(npm("run", "typecheck"), cwd=WEB)
 
 
@@ -199,6 +207,17 @@ def test_contract() -> None:
         cwd=API,
     )
     run([sys.executable, str(ROOT / "scripts" / "verify_source_boundary.py")])
+    run(
+        uv(
+            "pytest",
+            "tests/authorization/test_routes.py",
+            "-k",
+            "openapi_contract",
+            "--junitxml=../../artifacts/test-results/api-authorization-contract.xml",
+        ),
+        cwd=API,
+    )
+    run(uv("python", str(ROOT / "scripts" / "generate_contracts.py"), "--check"))
 
 
 def test_security() -> None:
@@ -310,6 +329,9 @@ def smoke() -> None:
     run(docker_compose(*profiles, "config", "--quiet"))
     run(docker_compose(*profiles, "build"))
     try:
+        run(docker_compose(*profiles, "up", "-d", "--wait", "postgres"))
+        run(uv("python", str(ROOT / "scripts" / "database_setup.py")))
+        run(uv("python", str(ROOT / "scripts" / "authorization_integration.py")))
         run(
             docker_compose(
                 *profiles,
@@ -359,6 +381,28 @@ def smoke() -> None:
         run(docker_compose(*profiles, "down"))
 
 
+def dev() -> None:
+    profiles = ("--profile", "infra", "--profile", "identity", "--profile", "app")
+    run(docker_compose(*profiles, "up", "-d", "--build", "--wait", "postgres"))
+    run(uv("python", str(ROOT / "scripts" / "database_setup.py")))
+    run(
+        docker_compose(
+            *profiles,
+            "up",
+            "-d",
+            "--build",
+            "--wait",
+            "--wait-timeout",
+            "300",
+            "postgres",
+            "redis",
+            "keycloak",
+            "api",
+            "web",
+        )
+    )
+
+
 def not_applicable(task_name: str, detail: str) -> None:
     print(f"{task_name}: NOT_APPLICABLE - {detail}")
     write_result(task_name, "NOT_APPLICABLE", detail)
@@ -381,7 +425,7 @@ def test_all() -> None:
 
 
 def verify_sprint(sprint: str | None) -> None:
-    if sprint not in {"01", "02"}:
+    if sprint not in {"01", "02", "03"}:
         raise TaskFailure(f"Sprint {sprint or '<missing>'} has no verifier yet")
     test_all()
 
@@ -428,18 +472,7 @@ def main() -> int:
     args = parse_args()
     actions = {
         "bootstrap": bootstrap,
-        "dev": lambda: run(
-            docker_compose(
-                "--profile",
-                "infra",
-                "--profile",
-                "identity",
-                "--profile",
-                "app",
-                "up",
-                "--build",
-            )
-        ),
+        "dev": dev,
         "fmt": fmt,
         "lint": lint,
         "build": build_all,
@@ -453,11 +486,14 @@ def main() -> int:
         "test-all": test_all,
         "smoke": smoke,
         "verify-sprint": lambda: verify_sprint(args.sprint),
+        "migrate-up": lambda: run(
+            uv("python", str(ROOT / "scripts" / "database_setup.py"))
+        ),
     }
     try:
         if args.task in actions:
             actions[args.task]()
-        elif args.task in {"test-ai", "test-load", "migrate-up", "backup-test"}:
+        elif args.task in {"test-ai", "test-load", "backup-test"}:
             not_applicable(args.task, "No applicable Sprint 01 component exists")
             return 0
         else:

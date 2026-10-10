@@ -173,7 +173,7 @@ def test_cookie_policy_differs_only_by_tls_environment() -> None:
 
 def test_identity_openapi_contract_has_no_password_or_role_input() -> None:
     schema = route_client().get("/openapi.json").json()
-    auth_paths = {path for path in schema["paths"] if path.startswith("/api/v1/auth")}
+    auth_paths = {path for path in schema["paths"] if path.startswith("/api/v1/auth/")}
     assert auth_paths == {
         "/api/v1/auth/login",
         "/api/v1/auth/callback",

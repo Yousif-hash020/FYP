@@ -18,7 +18,15 @@ test("real Keycloak PKCE login, Redis session, CSRF denial, logout and revocatio
   await page.locator("#username").fill(username);
   await page.locator("#password").fill(password);
   await page.locator("#kc-login").click();
-  await expect(page).toHaveURL(/localhost:5173\/app\/dashboard/);
+  await expect(page).toHaveURL(/localhost:5173\/app\/access/);
+  await expect(page.getByRole("status")).toContainText(
+    /has not been provisioned/i,
+  );
+  const institutional = await context.request.get(
+    "/api/v1/authorization/context",
+  );
+  expect(institutional.status()).toBe(403);
+  expect((await institutional.json()).code).toBe("PRINCIPAL_NOT_PROVISIONED");
 
   const session = await context.request.get("/api/v1/auth/session");
   expect(session.status()).toBe(200);

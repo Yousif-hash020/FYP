@@ -6,7 +6,9 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from neuroproctor.common.body_limit import RequestBodyLimitMiddleware
 from neuroproctor.common.config import Settings, get_settings
+from neuroproctor.common.database import create_database
 from neuroproctor.common.errors import (
     ApiError,
     api_error_handler,
@@ -15,6 +17,11 @@ from neuroproctor.common.errors import (
     validation_error_handler,
 )
 from neuroproctor.common.middleware import RequestContextMiddleware
+from neuroproctor.modules.authorization.repository import (
+    AuthorizationRepository,
+    SQLAuthorizationRepository,
+)
+from neuroproctor.modules.authorization.router import router as authorization_router
 from neuroproctor.modules.identity.oidc import OIDCProviderClient
 from neuroproctor.modules.identity.router import router as identity_router
 from neuroproctor.modules.identity.service import IdentityService
@@ -23,7 +30,9 @@ from neuroproctor.modules.meta.router import router as meta_router
 
 
 def create_app(
-    settings: Settings | None = None, identity_service: IdentityService | None = None
+    settings: Settings | None = None,
+    identity_service: IdentityService | None = None,
+    authorization_repository: AuthorizationRepository | None = None,
 ) -> FastAPI:
     resolved = settings or get_settings()
     logging.basicConfig(level=resolved.log_level, format="%(message)s")
@@ -48,6 +57,10 @@ def create_app(
     )
     app.state.settings = resolved
     app.dependency_overrides[get_settings] = lambda: resolved
+    if authorization_repository is None and resolved.authorization_database_url is not None:
+        database = create_database(resolved.authorization_database_url.get_secret_value())
+        closers.append(database.dispose)
+        authorization_repository = SQLAuthorizationRepository(database)
     if identity_service is None and resolved.oidc_issuer:
         store = (
             InMemoryIdentityStore()
@@ -63,8 +76,13 @@ def create_app(
             provider,
             transaction_ttl=resolved.oidc_transaction_ttl_seconds,
             session_ttl=resolved.session_ttl_seconds,
+            current_status=authorization_repository.identity_is_active
+            if authorization_repository
+            else None,
         )
     app.state.identity_service = identity_service
+    app.state.authorization_repository = authorization_repository
+    app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
     app.add_exception_handler(StarletteHTTPException, http_error_handler)
@@ -72,6 +90,7 @@ def create_app(
     app.add_exception_handler(Exception, unexpected_error_handler)
     app.include_router(meta_router)
     app.include_router(identity_router)
+    app.include_router(authorization_router)
     return app
 
 

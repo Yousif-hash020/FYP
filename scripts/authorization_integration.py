@@ -1,0 +1,88 @@
+"""Rehearse migrations and real authorization checks in a disposable local database."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import subprocess
+import sys
+from uuid import uuid4
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import create_async_engine
+
+from database_setup import configure_role, grant_runtime
+from local_database import ROOT, alembic, database_url, local_environment
+
+
+async def main() -> int:
+    values = local_environment()
+    database = f"np_authz_test_{uuid4().hex}"
+    operator_url = database_url(values, values["NEUROPROCTOR_POSTGRES_DB"])
+    operator = create_async_engine(
+        operator_url, isolation_level="AUTOCOMMIT", hide_parameters=True
+    )
+    admin_url = database_url(values, database)
+    admin = create_async_engine(admin_url, hide_parameters=True)
+    created = False
+    try:
+        async with operator.connect() as connection:
+            await connection.execute(text(f'CREATE DATABASE "{database}"'))
+            created = True
+        await configure_role(admin, values["NEUROPROCTOR_APP_DB_PASSWORD"])
+        await asyncio.to_thread(alembic, admin_url, "upgrade", "head")
+        await asyncio.to_thread(alembic, admin_url, "downgrade", "base")
+        async with admin.connect() as connection:
+            count = await connection.scalar(
+                text(
+                    "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename LIKE 'authz_%'"
+                )
+            )
+            if count != 0:
+                raise RuntimeError("Downgrade left module tables behind")
+        await asyncio.to_thread(alembic, admin_url, "upgrade", "head")
+        await grant_runtime(admin)
+        env = {
+            **os.environ,
+            "NP_TEST_ADMIN_DATABASE_URL": admin_url,
+            "NP_TEST_RUNTIME_DATABASE_URL": database_url(
+                values, database, runtime=True
+            ),
+        }
+        completed = await asyncio.to_thread(
+            subprocess.run,
+            [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests",
+                "--junitxml=../../artifacts/test-results/api-authorization-integration.xml",
+            ],
+            cwd=ROOT / "apps" / "api",
+            env=env,
+        )
+        return completed.returncode
+    finally:
+        await admin.dispose()
+        if created:
+            # Identifier is constructed only from the fixed prefix and uuid4 hex;
+            # never delete the user's application DB or any preexisting resource.
+            async with operator.connect() as connection:
+                await connection.execute(
+                    text(f'DROP DATABASE "{database}" WITH (FORCE)')
+                )
+            print(
+                "Removed only the newly created synthetic authorization test database"
+            )
+        await operator.dispose()
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(asyncio.run(main()))
+    except Exception as exc:
+        print(
+            f"Authorization integration failed ({type(exc).__name__}); raw DB errors withheld",
+            file=sys.stderr,
+        )
+        raise SystemExit(1) from None

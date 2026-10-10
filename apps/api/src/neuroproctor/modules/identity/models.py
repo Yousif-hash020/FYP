@@ -31,4 +31,5 @@ class UserSession(BaseModel):
     email: str | None = None
     authenticated_at: int
     expires_at: int
-    schema_version: str = Field(default="1.0", frozen=True)
+    issued_at_ms: int = Field(default=0, ge=0)
+    schema_version: str = Field(default="1.1", frozen=True)

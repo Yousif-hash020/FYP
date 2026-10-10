@@ -29,3 +29,9 @@ See [`docs/progress/RESUME.md`](docs/progress/RESUME.md) for current gate status
 
 The local identity profile uses disposable credentials and must never be deployed as-is. Dependency/container notices and outstanding institutional license review are recorded in [`docs/security/dependency-notices.md`](docs/security/dependency-notices.md).
 
+Authorization uses a separate limited PostgreSQL runtime role; `dev` applies local
+migrations before starting only the currently needed services (not RabbitMQ).
+Signing in does not assign a role. Unprovisioned identities see an access disclosure;
+synthetic-only administrator bootstrap and migration/rollback instructions are in
+[`authorization-development.md`](docs/runbooks/authorization-development.md).
+

@@ -93,11 +93,14 @@ services:
       NEUROPROCTOR_ENVIRONMENT: development
       NEUROPROCTOR_ALLOWED_ORIGINS: '["http://localhost:5173"]'
       NEUROPROCTOR_REDIS_URL: redis://redis:6379/0
+      NEUROPROCTOR_AUTHORIZATION_DATABASE_URL: postgresql+asyncpg://neuroproctor_app:${NEUROPROCTOR_APP_DB_PASSWORD:?set NEUROPROCTOR_APP_DB_PASSWORD}@postgres:5432/${NEUROPROCTOR_POSTGRES_DB:?set NEUROPROCTOR_POSTGRES_DB}
       NEUROPROCTOR_OIDC_ISSUER: http://localhost:8081/realms/neuroproctor
       NEUROPROCTOR_OIDC_CLIENT_ID: neuroproctor-web
       NEUROPROCTOR_OIDC_REDIRECT_URI: http://localhost:5173/api/v1/auth/callback
       NEUROPROCTOR_OIDC_BACKCHANNEL_BASE_URL: http://keycloak:8080
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
       keycloak:

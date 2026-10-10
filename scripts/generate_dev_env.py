@@ -21,6 +21,7 @@ def main() -> int:
         )
         additions = []
         identity_defaults = {
+            "NEUROPROCTOR_APP_DB_PASSWORD": secrets.token_urlsafe(32),
             "NEUROPROCTOR_OIDC_ISSUER": "http://localhost:8081/realms/neuroproctor",
             "NEUROPROCTOR_OIDC_CLIENT_ID": "neuroproctor-web",
             "NEUROPROCTOR_OIDC_REDIRECT_URI": (
@@ -46,6 +47,7 @@ def main() -> int:
     postgres_password = secrets.token_urlsafe(32)
     rabbitmq_password = secrets.token_urlsafe(32)
     keycloak_password = secrets.token_urlsafe(32)
+    app_db_password = secrets.token_urlsafe(32)
     content = "\n".join(
         [
             "NEUROPROCTOR_ENVIRONMENT=development",
@@ -54,6 +56,7 @@ def main() -> int:
             "NEUROPROCTOR_POSTGRES_DB=neuroproctor",
             "NEUROPROCTOR_POSTGRES_USER=neuroproctor",
             f"NEUROPROCTOR_POSTGRES_PASSWORD={postgres_password}",
+            f"NEUROPROCTOR_APP_DB_PASSWORD={app_db_password}",
             (
                 "NEUROPROCTOR_DATABASE_URL=postgresql+asyncpg://neuroproctor:"
                 f"{postgres_password}@postgres:5432/neuroproctor"

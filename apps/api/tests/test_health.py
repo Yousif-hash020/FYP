@@ -57,6 +57,12 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/auth/session",
         "/api/v1/auth/csrf",
         "/api/v1/auth/logout",
+        "/api/v1/authorization/context",
+        "/api/v1/authorization/principals/{principal_id}",
+        "/api/v1/authorization/principals/{principal_id}/status",
+        "/api/v1/authorization/assignments",
+        "/api/v1/authorization/assignments/{assignment_id}",
+        "/api/v1/authorization/audit",
     }
 
 

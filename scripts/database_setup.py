@@ -1,0 +1,86 @@
+"""Provision the fixed least-privileged local runtime role and apply dev migrations."""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+import traceback
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+
+from local_database import alembic, database_url, local_environment
+
+
+async def configure_role(engine: AsyncEngine, password: str) -> None:
+    async with engine.begin() as connection:
+        exists = await connection.scalar(
+            text("SELECT 1 FROM pg_roles WHERE rolname='neuroproctor_app'")
+        )
+        verb = "ALTER" if exists else "CREATE"
+        # PostgreSQL performs literal quoting. Only the fixed local role is modified;
+        # the password never appears in command arguments or exception output.
+        statement = await connection.scalar(
+            text(
+                f"SELECT format('{verb} ROLE neuroproctor_app LOGIN PASSWORD %L "
+                "NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS', CAST(:password AS text))"
+            ),
+            {"password": password},
+        )
+        if not isinstance(statement, str):
+            raise RuntimeError("Role provisioning did not return a command")
+        await connection.execute(text(statement))
+
+
+async def grant_runtime(engine: AsyncEngine) -> None:
+    async with engine.begin() as connection:
+        await connection.execute(
+            text("GRANT USAGE ON SCHEMA public TO neuroproctor_app")
+        )
+        await connection.execute(text("REVOKE CREATE ON SCHEMA public FROM PUBLIC"))
+        await connection.execute(
+            text(
+                "GRANT SELECT ON authz_tenants, authz_principals, authz_assignments, authz_audit TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text("GRANT UPDATE(id) ON authz_tenants TO neuroproctor_app")
+        )
+        await connection.execute(
+            text(
+                "GRANT UPDATE(status, sessions_revoked_before_ms) ON authz_principals TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text("GRANT INSERT ON authz_assignments, authz_audit TO neuroproctor_app")
+        )
+        await connection.execute(
+            text("GRANT UPDATE(revoked) ON authz_assignments TO neuroproctor_app")
+        )
+
+
+async def setup() -> None:
+    values = local_environment()
+    url = database_url(values, values["NEUROPROCTOR_POSTGRES_DB"])
+    engine = create_async_engine(url, hide_parameters=True)
+    try:
+        await configure_role(engine, values["NEUROPROCTOR_APP_DB_PASSWORD"])
+        await asyncio.to_thread(alembic, url, "upgrade", "head")
+        await grant_runtime(engine)
+    finally:
+        await engine.dispose()
+    print("Local migrations and least-privileged runtime role configured")
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(setup())
+    except Exception as exc:
+        print(
+            "Local database setup failed; credentials and raw database errors withheld",
+            file=sys.stderr,
+        )
+        print(type(exc).__name__, file=sys.stderr)
+        for frame in traceback.extract_tb(exc.__traceback__):
+            print(f"{frame.filename}:{frame.lineno} ({frame.name})", file=sys.stderr)
+        raise SystemExit(1) from None

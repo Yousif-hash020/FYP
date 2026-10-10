@@ -1,0 +1,353 @@
+from __future__ import annotations
+
+import time
+from collections.abc import AsyncIterator
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from typing import Protocol
+from uuid import UUID
+
+from sqlalchemy import select, text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+
+from neuroproctor.common.errors import ApiError
+from neuroproctor.modules.authorization.models import (
+    Assignment,
+    AssignmentRow,
+    AuditRecord,
+    AuditRow,
+    GrantRequest,
+    Principal,
+    PrincipalRow,
+    PrincipalStatus,
+    Role,
+    ScopeType,
+    TenantRow,
+    identity_key,
+)
+from neuroproctor.modules.authorization.policy import Action, Resource, require
+from neuroproctor.modules.identity.models import UserSession
+
+
+class AuthorizationTransaction(Protocol):
+    principal: Principal
+    assignments: list[Assignment]
+
+    async def read_principal(self, principal_id: UUID) -> Principal: ...
+    async def list_assignments(
+        self, principal_id: UUID, offset: int, limit: int
+    ) -> list[Assignment]: ...
+    async def grant(self, request: GrantRequest, request_id: UUID) -> Assignment: ...
+    async def revoke(self, assignment_id: UUID, request_id: UUID) -> None: ...
+    async def set_status(
+        self,
+        principal_id: UUID,
+        status: PrincipalStatus,
+        request_id: UUID,
+    ) -> Principal: ...
+    async def audit(self, offset: int, limit: int) -> list[AuditRecord]: ...
+
+
+class AuthorizationRepository(Protocol):
+    async def identity_is_active(self, current: UserSession) -> bool: ...
+
+    def transaction(
+        self,
+        current: UserSession,
+        *,
+        write: bool = False,
+    ) -> AbstractAsyncContextManager[AuthorizationTransaction]: ...
+
+
+def principal_dto(row: PrincipalRow) -> Principal:
+    return Principal(
+        id=row.id, institution_id=row.institution_id, status=PrincipalStatus(row.status)
+    )
+
+
+def assignment_dto(row: AssignmentRow) -> Assignment:
+    return Assignment(
+        id=row.id,
+        institution_id=row.institution_id,
+        principal_id=row.principal_id,
+        role=Role(row.role),
+        scope_type=ScopeType(row.scope_type),
+        scope_id=row.scope_id,
+    )
+
+
+class SQLAuthorizationTransaction:
+    def __init__(self, session: AsyncSession, principal: Principal, assignments: list[Assignment]):
+        self.session = session
+        self.principal = principal
+        self.assignments = assignments
+
+    def resource(self, object_id: UUID, *, owner_id: UUID | None = None) -> Resource:
+        return Resource(
+            institution_id=self.principal.institution_id, id=object_id, owner_id=owner_id
+        )
+
+    def require_admin(self, action: Action) -> None:
+        require(
+            self.principal, self.assignments, action, self.resource(self.principal.institution_id)
+        )
+
+    async def _target(self, principal_id: UUID) -> PrincipalRow:
+        row = await self.session.scalar(
+            select(PrincipalRow).where(
+                PrincipalRow.id == principal_id,
+                PrincipalRow.institution_id == self.principal.institution_id,
+            )
+        )
+        if row is None:
+            raise ApiError("RESOURCE_NOT_FOUND", "Resource is not available", 404)
+        return row
+
+    async def read_principal(self, principal_id: UUID) -> Principal:
+        # Check permission before lookup to avoid an unauthorized existence oracle.
+        require(
+            self.principal,
+            self.assignments,
+            Action.PRINCIPAL_READ,
+            self.resource(principal_id, owner_id=principal_id),
+        )
+        return principal_dto(await self._target(principal_id))
+
+    async def list_assignments(
+        self, principal_id: UUID, offset: int, limit: int
+    ) -> list[Assignment]:
+        await self.read_principal(principal_id)
+        rows = await self.session.scalars(
+            select(AssignmentRow)
+            .where(
+                AssignmentRow.institution_id == self.principal.institution_id,
+                AssignmentRow.principal_id == principal_id,
+                AssignmentRow.revoked.is_(False),
+            )
+            .order_by(AssignmentRow.created_at, AssignmentRow.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        return [assignment_dto(row) for row in rows]
+
+    def _audit(self, action: str, object_id: UUID, request_id: UUID) -> None:
+        self.session.add(
+            AuditRow(
+                institution_id=self.principal.institution_id,
+                actor_id=self.principal.id,
+                action=action,
+                object_id=object_id,
+                request_id=request_id,
+            )
+        )
+
+    async def grant(self, request: GrantRequest, request_id: UUID) -> Assignment:
+        self.require_admin(Action.ROLE_MANAGE)
+        target = await self._target(request.principal_id)
+        if target.status != PrincipalStatus.ACTIVE:
+            raise ApiError("PRINCIPAL_DISABLED", "Target principal is disabled", 409)
+        if request.scope_type == ScopeType.INSTITUTION:
+            if request.scope_id != self.principal.institution_id:
+                raise ApiError("AUTHORIZATION_DENIED", "Access is not permitted", 403)
+        else:
+            # Domain scope resolution is wired when exams/attempts exist. Never grant
+            # authority over a client-invented resource UUID in their absence.
+            raise ApiError("SCOPE_NOT_AVAILABLE", "This resource scope is not configured", 409)
+        row = await self.session.scalar(
+            select(AssignmentRow).where(
+                AssignmentRow.institution_id == self.principal.institution_id,
+                AssignmentRow.principal_id == request.principal_id,
+                AssignmentRow.role == request.role,
+                AssignmentRow.scope_type == request.scope_type,
+                AssignmentRow.scope_id == request.scope_id,
+            )
+        )
+        if row is not None and not row.revoked:
+            raise ApiError("ASSIGNMENT_EXISTS", "Assignment already exists", 409)
+        if row is None:
+            row = AssignmentRow(
+                institution_id=self.principal.institution_id,
+                principal_id=request.principal_id,
+                role=request.role,
+                scope_type=request.scope_type,
+                scope_id=request.scope_id,
+            )
+            self.session.add(row)
+        else:
+            row.revoked = False
+        await self.session.flush()
+        self._audit("role.granted", row.id, request_id)
+        return assignment_dto(row)
+
+    async def _protect_last_admin(
+        self, target_id: UUID, *, assignment_id: UUID | None = None
+    ) -> None:
+        rows = list(
+            await self.session.scalars(
+                select(AssignmentRow)
+                .join(
+                    PrincipalRow,
+                    (PrincipalRow.id == AssignmentRow.principal_id)
+                    & (PrincipalRow.institution_id == AssignmentRow.institution_id),
+                )
+                .where(
+                    AssignmentRow.institution_id == self.principal.institution_id,
+                    AssignmentRow.role == Role.UNIVERSITY_ADMIN,
+                    AssignmentRow.scope_type == ScopeType.INSTITUTION,
+                    AssignmentRow.scope_id == self.principal.institution_id,
+                    AssignmentRow.revoked.is_(False),
+                    PrincipalRow.status == PrincipalStatus.ACTIVE,
+                )
+            )
+        )
+        remaining = [
+            r
+            for r in rows
+            if (r.id != assignment_id if assignment_id is not None else r.principal_id != target_id)
+        ]
+        if rows and not remaining:
+            raise ApiError(
+                "LAST_ADMIN_REQUIRED", "An active university administrator must remain", 409
+            )
+
+    async def revoke(self, assignment_id: UUID, request_id: UUID) -> None:
+        self.require_admin(Action.ROLE_MANAGE)
+        row = await self.session.scalar(
+            select(AssignmentRow).where(
+                AssignmentRow.id == assignment_id,
+                AssignmentRow.institution_id == self.principal.institution_id,
+                AssignmentRow.revoked.is_(False),
+            )
+        )
+        if row is None:
+            raise ApiError("RESOURCE_NOT_FOUND", "Resource is not available", 404)
+        if row.role == Role.UNIVERSITY_ADMIN:
+            await self._protect_last_admin(row.principal_id, assignment_id=row.id)
+        row.revoked = True
+        self._audit("role.revoked", row.id, request_id)
+
+    async def set_status(
+        self,
+        principal_id: UUID,
+        status: PrincipalStatus,
+        request_id: UUID,
+    ) -> Principal:
+        self.require_admin(Action.STATUS_MANAGE)
+        row = await self._target(principal_id)
+        if status == PrincipalStatus.DISABLED and row.status != PrincipalStatus.DISABLED:
+            await self._protect_last_admin(principal_id)
+        if row.status != status:
+            row.sessions_revoked_before_ms = time.time_ns() // 1_000_000
+        row.status = status
+        self._audit(f"principal.{status}", row.id, request_id)
+        return principal_dto(row)
+
+    async def audit(self, offset: int, limit: int) -> list[AuditRecord]:
+        self.require_admin(Action.AUDIT_READ)
+        rows = await self.session.scalars(
+            select(AuditRow)
+            .where(
+                AuditRow.institution_id == self.principal.institution_id,
+            )
+            .order_by(AuditRow.created_at, AuditRow.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        return [
+            AuditRecord(
+                id=r.id,
+                institution_id=r.institution_id,
+                actor_id=r.actor_id,
+                action=r.action,
+                object_id=r.object_id,
+                request_id=r.request_id,
+                created_at=r.created_at,
+            )
+            for r in rows
+        ]
+
+
+class SQLAuthorizationRepository:
+    def __init__(self, engine: AsyncEngine):
+        self.sessions = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def identity_is_active(self, current: UserSession) -> bool:
+        try:
+            key = identity_key(current.issuer, current.subject)
+            async with self.sessions() as session, session.begin():
+                await session.execute(
+                    text("SELECT set_config('np.identity_key', :key, true)"), {"key": key}
+                )
+                principal = await session.scalar(
+                    select(PrincipalRow).where(PrincipalRow.identity_key == key)
+                )
+                # Authentication and provisioning are separate: a new identity may
+                # sign in to the access-status page, but has no resource privileges.
+                return principal is None or (
+                    principal.status == PrincipalStatus.ACTIVE
+                    and current.issued_at_ms > principal.sessions_revoked_before_ms
+                )
+        except (SQLAlchemyError, OSError, TimeoutError):
+            raise ApiError(
+                "AUTHORIZATION_UNAVAILABLE", "Institutional access is temporarily unavailable", 503
+            ) from None
+
+    @asynccontextmanager
+    async def transaction(
+        self,
+        current: UserSession,
+        *,
+        write: bool = False,
+    ) -> AsyncIterator[AuthorizationTransaction]:
+        try:
+            async with self.sessions() as session, session.begin():
+                await session.execute(
+                    text("SELECT set_config('np.identity_key', :key, true)"),
+                    {"key": identity_key(current.issuer, current.subject)},
+                )
+                tenant_id = await session.scalar(
+                    select(PrincipalRow.institution_id).where(
+                        PrincipalRow.identity_key == identity_key(current.issuer, current.subject),
+                    )
+                )
+                if tenant_id is None:
+                    raise ApiError(
+                        "PRINCIPAL_NOT_PROVISIONED", "Institutional access is not provisioned", 403
+                    )
+                await session.execute(
+                    text("SELECT set_config('np.institution_id', :tenant, true)"),
+                    {"tenant": str(tenant_id)},
+                )
+                if write:
+                    # Serialize privilege changes per tenant and re-read actor status
+                    # after this lock, so concurrent revocations cannot authorize writes.
+                    await session.scalar(
+                        select(TenantRow).where(TenantRow.id == tenant_id).with_for_update()
+                    )
+                row = await session.scalar(
+                    select(PrincipalRow).where(
+                        PrincipalRow.identity_key == identity_key(current.issuer, current.subject),
+                        PrincipalRow.institution_id == tenant_id,
+                    )
+                )
+                if row is None or row.status != PrincipalStatus.ACTIVE:
+                    raise ApiError("PRINCIPAL_DISABLED", "Institutional access is disabled", 403)
+                if current.issued_at_ms <= row.sessions_revoked_before_ms:
+                    raise ApiError("IDENTITY_DEACTIVATED", "Institutional access is inactive", 401)
+                roles = await session.scalars(
+                    select(AssignmentRow)
+                    .where(
+                        AssignmentRow.institution_id == tenant_id,
+                        AssignmentRow.principal_id == row.id,
+                        AssignmentRow.revoked.is_(False),
+                    )
+                    .order_by(AssignmentRow.id)
+                )
+                yield SQLAuthorizationTransaction(
+                    session, principal_dto(row), [assignment_dto(r) for r in roles]
+                )
+        except (SQLAlchemyError, OSError, TimeoutError):
+            # No database details/DSN leakage; no fallback to stale cached privileges.
+            raise ApiError(
+                "AUTHORIZATION_UNAVAILABLE", "Institutional access is temporarily unavailable", 503
+            ) from None

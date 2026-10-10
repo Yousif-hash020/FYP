@@ -60,17 +60,19 @@ def main() -> None:
         )
     for item in commands:
         item["output_sha256"] = digest(ROOT / item["output_artifact"])
-    tests = {
-        name: junit_counts(RESULTS / name)
-        for name in (
-            "api-pytest.xml",
-            "web-vitest.xml",
-            "web-playwright.xml",
-            "identity-playwright.xml",
-            "api-health-contract.xml",
-            "api-identity-contract.xml",
+    test_names = [
+        "api-pytest.xml",
+        "web-vitest.xml",
+        "web-playwright.xml",
+        "identity-playwright.xml",
+        "api-health-contract.xml",
+        "api-identity-contract.xml",
+    ]
+    if int(args.sprint) >= 3:
+        test_names.extend(
+            ["api-authorization-contract.xml", "api-authorization-integration.xml"]
         )
-    }
+    tests = {name: junit_counts(RESULTS / name) for name in test_names}
     images = {}
     for name in (
         "api",
@@ -132,6 +134,9 @@ def main() -> None:
         "images": images,
         "iac": iac,
         "resilience": load_json(RESULTS / "identity-resilience.json"),
+        "authorization_resilience": load_json(RESULTS / "authorization-resilience.json")
+        if int(args.sprint) >= 3
+        else None,
         "commands": commands,
         "license_inventory_sha256": digest(RESULTS / "license-inventory.json"),
         "vulnerability_database": load_json(

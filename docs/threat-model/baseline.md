@@ -1,6 +1,6 @@
 # Threat model baseline
 
-Method: STRIDE-informed data-flow review. Status reflects completed controls through Sprint 02.
+Method: STRIDE-informed data-flow review. Sprints 01–02 are passed; new Sprint 03 controls below are implemented with full engineering gates still pending.
 
 | Asset / boundary | Primary threat | Implemented controls | Residual work |
 |---|---|---|---|
@@ -8,7 +8,10 @@ Method: STRIDE-informed data-flow review. Status reflects completed controls thr
 | OIDC callback | callback replay, token substitution, key rotation abuse, open redirect | one-time transaction pop; strict ID-token validation; unknown-`kid` refresh; local-path allowlist; fail-closed errors | university IdP staging and deactivation-event integration |
 | Session store | fixation, stolen/revoked session, identifier disclosure | high-entropy rotation after callback; hashed Redis keys; TTL; logout and subject-wide revocation | operational Redis HA and incident response |
 | API errors/logs | information disclosure, log injection | opaque request IDs, UUID validation, safe error envelope, structured minimal request log | centralized redaction/telemetry |
-| Tenant resources | IDOR/BOLA, privilege escalation | no tenant resources yet; deny-by-default requirement recorded | policy engine and negative matrix in Sprint 03 |
+| Tenant resources | IDOR/BOLA, privilege escalation | trusted principal/tenant mapping, current roles/status, owner/exact resource-scope policy, composite FKs, transaction-local forced RLS, role/status audit | complete Sprint 03 verifier; connect trusted directory/exam/attempt scope owners in their sprints |
+| Privilege changes | stale role, self-escalation, concurrent last-admin loss | university-admin-only strict DTOs, exact Origin/CSRF and rate budget, tenant lock/re-read, atomic immutable audit | independent review, institutional onboarding approval |
+| Deactivation | old cookie revived after reactivation, cache bypass | durable server-issued session watermark and status checked on identity/resource requests; no cached-authority fallback | IdP deactivation webhook/operational integration and deployed distributed-clock review |
+| DB / body resources | connection/JSON exhaustion | five-connection no-overflow runtime pool, bounded connect/command deadlines, 64 KiB JSON limit including chunked input, capped pagination | production capacity, network rate/timeout controls and release benchmarks |
 | Legacy frontend calls | obsolete untrusted actions | disabled global legacy adapter unless explicitly enabled | replace per owning sprint |
 | Infrastructure ports | network exposure | Compose maps dependencies to loopback; pinned Keycloak dev image; no-new-privileges and memory caps | private deployment networks, external secrets, TLS |
 | Supply chain | malicious/vulnerable dependency | lockfiles, npm audit, pip-audit, digest-pinned images, checksum-verified upstream patches; seven image and three IaC critical/high scans passed | release SBOM/signatures, continuous rescans and institutional license approval |

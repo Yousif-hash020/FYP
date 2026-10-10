@@ -1,16 +1,9 @@
 import { AxiosError } from "axios";
 
 import { httpClient } from "./httpClient";
+import type { components } from "./generated/api";
 
-type SessionPayload = {
-  user: {
-    subject: string;
-    display_name: string;
-    email: string | null;
-    authenticated_at: number;
-  };
-  expires_at: number;
-};
+type SessionPayload = components["schemas"]["SessionResponse"];
 
 export type SessionUser = {
   id: string;

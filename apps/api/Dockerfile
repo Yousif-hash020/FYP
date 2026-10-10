@@ -4,7 +4,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH"
 
-RUN apk upgrade --no-cache \
+RUN for build_try in 1 2 3; do \
+      apk upgrade --no-cache && break; \
+      if [ "$build_try" -eq 3 ]; then exit 1; fi; \
+      sleep 2; \
+    done \
     && addgroup -S -g 10001 neuroproctor \
     && adduser -S -D -H -u 10001 -G neuroproctor neuroproctor \
     && mkdir -p /var/lib/neuroproctor/media \

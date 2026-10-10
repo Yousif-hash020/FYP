@@ -64,6 +64,9 @@ class MediaLeaseStore:
             )
             db.execute("CREATE TABLE IF NOT EXISTS health (id INTEGER PRIMARY KEY, tick REAL)")
             db.execute("INSERT OR IGNORE INTO health VALUES(1, 0)")
+            # A restarted guard must not advertise its predecessor's still-fresh
+            # heartbeat while durable pending removals are being reconciled.
+            db.execute("UPDATE health SET tick=0 WHERE id=1")
         if os.name != "nt":
             self.path.chmod(0o600)
 

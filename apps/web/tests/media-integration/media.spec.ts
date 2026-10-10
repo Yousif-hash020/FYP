@@ -87,6 +87,8 @@ async function connect(
             }
           : { command_id: crypto.randomUUID(), purpose: "invigilator" },
       );
+      // Do not let statistics from a prior closed connection prove this phase.
+      window.npPeers = [];
       const started = performance.now();
       const room = await sdk.connectMedia(grant, relayOnly);
       window.npMedia = { room, grant, connectMs: performance.now() - started };
@@ -223,16 +225,14 @@ test("real isolated SFU video, forced relay and active staff revocation without 
               if (report.type === "inbound-rtp" && report.kind === "video") {
                 bytesReceived += report.bytesReceived ?? 0;
                 framesDecoded += report.framesDecoded ?? 0;
-              }
-              if (
-                report.type === "candidate-pair" &&
-                report.state === "succeeded" &&
-                report.nominated
-              ) {
-                candidateType =
-                  stats.get(report.localCandidateId)?.candidateType ??
-                  "unknown";
-                roundTripSeconds = report.currentRoundTripTime ?? null;
+                const transport = stats.get(report.transportId);
+                const pair = stats.get(transport?.selectedCandidatePairId);
+                if (pair?.state === "succeeded") {
+                  candidateType =
+                    stats.get(pair.localCandidateId)?.candidateType ??
+                    "unknown";
+                  roundTripSeconds = pair.currentRoundTripTime ?? null;
+                }
               }
             }
           }
@@ -248,28 +248,9 @@ test("real isolated SFU video, forced relay and active staff revocation without 
         expect(sample.bytesReceived).toBeGreaterThan(0);
         measurements.push({ relayOnly, ...sample });
         if (relayOnly) {
-          await expect
-            .poll(
-              () =>
-                viewers[i].evaluate(async () => {
-                  for (const peer of window.npPeers) {
-                    const stats = await peer.getStats();
-                    for (const report of stats.values()) {
-                      if (
-                        report.type === "candidate-pair" &&
-                        report.state === "succeeded" &&
-                        report.nominated
-                      ) {
-                        const candidate = stats.get(report.localCandidateId);
-                        if (candidate?.candidateType === "relay") return true;
-                      }
-                    }
-                  }
-                  return false;
-                }),
-              { timeout: 10000 },
-            )
-            .toBe(true);
+          // This is the selected transport of the CURRENT decoded video stream,
+          // not any nominated candidate or a historical peer's cached statistics.
+          expect(sample.candidateType).toBe("relay");
         }
       }
       expect(

@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+
+for output_stream in (sys.stdout, sys.stderr):
+    # Windows/uv can default to cp1252, while Docker/pip/build tools emit Unicode.
+    # Preserve real output and command evidence instead of crashing mid-process.
+    if hasattr(output_stream, "reconfigure"):
+        output_stream.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "apps" / "web"
@@ -45,6 +52,7 @@ def run(command: list[str], *, cwd: Path = ROOT) -> None:
             text=True,
             encoding="utf-8",
             errors="replace",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )  # noqa: S603
         if process.stdout is not None:
             for line in process.stdout:

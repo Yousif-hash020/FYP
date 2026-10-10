@@ -99,6 +99,26 @@ class FaultControl(LiveKitControl):
             raise ApiError("MEDIA_CONTROL_UNAVAILABLE", "Synthetic control outage", 503)
 
 
+def test_restart_invalidates_prior_readiness_before_durable_reconciliation(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        journal = store(tmp_path)
+        grant, room = uuid4(), uuid4()
+        journal.admit(grant, room, datetime.now(UTC) + timedelta(seconds=30))
+        restarted = MediaLeaseStore(journal.path)
+        restarted.initialize()
+        assert len(restarted.pending()) == 1
+        with pytest.raises(ApiError):
+            restarted.ready()
+        with pytest.raises(ApiError):
+            restarted.admit(uuid4(), uuid4(), datetime.now(UTC) + timedelta(seconds=30))
+        control = FaultControl()
+        assert await MediaGuard(restarted, control).step()
+        assert control.removals == [(room, grant)] and restarted.pending() == []
+        restarted.ready()
+
+    asyncio.run(scenario())
+
+
 def test_restart_reconciliation_and_durable_control_retry(tmp_path: Path) -> None:
     async def scenario() -> None:
         journal = store(tmp_path)

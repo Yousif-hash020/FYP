@@ -131,6 +131,29 @@ unauthenticated WebSocket/HTTP denial plus private guard UID/mode/capability gat
 not yet executed. Startup settings hide secret inputs on validation failure;
 request logs use route templates, never arbitrary raw PII/credential-bearing paths.
 
+Full verifier on source `8fffd09` FAILED at Docker build (2026-10-10T21:32:08Z):
+Alpine community APKINDEX returned I/O error; no packages/security update bypassed.
+Prior formatting/lint/types/build/288 API/39 web/native/contracts/security/16 browser
+gates passed in that run, but the sprint is NOT PASS. Added bounded three-attempt
+APK upgrade retry; final failure still exits nonzero, never force missing repos.
+Review also found browser stats could include closed peers from the previous phase.
+Reset the peer collection on each connect and bind relay proof to the selected
+transport of current inbound video, not any nominated candidate. Re-run targeted
+media and full stable-SHA gates before capturing/pushing. No fake relay proof accepted.
+
+Guard restart review additionally found that a still-fresh predecessor heartbeat
+could advertise readiness during initial reconciliation. Operator-only journal
+initialization now invalidates readiness atomically without deleting pending rows;
+new admissions deny until actual reconciliation/control health succeed. Added
+explicit restart-readiness preservation/denial/recovery unit. No API endpoint can
+initialize/reset the private journal. Fresh full regression is mandatory.
+
+The isolated Docker retry completed the mandatory APK upgrade (patched zlib/
+tzdata), but its uv-hosted diagnostic wrapper then failed encoding Docker/pip's
+Unicode progress into Windows cp1252. No build PASS claimed. Task output streams
+now explicitly use UTF-8 when reconfigurable, preserving Unicode output and command
+evidence rather than dying mid-command. Retry, rebuild, scan and full gate required.
+
 ## Primary source checks
 
 - LiveKit ports: https://docs.livekit.io/transport/self-hosting/ports-firewall/

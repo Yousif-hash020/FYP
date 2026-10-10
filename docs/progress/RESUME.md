@@ -51,6 +51,23 @@ No security waiver. Source checkpoint, full stable-SHA regression/Docker guard/
 IdP/proxy/security/image gates, evidence hash capture and visuals still pending.
 Sprint 07 NOT PASS / NOT PUSHED. Do not begin Sprint 08 before acceptance.
 
+Full attempt `8fffd09b3753690ff701675107457c1e93ac44b5` FAILED at Docker build:
+Alpine repository I/O failure. Preserve that failed record, never capture it as
+PASS. Bounded mandatory APK retries added (no forced missing repository); isolated
+build did upgrade zlib/tzdata, but its uv diagnostic wrapper hit Windows cp1252
+Unicode output failure. Tasks now configure parent and child Python UTF-8 output;
+explicit arrow-output diagnostic passed. Docker image did finish asynchronously,
+but that interrupted wrapper is NOT accepted build evidence; full rebuild required.
+Review tightened actual TURN proof: clear old peers each connect and use CURRENT
+inbound video transport's selected candidate pair, not any historical candidate.
+Latest modified-worktree media diagnostic 25 passed/69 deselected (294.08 s),
+including no-capture-policy denial and current decoded-stream forced relay (12.9 s).
+Guard operator initialization also resets readiness to zero atomically while
+preserving pending journal rows; new restart unit pending full current run.
+Next: commit these repairs on a NEW source SHA, run complete verifier 07, repair
+any failure and re-run stable-source gates; capture evidence BEFORE changing HEAD;
+review fresh desktop/mobile visuals, mark PASS, checkpoint/push main+07 only then.
+
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json

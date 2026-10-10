@@ -41,8 +41,11 @@ class MediaLeaseStore:
                 timeout=0.25,
                 uri=True,
             )
-            connection.execute("PRAGMA synchronous=FULL")
             try:
+                # Initialization may fail under a concurrent WAL writer. Close
+                # even before yielding; SQLite's transaction context alone does
+                # not close the handle (including Windows WAL/SHM mappings).
+                connection.execute("PRAGMA synchronous=FULL")
                 yield connection
             finally:
                 connection.close()

@@ -26,6 +26,30 @@ def test_journal_path_is_operator_absolute_sqlite(tmp_path: Path) -> None:
             MediaLeaseStore(path)
 
 
+def test_pre_yield_sqlite_failure_closes_handle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class InitializationFault:
+        """Unit-only SQLite initialization fault, not actual SFU evidence."""
+
+        closed = False
+
+        def execute(self, statement: str) -> None:
+            assert statement == "PRAGMA synchronous=FULL"
+            raise sqlite3.OperationalError("synthetic journal contention")
+
+        def close(self) -> None:
+            self.closed = True
+
+    fault = InitializationFault()
+    monkeypatch.setattr(sqlite3, "connect", lambda *args, **kwargs: fault)
+    journal = MediaLeaseStore(tmp_path / "cleanup.sqlite")
+    with pytest.raises(ApiError) as err:
+        journal.ready()
+    assert err.value.code == "MEDIA_GUARD_UNAVAILABLE"
+    assert fault.closed
+
+
 def test_missing_stale_or_future_guard_denies_admission(tmp_path: Path) -> None:
     missing = MediaLeaseStore(tmp_path / "missing.sqlite")
     with pytest.raises(ApiError):

@@ -68,6 +68,14 @@ Next: commit these repairs on a NEW source SHA, run complete verifier 07, repair
 any failure and re-run stable-source gates; capture evidence BEFORE changing HEAD;
 review fresh desktop/mobile visuals, mark PASS, checkpoint/push main+07 only then.
 
+Full verifier `db26fa1` subsequently FAILED: 93/94 real PG tests passed but the
+independent expiry fixture could not clean up Windows SQLite SHM. Review found
+pre-yield PRAGMA errors were outside guaranteed handle closure. Initialization now
+closes on that failure too, with a passing explicit unit fault regression. Do not
+capture db26fa1 as PASS. Next commit the repair, rerun the complete verifier on the
+new stable source SHA, and capture only if every required gate passes. No cleanup
+error suppression or skip. Docker stack stopped without deleting named volumes.
+
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json

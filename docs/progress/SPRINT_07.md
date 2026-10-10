@@ -156,6 +156,16 @@ evidence rather than dying mid-command. Retry, rebuild, scan and full gate requi
 
 ## Primary source checks
 
+Full verifier on `db26fa1` FAILED at 2026-10-10T21:59:56Z: 93/94 PostgreSQL
+tests passed; the independent expiry assertions succeeded, but its temporary
+Windows WAL/SHM cleanup failed with access denied. Connection review found that
+SQLite initialization (`PRAGMA synchronous=FULL`) occurred before the handle's
+`finally`: a pre-yield SQLite error could leak its connection/file mappings even
+though admission correctly failed closed. Moved initialization inside guaranteed
+close and added a unit fault proving handle release before yielding. No cleanup
+errors ignored, assertions weakened, or existing verifier result accepted. Fresh
+stable-source full regression and Docker/security gates remain mandatory.
+
 - LiveKit ports: https://docs.livekit.io/transport/self-hosting/ports-firewall/
 - Grants/revocation caveat: https://docs.livekit.io/frontends/reference/tokens-grants/
 - SFU Bearer authentication: https://github.com/livekit/livekit/blob/master/pkg/service/auth.go

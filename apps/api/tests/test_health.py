@@ -45,7 +45,22 @@ def test_not_found_uses_safe_error_envelope() -> None:
     uuid.UUID(response.json()["request_id"])
 
 
-def test_openapi_contains_only_sprint_one_routes() -> None:
+def test_openapi_contains_implemented_routes() -> None:
     response = client().get("/openapi.json")
     assert response.status_code == 200
-    assert set(response.json()["paths"]) == {"/health/live", "/health/ready", "/api/v1/meta"}
+    assert set(response.json()["paths"]) == {
+        "/health/live",
+        "/health/ready",
+        "/api/v1/meta",
+        "/api/v1/auth/login",
+        "/api/v1/auth/callback",
+        "/api/v1/auth/session",
+        "/api/v1/auth/csrf",
+        "/api/v1/auth/logout",
+    }
+
+
+def test_missing_identity_configuration_fails_closed() -> None:
+    response = client().get("/api/v1/auth/login")
+    assert response.status_code == 503
+    assert response.json()["code"] == "OIDC_NOT_CONFIGURED"

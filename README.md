@@ -4,23 +4,28 @@ NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination
 
 The controlling plan is [`MASTER_CODEX_PROMPT.md`](MASTER_CODEX_PROMPT.md). Development uses synthetic data only. Production use, real biometric data, external model weights, university integrations, and deployment all require their documented approvals.
 
-## Sprint 01 quick start
+## Local development
 
 Prerequisites: Node.js 24+, Python 3.12+, `uv`, and Docker Desktop/Engine with Compose v2.
 
 ```powershell
 python scripts/tasks.py bootstrap
+python scripts/generate_dev_env.py
+# Install checksum-verified Trivy 0.75.0 (identity development runbook).
 python scripts/tasks.py test-all
 python scripts/tasks.py dev
 ```
 
-GNU Make users can use the matching `make` targets. Copy `.env.example` to `.env` and replace every placeholder with local disposable secrets before starting containers. The task runner refuses production-oriented operations in Sprint 01.
+GNU Make users can use the matching `make` targets. Run `python scripts/generate_dev_env.py` to create or update the ignored `.env` with disposable local credentials. The Compose development stack includes a no-user Keycloak realm; create synthetic local users through its admin console as described in `docs/runbooks/identity-development.md`. Never use real university accounts or data in development.
 
 Services:
 
 - Web: `http://localhost:5173`
 - API: `http://localhost:8000`
 - API docs (development only): `http://localhost:8000/docs`
+- Keycloak (development only): `http://localhost:8081`
 
 See [`docs/progress/RESUME.md`](docs/progress/RESUME.md) for current gate status and exact continuation steps.
+
+The local identity profile uses disposable credentials and must never be deployed as-is. Dependency/container notices and outstanding institutional license review are recorded in [`docs/security/dependency-notices.md`](docs/security/dependency-notices.md).
 

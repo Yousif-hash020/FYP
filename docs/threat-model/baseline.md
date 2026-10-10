@@ -1,14 +1,16 @@
 # Threat model baseline
 
-Method: STRIDE-informed data-flow review. Status reflects Sprint 01 only.
+Method: STRIDE-informed data-flow review. Status reflects completed controls through Sprint 02.
 
 | Asset / boundary | Primary threat | Sprint 01 control | Residual work |
 |---|---|---|---|
-| Browser to API | spoofing, CSRF, token theft | no business mutations; credentialed typed client; no bearer-token persistence | OIDC/BFF, CSRF, origin checks in Sprint 02 |
+| Browser to API | spoofing, CSRF, token theft | OIDC code + PKCE; state/nonce/signature/issuer/audience/time validation; HttpOnly server session; CSRF plus exact Origin on logout; no browser bearer tokens | production IdP/TLS validation and broader mutation coverage |
+| OIDC callback | callback replay, token substitution, key rotation abuse, open redirect | one-time transaction pop; strict ID-token validation; unknown-`kid` refresh; local-path allowlist; fail-closed errors | university IdP staging and deactivation-event integration |
+| Session store | fixation, stolen/revoked session, identifier disclosure | high-entropy rotation after callback; hashed Redis keys; TTL; logout and subject-wide revocation | operational Redis HA and incident response |
 | API errors/logs | information disclosure, log injection | opaque request IDs, UUID validation, safe error envelope, structured minimal request log | centralized redaction/telemetry |
 | Tenant resources | IDOR/BOLA, privilege escalation | no tenant resources yet; deny-by-default requirement recorded | policy engine and negative matrix in Sprint 03 |
 | Legacy frontend calls | obsolete untrusted actions | disabled global legacy adapter unless explicitly enabled | replace per owning sprint |
-| Infrastructure ports | network exposure | Compose maps dependencies to loopback; no-new-privileges and memory caps | private deployment networks, secrets, TLS |
+| Infrastructure ports | network exposure | Compose maps dependencies to loopback; pinned Keycloak dev image; no-new-privileges and memory caps | private deployment networks, external secrets, TLS |
 | Supply chain | malicious/vulnerable dependency | lockfiles, npm audit, pip-audit, pinned Python packages | image/SBOM/signature controls |
 | Media/biometrics | disclosure, unauthorized collection | no collection implemented; permissions denied in static web container | scoped media grants, private evidence, consent |
 | Models | code execution, fabricated output | no model loader or weights; model artifacts gitignored | quarantine importer in Sprint 11 |

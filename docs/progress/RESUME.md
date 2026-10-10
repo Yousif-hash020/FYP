@@ -1,6 +1,6 @@
 # Resume state
 
-Sprint 01 passed its complete verifier on 2026-10-10T02:21:06+05:00, including the Docker Compose health/readiness smoke. Resume from Sprint 02 — Identity and Session Authentication.
+Sprint 01 passed its complete verifier on 2026-10-10T02:21:06+05:00. Sprint 02 — Identity and Session Authentication is in progress; resume from its first incomplete implementation or gate recorded in `SPRINT_02.md`.
 
 ```powershell
 git status --short --branch

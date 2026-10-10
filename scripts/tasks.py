@@ -22,10 +22,53 @@ class TaskFailure(RuntimeError):
 
 
 def run(command: list[str], *, cwd: Path = ROOT) -> None:
-    print(f"+ ({cwd.relative_to(ROOT) if cwd != ROOT else '.'}) {' '.join(command)}", flush=True)
-    completed = subprocess.run(command, cwd=cwd, check=False)  # noqa: S603
-    if completed.returncode != 0:
-        raise TaskFailure(f"command exited {completed.returncode}: {' '.join(command)}")
+    print(
+        f"+ ({cwd.relative_to(ROOT) if cwd != ROOT else '.'}) {' '.join(command)}",
+        flush=True,
+    )
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    started = datetime.now(UTC)
+    artifact = RESULTS / f"command-{started.strftime('%Y%m%dT%H%M%S%f')}.log"
+    with artifact.open("w", encoding="utf-8") as log:
+        process = subprocess.Popen(
+            command,
+            cwd=cwd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )  # noqa: S603
+        if process.stdout is not None:
+            for line in process.stdout:
+                print(line, end="", flush=True)
+                log.write(line)
+        exit_code = process.wait()
+    sha = subprocess.run(
+        [tool("git"), "rev-parse", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()  # noqa: S603
+    with (RESULTS / "commands.jsonl").open("a", encoding="utf-8") as journal:
+        journal.write(
+            json.dumps(
+                {
+                    "command": command,
+                    "cwd": str(cwd),
+                    "exit_code": exit_code,
+                    "started_at": started.isoformat(),
+                    "finished_at": datetime.now(UTC).isoformat(),
+                    "commit_sha": sha,
+                    "platform": sys.platform,
+                    "output_artifact": str(artifact.relative_to(ROOT)),
+                }
+            )
+            + "\n"
+        )
+    if exit_code != 0:
+        raise TaskFailure(f"command exited {exit_code}: {' '.join(command)}")
 
 
 def tool(name: str) -> str:
@@ -44,7 +87,15 @@ def npm(*args: str) -> list[str]:
 
 
 def docker_compose(*args: str) -> list[str]:
-    return [tool("docker"), "compose", "--env-file", str(ROOT / ".env"), "-f", str(COMPOSE), *args]
+    return [
+        tool("docker"),
+        "compose",
+        "--env-file",
+        str(ROOT / ".env"),
+        "-f",
+        str(COMPOSE),
+        *args,
+    ]
 
 
 def write_result(task: str, status: str, detail: str) -> None:
@@ -55,13 +106,15 @@ def write_result(task: str, status: str, detail: str) -> None:
         "detail": detail,
         "timestamp": datetime.now(UTC).isoformat(),
     }
-    (RESULTS / f"{task}.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    (RESULTS / f"{task}.json").write_text(
+        json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 def bootstrap() -> None:
     run([tool("uv"), "sync", "--project", str(API), "--frozen"])
     run(npm("ci"), cwd=WEB)
-    run([str(WEB / "node_modules" / ".bin" / "playwright.cmd"), "install", "chromium"], cwd=WEB)
+    run(npm("exec", "--", "playwright", "install", "chromium"), cwd=WEB)
 
 
 def fmt() -> None:
@@ -74,8 +127,16 @@ def fmt() -> None:
             "--check",
             "src/services",
             "src/test",
+            "src/context/AuthContext.jsx",
+            "src/components/ProtectedRoute.jsx",
+            "src/components/Sidebar.jsx",
+            "src/pages/Login.jsx",
+            "src/pages/Register.jsx",
+            "src/pages/Profile.jsx",
             "tests",
+            "vite.config.js",
             "playwright.config.ts",
+            "playwright.identity.config.ts",
             "vitest.config.ts",
         ),
         cwd=WEB,
@@ -107,7 +168,26 @@ def test_unit() -> None:
 
 def test_contract() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
-    run(uv("pytest", "tests/test_health.py", "-k", "openapi"), cwd=API)
+    run(
+        uv(
+            "pytest",
+            "tests/test_health.py",
+            "-k",
+            "openapi",
+            "--junitxml=../../artifacts/test-results/api-health-contract.xml",
+        ),
+        cwd=API,
+    )
+    run(
+        uv(
+            "pytest",
+            "tests/identity/test_routes.py",
+            "-k",
+            "openapi_contract",
+            "--junitxml=../../artifacts/test-results/api-identity-contract.xml",
+        ),
+        cwd=API,
+    )
     run([sys.executable, str(ROOT / "scripts" / "verify_source_boundary.py")])
 
 
@@ -116,6 +196,7 @@ def test_security() -> None:
     run(uv("pip-audit"), cwd=API)
     run(npm("audit", "--audit-level=high"), cwd=WEB)
     run([sys.executable, str(ROOT / "scripts" / "security_scan.py")])
+    run(uv("python", str(ROOT / "scripts" / "license_inventory.py")))
 
 
 def test_e2e() -> None:
@@ -123,17 +204,149 @@ def test_e2e() -> None:
     run(npm("run", "test:e2e"), cwd=WEB)
 
 
+def test_images() -> None:
+    scanner = shutil.which("trivy")
+    if not scanner:
+        candidate = (
+            ROOT
+            / "artifacts"
+            / "tools"
+            / "trivy"
+            / "bin"
+            / ("trivy.exe" if sys.platform == "win32" else "trivy")
+        )
+        if candidate.is_file():
+            scanner = str(candidate)
+    if not scanner:
+        raise TaskFailure(
+            "Install checksum-verified Trivy 0.75.0; container security gate cannot be skipped"
+        )
+    cache = ROOT / "artifacts" / "trivy-cache"
+    run(
+        [
+            tool("docker"),
+            "build",
+            "--target",
+            "build",
+            "--tag",
+            "neuroproctor-enterprise-web-build:development",
+            str(WEB),
+        ]
+    )
+    images = {
+        "api": "neuroproctor-enterprise-api:latest",
+        "web": "neuroproctor-enterprise-web:latest",
+        "web-build": "neuroproctor-enterprise-web-build:development",
+        "keycloak": "neuroproctor-enterprise-keycloak:development",
+        "redis": "mirror.gcr.io/library/redis:8-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0",
+        "postgres": "neuroproctor-enterprise-postgres:development",
+        "rabbitmq": "mirror.gcr.io/library/rabbitmq:4-management-alpine@sha256:3ef7f7e89fed709a78f79b8b5f4e30e1312a1d4089da752e23595566d9d61a95",
+    }
+    for name, image in images.items():
+        run(
+            [
+                scanner,
+                "image",
+                "--quiet",
+                "--cache-dir",
+                str(cache),
+                "--scanners",
+                "vuln",
+                "--severity",
+                "HIGH,CRITICAL",
+                "--exit-code",
+                "1",
+                "--format",
+                "json",
+                "--output",
+                str(RESULTS / f"{name}-trivy.json"),
+                image,
+            ]
+        )
+    for name, directory in (
+        ("infrastructure", ROOT / "infrastructure"),
+        ("api", API),
+        ("web", WEB),
+    ):
+        run(
+            [
+                scanner,
+                "config",
+                "--quiet",
+                "--cache-dir",
+                str(cache),
+                "--severity",
+                "HIGH,CRITICAL",
+                "--exit-code",
+                "1",
+                "--skip-dirs",
+                ".venv,node_modules",
+                "--format",
+                "json",
+                "--output",
+                str(RESULTS / f"{name}-iac-trivy.json"),
+                str(directory),
+            ]
+        )
+
+
 def smoke() -> None:
     tool("docker")
     if not (ROOT / ".env").exists():
-        raise TaskFailure(".env is required for Compose smoke; copy .env.example and use disposable secrets")
-    run(docker_compose("--profile", "infra", "--profile", "app", "config", "--quiet"))
-    run(docker_compose("--profile", "infra", "--profile", "app", "build"))
-    run(docker_compose("--profile", "infra", "--profile", "app", "up", "-d", "--wait"))
+        raise TaskFailure(
+            ".env is required for Compose smoke; copy .env.example and use disposable secrets"
+        )
+    profiles = ("--profile", "infra", "--profile", "identity", "--profile", "app")
+    run(docker_compose(*profiles, "config", "--quiet"))
+    run(docker_compose(*profiles, "build"))
     try:
-        run(uv("python", "-c", "import httpx; assert httpx.get('http://127.0.0.1:8000/health/ready').status_code == 200"), cwd=API)
+        run(
+            docker_compose(
+                *profiles,
+                "up",
+                "-d",
+                "--wait",
+                "--wait-timeout",
+                "300",
+                "redis",
+                "keycloak",
+                "api",
+                "web",
+            )
+        )
+        run(
+            uv(
+                "python",
+                "-c",
+                (
+                    "import httpx; "
+                    "assert httpx.get('http://127.0.0.1:8000/health/ready').status_code == 200; "
+                    "d=httpx.get('http://127.0.0.1:8081/realms/neuroproctor/.well-known/openid-configuration').json(); "
+                    "assert d['issuer']=='http://localhost:8081/realms/neuroproctor'; "
+                    "r=httpx.get('http://127.0.0.1:8000/api/v1/auth/login', follow_redirects=False); "
+                    "assert r.status_code==302 and 'code_challenge_method=S256' in r.headers['location']"
+                ),
+            ),
+            cwd=API,
+        )
+        run(uv("python", str(ROOT / "scripts" / "identity_integration.py")))
+        # Leave nginx running while API is replaced: catch stale upstream DNS.
+        run(
+            docker_compose(
+                *profiles,
+                "up",
+                "-d",
+                "--no-deps",
+                "--force-recreate",
+                "--wait",
+                "--wait-timeout",
+                "60",
+                "api",
+            )
+        )
+        run(uv("python", str(ROOT / "scripts" / "identity_resilience.py")))
     finally:
-        run(docker_compose("--profile", "infra", "--profile", "app", "down"))
+        run(docker_compose(*profiles, "down"))
 
 
 def not_applicable(task_name: str, detail: str) -> None:
@@ -152,12 +365,13 @@ def test_all() -> None:
         test_security,
         test_e2e,
         smoke,
+        test_images,
     ):
         action()
 
 
 def verify_sprint(sprint: str | None) -> None:
-    if sprint != "01":
+    if sprint not in {"01", "02"}:
         raise TaskFailure(f"Sprint {sprint or '<missing>'} has no verifier yet")
     test_all()
 
@@ -167,11 +381,29 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "task",
         choices=[
-            "bootstrap", "dev", "fmt", "lint", "build", "typecheck", "test-unit",
-            "test-integration", "test-contract", "test-security", "test-e2e",
-            "test-ai", "test-load", "test-all", "smoke", "migrate-up",
-            "backup-test", "verify-sprint", "model-status", "test-model-contracts",
-            "model-verify", "model-smoke",
+            "bootstrap",
+            "dev",
+            "fmt",
+            "lint",
+            "build",
+            "typecheck",
+            "test-unit",
+            "test-integration",
+            "test-contract",
+            "test-security",
+            "test-images",
+            "test-e2e",
+            "test-ai",
+            "test-load",
+            "test-all",
+            "smoke",
+            "migrate-up",
+            "backup-test",
+            "verify-sprint",
+            "model-status",
+            "test-model-contracts",
+            "model-verify",
+            "model-smoke",
         ],
     )
     parser.add_argument("--sprint")
@@ -181,18 +413,32 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     args = parse_args()
     actions = {
         "bootstrap": bootstrap,
-        "dev": lambda: run(docker_compose("--profile", "infra", "--profile", "app", "up", "--build")),
+        "dev": lambda: run(
+            docker_compose(
+                "--profile",
+                "infra",
+                "--profile",
+                "identity",
+                "--profile",
+                "app",
+                "up",
+                "--build",
+            )
+        ),
         "fmt": fmt,
         "lint": lint,
         "build": build_all,
         "typecheck": typecheck,
         "test-unit": test_unit,
-        "test-integration": test_unit,
+        "test-integration": smoke,
         "test-contract": test_contract,
         "test-security": test_security,
+        "test-images": test_images,
         "test-e2e": test_e2e,
         "test-all": test_all,
         "smoke": smoke,
@@ -203,8 +449,11 @@ def main() -> int:
             actions[args.task]()
         elif args.task in {"test-ai", "test-load", "migrate-up", "backup-test"}:
             not_applicable(args.task, "No applicable Sprint 01 component exists")
+            return 0
         else:
-            raise TaskFailure(f"{args.task} becomes available in Sprint 11; no model operation was performed")
+            raise TaskFailure(
+                f"{args.task} becomes available in Sprint 11; no model operation was performed"
+            )
         write_result(args.task, "PASS", "task completed")
         return 0
     except TaskFailure as exc:
@@ -215,4 +464,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

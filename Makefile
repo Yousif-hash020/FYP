@@ -30,6 +30,9 @@ test-contract:
 test-security:
 	python scripts/tasks.py test-security
 
+test-images:
+	python scripts/tasks.py test-images
+
 test-e2e:
 	python scripts/tasks.py test-e2e
 

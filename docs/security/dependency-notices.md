@@ -1,0 +1,26 @@
+# Development dependency and container notices
+
+This inventory is an engineering license review, not an institutional legal approval or certification. No model weights or datasets have been downloaded. Final redistribution, institutional deployment and corresponding-source obligations require university review.
+
+`python scripts/tasks.py test-security` writes exact installed Python and locked JavaScript versions and license metadata to `artifacts/test-results/license-inventory.json`. Missing metadata is not evidence of a permissive license. The project itself is private development code and has no public-distribution license grant.
+
+The only third-party missing lock metadata, `xmlhttprequest-ssl@2.1.2`, was inspected in its installed `LICENSE`: it contains the MIT grant. The other missing Python entry is this project's own unpublished API package.
+
+## Reviewed components
+
+- FastAPI, Starlette, HTTPX, PyJWT, Redis Python client, Pydantic, Uvicorn: permissive open-source code licenses (MIT/BSD family). Cryptography has Apache-2.0/BSD licensing. Runtime dependency versions are pinned in `apps/api/uv.lock`.
+- React, React Router, Axios, Vite, Tailwind, Framer Motion, Recharts and the frontend development tools: permissive MIT/BSD/ISC-family code; resolved versions and transitive metadata are recorded in `apps/web/package-lock.json`. Original frontend provenance remains separately documented.
+- Python: PSF; Alpine/musl and OS packages: component-specific notices retained in their images; nginx: BSD-2-Clause.
+- Frontend builds use digest-pinned Node 24.21.0 on patched Alpine; the builder is scanned separately from the nginx runtime. The Windows developer's installed Node 24.12.0 is tested for compatibility but is not the shipped runtime. CI uses Node 24.21.0.
+- The builder uses npm 12.2.0 with checksum-pinned, unmodified MIT-licensed patches to its bundled `http-cache-semantics@4.3.0`, `brace-expansion@5.0.11` and `undici@6.28.1`. Each archive's SHA-256 is pinned in the Dockerfile and was independently checked against the npm registry SHA-512 integrity metadata. Application dependencies and their lockfile are unchanged by these tooling patches. npm install/build and image scanning must pass after any tooling update.
+- Keycloak: Apache-2.0. Temurin/OpenJDK runtime: GPL-2.0 with Classpath Exception and component notices. The development image upgrades Microsoft's JDBC driver to stable `13.6.0.jre11` (MIT), pinned to SHA-256 `4c566e4022c4dcf1489aeb639fe49a0f6ffae3d796fdc2f56b5b8882d4c3bf5a`. Its distribution classpath filename is retained; the actual unmodified artifact manifest identifies version 13.6.0. SQL Server integration is not supported or tested by this project.
+- PostgreSQL: PostgreSQL license. Its development image runs as the packaged postgres account and removes the unused root-only gosu binary; it does not modify the database engine or disable scanners.
+- RabbitMQ: MPL-2.0 and Erlang runtime component notices.
+- Redis 8: choose the available AGPLv3 license, not SSPL/RSAL. Do not claim these alternative licenses are interchangeable. Any network-service/source obligations and redistribution notices must be reviewed before university deployment.
+- Trivy 0.75.0: Apache-2.0; checksum-verified portable tool, no paid scanner API. Docker Scout was also used diagnostically; Trivy is the reproducible mandatory image/IaC gate.
+
+## Security repairs and provenance
+
+No CVE ignore rules, severity downgrades or risk acceptances were used. Vulnerable OS packages were patched or unused components removed. The JDBC update resolves a scanner version-normalization disagreement without altering JAR contents or hiding a result. Raw historical reports remain local diagnostic evidence; final reports must reference the rebuilt image IDs.
+
+Vendor references: [Microsoft driver release notes](https://learn.microsoft.com/en-us/sql/connect/jdbc/release-notes-for-the-jdbc-driver), [Microsoft JDBC source/license](https://github.com/microsoft/mssql-jdbc), [Redis licensing](https://redis.io/legal/licenses/), [Keycloak container documentation](https://www.keycloak.org/server/containers).

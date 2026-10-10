@@ -1,12 +1,21 @@
 # Resume state
 
-Sprint 01 passed its complete verifier on 2026-10-10T02:21:06+05:00. Sprint 02 — Identity and Session Authentication is in progress; resume from its first incomplete implementation or gate recorded in `SPRINT_02.md`.
+Sprints 01 and 02 passed. Sprint 02's full verifier completed on
+2026-10-10T01:02:39.227776Z against `d22eecba070af97f556f206be3a5aac0a12e3bee`;
+its hashed evidence is in `docs/progress/evidence/SPRINT_02.json`.
+Continue Sprint 03 authorization after its design record; do not request routine approval.
 
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json
-python scripts/tasks.py verify-sprint --sprint 01
+Get-Content docs/progress/SPRINT_03.md
 ```
 
 The ignored `.env` contains generated disposable local credentials. Never commit or reuse it outside local development.
+
+Docker is available. The final identity smoke stopped its containers without deleting
+database volumes. Trivy is installed under ignored `artifacts/tools/trivy/bin`;
+its vulnerability databases are cached locally. Real model weights, university IdP
+credentials, university data/policy approvals, independent reviews and production
+authorization remain absent. They do not block scoped software engineering.
 

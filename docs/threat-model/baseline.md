@@ -2,7 +2,7 @@
 
 Method: STRIDE-informed data-flow review. Status reflects completed controls through Sprint 02.
 
-| Asset / boundary | Primary threat | Sprint 01 control | Residual work |
+| Asset / boundary | Primary threat | Implemented controls | Residual work |
 |---|---|---|---|
 | Browser to API | spoofing, CSRF, token theft | OIDC code + PKCE; state/nonce/signature/issuer/audience/time validation; HttpOnly server session; CSRF plus exact Origin on logout; no browser bearer tokens | production IdP/TLS validation and broader mutation coverage |
 | OIDC callback | callback replay, token substitution, key rotation abuse, open redirect | one-time transaction pop; strict ID-token validation; unknown-`kid` refresh; local-path allowlist; fail-closed errors | university IdP staging and deactivation-event integration |
@@ -11,7 +11,7 @@ Method: STRIDE-informed data-flow review. Status reflects completed controls thr
 | Tenant resources | IDOR/BOLA, privilege escalation | no tenant resources yet; deny-by-default requirement recorded | policy engine and negative matrix in Sprint 03 |
 | Legacy frontend calls | obsolete untrusted actions | disabled global legacy adapter unless explicitly enabled | replace per owning sprint |
 | Infrastructure ports | network exposure | Compose maps dependencies to loopback; pinned Keycloak dev image; no-new-privileges and memory caps | private deployment networks, external secrets, TLS |
-| Supply chain | malicious/vulnerable dependency | lockfiles, npm audit, pip-audit, pinned Python packages | image/SBOM/signature controls |
+| Supply chain | malicious/vulnerable dependency | lockfiles, npm audit, pip-audit, digest-pinned images, checksum-verified upstream patches; seven image and three IaC critical/high scans passed | release SBOM/signatures, continuous rescans and institutional license approval |
 | Media/biometrics | disclosure, unauthorized collection | no collection implemented; permissions denied in static web container | scoped media grants, private evidence, consent |
 | Models | code execution, fabricated output | no model loader or weights; model artifacts gitignored | quarantine importer in Sprint 11 |
 

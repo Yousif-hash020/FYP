@@ -1,0 +1,152 @@
+"""Capture only measured successful sprint evidence and hashes of local artifacts."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "artifacts" / "test-results"
+
+
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def junit_counts(path: Path) -> dict[str, int]:
+    # Read only attributes of locally generated JUnit suites. No XML entities
+    # or document instructions are interpreted by this metadata extractor.
+    suites = re.findall(r"<testsuite\b([^>]*)>", path.read_text(encoding="utf-8"))
+    totals = {name: 0 for name in ("tests", "failures", "errors", "skipped")}
+    if not suites:
+        raise RuntimeError(f"No measured test suites in {path.name}")
+    for suite in suites:
+        for name in totals:
+            value = re.search(rf'\b{name}="(\d+)"', suite)
+            totals[name] += int(value[1]) if value else 0
+    if totals["failures"] or totals["errors"] or not totals["tests"]:
+        raise RuntimeError(f"Test gate is not successful: {path.name}")
+    return totals
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--sprint", required=True, choices=[f"{value:02}" for value in range(1, 26)]
+    )
+    args = parser.parse_args()
+    verifier = load_json(RESULTS / "verify-sprint.json")
+    if verifier.get("status") != "PASS" or verifier.get("sprint") != args.sprint:
+        raise RuntimeError("Requested sprint has no completed successful verifier")
+    revision = verifier["commit_sha"]
+    commands = [
+        json.loads(line)
+        for line in (RESULTS / "commands.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    commands = [item for item in commands if item["commit_sha"] == revision]
+    if not commands or any(item["exit_code"] for item in commands):
+        raise RuntimeError(
+            "Revision command evidence is missing or contains failed gates"
+        )
+    for item in commands:
+        item["output_sha256"] = digest(ROOT / item["output_artifact"])
+    tests = {
+        name: junit_counts(RESULTS / name)
+        for name in (
+            "api-pytest.xml",
+            "web-vitest.xml",
+            "web-playwright.xml",
+            "identity-playwright.xml",
+            "api-health-contract.xml",
+            "api-identity-contract.xml",
+        )
+    }
+    images = {}
+    for name in (
+        "api",
+        "web",
+        "web-build",
+        "keycloak",
+        "redis",
+        "postgres",
+        "rabbitmq",
+    ):
+        path = RESULTS / f"{name}-trivy.json"
+        report = load_json(path)
+        findings = [
+            finding
+            for result in report.get("Results", [])
+            for finding in result.get("Vulnerabilities", []) or []
+        ]
+        if findings:
+            raise RuntimeError(f"Image vulnerability gate failed: {name}")
+        images[name] = {
+            "image_id": report["Metadata"]["ImageID"],
+            "critical_high_findings": 0,
+            "report": str(path.relative_to(ROOT)),
+            "sha256": digest(path),
+        }
+    iac = {}
+    for name in ("infrastructure", "api", "web"):
+        path = RESULTS / f"{name}-iac-trivy.json"
+        report = load_json(path)
+        failures = [
+            finding
+            for result in report.get("Results", [])
+            for finding in result.get("Misconfigurations", []) or []
+            if finding.get("Status") == "FAIL"
+        ]
+        if failures:
+            raise RuntimeError(f"IaC security gate failed: {name}")
+        iac[name] = {
+            "report": str(path.relative_to(ROOT)),
+            "sha256": digest(path),
+            "critical_high_failures": 0,
+        }
+    result = {
+        "sprint": args.sprint,
+        "captured_at": datetime.now(UTC).isoformat(),
+        "verifier": verifier,
+        "environment": {
+            "os": "Windows/PowerShell",
+            "ram_gb": 16,
+            "dedicated_gpu": False,
+            "local_node": "24.12.0",
+            "container_node": "24.21.0",
+            "python": "3.12.14",
+            "docker_engine": "29.8.1",
+            "compose": "5.5.1",
+            "trivy": "0.75.0",
+        },
+        "tests": tests,
+        "images": images,
+        "iac": iac,
+        "resilience": load_json(RESULTS / "identity-resilience.json"),
+        "commands": commands,
+        "license_inventory_sha256": digest(RESULTS / "license-inventory.json"),
+        "vulnerability_database": load_json(
+            ROOT / "artifacts" / "trivy-cache" / "db" / "metadata.json"
+        ),
+        "production_ready": False,
+        "external_models": "NO_WEIGHTS_IMPORTED_OR_TRAINED",
+    }
+    output = ROOT / "docs" / "progress" / "evidence" / f"SPRINT_{args.sprint}.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(
+        f"Captured {len(commands)} successful command records with artifact hashes for {revision}"
+    )
+
+
+if __name__ == "__main__":
+    main()

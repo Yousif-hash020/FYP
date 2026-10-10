@@ -38,7 +38,7 @@ Use local health/connection diagnostics; never paste `.env` or unredacted DB err
 Rollback: stop local API first; use the previous checkpoint and a tested backup if
 application data must be retained. The disposable `downgrade base` rehearsal proves
 DDL reversibility, not preservation of role/audit records. Never downgrade a populated
-university schema to erase audit. New schema 1.1 session issuance must not be silently
+university schema to erase audit. New schema 1.2 session generations must not be silently
 downgraded; invalidate sessions and require new sign-in during any rollback.
 
 Production remains blocked on approved tenancy/onboarding policy, institution IdP

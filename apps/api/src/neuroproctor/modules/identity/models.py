@@ -32,4 +32,5 @@ class UserSession(BaseModel):
     authenticated_at: int
     expires_at: int
     issued_at_ms: int = Field(default=0, ge=0)
-    schema_version: str = Field(default="1.1", frozen=True)
+    session_epoch: int | None = Field(default=None, ge=0)
+    schema_version: str = Field(default="1.2", frozen=True)

@@ -38,6 +38,7 @@ class IdentityService:
         login_rate_limit: int = 20,
         login_rate_window: int = 60,
         current_status: Callable[[UserSession], Awaitable[bool]] | None = None,
+        issue_epoch: Callable[[str, str], Awaitable[int | None]] | None = None,
     ) -> None:
         self._store = store
         self._provider = provider
@@ -46,6 +47,7 @@ class IdentityService:
         self._login_rate_limit = login_rate_limit
         self._login_rate_window = login_rate_window
         self._current_status = current_status
+        self._issue_epoch = issue_epoch
 
     async def begin_login(self, return_to: str, client_key: str = "unknown") -> LoginStart:
         permitted = await self._store.consume_rate_limit(
@@ -115,6 +117,9 @@ class IdentityService:
             authenticated_at=identity.authenticated_at,
             expires_at=now + self._session_ttl,
             issued_at_ms=time.time_ns() // 1_000_000,
+            session_epoch=await self._issue_epoch(identity.issuer, identity.subject)
+            if self._issue_epoch
+            else None,
         )
         if self._current_status is not None and not await self._current_status(session):
             raise ApiError("IDENTITY_DEACTIVATED", "Institutional access is inactive", 401)

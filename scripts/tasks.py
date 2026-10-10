@@ -28,6 +28,13 @@ def run(command: list[str], *, cwd: Path = ROOT) -> None:
     )
     RESULTS.mkdir(parents=True, exist_ok=True)
     started = datetime.now(UTC)
+    sha = subprocess.run(
+        [tool("git"), "rev-parse", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     artifact = RESULTS / f"command-{started.strftime('%Y%m%dT%H%M%S%f')}.log"
     with artifact.open("w", encoding="utf-8") as log:
         process = subprocess.Popen(
@@ -44,13 +51,6 @@ def run(command: list[str], *, cwd: Path = ROOT) -> None:
                 print(line, end="", flush=True)
                 log.write(line)
         exit_code = process.wait()
-    sha = subprocess.run(
-        [tool("git"), "rev-parse", "HEAD"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()  # noqa: S603
     with (RESULTS / "commands.jsonl").open("a", encoding="utf-8") as journal:
         journal.write(
             json.dumps(
@@ -427,7 +427,60 @@ def test_all() -> None:
 def verify_sprint(sprint: str | None) -> None:
     if sprint not in {"01", "02", "03"}:
         raise TaskFailure(f"Sprint {sprint or '<missing>'} has no verifier yet")
+    tracked = [
+        "apps",
+        "services",
+        "scripts",
+        "packages",
+        "infrastructure",
+        ".github",
+        "tests",
+        "ml-training",
+        "model_registry",
+        ".env.example",
+        "Makefile",
+        "MASTER_CODEX_PROMPT.md",
+    ]
+    revision = subprocess.run(
+        [tool("git"), "rev-parse", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+    def code_changes() -> str:
+        return subprocess.run(
+            [
+                tool("git"),
+                "status",
+                "--porcelain",
+                "--untracked-files=all",
+                "--",
+                *tracked,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+
+    if code_changes():
+        raise TaskFailure(
+            "Commit implementation changes before binding the full verifier to a revision"
+        )
     test_all()
+    completed_revision = subprocess.run(
+        [tool("git"), "rev-parse", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    if completed_revision != revision or code_changes():
+        raise TaskFailure(
+            "Code/revision changed while the verifier ran; rerun the full gate on a stable committed revision"
+        )
 
 
 def parse_args() -> argparse.Namespace:

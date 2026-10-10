@@ -71,6 +71,7 @@ class Stack:
             transaction_ttl=300,
             session_ttl=3600,
             current_status=repository.identity_is_active,
+            issue_epoch=repository.identity_epoch,
         )
         app = create_app(
             Settings(
@@ -101,6 +102,7 @@ class Stack:
                     authenticated_at=int(time.time()),
                     expires_at=int(time.time()) + 3600,
                     issued_at_ms=time.time_ns() // 1_000_000,
+                    session_epoch=0,
                     csrf_token=uuid4().hex,
                 )
                 self.sessions[label] = current
@@ -496,7 +498,11 @@ def test_privilege_mutation_rolls_back_when_audit_write_fails() -> None:
 def test_reactivation_does_not_revive_unobserved_old_cookie() -> None:
     async def scenario() -> None:
         async with stack() as s:
-            old_session = s.sessions["student"]
+            old_session = s.sessions["student"].model_copy(
+                update={"issued_at_ms": 99_999_999_999_999}
+            )
+            await s.store.save_session(old_session, 3600)
+            s.sessions["student"] = old_session
             for status in ("disabled", "active"):
                 result = await s.request(
                     "university_admin",
@@ -515,6 +521,9 @@ def test_reactivation_does_not_revive_unobserved_old_cookie() -> None:
                 update={
                     "session_id": uuid4().hex,
                     "issued_at_ms": time.time_ns() // 1_000_000,
+                    "session_epoch": await SQLAuthorizationRepository(s.runtime).identity_epoch(
+                        old_session.issuer, old_session.subject
+                    ),
                 }
             )
             await s.store.save_session(new_session, 3600)

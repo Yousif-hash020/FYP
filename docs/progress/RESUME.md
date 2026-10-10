@@ -4,12 +4,16 @@ Sprints 01 and 02 passed. Sprint 02's full verifier completed on
 2026-10-10T01:02:39.227776Z against `d22eecba070af97f556f206be3a5aac0a12e3bee`;
 its hashed evidence is in `docs/progress/evidence/SPRINT_02.json`.
 Continue Sprint 03 authorization after its design record; do not request routine approval.
-Sprint 03 implementation is underway on `codex/sprint-03-authorization`. Initial
-PostgreSQL integration (11 tests and migration rehearsal) and 104 API unit tests
-passed before further watermark/outage/load coverage was added. Those additions
-must be rerun; these interim counts are not a Sprint 03 PASS. OpenAPI/TS schema
-generation, typed adapters and access-status UI are implemented. Current full
-verification is pending; inspect command logs and do not advance Sprint 04 yet.
+Sprint 03 implementation is underway on `codex/sprint-03-authorization`.
+Initial implementation checkpoint: `f2bfe4f`. A diagnostic full verifier finished
+at 2026-10-10T14:44:59Z, but code changed during that run: do not capture it as
+Sprint 03 PASS evidence. Clock-independent database session generations replace
+timestamp authority in migration 0004. Targeted API tests (110) and disposable
+PostgreSQL tests (17, including migration rehearsal) passed for this repair.
+The verifier now refuses dirty or changing implementation revisions. Commit the
+repair, then run the complete verifier again on that fixed revision; do not
+advance Sprint 04 before its evidence is captured. Desktop/mobile access screens
+were visually inspected; no frontend redesign was introduced.
 
 ```powershell
 git status --short --branch

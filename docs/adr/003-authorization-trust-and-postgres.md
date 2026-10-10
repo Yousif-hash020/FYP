@@ -39,15 +39,19 @@ including by the operator during ordinary DML. Runtime grants also prohibit them
 DB owner/superuser could still disable triggers or change schema; operational access,
 signed external audit anchoring and release review are separate gates.
 
-Migration revisions 0001–0003 introduce only authorization schema. Revision 0003
+Migration revisions 0001–0004 introduce only authorization schema. Revision 0003
 enforces tenant identity immutability even though limited UPDATE(id) permission is
-needed for tenant-row locking. Revision 0002 adds
-a server-side session-revocation watermark. Disabling/reactivating an account advances
-that watermark; identity checks compare it with server-issued session time, not the
-IdP's potentially old SSO authentication time. An old cookie cannot regain access
-after reactivation, even if never presented during deactivation or Redis restarts.
-Old session schema 1.0 records have issuance zero and fail closed for provisioned
-principals; users must reauthenticate. No cookie/CSRF secret enters a DB record.
+needed for tenant-row locking. Revision 0002 retains a diagnostic revocation timestamp,
+but review identified that timestamps alone depend on distributed clock agreement.
+Revision 0004 makes a database generation counter the authorization authority.
+Disabling/reactivating increments that counter under the tenant lock; login obtains
+the current generation and every identity/resource request compares it with the
+session generation. Wall-clock/IdP authentication time never authorize revival.
+An old cookie cannot regain access after reactivation, even if never presented while
+disabled, Redis restarts or its issuance metadata came from a faster server clock.
+Session schema 1.2 is required for provisioned principals: older records lack a
+generation and fail closed; users must reauthenticate. Unprovisioned identities may
+still sign in only to the identity/access disclosure. No cookie/CSRF secret enters a DB record.
 
 Development operator bootstrap is local-only, explicitly synthetic, serialized and
 audited; it refuses an existing institution/subject. No public superadmin route or

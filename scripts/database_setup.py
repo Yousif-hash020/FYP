@@ -48,7 +48,8 @@ async def grant_runtime(engine: AsyncEngine) -> None:
         )
         await connection.execute(
             text(
-                "GRANT UPDATE(status, sessions_revoked_before_ms) ON authz_principals TO neuroproctor_app"
+                "GRANT UPDATE(status, sessions_revoked_before_ms, sessions_epoch) "
+                "ON authz_principals TO neuroproctor_app"
             )
         )
         await connection.execute(

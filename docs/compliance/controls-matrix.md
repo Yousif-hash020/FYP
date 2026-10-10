@@ -13,8 +13,8 @@ This is a traceability aid, not a certification or legal-compliance claim.
 | NIST SP 800-63-4 federation/session principles | federation identifiers, nonce/replay protection, session expiry/revocation; assurance level not claimed | ADR-002 and Sprint 02 evidence |
 | NIST AI RMF | observations are uncertain; no automated sanctions or quality claims | `/api/v1/meta`, master contract |
 | OWASP ASVS 5.0 authorization / API BOLA-BFLA principles | trusted tenant/principal, current status/assignments, owner/exact-scope checks, strict provisioning DTO, last-admin protection | authorization policy matrix and real PostgreSQL API integration suite |
-| OWASP ASVS 5.0 session invalidation principles | durable deactivation watermark, no revival after reactivation, fail closed on authorization database outage | identity durable-status tests; authorization database reactivation/outage checks |
-| OWASP ASVS 5.0 data/audit integrity principles | composite tenant FKs, transaction-local forced RLS, separate non-bypass runtime role, atomic append-only audit | migrations 0001/0002; database isolation, audit and rollback tests; ADR-003 |
+| OWASP ASVS 5.0 session invalidation principles | durable database session generations, no revival after reactivation despite clock disagreement, fail closed on authorization database outage | identity durable-status tests; authorization database reactivation/outage checks |
+| OWASP ASVS 5.0 data/audit integrity principles | composite tenant FKs, transaction-local forced RLS, separate non-bypass runtime role, atomic append-only audit | migrations 0001–0004; database isolation, audit and rollback tests; ADR-003 |
 | OWASP API resource consumption principles | bounded DB pool/timeouts, JSON body cap including chunked input, pagination caps, per-identity privileged mutation rate budget | body-limit tests, authorization API rate-limit check; measured synthetic authorization reads |
 
 Control identifiers and detailed test references will be added only as the relevant modules exist and can be verified.

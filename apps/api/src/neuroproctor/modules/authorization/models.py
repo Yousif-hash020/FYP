@@ -132,6 +132,7 @@ class PrincipalRow(Base):
     identity_key: Mapped[str] = mapped_column(String(64), unique=True)
     status: Mapped[str] = mapped_column(String(16), default=PrincipalStatus.ACTIVE)
     sessions_revoked_before_ms: Mapped[int] = mapped_column(BigInteger, default=0)
+    sessions_epoch: Mapped[int] = mapped_column(BigInteger, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

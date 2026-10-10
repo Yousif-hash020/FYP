@@ -49,6 +49,8 @@ class AuthorizationTransaction(Protocol):
 
 
 class AuthorizationRepository(Protocol):
+    async def identity_epoch(self, issuer: str, subject: str) -> int | None: ...
+
     async def identity_is_active(self, current: UserSession) -> bool: ...
 
     def transaction(
@@ -238,6 +240,7 @@ class SQLAuthorizationTransaction:
             await self._protect_last_admin(principal_id)
         if row.status != status:
             row.sessions_revoked_before_ms = time.time_ns() // 1_000_000
+            row.sessions_epoch += 1
         row.status = status
         self._audit(f"principal.{status}", row.id, request_id)
         return principal_dto(row)
@@ -271,6 +274,26 @@ class SQLAuthorizationRepository:
     def __init__(self, engine: AsyncEngine):
         self.sessions = async_sessionmaker(engine, expire_on_commit=False)
 
+    async def identity_epoch(self, issuer: str, subject: str) -> int | None:
+        try:
+            key = identity_key(issuer, subject)
+            async with self.sessions() as session, session.begin():
+                await session.execute(
+                    text("SELECT set_config('np.identity_key', :key, true)"), {"key": key}
+                )
+                principal = await session.scalar(
+                    select(PrincipalRow).where(PrincipalRow.identity_key == key)
+                )
+                if principal is None:
+                    return None
+                if principal.status != PrincipalStatus.ACTIVE:
+                    raise ApiError("IDENTITY_DEACTIVATED", "Institutional access is inactive", 401)
+                return principal.sessions_epoch
+        except (SQLAlchemyError, OSError, TimeoutError):
+            raise ApiError(
+                "AUTHORIZATION_UNAVAILABLE", "Institutional access is temporarily unavailable", 503
+            ) from None
+
     async def identity_is_active(self, current: UserSession) -> bool:
         try:
             key = identity_key(current.issuer, current.subject)
@@ -285,7 +308,7 @@ class SQLAuthorizationRepository:
                 # sign in to the access-status page, but has no resource privileges.
                 return principal is None or (
                     principal.status == PrincipalStatus.ACTIVE
-                    and current.issued_at_ms > principal.sessions_revoked_before_ms
+                    and current.session_epoch == principal.sessions_epoch
                 )
         except (SQLAlchemyError, OSError, TimeoutError):
             raise ApiError(
@@ -332,7 +355,7 @@ class SQLAuthorizationRepository:
                 )
                 if row is None or row.status != PrincipalStatus.ACTIVE:
                     raise ApiError("PRINCIPAL_DISABLED", "Institutional access is disabled", 403)
-                if current.issued_at_ms <= row.sessions_revoked_before_ms:
+                if current.session_epoch != row.sessions_epoch:
                     raise ApiError("IDENTITY_DEACTIVATED", "Institutional access is inactive", 401)
                 roles = await session.scalars(
                     select(AssignmentRow)

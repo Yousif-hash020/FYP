@@ -79,6 +79,9 @@ def create_app(
             current_status=authorization_repository.identity_is_active
             if authorization_repository
             else None,
+            issue_epoch=authorization_repository.identity_epoch
+            if authorization_repository
+            else None,
         )
     app.state.identity_service = identity_service
     app.state.authorization_repository = authorization_repository

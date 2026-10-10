@@ -84,3 +84,37 @@ def test_action_rate_budget_is_per_authenticated_identity_and_action() -> None:
         )
 
     asyncio.run(scenario())
+
+
+def test_login_binds_server_session_to_durable_generation_not_wall_clock() -> None:
+    async def scenario() -> None:
+        epoch = 7
+
+        async def issue(issuer: str, subject: str) -> int | None:
+            assert issuer == "https://idp.example" and subject == "subject-1"
+            return epoch
+
+        async def current_status(current: UserSession) -> bool:
+            return current.session_epoch == epoch
+
+        store, provider = InMemoryIdentityStore(), FakeProvider()
+        service = IdentityService(
+            store,
+            provider,
+            transaction_ttl=300,
+            session_ttl=3600,
+            issue_epoch=issue,
+            current_status=current_status,
+        )
+        started = await service.begin_login("/app/access")
+        complete = await service.complete_login(
+            started.transaction_id, provider.state, "authorization-code"
+        )
+        assert complete.session.session_epoch == 7
+        assert (await service.session(complete.session.session_id)).session_epoch == 7
+        epoch = 8
+        with pytest.raises(ApiError) as revoked:
+            await service.session(complete.session.session_id)
+        assert revoked.value.code == "IDENTITY_DEACTIVATED"
+
+    asyncio.run(scenario())

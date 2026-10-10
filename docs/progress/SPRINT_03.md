@@ -52,7 +52,7 @@ endpoint is introduced; future domain owners supply trusted resource descriptors
 
 ## Database, migration and privacy
 
-SQLAlchemy 2.1, async PostgreSQL, Alembic revisions 0001–0003. Composite tenant foreign keys
+SQLAlchemy 2.1, async PostgreSQL, Alembic revisions 0001–0004. Composite tenant foreign keys
 prevent mixed-institution role assignments; unique subject fingerprint mapping; scope
 shape and role checks; timezone-aware timestamps. Runtime role cannot perform DDL,
 read secrets or update/delete audit events. Migration and local operator bootstrap use
@@ -62,8 +62,8 @@ RLS are defense in depth; scoped pooled connections must be tested for context l
 No database credential or real user is committed. No real biometric data or media.
 
 Audit is committed atomically with privileged mutations. Transaction serialization
-protects current privileges and last-admin races. A durable revocation watermark and
-server-issued session time also prevent cookie revival after account reactivation.
+protects current privileges and last-admin races. A durable generation counter
+prevents cookie revival after account reactivation, independently of server clocks.
 Identity sessions validate current durable status; database failure denies rather
 than using cached privileges. No asynchronous domain job yet,
 so transactional outbox is not applicable. Downgrade intentionally removes only this

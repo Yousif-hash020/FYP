@@ -72,6 +72,16 @@ async def main() -> None:
         async with httpx.AsyncClient(
             base_url="http://127.0.0.1:8000", timeout=10
         ) as client:
+            deadline = time.monotonic() + 15
+            while True:
+                proxied = await client.get("http://127.0.0.1:5173/api/v1/auth/session")
+                if proxied.status_code == 401:
+                    assert proxied.json()["code"] == "AUTHENTICATION_REQUIRED"
+                    break
+                assert time.monotonic() < deadline, (
+                    "nginx did not recover after API recreation"
+                )
+                await asyncio.sleep(0.5)
 
             async def denied() -> None:
                 async with semaphore:
@@ -92,6 +102,7 @@ async def main() -> None:
             "p50_ms": round(durations[24], 2),
             "p95_ms": round(durations[47], 2),
             "production_capacity_evaluated": False,
+            "proxy_recreated_api_recovered": True,
         }
         output = ROOT / "artifacts" / "test-results" / "identity-resilience.json"
         output.parent.mkdir(parents=True, exist_ok=True)

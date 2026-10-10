@@ -98,13 +98,23 @@ def docker_compose(*args: str) -> list[str]:
     ]
 
 
-def write_result(task: str, status: str, detail: str) -> None:
+def write_result(
+    task: str, status: str, detail: str, *, sprint: str | None = None
+) -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
     payload = {
         "task": task,
         "status": status,
         "detail": detail,
         "timestamp": datetime.now(UTC).isoformat(),
+        "sprint": sprint,
+        "commit_sha": subprocess.run(
+            [tool("git"), "rev-parse", "HEAD"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip(),
     }
     (RESULTS / f"{task}.json").write_text(
         json.dumps(payload, indent=2) + "\n", encoding="utf-8"
@@ -454,10 +464,10 @@ def main() -> int:
             raise TaskFailure(
                 f"{args.task} becomes available in Sprint 11; no model operation was performed"
             )
-        write_result(args.task, "PASS", "task completed")
+        write_result(args.task, "PASS", "task completed", sprint=args.sprint)
         return 0
     except TaskFailure as exc:
-        write_result(args.task, "FAILED", str(exc))
+        write_result(args.task, "FAILED", str(exc), sprint=args.sprint)
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 

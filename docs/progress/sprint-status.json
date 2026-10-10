@@ -4,22 +4,37 @@
   "current_sprint": 6,
   "sprints": {
     "06": {
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "started_at": "2026-10-10T17:12:57+00:00",
-      "completed_at": null,
-      "commit": null,
+      "completed_at": "2026-10-10T17:52:19.989375+00:00",
+      "commit": "672d9d42136a3add47bcb00cd62695eba46884f2",
       "gates": {
-        "unit_api_intermediate": "PASS_221_OF_221",
-        "unit_web_intermediate": "PASS_29_OF_29",
-        "postgres_intermediate": "PASS_69_OF_69",
-        "attempts_directory_exams_browser_intermediate": "PASS_6_EACH",
-        "contracts_types_build_source_boundary_intermediate": "PASS",
-        "bandit_pip_npm_secret_intermediate": "PASS_0_FINDINGS",
-        "load_intermediate": "PASS_5_REAL_PG_MEASUREMENTS_NOT_CAPACITY",
-        "full_verifier": "PENDING_STABLE_IMPLEMENTATION_CHECKPOINT"
+        "full_verifier_format_lint_types_build": "PASS",
+        "unit_api": "PASS_221_OF_221",
+        "unit_web": "PASS_29_OF_29",
+        "postgres_integration_including_browser_wrappers": "PASS_69_OF_69",
+        "attempts_directory_exams_browser_actual_api": "PASS_6_EACH",
+        "route_auth_browser": "PASS_16_OF_16",
+        "real_keycloak_browser": "PASS_2_OF_2",
+        "contracts_generated_types_source_boundaries": "PASS",
+        "migration_upgrade_downgrade_upgrade": "PASS_0001_THROUGH_0007",
+        "role_tenant_csrf_clock_policy_lease_replay_audit_rls": "PASS",
+        "attempts_50_reads_concurrency_5": "PASS_0_FAILURES_NOT_PRODUCTION_CAPACITY",
+        "redis_proxy_recreation_recovery": "PASS",
+        "bandit_pip_npm_secret": "PASS_0_FINDINGS",
+        "images_7_iac_3_critical_high": "PASS_0_FINDINGS",
+        "licenses": "PASS_INVENTORIED_LEGAL_RELEASE_REVIEW_PENDING",
+        "visual_review_desktop_mobile": "PASS"
       },
       "blockers": [],
-      "artifacts": ["docs/progress/SPRINT_06.md"]
+      "artifacts": [
+        "docs/progress/SPRINT_06.md",
+        "docs/progress/evidence/SPRINT_06.json",
+        "docs/adr/006-attempt-clock-policy-and-device-leases.md",
+        "docs/runbooks/attempts-development.md",
+        "docs/visual-current/sprint-06-attempts-desktop.png",
+        "docs/visual-current/sprint-06-attempts-mobile.png"
+      ]
     },
     "05": {
       "status": "PASS",

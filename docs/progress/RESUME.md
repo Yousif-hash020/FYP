@@ -1,53 +1,45 @@
 # Resume state
 
-Sprints 01–05 PASS. Sprint 05 full verifier exited 0 at
-2026-10-10T17:10:52.108024Z on unchanged implementation revision
-`47b5a3984f32d06cecb5d3f4f9200e57b01a4a18`; 47 successful commands, hashes,
-image IDs and immutable local archives in `docs/progress/evidence/SPRINT_05.json`.
-API units 194, web units 24, real PG 54, actual directory/Exams browser 6 each,
-route/auth browser 16 and independent real Keycloak browser 2 passed. Migrations
-0001–0006 up/down/up, seven images and three IaC critical/high scans passed.
-Latest Exams/access/directory visuals inspected; same original self-hosted fonts.
-Previous failed `cf05f5b` run and diagnostic failures remain documented, not PASS.
+Sprints 01–06 PASS. Sprint 06 full verifier exited 0 at
+2026-10-10T17:52:19.989375Z on unchanged implementation revision
+`672d9d42136a3add47bcb00cd62695eba46884f2`. Evidence captured before HEAD changes:
+`docs/progress/evidence/SPRINT_06.json`, 48 successful commands/hashes/image IDs,
+immutable ignored local archives. API units 221, web 29, PG 69, actual
+Attempts/Directory/Exams browser 6 each, route/auth 16 and real Keycloak 2 passed.
+Migration 0001–0007 up/down/up; seven images/three IaC scans zero critical/high.
+Desktop/mobile visuals reviewed. Earlier diagnostic failures retained in sprint
+record, not accepted as PASS. No media, recording, inference or answer persistence yet.
 
-Sprint 05 evidence checkpoint is `132719dade11912b118ea143c32a2fb7dad9f1ae`.
-Sprint 06 is IN_PROGRESS on `codex/sprint-06-attempts`: Attempts backend, migration
-0007/least-privilege grants, typed Exams/Directory access ports, server-clock lifecycle,
-policy acknowledgement, single session/device lease, assigned recovery and supervised
-approval, typed frontend/visible heartbeat and actual PG/browser tests implemented.
-Units API 221/web 29, types/build/contracts/source boundary and security passed.
-Fresh corrected PG 69/69 passed including actual Attempts/Directory/Exams browser 6
-each; migration 0001–0007 up/down/up. Earlier expanded run failed only wrong rate-code
-assertion (68 passed/1 failed); corrected without weakening the limiter. Snapshot
-paint-frame settling was added after the fresh run; final full gate must revalidate.
-`test-load` passed 5/5 measured real-PG paths. Create implementation checkpoint, then
-run `python scripts/tasks.py verify-sprint --sprint 06`. Freeze source/HEAD until it
-finishes; only full PASS at that exact SHA permits evidence capture and Sprint 07.
-No Sprint 06 PASS: finish contracts/source/security/load/build checks, inspect latest
-visuals, record failures/repair, commit implementation, run full stable-SHA verifier,
-capture evidence and checkpoint before Sprint 07. Do not reuse mixed diagnostic runs.
+Next: commit Sprint 06 evidence/docs checkpoint and push accepted history to private
+`https://github.com/Yousif-hash020/FYP`, then automatically begin Sprint 07 design,
+implementation and full verification on its feature branch. User explicitly requested
+new repo FYP and completed-sprint pushes. Exact GitHub owner authenticated through
+existing GCM; tokens never printed or written. Origin configured. Actions disabled
+before first push to avoid hosted CI/cloud consumption; mandatory local gates remain.
+No force pushes or uploads of ignored secrets/artifacts/weights/private data.
 
-Sprint 06 scope:
-Attempts/check-in lifecycle, server clock, acknowledgement of effective versioned
-policy, same-attempt rejoin, explicit disconnected/interrupted states, supervised
-alternative/assigned oversight, atomic audit and documented concurrent-device policy.
-Do not skip its full engineering/security/browser/migration gates. No media or AI
-has been implemented yet. No model weights imported/trained, no quality/capacity or
-production readiness asserted; all external university release gates remain open.
+Sprint 07 scope: self-hosted LiveKit SFU/TURN, opaque one-attempt rooms, least-
+privilege current eligibility tokens, student publish-only/assigned invigilator
+subscribe-only/restricted services, active revocation/kick and reconnect denial,
+two-student isolation and cross-exam/invalid grant/TURN tests; media not via app API.
+Read-only official-source research found self-hosted LiveKit does not invalidate
+tokens on participant removal and its browser SDK writes access_token into query
+strings. Design must satisfy master F2 (no browser URL tokens) and active revocation;
+do not silently waive these or substitute Cloud-only revocation. Research/design
+continues before selecting a compatible secure signaling integration.
 
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json
-Get-Content docs/progress/SPRINT_05.md
-# After Sprint 06 implementation checkpoint and verifier support exist:
-python scripts/tasks.py verify-sprint --sprint 06
+Get-Content docs/progress/SPRINT_06.md
 ```
 
-Docker is available. Containers stopped without deleting persistent database volumes.
-The ignored `.env` contains disposable local secrets; never commit/reuse them.
-Trivy is installed under ignored `artifacts/tools/trivy/bin`; vulnerability databases
-are cached locally. Only synthetic data is authorized. Real model licenses/weights,
-approved datasets, university IdP/SIS/LMS access, privacy/monitoring/support approval,
-independent security acceptance, measured authorized deployment hardware/network,
-encrypted storage/backup acceptance and explicit production authorization are absent.
-These do not block currently scoped software engineering.
+Docker available; stopped without deleting persistent volumes. Local .env disposable
+secrets ignored. Trivy local tool/cache ignored. Laptop 16 GB/no GPU; only synthetic
+data authorized. No trained weights downloaded/imported/trained; all models missing.
+University IdP/SIS/LMS, privacy/monitoring/accessibility approval, permitted model
+licenses/datasets/quality/fairness evaluation, independent security acceptance,
+authorized hardware/network/30-stream measurements, encrypted backup acceptance and
+explicit production authorization remain absent. Software proceeds within scope;
+production NOT_AUTHORIZED, CAPACITY_30_UNVERIFIED. Save exact unfinished gate and
+restart commands on interruption; never imply work continues when agent is idle.

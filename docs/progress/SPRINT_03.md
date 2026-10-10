@@ -1,7 +1,7 @@
 # Sprint 03 — Authorization and Institutional Isolation
 
 - Owner: Authorization
-- Status: IN_PROGRESS
+- Status: PASS
 - Started: 2026-10-10T01:06:00Z
 - Dependency: Sprint 02 PASS (`d22eecb`, evidence checkpoint `bd2f29f`).
 
@@ -84,8 +84,67 @@ new module schema in a disposable rehearsal; never run against production by def
 - Complete format/lint/type/build/unit/contract/security/E2E/Compose/image gates,
   dependency/secret/license scan, checkpoint/evidence before Sprint 04.
 
-## Risks and pending evidence
+## Evidence and remaining risks
 
-Implementation and measured gates pending. Institutional onboarding approval and real
-IdP deactivation integration remain external. No production readiness is claimed.
+`python scripts/tasks.py verify-sprint --sprint 03` exited 0 at
+2026-10-10T14:53:20.595430Z against `d4e8947ea03a1efc627cf91128b69958381adc70`.
+[Hashed evidence](evidence/SPRINT_03.json) binds 45 successful command records,
+test reports, container IDs and scanner database metadata to that revision.
+
+- Formatting, Ruff/ESLint, strict API/web types and both builds passed.
+- API unit tests: 110/110; frontend unit tests: 12/12; route/authorization
+  desktop/mobile E2E: 16/16. Health, identity and authorization OpenAPI contracts
+  passed; generated TypeScript drift check and frontend-only provenance passed.
+- Disposable PostgreSQL: 17/17 integration tests and migration
+  upgrade/downgrade/upgrade passed. Every authorization route has authentication
+  and relevant cross-role/student/tenant negatives; removed privileges, last-admin
+  races, RLS pool reuse, audit rollback, outage and generation revocation passed.
+- Real local Keycloak PKCE desktop/mobile flows: 2/2; Redis expiry/revocation and
+  API-container replacement behind the existing nginx proxy passed. Synthetic
+  IdP fixtures and only the newly created disposable test database were removed;
+  application database volumes were retained.
+- Authenticated ASGI/real PostgreSQL read measurement: 50 requests, concurrency 5,
+  pool 2, zero failures, P50 53.07 ms, P95 115.24 ms. Network latency excluded.
+  Proxy denial measurement: 50 requests, concurrency 5, zero failures,
+  P50 22.07 ms, P95 38.49 ms. Neither establishes production capacity or SLOs.
+- Bandit, pip-audit, npm audit and secret scan: zero findings in scanned scope;
+  7 image scans and 3 IaC scans: zero critical/high findings, no suppressions.
+  Inventory: 72 Python / 408 JavaScript license entries; legal release review pending.
+- Desktop/mobile access snapshots inspected; existing glass/chamfer visual language
+  retained. Inherited hook warnings, Vite chunk-size warning and TestClient
+  deprecation are nonblocking and remain disclosed. Remote CI not executed/published.
+
+Implemented files: API authorization/identity/common modules and migrations 0001–0004;
+unit and database integration tests; typed OpenAPI/frontend adapters, access view,
+role-aware routes/navigation; database/bootstrap/verification scripts; ADR 003,
+threat/compliance/runbook/progress and screenshot records.
+
+Institutional onboarding approval and real IdP deactivation integration remain
+external. Exam/attempt scope resolution awaits its owning domains and fails closed
+in the meantime. No model weights, real biometric data, paid APIs or production
+deployment were used. Production authorization remains absent.
+
+## Repair record and review
+
+Initial implementation checkpoint: `f2bfe4f`. Review found a distributed-clock
+dependency in timestamp-only session revocation. Migration 0004 and session schema
+1.2 bind cookies to a database generation counter instead; regression includes a
+cookie with deliberately far-future issuance metadata and reactivation without
+presenting the disabled cookie. The diagnostic full run completed at
+2026-10-10T14:44:59Z, but implementation changed during it, so it is not accepted
+as Sprint 03 evidence. Repair checkpoint `d4e8947` passed the complete verifier.
+The verifier now rejects dirty or changing source revisions and journals the
+revision at command start.
+
+Earlier targeted failures were repaired rather than suppressed: PostgreSQL role
+password formatting now gives its bind an explicit text type, immutable tenant IDs
+are enforced by a trigger despite row-lock permissions, and test package boundaries
+avoid duplicate mypy module identities. Real database audit-failure tests verify
+rollback, not a mocked success. Error responses withhold raw database details;
+audit records contain opaque identifiers and actions, not identity claims or CSV/PII.
+RLS context is transaction-local and tested on reused pooled connections. No CVE
+ignore rules, authorization bypasses, real students, trained weights or production
+deployment were introduced.
+
+Next: Sprint 04 — University Directory and Roster Domain.
 

@@ -1,6 +1,6 @@
 # ADR 003 — Durable authorization, tenant anchors and PostgreSQL isolation
 
-Status: implemented; Sprint 03 engineering verification pending.
+Status: implemented; Sprint 03 engineering verification passed at `d4e8947`.
 
 OIDC authenticates an issuer/subject, not application roles. Authorization owns a
 SHA-256 fingerprint mapping that identity to one immutable security principal and

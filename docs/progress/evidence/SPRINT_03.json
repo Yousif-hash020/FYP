@@ -1,0 +1,1155 @@
+{
+  "sprint": "03",
+  "captured_at": "2026-10-10T14:53:27.762067+00:00",
+  "verifier": {
+    "task": "verify-sprint",
+    "status": "PASS",
+    "detail": "task completed",
+    "timestamp": "2026-10-10T14:53:20.595430+00:00",
+    "sprint": "03",
+    "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70"
+  },
+  "environment": {
+    "os": "Windows/PowerShell",
+    "ram_gb": 16,
+    "dedicated_gpu": false,
+    "local_node": "24.12.0",
+    "container_node": "24.21.0",
+    "python": "3.12.14",
+    "docker_engine": "29.8.1",
+    "compose": "5.5.1",
+    "trivy": "0.75.0"
+  },
+  "tests": {
+    "api-pytest.xml": {
+      "tests": 110,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "web-vitest.xml": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "web-playwright.xml": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "identity-playwright.xml": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "api-health-contract.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "api-identity-contract.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "api-authorization-contract.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "api-authorization-integration.xml": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "images": {
+    "api": {
+      "image_id": "sha256:18c5875015c691fe2e57676f7c4d123f1e77e229b9a9e00aa5a6cf99602af671",
+      "critical_high_findings": 0,
+      "report": "artifacts\\test-results\\api-trivy.json",
+      "sha256": "84ee50c259b0a684ae92b94c11992b1b79a05671ae6d192c39ede37a4af38c1d"
+    },
+    "web": {
+      "image_id": "sha256:1c5fd047603fcda6e0977899a68764be52b070472b35c3b0f66528f520071531",
+      "critical_high_findings": 0,
+      "report": "artifacts\\test-results\\web-trivy.json",
+      "sha256": "9475deab40a54c82e856c62cdf1aafb4811d61a0366f8b42d3a376d0e8664914"
+    },
+    "web-build": {
+      "image_id": "sha256:6056200884ee8916a25154d6c1f3ffcc89ff68781059aed747dff735892237cb",
+      "critical_high_findings": 0,
+      "report": "artifacts\\test-results\\web-build-trivy.json",
+      "sha256": "ecc158e0336ca2d41ae6213330b11e32a5ce0a187e17459cd6290e59d1dbc7cf"
+    },
+    "keycloak": {
+      "image_id": "sha256:86b08147fb63e376fb8db774a23040747a1718573fbb273278fbcc490f92f08f",
+      "critical_high_findings": 0,
+      "report": "artifacts\\test-results\\keycloak-trivy.json",
+      "sha256": "e7f9c27035d612e1d0681adadb36c1e7fb9ddadb16b106f2c31b8c6cc0440742"
+    },
+    "redis": {
+      "image_id": "sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0",
+      "critical_high_findings": 0,
+      "report": "artifacts\\test-results\\redis-trivy.json",
+      "sha256": "d8a23f97e932e001ce72c591f085391b40466485c6b9441eb52d8c2af135afe3"
+    },
+    "postgres": {
+      "image_id": "sha256:501f42d3508aff30b3fa13a6ece68b05c022732057eab7e62462711d531e738f",
+      "critical_high_findings": 0,
+      "report": "artifacts\\test-results\\postgres-trivy.json",
+      "sha256": "be6410558a37fe1a25f7b51aabbe8a8157e7d5a68265d4794ea89794c50ad278"
+    },
+    "rabbitmq": {
+      "image_id": "sha256:3ef7f7e89fed709a78f79b8b5f4e30e1312a1d4089da752e23595566d9d61a95",
+      "critical_high_findings": 0,
+      "report": "artifacts\\test-results\\rabbitmq-trivy.json",
+      "sha256": "abc38c2ac6dfbae30851c827e678069d475b5ad8fbef54fa28ed8b40a570ce07"
+    }
+  },
+  "iac": {
+    "infrastructure": {
+      "report": "artifacts\\test-results\\infrastructure-iac-trivy.json",
+      "sha256": "a2e4efb38fc0343d088a92d6d6c4db0269d9dc9995f90e7c3a21809b092f56f5",
+      "critical_high_failures": 0
+    },
+    "api": {
+      "report": "artifacts\\test-results\\api-iac-trivy.json",
+      "sha256": "5725bb26fff7b738d8f5cede8a9d990e032076b641c37c4020ff170734ae8483",
+      "critical_high_failures": 0
+    },
+    "web": {
+      "report": "artifacts\\test-results\\web-iac-trivy.json",
+      "sha256": "d2c91eb35595132ad10a97652224e08a5f0098701069c84a78cfebd4f1deecdc",
+      "critical_high_failures": 0
+    }
+  },
+  "resilience": {
+    "timestamp": "2026-10-10T14:52:51.617752+00:00",
+    "scope": "synthetic Redis contracts and unauthenticated session denial only",
+    "requests": 50,
+    "concurrency": 5,
+    "failures": 0,
+    "p50_ms": 22.07,
+    "p95_ms": 38.49,
+    "production_capacity_evaluated": false,
+    "proxy_recreated_api_recovered": true
+  },
+  "authorization_resilience": {
+    "timestamp": "2026-10-10T14:51:04.792426+00:00",
+    "scope": "synthetic authenticated ASGI requests with real PostgreSQL and runtime RLS",
+    "requests": 50,
+    "concurrency": 5,
+    "database_pool_connections": 2,
+    "failures": 0,
+    "p50_ms": 53.07,
+    "p95_ms": 115.24,
+    "production_capacity_evaluated": false,
+    "network_latency_included": false
+  },
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "tests",
+        "integration_tests",
+        "alembic"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:48:58.669185+00:00",
+      "finished_at": "2026-10-10T14:48:58.789358+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144858669185.log",
+      "output_sha256": "c866a54bc67f279e7ff19e73fd8c04989b33c533523d9041cd7951b3d921ea3c"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "ruff",
+        "format",
+        "--check",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:48:58.793263+00:00",
+      "finished_at": "2026-10-10T14:48:58.906381+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144858793263.log",
+      "output_sha256": "689ce80a1676de4e0ad2502483bf02ffa7a507b60a05443f2d580753716ea2e1"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "exec",
+        "--",
+        "prettier",
+        "--check",
+        "src/services",
+        "src/test",
+        "src/context/AuthContext.jsx",
+        "src/components/ProtectedRoute.jsx",
+        "src/components/Sidebar.jsx",
+        "src/components/Topbar.jsx",
+        "src/pages/Login.jsx",
+        "src/pages/Register.jsx",
+        "src/pages/Profile.jsx",
+        "src/pages/AccessStatus.jsx",
+        "src/App.jsx",
+        "tests",
+        "vite.config.js",
+        "playwright.config.ts",
+        "playwright.identity.config.ts",
+        "vitest.config.ts"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\web",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:48:58.909745+00:00",
+      "finished_at": "2026-10-10T14:49:01.006020+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144858909745.log",
+      "output_sha256": "f20510a9da4717c51c4cffee6d0dd88d6c9a723d0a83711d01216f5b48961283"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "integration_tests",
+        "alembic"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:01.009852+00:00",
+      "finished_at": "2026-10-10T14:49:01.130351+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144901009852.log",
+      "output_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "ruff",
+        "check",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:01.135225+00:00",
+      "finished_at": "2026-10-10T14:49:01.260979+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144901135225.log",
+      "output_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "run",
+        "lint"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\web",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:01.264822+00:00",
+      "finished_at": "2026-10-10T14:49:05.341572+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144901264822.log",
+      "output_sha256": "52344f3b9d3ab93d96ece1b0c736660be120a73e7333c97287268c5f4feda66c"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "mypy",
+        "src",
+        "tests",
+        "integration_tests"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:05.345937+00:00",
+      "finished_at": "2026-10-10T14:49:06.672892+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144905345937.log",
+      "output_sha256": "706935f02fed95e8e0241ec13fa86be727783ee491ba3e8e4470ceaeed6232d8"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\web",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:06.676770+00:00",
+      "finished_at": "2026-10-10T14:49:10.562768+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144906676770.log",
+      "output_sha256": "a36ac7e5162db6c26462b938cb9ffcdce07078730ff818530dfa35a3145dd7b2"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "build",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "--out-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\build"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:10.567019+00:00",
+      "finished_at": "2026-10-10T14:49:14.971100+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144910567019.log",
+      "output_sha256": "8b1c5af0ec0eff499758710d2a2cc8d245cd8d23809493f593cd49d340132c42"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "run",
+        "build"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\web",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:14.974236+00:00",
+      "finished_at": "2026-10-10T14:49:17.057628+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144914974236.log",
+      "output_sha256": "3fdafe43e93c384d2f6283bb30d26145d59da4f6fe5ca68c461d7132721f000a"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "pytest",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:17.063959+00:00",
+      "finished_at": "2026-10-10T14:49:21.046191+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144917063959.log",
+      "output_sha256": "796b2f8b3503d4f5fb5adcd447cd299fc471571fef633ac000037725e7f7ac24"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "test"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\web",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:21.049584+00:00",
+      "finished_at": "2026-10-10T14:49:24.916325+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144921049584.log",
+      "output_sha256": "e3f5d2e222f662ffef337948d37505a825aaa6acc800c4738bbb88cb80dc0d72"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "pytest",
+        "tests/test_health.py",
+        "-k",
+        "openapi",
+        "--junitxml=../../artifacts/test-results/api-health-contract.xml"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:24.920669+00:00",
+      "finished_at": "2026-10-10T14:49:27.240655+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144924920669.log",
+      "output_sha256": "61e53325cf62be3e415a950f650af402b73ddd927858f25988a3e76186448b23"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "pytest",
+        "tests/identity/test_routes.py",
+        "-k",
+        "openapi_contract",
+        "--junitxml=../../artifacts/test-results/api-identity-contract.xml"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:27.245091+00:00",
+      "finished_at": "2026-10-10T14:49:29.677402+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144927245091.log",
+      "output_sha256": "55ef5e02f8a5c592005a1864aad7fb56cd3ed9f71d9ee2316c928b82e0488f23"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\anaconda3\\python.exe",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts\\verify_source_boundary.py"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:29.678153+00:00",
+      "finished_at": "2026-10-10T14:49:29.792621+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144929678153.log",
+      "output_sha256": "7b6c65c2fc9e59faa7d49d106da3a47bc977667f35b91aefa3a9ddd74c97c582"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "pytest",
+        "tests/authorization/test_routes.py",
+        "-k",
+        "openapi_contract",
+        "--junitxml=../../artifacts/test-results/api-authorization-contract.xml"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:29.796631+00:00",
+      "finished_at": "2026-10-10T14:49:32.042330+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144929796631.log",
+      "output_sha256": "6d46daf59237b620e319ed9721c06558551d6def73f0e35217e9264f0dceee8b"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "python",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts\\generate_contracts.py",
+        "--check"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:32.046467+00:00",
+      "finished_at": "2026-10-10T14:49:38.055218+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144932046467.log",
+      "output_sha256": "7747b669de27a01cc9d686bb32d51dc908715fef5b5f538620761968df1fe24c"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "bandit",
+        "-c",
+        "pyproject.toml",
+        "-r",
+        "src"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:38.059104+00:00",
+      "finished_at": "2026-10-10T14:49:38.892904+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144938059104.log",
+      "output_sha256": "494c914c8455e008eac1a3422c684d6740953b1fdef015fb66a80aeb1869131f"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "pip-audit"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:38.896985+00:00",
+      "finished_at": "2026-10-10T14:49:57.406508+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144938896985.log",
+      "output_sha256": "45d8ca0c7e391655f7f4cdb73766ea43ab0c7c0c2824d8a61aa6ae9be201f96e"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "audit",
+        "--audit-level=high"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\web",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:49:57.412537+00:00",
+      "finished_at": "2026-10-10T14:50:00.614683+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T144957412537.log",
+      "output_sha256": "4b02d4a3c23d969c46bd2041360f80bfcb1fe760d9db864009acdd710f9de601"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\anaconda3\\python.exe",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts\\security_scan.py"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:50:00.615463+00:00",
+      "finished_at": "2026-10-10T14:50:00.843129+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145000615463.log",
+      "output_sha256": "7f6c6d1cdb01828386e39072f8cf9b389221a8862e5fd0c863422169dfe2687d"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "python",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts\\license_inventory.py"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:50:00.850278+00:00",
+      "finished_at": "2026-10-10T14:50:01.308557+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145000850278.log",
+      "output_sha256": "d344cfad107433852e2fbfa6c27ad525f0dcc2d7ea14063708993aa92751e198"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "run",
+        "test:e2e"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\web",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:50:01.312097+00:00",
+      "finished_at": "2026-10-10T14:50:17.564144+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145001312097.log",
+      "output_sha256": "15b7950e3c91bce0dc43b642bac945392d84f3f7b3d85136d0b39588bc993f43"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.EXE",
+        "compose",
+        "--env-file",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\.env",
+        "-f",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\infrastructure\\compose\\compose.yml",
+        "--profile",
+        "infra",
+        "--profile",
+        "identity",
+        "--profile",
+        "app",
+        "config",
+        "--quiet"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:50:17.580749+00:00",
+      "finished_at": "2026-10-10T14:50:17.791368+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145017580749.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.EXE",
+        "compose",
+        "--env-file",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\.env",
+        "-f",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\infrastructure\\compose\\compose.yml",
+        "--profile",
+        "infra",
+        "--profile",
+        "identity",
+        "--profile",
+        "app",
+        "build"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:50:17.800282+00:00",
+      "finished_at": "2026-10-10T14:50:41.239981+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145017800282.log",
+      "output_sha256": "91ba4d4378089bb3a237bdf531dc3679040aab37a05da7be0f582f7fc4d9c362"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.EXE",
+        "compose",
+        "--env-file",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\.env",
+        "-f",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\infrastructure\\compose\\compose.yml",
+        "--profile",
+        "infra",
+        "--profile",
+        "identity",
+        "--profile",
+        "app",
+        "up",
+        "-d",
+        "--wait",
+        "postgres"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:50:41.252666+00:00",
+      "finished_at": "2026-10-10T14:50:47.902248+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145041252666.log",
+      "output_sha256": "eb4e49a3588dfe411fff23cf7724da70081effb8a03569845d9917285967218a"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "python",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts\\database_setup.py"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:50:47.906105+00:00",
+      "finished_at": "2026-10-10T14:50:50.485401+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145047906105.log",
+      "output_sha256": "3b6b6325533027b392d654ad4c3239844bfd738f386e80cc139e549fd5e9eec5"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "python",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts\\authorization_integration.py"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:50:50.493056+00:00",
+      "finished_at": "2026-10-10T14:51:06.664874+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145050493056.log",
+      "output_sha256": "1576e99addcbfb6e24104beea91d653f03d989be50df3b93fd15db9a049bd947"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.EXE",
+        "compose",
+        "--env-file",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\.env",
+        "-f",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\infrastructure\\compose\\compose.yml",
+        "--profile",
+        "infra",
+        "--profile",
+        "identity",
+        "--profile",
+        "app",
+        "up",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "300",
+        "redis",
+        "keycloak",
+        "api",
+        "web"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:51:06.673462+00:00",
+      "finished_at": "2026-10-10T14:52:23.401141+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145106673462.log",
+      "output_sha256": "6f692dee2e7cb5d6ea50b670eb951fcdc4e8635869dbcc05e0146d50cbf3a35e"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "python",
+        "-c",
+        "import httpx; assert httpx.get('http://127.0.0.1:8000/health/ready').status_code == 200; d=httpx.get('http://127.0.0.1:8081/realms/neuroproctor/.well-known/openid-configuration').json(); assert d['issuer']=='http://localhost:8081/realms/neuroproctor'; r=httpx.get('http://127.0.0.1:8000/api/v1/auth/login', follow_redirects=False); assert r.status_code==302 and 'code_challenge_method=S256' in r.headers['location']"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:52:23.405524+00:00",
+      "finished_at": "2026-10-10T14:52:24.252315+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145223405524.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "python",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts\\identity_integration.py"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:52:24.256583+00:00",
+      "finished_at": "2026-10-10T14:52:34.973800+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145224256583.log",
+      "output_sha256": "0a46789d52174d15df6f4b0842a3dbdbc4e2478e3cfe3b0bc4f67ef3ff2454c5"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.EXE",
+        "compose",
+        "--env-file",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\.env",
+        "-f",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\infrastructure\\compose\\compose.yml",
+        "--profile",
+        "infra",
+        "--profile",
+        "identity",
+        "--profile",
+        "app",
+        "up",
+        "-d",
+        "--no-deps",
+        "--force-recreate",
+        "--wait",
+        "--wait-timeout",
+        "60",
+        "api"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:52:34.983545+00:00",
+      "finished_at": "2026-10-10T14:52:48.964602+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145234983545.log",
+      "output_sha256": "a509793084007f4860b1d06cb70d512c8d4c74386369ce103cf5ef81f98570ea"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\.local\\bin\\uv.EXE",
+        "run",
+        "--project",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api",
+        "python",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\scripts\\identity_resilience.py"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:52:48.970117+00:00",
+      "finished_at": "2026-10-10T14:52:51.706873+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145248970117.log",
+      "output_sha256": "e846572f7a0761e6c147fe16a55314105a73800592e2ddda54cf7dbad2c7c274"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.EXE",
+        "compose",
+        "--env-file",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\.env",
+        "-f",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\infrastructure\\compose\\compose.yml",
+        "--profile",
+        "infra",
+        "--profile",
+        "identity",
+        "--profile",
+        "app",
+        "down"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:52:51.715711+00:00",
+      "finished_at": "2026-10-10T14:52:55.594418+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145251715711.log",
+      "output_sha256": "105a5df7047837f6666b4c6070c0588ef5fbaf07506eb612e9344a74f8393cf1"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.EXE",
+        "build",
+        "--target",
+        "build",
+        "--tag",
+        "neuroproctor-enterprise-web-build:development",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\web"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:52:55.625452+00:00",
+      "finished_at": "2026-10-10T14:52:58.326680+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145255625452.log",
+      "output_sha256": "006ae8fe1c22a89db1cd370dac726fee55ce625a85b8ede398e056ac06022667"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "image",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--scanners",
+        "vuln",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\api-trivy.json",
+        "neuroproctor-enterprise-api:latest"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:52:58.328426+00:00",
+      "finished_at": "2026-10-10T14:53:04.243685+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145258328426.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "image",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--scanners",
+        "vuln",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\web-trivy.json",
+        "neuroproctor-enterprise-web:latest"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:53:04.244431+00:00",
+      "finished_at": "2026-10-10T14:53:04.576912+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145304244431.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "image",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--scanners",
+        "vuln",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\web-build-trivy.json",
+        "neuroproctor-enterprise-web-build:development"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:53:04.577787+00:00",
+      "finished_at": "2026-10-10T14:53:04.973450+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145304577787.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "image",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--scanners",
+        "vuln",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\keycloak-trivy.json",
+        "neuroproctor-enterprise-keycloak:development"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:53:04.974118+00:00",
+      "finished_at": "2026-10-10T14:53:05.317638+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145304974118.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "image",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--scanners",
+        "vuln",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\redis-trivy.json",
+        "mirror.gcr.io/library/redis:8-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:53:05.318352+00:00",
+      "finished_at": "2026-10-10T14:53:05.634138+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145305318352.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "image",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--scanners",
+        "vuln",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\postgres-trivy.json",
+        "neuroproctor-enterprise-postgres:development"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:53:05.634930+00:00",
+      "finished_at": "2026-10-10T14:53:05.943755+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145305634930.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "image",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--scanners",
+        "vuln",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\rabbitmq-trivy.json",
+        "mirror.gcr.io/library/rabbitmq:4-management-alpine@sha256:3ef7f7e89fed709a78f79b8b5f4e30e1312a1d4089da752e23595566d9d61a95"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:53:05.944542+00:00",
+      "finished_at": "2026-10-10T14:53:06.288071+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145305944542.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "config",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--skip-dirs",
+        ".venv,node_modules",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\infrastructure-iac-trivy.json",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\infrastructure"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:53:06.288712+00:00",
+      "finished_at": "2026-10-10T14:53:07.764850+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145306288712.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "config",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--skip-dirs",
+        ".venv,node_modules",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\api-iac-trivy.json",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\api"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:53:07.765590+00:00",
+      "finished_at": "2026-10-10T14:53:18.874763+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145307765590.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\tools\\trivy\\bin\\trivy.exe",
+        "config",
+        "--quiet",
+        "--cache-dir",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\trivy-cache",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--skip-dirs",
+        ".venv,node_modules",
+        "--format",
+        "json",
+        "--output",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\artifacts\\test-results\\web-iac-trivy.json",
+        "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor\\apps\\web"
+      ],
+      "cwd": "C:\\Users\\MUHAMM\\Desktop\\Nueroproctor",
+      "exit_code": 0,
+      "started_at": "2026-10-10T14:53:18.875473+00:00",
+      "finished_at": "2026-10-10T14:53:20.499524+00:00",
+      "commit_sha": "d4e8947ea03a1efc627cf91128b69958381adc70",
+      "platform": "win32",
+      "output_artifact": "artifacts\\test-results\\command-20261010T145318875473.log",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "license_inventory_sha256": "7175c2fae2be22fd39624ed0c8baf92e2c99fed007a1ec10489b7a60f6e14f91",
+  "vulnerability_database": {
+    "Version": 2,
+    "NextUpdate": "2026-10-10T19:06:47.421531256Z",
+    "UpdatedAt": "2026-10-09T19:06:47.421531537Z",
+    "DownloadedAt": "2026-10-10T00:21:56.7554719Z"
+  },
+  "production_ready": false,
+  "external_models": "NO_WEIGHTS_IMPORTED_OR_TRAINED"
+}

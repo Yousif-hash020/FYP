@@ -10,7 +10,24 @@ route/auth browser 16 and independent real Keycloak browser 2 passed. Migrations
 Latest Exams/access/directory visuals inspected; same original self-hosted fonts.
 Previous failed `cf05f5b` run and diagnostic failures remain documented, not PASS.
 
-Checkpoint this evidence, then automatically begin Sprint 06 design/implementation:
+Sprint 05 evidence checkpoint is `132719dade11912b118ea143c32a2fb7dad9f1ae`.
+Sprint 06 is IN_PROGRESS on `codex/sprint-06-attempts`: Attempts backend, migration
+0007/least-privilege grants, typed Exams/Directory access ports, server-clock lifecycle,
+policy acknowledgement, single session/device lease, assigned recovery and supervised
+approval, typed frontend/visible heartbeat and actual PG/browser tests implemented.
+Units API 221/web 29, types/build/contracts/source boundary and security passed.
+Fresh corrected PG 69/69 passed including actual Attempts/Directory/Exams browser 6
+each; migration 0001–0007 up/down/up. Earlier expanded run failed only wrong rate-code
+assertion (68 passed/1 failed); corrected without weakening the limiter. Snapshot
+paint-frame settling was added after the fresh run; final full gate must revalidate.
+`test-load` passed 5/5 measured real-PG paths. Create implementation checkpoint, then
+run `python scripts/tasks.py verify-sprint --sprint 06`. Freeze source/HEAD until it
+finishes; only full PASS at that exact SHA permits evidence capture and Sprint 07.
+No Sprint 06 PASS: finish contracts/source/security/load/build checks, inspect latest
+visuals, record failures/repair, commit implementation, run full stable-SHA verifier,
+capture evidence and checkpoint before Sprint 07. Do not reuse mixed diagnostic runs.
+
+Sprint 06 scope:
 Attempts/check-in lifecycle, server clock, acknowledgement of effective versioned
 policy, same-attempt rejoin, explicit disconnected/interrupted states, supervised
 alternative/assigned oversight, atomic audit and documented concurrent-device policy.

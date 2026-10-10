@@ -12,6 +12,7 @@ from neuroproctor.modules.directory.models import MemberRow, PersonKind, PersonR
 
 
 class DirectoryEligibility(Protocol):
+    async def student(self, access: AuthorizationTransaction, student_id: UUID) -> None: ...
     async def person(
         self, access: AuthorizationTransaction, person_id: UUID, kind: str, exam_id: UUID
     ) -> None: ...
@@ -21,6 +22,19 @@ class DirectoryEligibility(Protocol):
 
 
 class SQLDirectoryEligibility:
+    async def student(self, access: AuthorizationTransaction, student_id: UUID) -> None:
+        # Self-only public port; staff oversight must not expose support metadata.
+        if student_id != access.principal.id:
+            raise ApiError("AUTHORIZATION_DENIED", "Access is not permitted", 403)
+        row = await access.session.scalar(
+            select(PersonRow).where(
+                PersonRow.institution_id == access.principal.institution_id,
+                PersonRow.id == student_id,
+            )
+        )
+        if row is None or row.kind != "student" or row.status != "active":
+            raise ApiError("STUDENT_NOT_ELIGIBLE", "Student is not eligible", 409)
+
     def authorize(self, access: AuthorizationTransaction, exam_id: UUID) -> UUID:
         tenant = access.principal.institution_id
         require(

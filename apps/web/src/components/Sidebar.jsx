@@ -83,6 +83,12 @@ const Sidebar = ({ isOpen }) => {
       icon: UserCircle2,
       roles: ["admin", "invigilator"],
     },
+    {
+      name: "Attempts",
+      path: "/app/attempts",
+      icon: Activity,
+      roles: ["student", "invigilator", "exam_admin", "university_admin"],
+    },
     { name: "Reports", path: "/app/reports", icon: FileText, roles: ["admin"] },
     {
       name: "Settings",
@@ -103,6 +109,7 @@ const Sidebar = ({ isOpen }) => {
           "Staff Directory",
           "Institution & Rosters",
           "Sessions",
+          "Attempts",
         ].includes(item.name) &&
           hasRole(authorization, item.roles))),
   );

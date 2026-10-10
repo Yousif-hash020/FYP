@@ -597,6 +597,125 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/attempts/eligible-exams": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Eligible */
+    get: operations["eligible_api_v1_attempts_eligible_exams_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/attempts/exams/{exam_id}/join": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Join */
+    post: operations["join_api_v1_attempts_exams__exam_id__join_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/attempts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Attempts */
+    get: operations["list_attempts_api_v1_attempts_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/attempts/{attempt_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read */
+    get: operations["read_api_v1_attempts__attempt_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/attempts/{attempt_id}/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** History */
+    get: operations["history_api_v1_attempts__attempt_id__history_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/attempts/{attempt_id}/student-actions/{action}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Student Action */
+    post: operations["student_action_api_v1_attempts__attempt_id__student_actions__action__post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/attempts/{attempt_id}/staff-actions/{action}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Staff Action */
+    post: operations["staff_action_api_v1_attempts__attempt_id__staff_actions__action__post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -630,6 +749,92 @@ export interface components {
     AssignmentPage: {
       /** Items */
       items: components["schemas"]["Assignment"][];
+      /** Offset */
+      offset: number;
+      /** Limit */
+      limit: number;
+    };
+    /** Attempt */
+    Attempt: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      state: components["schemas"]["State"];
+      effective_state: components["schemas"]["State"];
+      /** Revision */
+      revision: number;
+      /** Lease Generation */
+      lease_generation: number;
+      /**
+       * Path
+       * @enum {string}
+       */
+      path: "standard" | "supervised";
+      /** Alternative Approved */
+      alternative_approved: boolean;
+      /** Acknowledged Policy Version */
+      acknowledged_policy_version: number | null;
+      /** Current Policy Version */
+      current_policy_version: number;
+      /** Acknowledgement Current */
+      acknowledgement_current: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Started At */
+      started_at: string | null;
+      /** Ended At */
+      ended_at: string | null;
+      /** Last Seen At */
+      last_seen_at: string | null;
+      /**
+       * Server Time
+       * Format: date-time
+       */
+      server_time: string;
+      exam: components["schemas"]["Exam"];
+      /**
+       * Coverage
+       * @default NOT_ANALYZED
+       * @constant
+       */
+      coverage: "NOT_ANALYZED";
+      /**
+       * Identity Verification
+       * @default NOT_IMPLEMENTED
+       * @constant
+       */
+      identity_verification: "NOT_IMPLEMENTED";
+      /**
+       * Media Capture
+       * @default NOT_IMPLEMENTED
+       * @constant
+       */
+      media_capture: "NOT_IMPLEMENTED";
+    };
+    /** AttemptPage */
+    AttemptPage: {
+      /** Items */
+      items: components["schemas"]["Attempt"][];
       /** Offset */
       offset: number;
       /** Limit */
@@ -687,10 +892,46 @@ export interface components {
       /** Assignments */
       assignments: components["schemas"]["Assignment"][];
     };
+    /** Command */
+    Command: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Revision */
+      expected_revision: number;
+    };
     /** CsrfResponse */
     CsrfResponse: {
       /** Csrf Token */
       csrf_token: string;
+    };
+    /** Event */
+    Event: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      from_state: components["schemas"]["State"];
+      to_state: components["schemas"]["State"];
+      /** Reason */
+      reason: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** EventPage */
+    EventPage: {
+      /** Items */
+      items: components["schemas"]["Event"][];
+      /** Offset */
+      offset: number;
+      /** Limit */
+      limit: number;
     };
     /** Exam */
     Exam: {
@@ -857,6 +1098,8 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /** JoinRequest */
+    JoinRequest: Record<string, never>;
     /** MemberPage */
     MemberPage: {
       /** Person Ids */
@@ -1118,9 +1361,43 @@ export interface components {
       /** Authenticated At */
       authenticated_at: number;
     };
+    /**
+     * State
+     * @enum {string}
+     */
+    State:
+      | "CREATED"
+      | "CHECK_IN"
+      | "READY"
+      | "ACTIVE"
+      | "DISCONNECTED"
+      | "INTERRUPTED"
+      | "SUBMITTED"
+      | "ENDED";
     /** StatusRequest */
     StatusRequest: {
       status: components["schemas"]["PrincipalStatus"];
+    };
+    /** StudentCommand */
+    StudentCommand: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Revision */
+      expected_revision: number;
+      /**
+       * Device Id
+       * Format: uuid
+       */
+      device_id: string;
+      /** Lease Generation */
+      lease_generation: number;
+      /** Policy Version */
+      policy_version?: number | null;
+      /** Path */
+      path?: ("standard" | "supervised") | null;
     };
     /** Support */
     Support: {
@@ -2881,6 +3158,274 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Exam"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  eligible_api_v1_attempts_eligible_exams_get: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExamPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  join_api_v1_attempts_exams__exam_id__join_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        exam_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["JoinRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Attempt"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_attempts_api_v1_attempts_get: {
+    parameters: {
+      query?: {
+        exam_id?: string | null;
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttemptPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_api_v1_attempts__attempt_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Attempt"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  history_api_v1_attempts__attempt_id__history_get: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EventPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  student_action_api_v1_attempts__attempt_id__student_actions__action__post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+        action:
+          | "check_in"
+          | "acknowledge"
+          | "ready"
+          | "start"
+          | "heartbeat"
+          | "disconnect"
+          | "rejoin"
+          | "submit";
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StudentCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Attempt"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  staff_action_api_v1_attempts__attempt_id__staff_actions__action__post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+        action: "approve_alternative" | "recover" | "end";
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Command"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Attempt"];
         };
       };
       /** @description Validation Error */

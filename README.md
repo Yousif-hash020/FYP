@@ -48,3 +48,9 @@ See [`exams-development.md`](docs/runbooks/exams-development.md). Flags describe
 future disclosed capture, not implemented monitoring; missing models stay explicit.
 Original fonts are self-hosted with notices at `/THIRD_PARTY_FONTS.txt`.
 
+Attempt check-in at `/app/attempts` uses current enrollment/assignment, server UTC,
+exact-policy acknowledgement, supervised alternatives and same-attempt recovery.
+Single session/device leases prevent silent takeover; network loss is uncertain,
+not misconduct. READY is not identity verification; media/inference remain absent.
+See [`attempts-development.md`](docs/runbooks/attempts-development.md).
+

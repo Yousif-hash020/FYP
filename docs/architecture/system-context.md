@@ -40,3 +40,10 @@ make narrow scope changes and audits atomic. Exam metadata access needs both cur
 exact invigilator role and explicit owning-domain assignment. Policy flags do not
 start monitoring. Self-hosted original fonts remove runtime font-CDN dependencies.
 
+Sprint 06 Attempts is implemented pending full verification: current enrollment/
+profile/role and explicit staff assignment via owning-domain ports, server UTC and
+exact-policy acknowledgement, session/device conflict leases, same-attempt recovery,
+non-punitive interrupted states and supervised approval. Attempts owns four tables
+and append-only workflow history; current rights precede command replay. READY does
+not mean verified identity. No media capture, recording, inference or answers yet.
+

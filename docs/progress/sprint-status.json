@@ -1,8 +1,26 @@
 {
   "project": "NeuroProctor Enterprise",
   "architecture_version": "3.0",
-  "current_sprint": 5,
+  "current_sprint": 6,
   "sprints": {
+    "06": {
+      "status": "IN_PROGRESS",
+      "started_at": "2026-10-10T17:12:57+00:00",
+      "completed_at": null,
+      "commit": null,
+      "gates": {
+        "unit_api_intermediate": "PASS_221_OF_221",
+        "unit_web_intermediate": "PASS_29_OF_29",
+        "postgres_intermediate": "PASS_69_OF_69",
+        "attempts_directory_exams_browser_intermediate": "PASS_6_EACH",
+        "contracts_types_build_source_boundary_intermediate": "PASS",
+        "bandit_pip_npm_secret_intermediate": "PASS_0_FINDINGS",
+        "load_intermediate": "PASS_5_REAL_PG_MEASUREMENTS_NOT_CAPACITY",
+        "full_verifier": "PENDING_STABLE_IMPLEMENTATION_CHECKPOINT"
+      },
+      "blockers": [],
+      "artifacts": ["docs/progress/SPRINT_06.md"]
+    },
     "05": {
       "status": "PASS",
       "started_at": "2026-10-10T15:40:00+00:00",

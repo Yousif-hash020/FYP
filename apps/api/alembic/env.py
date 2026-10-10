@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 from neuroproctor.common.database import Base
+from neuroproctor.modules.attempts import models as attempts_models
 from neuroproctor.modules.authorization import models as authorization_models
 from neuroproctor.modules.directory import models as directory_models
 from neuroproctor.modules.exams import models as exams_models
@@ -16,6 +17,7 @@ from neuroproctor.modules.exams import models as exams_models
 if not (
     authorization_models.PrincipalRow.metadata is directory_models.PersonRow.metadata
     and directory_models.PersonRow.metadata is exams_models.ExamRow.metadata
+    and exams_models.ExamRow.metadata is attempts_models.AttemptRow.metadata
 ):
     raise RuntimeError("Domain persistence metadata is inconsistent")
 

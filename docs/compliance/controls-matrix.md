@@ -28,3 +28,9 @@ the above authorization/input/data-integrity principles. Hashed evidence is reco
 in `docs/progress/evidence/SPRINT_05.json`; this is not
 institutional monitoring approval, legal compliance or a certification.
 
+Sprint 06 pending full verifier: server-authoritative clock/current-policy
+acknowledgement, same-attempt retries, current owner/enrollment/assignment, session/
+device leases, supervised alternatives and non-punitive disconnection handling.
+References: Attempts unit/real-PG/browser tests, ADR 006, runbook and progress record.
+No biometric assurance, accessibility acceptance or lawful-basis approval is claimed.
+

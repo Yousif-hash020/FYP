@@ -11,6 +11,7 @@ import Register from "./pages/Register";
 import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
 import SessionManagement from "./pages/SessionManagement";
+import AttemptManagement from "./pages/AttemptManagement";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
@@ -68,6 +69,20 @@ function App() {
                 >
                   <Route path="live-monitoring" element={<LiveMonitoring />} />
                   <Route path="alerts" element={<AlertsCenter />} />
+                </Route>
+                <Route
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={[
+                        "student",
+                        "invigilator",
+                        "exam_admin",
+                        "university_admin",
+                      ]}
+                    />
+                  }
+                >
+                  <Route path="attempts" element={<AttemptManagement />} />
                 </Route>
                 <Route
                   element={

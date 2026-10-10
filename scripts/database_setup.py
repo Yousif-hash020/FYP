@@ -86,6 +86,21 @@ async def grant_runtime(engine: AsyncEngine) -> None:
                 "GRANT SELECT, INSERT, DELETE ON exams_enrollments, exams_invigilators TO neuroproctor_app"
             )
         )
+        await connection.execute(
+            text("GRANT SELECT, INSERT ON attempts_attempts TO neuroproctor_app")
+        )
+        await connection.execute(
+            text(
+                "GRANT UPDATE(state, resume_state, revision, lease_generation, device_id, "
+                "session_fingerprint, path, alternative_approved, acknowledged_policy_version, "
+                "started_at, ended_at, last_seen_at) ON attempts_attempts TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text(
+                "GRANT SELECT, INSERT ON attempts_acknowledgements, attempts_events, attempts_receipts TO neuroproctor_app"
+            )
+        )
 
 
 async def setup() -> None:

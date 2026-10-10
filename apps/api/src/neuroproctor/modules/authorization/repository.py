@@ -35,6 +35,17 @@ class AuthorizationTransaction(Protocol):
     assignments: list[Assignment]
     session: AsyncSession
 
+    async def record_attempt_audit(
+        self,
+        action: str,
+        attempt_id: UUID,
+        exam_id: UUID,
+        owner_id: UUID,
+        request_id: UUID,
+        *,
+        staff: bool,
+    ) -> None: ...
+
     async def exam_eligibility(self, principal_id: UUID, role: Role, exam_id: UUID) -> None: ...
     async def exam_scope_active(self, principal_id: UUID, exam_id: UUID) -> None: ...
     async def exam_invigilator(
@@ -108,6 +119,59 @@ class SQLAuthorizationTransaction:
 
     def exam_resource(self, exam_id: UUID) -> Resource:
         return Resource(institution_id=self.principal.institution_id, id=exam_id, exam_id=exam_id)
+
+    async def record_attempt_audit(
+        self,
+        action: str,
+        attempt_id: UUID,
+        exam_id: UUID,
+        owner_id: UUID,
+        request_id: UUID,
+        *,
+        staff: bool,
+    ) -> None:
+        allowed = {
+            "attempt.read",
+            "attempt.list",
+            "attempt.history",
+            "attempt.created",
+            "attempt.check_in",
+            "attempt.acknowledge",
+            "attempt.ready",
+            "attempt.start",
+            "attempt.heartbeat",
+            "attempt.disconnect",
+            "attempt.rejoin",
+            "attempt.submit",
+            "attempt.approve_alternative",
+            "attempt.recover",
+            "attempt.end",
+            "attempt.clock",
+        }
+        if action not in allowed:
+            raise ValueError("Unsupported attempt audit action")
+        require(
+            self.principal,
+            self.assignments,
+            Action.EXAM_READ if staff else Action.ATTEMPT_PARTICIPATE,
+            Resource(
+                institution_id=self.principal.institution_id,
+                id=attempt_id,
+                attempt_id=attempt_id,
+                exam_id=exam_id,
+                owner_id=owner_id,
+            ),
+        )
+        self.session.add(
+            AuditRow(
+                institution_id=self.principal.institution_id,
+                actor_id=self.principal.id,
+                action=action,
+                object_id=attempt_id,
+                request_id=request_id,
+            )
+        )
+        await self.session.flush()
 
     async def exam_eligibility(self, principal_id: UUID, role: Role, exam_id: UUID) -> None:
         require(self.principal, self.assignments, Action.EXAM_MANAGE, self.exam_resource(exam_id))

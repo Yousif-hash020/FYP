@@ -150,6 +150,7 @@ def fmt() -> None:
             "src/pages/Profile.jsx",
             "src/pages/AccessStatus.jsx",
             "src/pages/ExamManagement.tsx",
+            "src/pages/AttemptManagement.tsx",
             "src/pages/SessionManagement.jsx",
             "src/pages/admin/DirectoryPeople.tsx",
             "src/pages/admin/AdminDirectory.tsx",
@@ -163,6 +164,7 @@ def fmt() -> None:
             "playwright.identity.config.ts",
             "playwright.directory.config.ts",
             "playwright.exams.config.ts",
+            "playwright.attempts.config.ts",
             "vitest.config.ts",
         ),
         cwd=WEB,
@@ -194,6 +196,16 @@ def test_unit() -> None:
 
 
 def test_contract() -> None:
+    run(
+        uv(
+            "pytest",
+            "tests/attempts/test_contracts.py",
+            "-k",
+            "openapi_contract",
+            "--junitxml=../../artifacts/test-results/api-attempts-contract.xml",
+        ),
+        cwd=API,
+    )
     run(
         uv(
             "pytest",
@@ -466,7 +478,7 @@ def test_all() -> None:
 
 
 def verify_sprint(sprint: str | None) -> None:
-    if sprint not in {"01", "02", "03", "04", "05"}:
+    if sprint not in {"01", "02", "03", "04", "05", "06"}:
         raise TaskFailure(f"Sprint {sprint or '<missing>'} has no verifier yet")
     tracked = [
         "apps",

@@ -17,6 +17,9 @@ from neuroproctor.common.errors import (
     validation_error_handler,
 )
 from neuroproctor.common.middleware import RequestContextMiddleware
+from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
+from neuroproctor.modules.attempts.router import router as attempts_router
+from neuroproctor.modules.attempts.scopes import SQLAttemptScopeResolver
 from neuroproctor.modules.authorization.repository import (
     AuthorizationRepository,
     SQLAuthorizationRepository,
@@ -25,6 +28,7 @@ from neuroproctor.modules.authorization.router import router as authorization_ro
 from neuroproctor.modules.directory.eligibility import SQLDirectoryEligibility
 from neuroproctor.modules.directory.repository import SQLDirectoryRepository
 from neuroproctor.modules.directory.router import router as directory_router
+from neuroproctor.modules.exams.attempt_access import SQLAttemptExamAccess
 from neuroproctor.modules.exams.repository import SQLExamsRepository
 from neuroproctor.modules.exams.router import router as exams_router
 from neuroproctor.modules.exams.scopes import SQLExamScopeResolver
@@ -92,7 +96,14 @@ def create_app(
     app.state.identity_service = identity_service
     app.state.authorization_repository = authorization_repository
     if isinstance(authorization_repository, SQLAuthorizationRepository):
-        authorization_repository.scope_resolver = SQLExamScopeResolver()
+        authorization_repository.scope_resolver = SQLAttemptScopeResolver(SQLExamScopeResolver())
+    app.state.attempts_repository = (
+        SQLAttemptsRepository(
+            authorization_repository, SQLAttemptExamAccess(), SQLDirectoryEligibility()
+        )
+        if authorization_repository
+        else None
+    )
     app.state.exams_repository = (
         SQLExamsRepository(authorization_repository, SQLDirectoryEligibility())
         if authorization_repository
@@ -112,6 +123,7 @@ def create_app(
     app.include_router(authorization_router)
     app.include_router(directory_router)
     app.include_router(exams_router)
+    app.include_router(attempts_router)
     return app
 
 

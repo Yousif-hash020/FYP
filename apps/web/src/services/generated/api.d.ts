@@ -243,6 +243,169 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/directory/institution": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Institution */
+    get: operations["institution_api_v1_directory_institution_get"];
+    /** Write Institution */
+    put: operations["write_institution_api_v1_directory_institution_put"];
+    post?: never;
+    /** Delete Institution */
+    delete: operations["delete_institution_api_v1_directory_institution_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/directory/people": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** People */
+    get: operations["people_api_v1_directory_people_get"];
+    put?: never;
+    /** Create Person */
+    post: operations["create_person_api_v1_directory_people_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/directory/people/{person_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Person */
+    get: operations["person_api_v1_directory_people__person_id__get"];
+    put?: never;
+    post?: never;
+    /** Archive Person */
+    delete: operations["archive_person_api_v1_directory_people__person_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Person */
+    patch: operations["update_person_api_v1_directory_people__person_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/directory/people/{person_id}/support": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Support */
+    get: operations["support_api_v1_directory_people__person_id__support_get"];
+    /** Write Support */
+    put: operations["write_support_api_v1_directory_people__person_id__support_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/directory/rosters": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Rosters */
+    get: operations["rosters_api_v1_directory_rosters_get"];
+    put?: never;
+    /** Create Roster */
+    post: operations["create_roster_api_v1_directory_rosters_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/directory/rosters/{roster_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Roster */
+    get: operations["roster_api_v1_directory_rosters__roster_id__get"];
+    put?: never;
+    post?: never;
+    /** Archive Roster */
+    delete: operations["archive_roster_api_v1_directory_rosters__roster_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Roster */
+    patch: operations["update_roster_api_v1_directory_rosters__roster_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/directory/rosters/{roster_id}/members": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Members */
+    get: operations["members_api_v1_directory_rosters__roster_id__members_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/directory/rosters/{roster_id}/members/{person_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Add Member */
+    put: operations["add_member_api_v1_directory_rosters__roster_id__members__person_id__put"];
+    post?: never;
+    /** Remove Member */
+    delete: operations["remove_member_api_v1_directory_rosters__roster_id__members__person_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/directory/imports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Import People */
+    post: operations["import_people_api_v1_directory_imports_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -373,6 +536,62 @@ export interface components {
        */
       timestamp: string;
     };
+    /** ImportRequest */
+    ImportRequest: {
+      /**
+       * Idempotency Key
+       * Format: uuid
+       */
+      idempotency_key: string;
+      /** Csv Data */
+      csv_data: string;
+    };
+    /** ImportResult */
+    ImportResult: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Person Ids */
+      person_ids: string[];
+      /** Created Count */
+      created_count: number;
+      /** Replayed */
+      replayed: boolean;
+    };
+    /** Institution */
+    Institution: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Code */
+      code: string;
+      /** Display Name */
+      display_name: string;
+      /** Revision */
+      revision: number;
+    };
+    /** InstitutionWrite */
+    InstitutionWrite: {
+      /** Code */
+      code: string;
+      /** Display Name */
+      display_name: string;
+      /** Expected Revision */
+      expected_revision: number;
+    };
+    /** MemberPage */
+    MemberPage: {
+      /** Person Ids */
+      person_ids: string[];
+      /** Offset */
+      offset: number;
+      /** Limit */
+      limit: number;
+    };
     /** MetaResponse */
     MetaResponse: {
       /** Service */
@@ -389,6 +608,64 @@ export interface components {
       api_version: "v1";
       /** Ai Disclaimer */
       ai_disclaimer: string;
+    };
+    /** Person */
+    Person: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      kind: components["schemas"]["PersonKind"];
+      /** Display Name */
+      display_name: string;
+      /** Reference */
+      reference: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "archived";
+      /** Revision */
+      revision: number;
+    };
+    /** PersonCreate */
+    PersonCreate: {
+      /** External Subject */
+      external_subject: string;
+      kind: components["schemas"]["PersonKind"];
+      /** Display Name */
+      display_name: string;
+      /** Reference */
+      reference: string;
+    };
+    /**
+     * PersonKind
+     * @enum {string}
+     */
+    PersonKind: "student" | "staff";
+    /** PersonPage */
+    PersonPage: {
+      /** Items */
+      items: components["schemas"]["Person"][];
+      /** Offset */
+      offset: number;
+      /** Limit */
+      limit: number;
+    };
+    /** PersonUpdate */
+    PersonUpdate: {
+      /** Display Name */
+      display_name: string;
+      /** Reference */
+      reference: string;
+      /** Expected Revision */
+      expected_revision: number;
     };
     /** Principal */
     Principal: {
@@ -419,6 +696,49 @@ export interface components {
       | "reviewer"
       | "exam_admin"
       | "university_admin";
+    /** Roster */
+    Roster: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /** Name */
+      name: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "archived";
+      /** Revision */
+      revision: number;
+    };
+    /** RosterCreate */
+    RosterCreate: {
+      /** Name */
+      name: string;
+    };
+    /** RosterPage */
+    RosterPage: {
+      /** Items */
+      items: components["schemas"]["Roster"][];
+      /** Offset */
+      offset: number;
+      /** Limit */
+      limit: number;
+    };
+    /** RosterUpdate */
+    RosterUpdate: {
+      /** Name */
+      name: string;
+      /** Expected Revision */
+      expected_revision: number;
+    };
     /**
      * ScopeType
      * @enum {string}
@@ -444,6 +764,29 @@ export interface components {
     /** StatusRequest */
     StatusRequest: {
       status: components["schemas"]["PrincipalStatus"];
+    };
+    /** Support */
+    Support: {
+      /**
+       * Person Id
+       * Format: uuid
+       */
+      person_id: string;
+      /** Requires Support */
+      requires_support: boolean;
+      /** Supervised Alternative */
+      supervised_alternative: boolean;
+      /** Revision */
+      revision: number;
+    };
+    /** SupportWrite */
+    SupportWrite: {
+      /** Requires Support */
+      requires_support: boolean;
+      /** Supervised Alternative */
+      supervised_alternative: boolean;
+      /** Expected Revision */
+      expected_revision: number;
     };
     /** ValidationError */
     ValidationError: {
@@ -920,6 +1263,690 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AuditPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  institution_api_v1_directory_institution_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Institution"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  write_institution_api_v1_directory_institution_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InstitutionWrite"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Institution"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_institution_api_v1_directory_institution_delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  people_api_v1_directory_people_get: {
+    parameters: {
+      query?: {
+        kind?: components["schemas"]["PersonKind"] | null;
+        search?: string;
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PersonPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_person_api_v1_directory_people_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PersonCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Person"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  person_api_v1_directory_people__person_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        person_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Person"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  archive_person_api_v1_directory_people__person_id__delete: {
+    parameters: {
+      query: {
+        expected_revision: number;
+      };
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        person_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_person_api_v1_directory_people__person_id__patch: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        person_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PersonUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Person"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  support_api_v1_directory_people__person_id__support_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        person_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Support"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  write_support_api_v1_directory_people__person_id__support_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        person_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SupportWrite"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Support"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  rosters_api_v1_directory_rosters_get: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RosterPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_roster_api_v1_directory_rosters_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RosterCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Roster"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  roster_api_v1_directory_rosters__roster_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        roster_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Roster"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  archive_roster_api_v1_directory_rosters__roster_id__delete: {
+    parameters: {
+      query: {
+        expected_revision: number;
+      };
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        roster_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_roster_api_v1_directory_rosters__roster_id__patch: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        roster_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RosterUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Roster"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  members_api_v1_directory_rosters__roster_id__members_get: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        roster_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_member_api_v1_directory_rosters__roster_id__members__person_id__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        roster_id: string;
+        person_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  remove_member_api_v1_directory_rosters__roster_id__members__person_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        roster_id: string;
+        person_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  import_people_api_v1_directory_imports_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImportResult"];
         };
       };
       /** @description Validation Error */

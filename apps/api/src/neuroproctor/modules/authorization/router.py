@@ -38,7 +38,7 @@ def repository(request: Request) -> AuthorizationRepository:
 Repository = Annotated[AuthorizationRepository, Depends(repository)]
 
 
-def _request_id(request: Request) -> UUID:
+def request_id(request: Request) -> UUID:
     return UUID(request.state.request_id)
 
 
@@ -93,7 +93,7 @@ async def grant(
     body: GrantRequest, request: Request, current: Current, repo: Repository
 ) -> Assignment:
     async with repo.transaction(current, write=True) as transaction:
-        return await transaction.grant(body, _request_id(request))
+        return await transaction.grant(body, request_id(request))
 
 
 @router.delete("/assignments/{assignment_id}", status_code=204, dependencies=[Depends(csrf_guard)])
@@ -101,7 +101,7 @@ async def revoke(
     assignment_id: UUID, request: Request, current: Current, repo: Repository
 ) -> Response:
     async with repo.transaction(current, write=True) as transaction:
-        await transaction.revoke(assignment_id, _request_id(request))
+        await transaction.revoke(assignment_id, request_id(request))
     return Response(status_code=204)
 
 
@@ -118,7 +118,7 @@ async def status(
     repo: Repository,
 ) -> Principal:
     async with repo.transaction(current, write=True) as transaction:
-        return await transaction.set_status(principal_id, body.status, _request_id(request))
+        return await transaction.set_status(principal_id, body.status, request_id(request))
 
 
 @router.get("/audit", response_model=AuditPage)

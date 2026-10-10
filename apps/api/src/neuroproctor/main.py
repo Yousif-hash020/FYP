@@ -22,6 +22,8 @@ from neuroproctor.modules.authorization.repository import (
     SQLAuthorizationRepository,
 )
 from neuroproctor.modules.authorization.router import router as authorization_router
+from neuroproctor.modules.directory.repository import SQLDirectoryRepository
+from neuroproctor.modules.directory.router import router as directory_router
 from neuroproctor.modules.identity.oidc import OIDCProviderClient
 from neuroproctor.modules.identity.router import router as identity_router
 from neuroproctor.modules.identity.service import IdentityService
@@ -85,6 +87,9 @@ def create_app(
         )
     app.state.identity_service = identity_service
     app.state.authorization_repository = authorization_repository
+    app.state.directory_repository = (
+        SQLDirectoryRepository(authorization_repository) if authorization_repository else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -94,6 +99,7 @@ def create_app(
     app.include_router(meta_router)
     app.include_router(identity_router)
     app.include_router(authorization_router)
+    app.include_router(directory_router)
     return app
 
 

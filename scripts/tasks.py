@@ -149,11 +149,16 @@ def fmt() -> None:
             "src/pages/Register.jsx",
             "src/pages/Profile.jsx",
             "src/pages/AccessStatus.jsx",
+            "src/pages/admin/DirectoryPeople.tsx",
+            "src/pages/admin/AdminDirectory.tsx",
+            "src/pages/admin/AdminStudents.jsx",
+            "src/pages/admin/AdminInvigilators.jsx",
             "src/App.jsx",
             "tests",
             "vite.config.js",
             "playwright.config.ts",
             "playwright.identity.config.ts",
+            "playwright.directory.config.ts",
             "vitest.config.ts",
         ),
         cwd=WEB,
@@ -218,6 +223,16 @@ def test_contract() -> None:
         cwd=API,
     )
     run(uv("python", str(ROOT / "scripts" / "generate_contracts.py"), "--check"))
+    run(
+        uv(
+            "pytest",
+            "tests/directory/test_contracts.py",
+            "-k",
+            "openapi_contract",
+            "--junitxml=../../artifacts/test-results/api-directory-contract.xml",
+        ),
+        cwd=API,
+    )
 
 
 def test_security() -> None:
@@ -403,6 +418,18 @@ def dev() -> None:
     )
 
 
+def test_load() -> None:
+    run(docker_compose("--profile", "infra", "up", "-d", "--wait", "postgres"))
+    run(
+        uv(
+            "python",
+            str(ROOT / "scripts" / "authorization_integration.py"),
+            "--mode",
+            "load",
+        )
+    )
+
+
 def not_applicable(task_name: str, detail: str) -> None:
     print(f"{task_name}: NOT_APPLICABLE - {detail}")
     write_result(task_name, "NOT_APPLICABLE", detail)
@@ -425,7 +452,7 @@ def test_all() -> None:
 
 
 def verify_sprint(sprint: str | None) -> None:
-    if sprint not in {"01", "02", "03"}:
+    if sprint not in {"01", "02", "03", "04"}:
         raise TaskFailure(f"Sprint {sprint or '<missing>'} has no verifier yet")
     tracked = [
         "apps",
@@ -546,8 +573,15 @@ def main() -> int:
     try:
         if args.task in actions:
             actions[args.task]()
-        elif args.task in {"test-ai", "test-load", "backup-test"}:
-            not_applicable(args.task, "No applicable Sprint 01 component exists")
+        elif args.task == "test-load":
+            test_load()
+        elif args.task in {"test-ai", "backup-test"}:
+            detail = (
+                "AI contract platform is scheduled for Sprint 11; no models tested"
+                if args.task == "test-ai"
+                else "Backup/restore engineering is scheduled for Sprint 24; migration rehearsal is not a restore test"
+            )
+            not_applicable(args.task, detail)
             return 0
         else:
             raise TaskFailure(

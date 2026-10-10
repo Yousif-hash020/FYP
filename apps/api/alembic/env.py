@@ -7,7 +7,13 @@ from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
-from neuroproctor.modules.authorization.models import Base
+from neuroproctor.common.database import Base
+from neuroproctor.modules.authorization import models as authorization_models
+from neuroproctor.modules.directory import models as directory_models
+
+# Explicit domain registrations for the shared infrastructure metadata.
+if authorization_models.PrincipalRow.metadata is not directory_models.PersonRow.metadata:
+    raise RuntimeError("Domain persistence metadata is inconsistent")
 
 
 def configure(connection: Connection) -> None:

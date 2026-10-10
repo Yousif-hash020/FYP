@@ -47,6 +47,24 @@ const Sidebar = ({ isOpen }) => {
     },
     { name: "Admin Panel", path: "/app/admin", icon: Users, roles: ["admin"] },
     {
+      name: "Students",
+      path: "/app/admin/students",
+      icon: Users,
+      roles: ["university_admin"],
+    },
+    {
+      name: "Staff Directory",
+      path: "/app/admin/invigilators",
+      icon: Users,
+      roles: ["university_admin"],
+    },
+    {
+      name: "Institution & Rosters",
+      path: "/app/admin/directory",
+      icon: Users,
+      roles: ["university_admin"],
+    },
+    {
       name: "Live Monitoring",
       path: "/app/live-monitoring",
       icon: Activity,
@@ -79,7 +97,13 @@ const Sidebar = ({ isOpen }) => {
     (item) =>
       user &&
       (["Institutional Access", "Profile"].includes(item.name) ||
-        (item.name === "Dashboard" && hasRole(authorization, item.roles))),
+        ([
+          "Dashboard",
+          "Students",
+          "Staff Directory",
+          "Institution & Rosters",
+        ].includes(item.name) &&
+          hasRole(authorization, item.roles))),
   );
 
   return (

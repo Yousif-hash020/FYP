@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import argparse
 import os
 import subprocess
 import sys
@@ -15,7 +16,7 @@ from database_setup import configure_role, grant_runtime
 from local_database import ROOT, alembic, database_url, local_environment
 
 
-async def main() -> int:
+async def main(mode: str = "full") -> int:
     values = local_environment()
     database = f"np_authz_test_{uuid4().hex}"
     operator_url = database_url(values, values["NEUROPROCTOR_POSTGRES_DB"])
@@ -35,7 +36,8 @@ async def main() -> int:
         async with admin.connect() as connection:
             count = await connection.scalar(
                 text(
-                    "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename LIKE 'authz_%'"
+                    "SELECT count(*) FROM pg_tables WHERE schemaname='public' "
+                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%')"
                 )
             )
             if count != 0:
@@ -49,15 +51,27 @@ async def main() -> int:
                 values, database, runtime=True
             ),
         }
+        command = ["uv", "run", "pytest", "integration_tests"]
+        if mode == "load":
+            command.extend(
+                [
+                    "-k",
+                    "measured_authenticated_authorization_concurrency or "
+                    "directory_update_race_and_measured_bounded_reads or "
+                    "institution_upsert_revision_and_import_limit_with_safe_errors",
+                ]
+            )
+        command.append(
+            "--junitxml=../../artifacts/test-results/"
+            + (
+                "api-load-integration.xml"
+                if mode == "load"
+                else "api-authorization-integration.xml"
+            )
+        )
         completed = await asyncio.to_thread(
             subprocess.run,
-            [
-                "uv",
-                "run",
-                "pytest",
-                "integration_tests",
-                "--junitxml=../../artifacts/test-results/api-authorization-integration.xml",
-            ],
+            command,
             cwd=ROOT / "apps" / "api",
             env=env,
         )
@@ -78,8 +92,11 @@ async def main() -> int:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=["full", "load"], default="full")
+    args = parser.parse_args()
     try:
-        raise SystemExit(asyncio.run(main()))
+        raise SystemExit(asyncio.run(main(args.mode)))
     except Exception as exc:
         print(
             f"Authorization integration failed ({type(exc).__name__}); raw DB errors withheld",

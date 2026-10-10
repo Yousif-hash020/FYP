@@ -77,11 +77,12 @@ class Stack:
             Settings(
                 environment="test",
                 oidc_issuer="https://synthetic.invalid",
-                allowed_origins=["http://localhost:5173"],
+                allowed_origins=["http://localhost:5173", "http://127.0.0.1:4175"],
             ),
             identity_service=service,
             authorization_repository=repository,
         )
+        self.app = app
         self.client = httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app, raise_app_exceptions=False),
             base_url="http://localhost:5173",

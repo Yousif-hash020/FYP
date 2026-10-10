@@ -7,7 +7,7 @@ from typing import Protocol
 from uuid import UUID
 
 from sqlalchemy import select, text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from neuroproctor.common.errors import ApiError
@@ -32,6 +32,13 @@ from neuroproctor.modules.identity.models import UserSession
 class AuthorizationTransaction(Protocol):
     principal: Principal
     assignments: list[Assignment]
+    session: AsyncSession
+
+    async def provision_identity(
+        self, issuer: str, subject: str, request_id: UUID
+    ) -> Principal: ...
+    async def record_audit(self, action: str, object_id: UUID, request_id: UUID) -> None: ...
+    async def record_access_audit(self, action: str, owner_id: UUID, request_id: UUID) -> None: ...
 
     async def read_principal(self, principal_id: UUID) -> Principal: ...
     async def list_assignments(
@@ -83,6 +90,47 @@ class SQLAuthorizationTransaction:
         self.session = session
         self.principal = principal
         self.assignments = assignments
+
+    async def provision_identity(self, issuer: str, subject: str, request_id: UUID) -> Principal:
+        self.require_admin(Action.DIRECTORY_MANAGE)
+        key = identity_key(issuer, subject)
+        existing = await self.session.scalar(
+            select(PrincipalRow).where(
+                PrincipalRow.institution_id == self.principal.institution_id,
+                PrincipalRow.identity_key == key,
+            )
+        )
+        if existing is not None:
+            if existing.status != PrincipalStatus.ACTIVE:
+                raise ApiError("PRINCIPAL_DISABLED", "Target principal is disabled", 409)
+            self._audit("principal.profile_linked", existing.id, request_id)
+            return principal_dto(existing)
+        row = PrincipalRow(
+            institution_id=self.principal.institution_id,
+            identity_key=key,
+        )
+        self.session.add(row)
+        await self.session.flush()
+        self._audit("principal.provisioned", row.id, request_id)
+        return principal_dto(row)
+
+    async def record_audit(self, action: str, object_id: UUID, request_id: UUID) -> None:
+        # Public atomic audit port for privileged business-domain infrastructure.
+        self.require_admin(Action.DIRECTORY_MANAGE)
+        if not action.startswith("directory.") or len(action) > 64:
+            raise ValueError("Unsupported directory audit action")
+        self._audit(action, object_id, request_id)
+
+    async def record_access_audit(self, action: str, owner_id: UUID, request_id: UUID) -> None:
+        require(
+            self.principal,
+            self.assignments,
+            Action.PRINCIPAL_READ,
+            self.resource(owner_id, owner_id=owner_id),
+        )
+        if action not in {"directory.person.read", "directory.support.read"}:
+            raise ValueError("Unsupported directory read audit action")
+        self._audit(action, owner_id, request_id)
 
     def resource(self, object_id: UUID, *, owner_id: UUID | None = None) -> Resource:
         return Resource(
@@ -369,6 +417,10 @@ class SQLAuthorizationRepository:
                 yield SQLAuthorizationTransaction(
                     session, principal_dto(row), [assignment_dto(r) for r in roles]
                 )
+        except IntegrityError:
+            raise ApiError(
+                "RESOURCE_CONFLICT", "A conflicting record already exists", 409
+            ) from None
         except (SQLAlchemyError, OSError, TimeoutError):
             # No database details/DSN leakage; no fallback to stale cached privileges.
             raise ApiError(

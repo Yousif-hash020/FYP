@@ -9,6 +9,7 @@ export default defineConfig({
       ...configDefaults.exclude,
       "tests/e2e/**",
       "tests/integration/**",
+      "tests/directory-integration/**",
     ],
   },
 });

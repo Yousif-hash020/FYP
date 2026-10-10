@@ -63,6 +63,15 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/authorization/assignments",
         "/api/v1/authorization/assignments/{assignment_id}",
         "/api/v1/authorization/audit",
+        "/api/v1/directory/institution",
+        "/api/v1/directory/people",
+        "/api/v1/directory/people/{person_id}",
+        "/api/v1/directory/people/{person_id}/support",
+        "/api/v1/directory/rosters",
+        "/api/v1/directory/rosters/{roster_id}",
+        "/api/v1/directory/rosters/{roster_id}/members",
+        "/api/v1/directory/rosters/{roster_id}/members/{person_id}",
+        "/api/v1/directory/imports",
     }
 
 

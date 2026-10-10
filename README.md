@@ -35,3 +35,9 @@ Signing in does not assign a role. Unprovisioned identities see an access disclo
 synthetic-only administrator bootstrap and migration/rollback instructions are in
 [`authorization-development.md`](docs/runbooks/authorization-development.md).
 
+The directory includes institution metadata, student/staff profiles, restricted
+support preferences, rosters and bounded atomic CSV imports. Existing admin pages
+use typed cookie/CSRF adapters; profiles and rosters never grant roles. See
+[`directory-development.md`](docs/runbooks/directory-development.md) for synthetic
+onboarding, visibility, import replay and non-data-preserving rollback boundaries.
+

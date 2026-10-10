@@ -17,5 +17,8 @@ This is a traceability aid, not a certification or legal-compliance claim.
 | OWASP ASVS 5.0 data/audit integrity principles | composite tenant FKs, transaction-local forced RLS, separate non-bypass runtime role, atomic append-only audit | migrations 0001–0004; database isolation, audit and rollback tests; ADR-003 |
 | OWASP API resource consumption principles | bounded DB pool/timeouts, JSON body cap including chunked input, pagination caps, per-identity privileged mutation rate budget | body-limit tests, authorization API rate-limit check; measured synthetic authorization reads |
 
+| OWASP ASVS 5.0 authorization/data minimization principles | directory issuer/tenant derived from session, owner/admin detail, no role/category conflation, separate support DTO, no raw subject/CSV/error reflection | directory contracts and real PostgreSQL role/tenant/support tests; ADR 004; full Sprint 04 verification pending |
+| OWASP API resource/integrity principles | strict 48 KB/50-row CSV contract, tenant/key replay safety, atomic profile/principal/audit transaction, revision conflicts | directory import/rollback/concurrency tests; real browser/API fixture; full Sprint 04 verification pending |
+
 Control identifiers and detailed test references will be added only as the relevant modules exist and can be verified.
 

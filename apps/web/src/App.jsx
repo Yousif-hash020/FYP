@@ -18,6 +18,7 @@ import AccessStatus from "./pages/AccessStatus";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminStudents from "./pages/admin/AdminStudents";
 import AdminInvigilators from "./pages/admin/AdminInvigilators";
+import AdminDirectory from "./pages/admin/AdminDirectory";
 import LiveMonitoring from "./pages/LiveMonitoring";
 import AlertsCenter from "./pages/AlertsCenter";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -88,6 +89,7 @@ function App() {
                 >
                   <Route path="settings" element={<Settings />} />
                   <Route path="admin" element={<AdminDashboard />} />
+                  <Route path="admin/directory" element={<AdminDirectory />} />
                   <Route path="admin/students" element={<AdminStudents />} />
                   <Route
                     path="admin/invigilators"

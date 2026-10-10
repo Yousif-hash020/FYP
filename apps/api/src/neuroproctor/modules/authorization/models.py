@@ -17,7 +17,9 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
 )
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
+
+from neuroproctor.common.database import Base
 
 
 class Role(StrEnum):
@@ -109,10 +111,6 @@ class AuditPage(StrictModel):
     items: list[AuditRecord]
     offset: int
     limit: int
-
-
-class Base(DeclarativeBase):
-    pass
 
 
 class TenantRow(Base):

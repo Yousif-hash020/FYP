@@ -6,6 +6,8 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -47,6 +49,30 @@ def main() -> None:
     if verifier.get("status") != "PASS" or verifier.get("sprint") != args.sprint:
         raise RuntimeError("Requested sprint has no completed successful verifier")
     revision = verifier["commit_sha"]
+    current_revision = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    if current_revision != revision:
+        raise RuntimeError(
+            "Capture requires the exact verified implementation revision"
+        )
+    archive = ROOT / "artifacts" / "evidence" / f"SPRINT_{args.sprint}" / revision
+    archive.mkdir(parents=True, exist_ok=True)
+
+    def preserve(path: Path) -> str:
+        destination = archive / path.name
+        if destination.exists() and digest(destination) != digest(path):
+            raise RuntimeError(
+                "Refusing to overwrite different archived sprint evidence"
+            )
+        if not destination.exists():
+            shutil.copy2(path, destination)
+        return str(destination.relative_to(ROOT))
+
     commands = [
         json.loads(line)
         for line in (RESULTS / "commands.jsonl")
@@ -60,6 +86,7 @@ def main() -> None:
         )
     for item in commands:
         item["output_sha256"] = digest(ROOT / item["output_artifact"])
+        item["archived_artifact"] = preserve(ROOT / item["output_artifact"])
     test_names = [
         "api-pytest.xml",
         "web-vitest.xml",
@@ -72,7 +99,16 @@ def main() -> None:
         test_names.extend(
             ["api-authorization-contract.xml", "api-authorization-integration.xml"]
         )
+    if int(args.sprint) >= 4:
+        test_names.extend(["api-directory-contract.xml", "directory-playwright.xml"])
     tests = {name: junit_counts(RESULTS / name) for name in test_names}
+    test_artifacts = {
+        name: {
+            "sha256": digest(RESULTS / name),
+            "archived_artifact": preserve(RESULTS / name),
+        }
+        for name in test_names
+    }
     images = {}
     for name in (
         "api",
@@ -97,6 +133,7 @@ def main() -> None:
             "critical_high_findings": 0,
             "report": str(path.relative_to(ROOT)),
             "sha256": digest(path),
+            "archived_artifact": preserve(path),
         }
     iac = {}
     for name in ("infrastructure", "api", "web"):
@@ -114,6 +151,7 @@ def main() -> None:
             "report": str(path.relative_to(ROOT)),
             "sha256": digest(path),
             "critical_high_failures": 0,
+            "archived_artifact": preserve(path),
         }
     result = {
         "sprint": args.sprint,
@@ -131,14 +169,32 @@ def main() -> None:
             "trivy": "0.75.0",
         },
         "tests": tests,
+        "test_artifacts": test_artifacts,
         "images": images,
         "iac": iac,
         "resilience": load_json(RESULTS / "identity-resilience.json"),
         "authorization_resilience": load_json(RESULTS / "authorization-resilience.json")
         if int(args.sprint) >= 3
         else None,
+        "directory_resilience": load_json(RESULTS / "directory-resilience.json")
+        if int(args.sprint) >= 4
+        else None,
         "commands": commands,
         "license_inventory_sha256": digest(RESULTS / "license-inventory.json"),
+        "license_inventory_archive": preserve(RESULTS / "license-inventory.json"),
+        "measurement_artifacts": {
+            name: {
+                "sha256": digest(RESULTS / name),
+                "archived_artifact": preserve(RESULTS / name),
+            }
+            for name in ["identity-resilience.json"]
+            + (["authorization-resilience.json"] if int(args.sprint) >= 3 else [])
+            + (
+                ["directory-resilience.json", "directory-import-measurement.json"]
+                if int(args.sprint) >= 4
+                else []
+            )
+        },
         "vulnerability_database": load_json(
             ROOT / "artifacts" / "trivy-cache" / "db" / "metadata.json"
         ),

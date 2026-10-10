@@ -4,21 +4,38 @@
   "current_sprint": 5,
   "sprints": {
     "05": {
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "started_at": "2026-10-10T15:40:00+00:00",
-      "completed_at": null,
-      "commit": null,
+      "completed_at": "2026-10-10T17:10:52.108024+00:00",
+      "commit": "47b5a3984f32d06cecb5d3f4f9200e57b01a4a18",
       "gates": {
-        "full_verifier": "FAILED_CF05F5B_ECONNRESET_REPAIR_IN_PROGRESS",
-        "unit_api_intermediate": "PASS_194_OF_194",
-        "unit_web_intermediate": "PASS_24_OF_24",
-        "postgres_intermediate": "PASS_54_OF_54_FULL_REPAIR_VERIFIER_PENDING",
-        "directory_browser_intermediate": "PASS_6_OF_6",
-        "exams_browser_intermediate": "PASS_6_OF_6",
-        "docker_builder_repair": "PASS_BOUNDED_RETRY_LOCKED_INSTALL_NO_TLS_BYPASS"
+        "full_verifier_format_lint_types_build": "PASS",
+        "unit_api": "PASS_194_OF_194",
+        "unit_web": "PASS_24_OF_24",
+        "postgres_integration_including_browser_wrappers": "PASS_54_OF_54",
+        "directory_browser_actual_api": "PASS_6_OF_6",
+        "exams_browser_actual_api": "PASS_6_OF_6",
+        "route_auth_browser": "PASS_16_OF_16",
+        "real_keycloak_browser": "PASS_2_OF_2",
+        "contracts_generated_types_source_boundaries": "PASS",
+        "migration_upgrade_downgrade_upgrade": "PASS_0001_THROUGH_0006",
+        "role_tenant_csrf_revision_current_eligibility_audit_rls": "PASS",
+        "exams_50_reads_concurrency_5": "PASS_0_FAILURES_NOT_PRODUCTION_CAPACITY",
+        "redis_proxy_recreation_recovery": "PASS",
+        "bandit_pip_npm_secret": "PASS_0_FINDINGS",
+        "images_7_iac_3_critical_high": "PASS_0_FINDINGS",
+        "licenses": "PASS_INVENTORIED_LEGAL_RELEASE_REVIEW_PENDING",
+        "visual_review_desktop_mobile": "PASS"
       },
       "blockers": [],
-      "artifacts": ["docs/progress/SPRINT_05.md"]
+      "artifacts": [
+        "docs/progress/SPRINT_05.md",
+        "docs/progress/evidence/SPRINT_05.json",
+        "docs/adr/005-exam-scope-policy-and-eligibility.md",
+        "docs/runbooks/exams-development.md",
+        "docs/visual-current/sprint-05-exams-desktop.png",
+        "docs/visual-current/sprint-05-exams-mobile.png"
+      ]
     },
     "04": {
       "status": "PASS",

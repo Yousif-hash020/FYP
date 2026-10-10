@@ -1,6 +1,6 @@
 # Sprint 05 — Exam and Policy Management
 
-Owner: Exams. Status: IN_PROGRESS. Dependency: Sprint 04 PASS (`4e27c990`),
+Owner: Exams. Status: PASS. Dependency: Sprint 04 PASS (`4e27c990`),
 evidence checkpoint `57b3f60`. Synthetic development data only.
 
 ## Design before implementation
@@ -113,3 +113,46 @@ Fresh repaired PG regression: 54/54 passed; strict types/format/lint passed. Bot
 cases assert no publication audit, unchanged draft state and unchanged revision.
 Proceed to a new stable repair SHA and full regression/security run. Do not reuse
 the failed `cf05f5b` verifier or claim a university capacity measurement.
+
+## Verified engineering evidence
+
+Full `python scripts/tasks.py verify-sprint --sprint 05` exited 0 at
+2026-10-10T17:10:52.108024Z against unchanged repair revision
+`47b5a3984f32d06cecb5d3f4f9200e57b01a4a18`. Evidence JSON records 47 successful
+commands, report hashes, seven image identities and immutable local archives.
+The earlier failed revision and diagnostic failures are not accepted evidence.
+
+- Format, lint, strict types, API/web builds, generated OpenAPI drift, frontend
+  provenance and persistence boundaries passed.
+- API units 194/194, web units 24/24, PostgreSQL integration 54/54 (including two
+  actual-browser wrappers), directory browser 6/6, Exams browser 6/6, route/auth
+  browser 16/16 and independent real Keycloak PKCE browser 2/2. No skipped cases.
+- Disposable migrations 0001–0006 upgrade/downgrade/upgrade passed. All 15 Exams
+  methods have unauthenticated/current-role negatives; tenant/CSRF/revision,
+  schedule conflicts, immutable policies, scoped eligibility, revoked assignments,
+  concurrent publish, stored membership caps, audit rollback and runtime RLS passed.
+- Bandit, pip/npm audit and secret checks: zero findings. Seven image/three IaC
+  scopes: zero critical/high blocking findings. Licenses inventoried: 72 Python,
+  413 JavaScript entries; institutional redistribution/legal approval remains open.
+- Fifty synthetic audited Exams ASGI reads, concurrency 5, two DB connections:
+  zero failures, P50 129.39 ms / P95 383.21 ms. Directory: 50 reads, zero failures,
+  P50 105.27 / P95 120.76 ms; 50-row atomic import 760.47 ms. Authorization:
+  P50 70.68 / P95 131.66 ms. These exclude network and do not prove capacity/SLOs.
+- Redis and API-recreation/proxy recovery passed; 50 unauthenticated proxy requests
+  had zero failures, P50 79.34 / P95 248.43 ms. Local containers stopped without
+  deleting persistent development volumes.
+- Latest Exams desktop/mobile and affected access/directory screenshots inspected;
+  original black/glass/chamfer style and original self-hosted font families remain.
+  Synthetic-only data and explicit no-analysis/no-live-media notice are visible.
+
+Affected components: Exams models/repository/router/scope adapter, Directory
+eligibility port, Authorization narrow eligibility/scope/audit ports, migration
+0006/runtime grants, generated contracts, original Sessions view/typed adapter,
+font assets/notices/CSP, API/DB/browser tests and task/evidence automation. ADR 005
+records atomic ownership, current assignment and history decisions; runbook documents
+non-data-preserving rollback and bounded local operation.
+
+All weights remain missing. No media, recording, inference or actual model behavior
+is asserted; no university data, training, paid services or production deployment.
+Human monitoring/privacy/IdP/licensing/security/capacity/production gates remain open.
+Proceed automatically to Sprint 06 after this evidence checkpoint.

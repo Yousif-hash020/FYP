@@ -1,6 +1,7 @@
 # ADR 005 — Exam scopes, publication and immutable policy history
 
-Status: implemented; Sprint 05 full verification pending.
+Status: accepted engineering implementation; Sprint 05 full verification passed
+on `47b5a398` at 2026-10-10T17:10:52.108024Z. Institutional approval pending.
 
 Exams owns four tables and exposes actual resource scope resolution to Authorization.
 Directory's typed eligibility adapter exports only active kind and bounded roster IDs

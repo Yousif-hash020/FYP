@@ -32,7 +32,7 @@ exams/attempts must obtain eligibility and scope through typed owning-domain por
 Profile kind, roster membership and IdP token claims do not grant application roles.
 No media, recording, inference or actual model behavior has been implemented yet.
 
-Sprint 05 Exams implementation is pending full verification: schedules, immutable
+Sprint 05 Exams passed full verification at `47b5a398`: schedules, immutable
 policy versions, enrollment/assignment and server publication. Directory provides a
 minimal typed eligibility adapter; Authorization owns current role/status checks and
 accepts actual nonclosed exam scopes through Exams' resolver. Shared transactions

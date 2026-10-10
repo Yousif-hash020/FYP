@@ -147,6 +147,10 @@ class SQLAuthorizationTransaction:
             "attempt.recover",
             "attempt.end",
             "attempt.clock",
+            "media.issued",
+            "media.read",
+            "media.joined",
+            "media.revoked",
         }
         if action not in allowed:
             raise ValueError("Unsupported attempt audit action")

@@ -22,6 +22,18 @@ The only third-party missing lock metadata, `xmlhttprequest-ssl@2.1.2`, was insp
 
 ## Security repairs and provenance
 
+Sprint 07 candidate additions: livekit-client 2.22.4 and livekit-protocol 1.1.27
+are Apache-2.0. The SDK adaptation preserves upstream licensing and validates its
+exact original source SHA-256 before removing only two query-credential writes;
+there is no altered upstream-license or general WebSocket override. Protobuf
+7.36.2 and its generated type stubs are BSD-3-Clause-family metadata in the locked
+inventory. LiveKit v1.13.9 SFU is built from checksum-verified Apache-2.0 source
+with Go 1.26.9 and x/net v0.60.0 security updates (Go components use BSD-family
+notices). Runtime retains upstream LICENSE/NOTICE plus exact generated go.mod/sum.
+Runtime and builder scans are separate mandatory gates; not yet sprint acceptance.
+These are code dependencies, not downloaded AI models. Container notices and full
+release Go-transitive SBOM/redistribution obligations remain release review work.
+
 Sprint 05 preserves Bebas Neue, DM Sans, Inter, Orbitron and Space Grotesk while
 self-hosting their existing weights through exact `@fontsource/*@5.3.0` packages.
 Registry metadata and each installed LICENSE identify OFL-1.1. Font source notices

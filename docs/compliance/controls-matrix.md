@@ -34,3 +34,11 @@ device leases, supervised alternatives and non-punitive disconnection handling.
 References: Attempts unit/real-PG/browser tests, ADR 006, runbook and progress record.
 No biometric assurance, accessibility acceptance or lawful-basis approval is claimed.
 
+Sprint 07 candidate controls (not yet full-verifier acceptance): Media current-
+eligibility/tenant/role/device enforcement maps to object authorization, cookie/
+Origin admission to CSWSH protection, server-only SFU Bearer and response redaction
+to credential minimization, and bounded signaling/control/durable guard cleanup to
+resource and session-revocation principles. References: ADR 007, media unit/actual-
+PG/SFU/browser tests and local development runbook. Actual synthetic fixtures are
+not permission to collect real biometric data or proof of deployment compliance.
+

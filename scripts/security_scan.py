@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TEXT_SUFFIXES = {
     ".py",
     ".js",
+    ".mjs",
+    ".cjs",
     ".jsx",
     ".ts",
     ".tsx",

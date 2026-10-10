@@ -94,6 +94,8 @@ def docker_compose(*args: str) -> list[str]:
         str(ROOT / ".env"),
         "-f",
         str(COMPOSE),
+        "-f",
+        str(ROOT / "infrastructure" / "compose" / "media.yml"),
         *args,
     ]
 
@@ -165,6 +167,8 @@ def fmt() -> None:
             "playwright.directory.config.ts",
             "playwright.exams.config.ts",
             "playwright.attempts.config.ts",
+            "playwright.media.config.ts",
+            "build",
             "vitest.config.ts",
         ),
         cwd=WEB,
@@ -193,9 +197,20 @@ def test_unit() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
     run(uv("pytest", "tests"), cwd=API)
     run(npm("test"), cwd=WEB)
+    run(npm("run", "test:media-sdk"), cwd=WEB)
 
 
 def test_contract() -> None:
+    run(
+        uv(
+            "pytest",
+            "tests/media/test_security.py",
+            "-k",
+            "jwt_schema",
+            "--junitxml=../../artifacts/test-results/api-media-contract.xml",
+        ),
+        cwd=API,
+    )
     run(
         uv(
             "pytest",
@@ -304,6 +319,8 @@ def test_images() -> None:
         ]
     )
     images = {
+        "livekit": "neuroproctor-enterprise-livekit:development",
+        "livekit-build": "neuroproctor-enterprise-livekit-build:development",
         "api": "neuroproctor-enterprise-api:latest",
         "web": "neuroproctor-enterprise-web:latest",
         "web-build": "neuroproctor-enterprise-web-build:development",
@@ -312,6 +329,17 @@ def test_images() -> None:
         "postgres": "neuroproctor-enterprise-postgres:development",
         "rabbitmq": "mirror.gcr.io/library/rabbitmq:4-management-alpine@sha256:3ef7f7e89fed709a78f79b8b5f4e30e1312a1d4089da752e23595566d9d61a95",
     }
+    run(
+        [
+            tool("docker"),
+            "build",
+            "--target",
+            "build",
+            "--tag",
+            "neuroproctor-enterprise-livekit-build:development",
+            str(ROOT / "infrastructure" / "media" / "livekit"),
+        ]
+    )
     for name, image in images.items():
         run(
             [
@@ -366,11 +394,20 @@ def smoke() -> None:
         raise TaskFailure(
             ".env is required for Compose smoke; copy .env.example and use disposable secrets"
         )
-    profiles = ("--profile", "infra", "--profile", "identity", "--profile", "app")
+    profiles = (
+        "--profile",
+        "infra",
+        "--profile",
+        "identity",
+        "--profile",
+        "app",
+        "--profile",
+        "media",
+    )
     run(docker_compose(*profiles, "config", "--quiet"))
     run(docker_compose(*profiles, "build"))
     try:
-        run(docker_compose(*profiles, "up", "-d", "--wait", "postgres"))
+        run(docker_compose(*profiles, "up", "-d", "--wait", "postgres", "livekit"))
         run(uv("python", str(ROOT / "scripts" / "database_setup.py")))
         run(uv("python", str(ROOT / "scripts" / "authorization_integration.py")))
         run(
@@ -382,6 +419,7 @@ def smoke() -> None:
                 "--wait-timeout",
                 "300",
                 "redis",
+                "media-guard",
                 "keycloak",
                 "api",
                 "web",
@@ -403,6 +441,7 @@ def smoke() -> None:
             cwd=API,
         )
         run(uv("python", str(ROOT / "scripts" / "identity_integration.py")))
+        run(uv("python", str(ROOT / "scripts" / "media_proxy_smoke.py")))
         # Leave nginx running while API is replaced: catch stale upstream DNS.
         run(
             docker_compose(
@@ -423,7 +462,16 @@ def smoke() -> None:
 
 
 def dev() -> None:
-    profiles = ("--profile", "infra", "--profile", "identity", "--profile", "app")
+    profiles = (
+        "--profile",
+        "infra",
+        "--profile",
+        "identity",
+        "--profile",
+        "app",
+        "--profile",
+        "media",
+    )
     run(docker_compose(*profiles, "up", "-d", "--build", "--wait", "postgres"))
     run(uv("python", str(ROOT / "scripts" / "database_setup.py")))
     run(
@@ -478,7 +526,7 @@ def test_all() -> None:
 
 
 def verify_sprint(sprint: str | None) -> None:
-    if sprint not in {"01", "02", "03", "04", "05", "06"}:
+    if sprint not in {"01", "02", "03", "04", "05", "06", "07"}:
         raise TaskFailure(f"Sprint {sprint or '<missing>'} has no verifier yet")
     tracked = [
         "apps",

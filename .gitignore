@@ -17,6 +17,9 @@ playwright-report/
 .vscode/
 *.log
 artifacts/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 model-bundles/**/model.onnx
 model-bundles/**/*.safetensors
 model-bundles/**/*.pt

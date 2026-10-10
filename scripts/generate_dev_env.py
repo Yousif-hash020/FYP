@@ -21,6 +21,8 @@ def main() -> int:
         )
         additions = []
         identity_defaults = {
+            "NEUROPROCTOR_LIVEKIT_API_KEY": "np" + secrets.token_hex(10),
+            "NEUROPROCTOR_LIVEKIT_API_SECRET": secrets.token_urlsafe(48),
             "NEUROPROCTOR_APP_DB_PASSWORD": secrets.token_urlsafe(32),
             "NEUROPROCTOR_OIDC_ISSUER": "http://localhost:8081/realms/neuroproctor",
             "NEUROPROCTOR_OIDC_CLIENT_ID": "neuroproctor-web",
@@ -52,6 +54,10 @@ def main() -> int:
         [
             "NEUROPROCTOR_ENVIRONMENT=development",
             "NEUROPROCTOR_LOG_LEVEL=INFO",
+            "NEUROPROCTOR_MEDIA_ENABLED=false",
+            "NEUROPROCTOR_LIVEKIT_URL=http://127.0.0.1:7880",
+            "NEUROPROCTOR_LIVEKIT_API_KEY=np" + secrets.token_hex(10),
+            "NEUROPROCTOR_LIVEKIT_API_SECRET=" + secrets.token_urlsafe(48),
             'NEUROPROCTOR_ALLOWED_ORIGINS=["http://localhost:5173"]',
             "NEUROPROCTOR_POSTGRES_DB=neuroproctor",
             "NEUROPROCTOR_POSTGRES_USER=neuroproctor",

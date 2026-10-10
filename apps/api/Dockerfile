@@ -6,7 +6,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 RUN apk upgrade --no-cache \
     && addgroup -S -g 10001 neuroproctor \
-    && adduser -S -D -H -u 10001 -G neuroproctor neuroproctor
+    && adduser -S -D -H -u 10001 -G neuroproctor neuroproctor \
+    && mkdir -p /var/lib/neuroproctor/media \
+    && chown 10001:10001 /var/lib/neuroproctor/media \
+    && chmod 0700 /var/lib/neuroproctor/media
 WORKDIR /app
 RUN pip install --no-cache-dir uv==0.12.20
 COPY pyproject.toml uv.lock ./

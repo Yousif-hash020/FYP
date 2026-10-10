@@ -1,5 +1,7 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,6 +19,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     environment: Literal["development", "test", "staging", "production"] = "development"
@@ -37,11 +40,45 @@ class Settings(BaseSettings):
     oidc_transaction_ttl_seconds: int = Field(default=300, ge=1, le=600)
     session_ttl_seconds: int = Field(default=3600, ge=1, le=28800)
     cookie_secure: bool | None = None
+    media_enabled: bool = False
+    media_guard_path: str | None = None
+    livekit_url: str | None = None
+    livekit_api_key: str | None = None
+    livekit_api_secret: SecretStr | None = None
     service_name: str = "neuroproctor-api"
     release: str = "0.1.0"
 
     @model_validator(mode="after")
     def validate_deployed_identity_security(self) -> "Settings":
+        if self.media_enabled:
+            if (
+                not self.livekit_url
+                or not self.livekit_api_key
+                or self.livekit_api_secret is None
+                or len(self.livekit_api_secret.get_secret_value()) < 32
+                or not self.media_guard_path
+            ):
+                raise ValueError(
+                    "Enabled media requires operator-configured SFU and signing credentials"
+                )
+            journal = Path(self.media_guard_path)
+            if not journal.is_absolute() or journal.suffix != ".sqlite" or journal.is_symlink():
+                raise ValueError("Media guard requires an absolute private SQLite journal path")
+            target = urlsplit(self.livekit_url)
+            if (
+                target.scheme not in {"http", "https"}
+                or not target.hostname
+                or target.username is not None
+                or target.password is not None
+                or target.path not in {"", "/"}
+                or target.query
+                or target.fragment
+            ):
+                raise ValueError(
+                    "SFU target must be a fixed HTTP origin without credentials or paths"
+                )
+            if self.environment in {"staging", "production"} and target.scheme != "https":
+                raise ValueError("Deployed SFU control requires HTTPS")
         if self.environment in {"staging", "production"}:
             if not self.oidc_issuer or not self.oidc_issuer.startswith("https://"):
                 raise ValueError("deployed environments require an HTTPS OIDC issuer")

@@ -30,7 +30,7 @@ explicit authorized transaction port for atomic onboarding and audit, not direct
 cross-domain row access. AST boundary tests guard persistence-row imports. Future
 exams/attempts must obtain eligibility and scope through typed owning-domain ports.
 Profile kind, roster membership and IdP token claims do not grant application roles.
-No media, recording, inference or actual model behavior has been implemented yet.
+At that checkpoint no media, recording, inference or model behavior existed.
 
 Sprint 05 Exams passed full verification at `47b5a398`: schedules, immutable
 policy versions, enrollment/assignment and server publication. Directory provides a
@@ -46,4 +46,17 @@ exact-policy acknowledgement, session/device conflict leases, same-attempt recov
 non-punitive interrupted states and supervised approval. Attempts owns four tables
 and append-only workflow history; current rights precede command replay. READY does
 not mean verified identity. No media capture, recording, inference or answers yet.
+
+Sprint 07 candidate (full gates pending): Media owns tenant-RLS room/grant tables
+and obtains current attempt eligibility through a typed Attempts port. Exams owns
+the exact invigilator business-assignment check. HTTP cookie/CSRF grant mutations
+and exact-Origin WebSocket admission expose no JWT or client-selected room. Only
+private SFU signaling carries a short server Bearer; direct WebRTC/SFU/TURN carries
+RTP. The pinned SDK build removes bearer query writes and reviewed official protobuf/
+JSON schemas redact refresh credentials and reject room moves. Independent non-root
+guard shares a private bounded SQLite removal journal, not domain DB privileges;
+it expires/reconciles participants even without the API watch. Current authority
+polls every two seconds. One local API worker; no distributed/campus capacity claim.
+Recorder/AI service capabilities are subscribe-only disabled contracts until their
+own service-authentication sprints. No physical capture UI, recording or models.
 

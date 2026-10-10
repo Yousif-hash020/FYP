@@ -10,23 +10,46 @@ Migration 0001–0007 up/down/up; seven images/three IaC scans zero critical/hig
 Desktop/mobile visuals reviewed. Earlier diagnostic failures retained in sprint
 record, not accepted as PASS. No media, recording, inference or answer persistence yet.
 
-Next: commit Sprint 06 evidence/docs checkpoint and push accepted history to private
-`https://github.com/Yousif-hash020/FYP`, then automatically begin Sprint 07 design,
-implementation and full verification on its feature branch. User explicitly requested
+Sprint 06 evidence checkpoint `6e57f9f4fb7b78085bda4a4ed7772af4150b5967` pushed;
+`git ls-remote` verified that exact SHA on main and codex/sprint-06-attempts in private
+`https://github.com/Yousif-hash020/FYP`. Sprint 07 IN_PROGRESS on
+`codex/sprint-07-media`; design `docs/progress/SPRINT_07.md` written before code.
+Next: finish candidate verification and bind the full Sprint 07 verifier to a
+clean committed source checkpoint. User explicitly requested
 new repo FYP and completed-sprint pushes. Exact GitHub owner authenticated through
 existing GCM; tokens never printed or written. Origin configured. Actions disabled
 before first push to avoid hosted CI/cloud consumption; mandatory local gates remain.
 No force pushes or uploads of ignored secrets/artifacts/weights/private data.
 
-Sprint 07 scope: self-hosted LiveKit SFU/TURN, opaque one-attempt rooms, least-
-privilege current eligibility tokens, student publish-only/assigned invigilator
-subscribe-only/restricted services, active revocation/kick and reconnect denial,
-two-student isolation and cross-exam/invalid grant/TURN tests; media not via app API.
-Read-only official-source research found self-hosted LiveKit does not invalidate
-tokens on participant removal and its browser SDK writes access_token into query
-strings. Design must satisfy master F2 (no browser URL tokens) and active revocation;
-do not silently waive these or substitute Cloud-only revocation. Research/design
-continues before selecting a compatible secure signaling integration.
+Sprint 07 implementation candidate exists: patched private LiveKit/SFU/TURN,
+media migration 0008 and current-owning-domain eligibility ports; cookie/CSRF
+grant API and Origin-checked signaling; server-only private JWT, pinned SDK query
+removal, official JSON/protobuf refresh redaction; independent durable removal
+guard with original 30-second expiry/restart reconciliation. No physical capture
+UI, recording or inference. Recorder/AI service capabilities remain disabled.
+Latest targeted PG 24 passed/69 deselected (171.66 s), actual two-student browser
+passed (17.0 s) including forced relay, isolation, scoped-role revocation and no
+URL bearer; actual SFU rejects viewer publishing/unapproved screen and old/invalid
+JWT; guard expiry without API watcher and refused-control recovery passed.
+Default ICE ALSO selected relay on this Docker/NAT host; no direct-ICE proof.
+Measured actual decoded frames/bytes/RTT/connect time and Docker resource snapshots
+in ignored media-measurement/media-resource-measurement JSON, pending hashed capture.
+Latest full API 288/288, 39 web, two native SDK, mypy 86 source files and current
+format/lint/security gates passed diagnostically. New no-capture-policy PG test
+and real Docker nginx/API/guard-permission smoke remain unverified until full run.
+
+Intermittent browser failure resolved by official-source confirmation that SFU
+num_tracks is NODE-WIDE incoming + outgoing, not per-participant. Bounded 32-track
+dev budget replaces four (already reached by two publishers/two viewers); all
+CPU/RAM/network/connection/source limits remain. Failed-upgrade GET probe returns
+authenticated 403, preventing SDK's unsupported-version 404 fallback loop. Socket
+failures journal cleanup before close, including room creation before upgrade.
+Latest full media diagnostic passed before final minor safety/unit/policy additions.
+Nine candidate images/three IaC scans passed zero HIGH/CRITICAL; full verifier MUST
+rebuild API/web for current source and rescan before acceptance.
+No security waiver. Source checkpoint, full stable-SHA regression/Docker guard/
+IdP/proxy/security/image gates, evidence hash capture and visuals still pending.
+Sprint 07 NOT PASS / NOT PUSHED. Do not begin Sprint 08 before acceptance.
 
 ```powershell
 git status --short --branch
@@ -34,7 +57,8 @@ Get-Content docs/progress/sprint-status.json
 Get-Content docs/progress/SPRINT_06.md
 ```
 
-Docker available; stopped without deleting persistent volumes. Local .env disposable
+Docker available; local PostgreSQL and synthetic SFU running. Volumes preserved.
+Local .env disposable
 secrets ignored. Trivy local tool/cache ignored. Laptop 16 GB/no GPU; only synthetic
 data authorized. No trained weights downloaded/imported/trained; all models missing.
 University IdP/SIS/LMS, privacy/monitoring/accessibility approval, permitted model

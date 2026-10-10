@@ -1,0 +1,204 @@
+# Sprint 07 — WebRTC media gateway
+
+Owner: Media Access. Status: IN_PROGRESS. Dependencies: Sprints 01–06 PASS;
+Sprint 06 evidence checkpoint `6e57f9f4fb7b78085bda4a4ed7772af4150b5967`,
+verified implementation `672d9d4`. Completed checkpoints remotely verified in
+private `Yousif-hash020/FYP`; Actions disabled, mandatory local gates unchanged.
+
+## Design before implementation
+
+Deploy memory-capped self-hosted LiveKit with embedded TURN, isolated from public
+signaling access. Media owns an opaque room per attempt and bounded, expiring
+participant grants. Attempts exports a typed current-eligibility port (no cross-
+owner row imports): published exam, current window and policy acknowledgement,
+active workflow, supervised approval and current student session/device generation;
+staff must be explicitly assigned invigilator, not merely an exam manager. Student
+publish-only (policy-approved sources), invigilator subscribe-only; no metadata/data
+publishing or room administration. Recorder/AI permissions remain separately scoped
+service capabilities, disabled until their owning services/authentication exist.
+No camera permission UX, recordings or AI in this sprint. Synthetic media only.
+
+Control flow: authenticated/CSRF-safe grant creation → isolated same-origin
+signaling route → private SFU; camera RTP flows directly through WebRTC/SFU/TURN,
+never API REST/WebSocket media messages. No client room/owner/tenant/role/metadata
+authority. JWT signing secrets server-only, no logs or browser URL/localStorage
+tokens. Cookie plus exact Origin and current grant ownership/rights/lease checks
+authorize every signaling connect/reconnect. Short expiry alone is insufficient:
+watch current authority, remove SFU participants and deny fresh/replayed joins on
+expiry, revocation, disconnect, recovery lease change, submission/deadline or policy
+change. Control outage must deny new joins and honestly disclose coverage loss.
+
+Research found standard LiveKit browser signaling transports access_token in its
+query; self-hosted RemoveParticipant does not invalidate old/refreshed tokens.
+Do not waive master F2 or require paid Cloud. Server supports Authorization Bearer
+headers. Evaluate a tightly scoped, reproducible SDK transport integration and
+cookie-authorized gateway that adds Bearer only to the private SFU handshake.
+Preserve protocol, bounded signaling buffers/timeouts and no arbitrary proxy URLs.
+Must demonstrate reconnect/token refresh cannot bypass current server checks.
+
+Proposed API: POST `/api/v1/media/attempts/{attempt_id}/grants`, GET grant status,
+DELETE own/authorized grant; WebSocket signaling with opaque grant identifier and
+allowlisted protocol parameters only. Strict task/source grant DTOs, rate limits,
+bounded lifetime and no user-created service identity. Persist room/grant metadata,
+hashed session association and immutable access audit, composite tenant FKs/forced
+RLS/least-privilege migration; no JWT/session secrets persisted in media tables.
+Owning-domain ports and composition stay typed and boundary-tested.
+
+UI unchanged except necessary coverage/status disclosure and typed service contracts;
+student permission/client features belong to Sprint 08, invigilator console to 09.
+No unsafe global WebSocket monkeypatch, undocumented auth bypass or URL token shim.
+
+## Threat delta and roles
+
+Cross-student/tenant room joins, institution/exam-scope invigilator without business
+assignment, student subscribing, viewer publishing/admin escalation, forged sources,
+stolen/replayed grants, old lease and expired policy, stale participant retaining
+media after authority change, cookie CSWSH, JWT/URL/log leakage, arbitrary proxy
+target/SSRF, unbounded signaling and SFU TURN resources. Deny by default and require
+actual SFU enforcement; a decoded JWT is not a room-isolation or revocation test.
+
+## Required verification before PASS
+
+Strict DTO/config/JWT grants/source/TTL units; current eligibility port with real
+PG role/status/enrollment/assignment/owner/device/deadline negatives; all mutation
+CSRF/Origin, missing configuration fail closed; migration up/down/up, pooled RLS,
+least privilege, atomic audit and idempotence/resource limits. Real two-student
+isolated SFU rooms with synthetic peers and subscribe-only assigned viewer, denied
+cross-room/exam joins and publish escalation; short/invalid JWT; active revoked-user
+kick plus reconnect replay denial, expiry and control outage recovery. Forced TURN
+fallback smoke locally where network supports it, actual selected relay candidate
+evidence. Bounded 2-peer resource/network measurement, CAPACITY_30_UNVERIFIED.
+Full format/lint/types/build/regression/contracts/browser/security/dependency/license/
+seven existing plus SFU image/IaC scans. No unresolved high/critical vulnerabilities
+or actual gate omissions accepted. Record failures/repair then stable-SHA full gate,
+capture hashed evidence, checkpoint and push only on PASS.
+
+## External gates
+
+University network/TLS/TURN reachability and real browser/network matrices,
+monitoring/privacy/accessibility approval, production capacity/independent security,
+permitted real model artifacts and dataset quality remain pending. These do not
+authorize real biometric collection, paid services or production deployment.
+
+## Latest candidate diagnostics — acceptance still pending
+
+Implementation includes the isolated media domain/migration 0008, typed owning
+eligibility ports, cookie/CSRF public grants and exact-Origin signaling, server-only
+private SFU bearer, strict official JSON/protobuf refresh redaction, pinned SDK
+query-write removal, durable independent removal guard and local SFU/TURN Compose.
+No student capture UI, recording or inference has been added out of sprint order.
+No models downloaded or trained. Missing analysis remains `NOT_ANALYZED`.
+
+Latest targeted real-PG run: 24 passed/69 deselected (171.66 s), including actual
+SFU forbidden viewer publish/student screen source, invalid/old signed JWT,
+role/device/current policy/expiry isolation and independent guard expiry without
+an API watcher, plus refused-control durable restart reconciliation. Actual browser
+passed (17.0 s): two isolated animated canvas streams, default ICE and forced TURN
+relay, active scoped-staff revocation and no browser URL credential. Default ICE
+also selected relay on this Docker/NAT host; do not claim direct candidate success.
+Measurements include actual decoded frames/bytes/connect/RTT and bounded Docker
+resource snapshots, not a 30-stream benchmark. Full stable-SHA gates still required.
+API diagnostic 281 units passed; later 65 media-only units including new control
+fault units passed. Web diagnostic 39 passed; mypy 86 source files passed. These
+counts are interim, not final full-regression acceptance.
+
+Intermittent browser failures were traced to SFU HTTP 500 `reached configured
+limit for node`: `limit.num_tracks` is GLOBAL incoming plus outgoing, not a per-
+student limit. Four was reached by two publishers/two viewers, and statistics can
+lag disconnect/rejoin. Corrected to a bounded 32-track development node budget;
+512 MiB/2 CPU, 1.5 MB/s, 64 connections and strict source grants remain bounded.
+Official pinned source `pkg/routing/selector/utils.go` confirms the node-wide check.
+No vulnerability/authorization test waived. SDK connection deadline is eight seconds;
+failed-upgrade validation terminates with authenticated HTTP 403 rather than the
+generic 404 which the SDK misinterpreted as unsupported-version fallback. Room-create
+failures now also queue durable cleanup and close before upgrade. Negative deadline
+fixture originally violated the database minimum exam interval; moved both synthetic
+start/end into the past to test actual expiry without invalid fixture data.
+
+Runtime SFU rebuilt image scan has zero HIGH/CRITICAL; full nine-image (including
+SFU builder), three IaC, dependency/secret, Docker guard health/proxy/IdP regression,
+stable source checkpoint, hashes, visual review and evidence capture are pending.
+Nothing from Sprint 07 is pushed or marked PASS until those gates succeed.
+
+Pre-checkpoint latest diagnostics: full API 288/288 and mypy 86 files passed;
+39 web tests, two native pinned-SDK tests, formatting/lint/types passed. Bandit
+5678 lines/zero suppressed/zero findings, pip-audit/npm audit/secret scan passed;
+license inventory 75 Python and 427 JavaScript entries. Nine candidate images
+(including patched SFU runtime and builder) and three IaC scans exited 0 with no
+HIGH/CRITICAL findings; old API/web images are not accepted as current source
+evidence until the full verifier rebuilds them. Added real Docker nginx/API
+unauthenticated WebSocket/HTTP denial plus private guard UID/mode/capability gate;
+not yet executed. Startup settings hide secret inputs on validation failure;
+request logs use route templates, never arbitrary raw PII/credential-bearing paths.
+
+## Primary source checks
+
+- LiveKit ports: https://docs.livekit.io/transport/self-hosting/ports-firewall/
+- Grants/revocation caveat: https://docs.livekit.io/frontends/reference/tokens-grants/
+- SFU Bearer authentication: https://github.com/livekit/livekit/blob/master/pkg/service/auth.go
+- SDK signaling: https://github.com/livekit/client-sdk-js/blob/main/src/api/SignalClient.ts
+- Current SFU release observed v1.13.9; pin digest/license and scan before selection:
+  https://github.com/livekit/livekit/releases/latest
+
+No Sprint 07 tests or functionality are claimed passed at design stage.
+
+## Interim diagnostics (not sprint PASS)
+
+The patched SFU source build completed and its Trivy scan reports zero HIGH/
+CRITICAL findings. Diagnostic suites: 270 API units and 80 real PostgreSQL
+integration tests passed; a fresh 81-case regression now includes the actual
+SFU browser gate (not yet accepted). Initial schema-name collision and exact
+route-list/type failures were repaired, not suppressed. SDK 2.22.4 transport
+adaptation is SHA-256 pinned and has two passing native build-contract tests.
+
+Recovery design addendum before implementation: an independently running media
+guard owns a private, durable SQLite connection-cleanup journal shared only with
+the API. It contains opaque room/grant UUIDs and bounded timestamps, never tokens,
+session IDs, student identifiers or media. Admission is atomic, capped globally
+at 64 pending connections, and requires a fresh guard heartbeat. Register before
+any SFU connection; terminal disconnect queues removal before attempting control.
+The guard independently kicks expired/closed entries, retries control failures,
+and reconciles every pending entry on guard restart before reporting ready. API
+authority polling also requires guard readiness. Thus failure of either API or
+guard does not depend solely on LiveKit's refreshed-token expiration. Original
+grants last at most 30 seconds and cannot reuse a journaled terminal connection;
+recovery needs a fresh grant/current authorization. No distributed API deployment
+or production storage/network acceptance is claimed. This is a bounded cleanup
+outbox, not a replacement for domain PostgreSQL/audit or later job workers.
+
+Actual browser diagnostics failed (1 failed/80 passed full PG regression) because
+Vite had transformed the SDK before checksum validation. Repaired by loading and
+verifying the original locked SDK file before any Vite transform; hash checks
+remain mandatory. Next actual-SFU diagnostic reached the signaling connection but
+closed safely: source review confirms LiveKit initially emits binary protobuf,
+and `use_json` query is not a supported initial-format override. Implement bounded
+redaction using the official Apache-2.0 `livekit-protocol` 1.1.27 generated schemas,
+not an ad-hoc binary parser or a forwarding bypass. No media success claimed yet.
+
+Later targeted actual-browser test passed isolated synthetic video, both forced-
+TURN selected relay candidates and active staff-role revocation/reconnect denial.
+Canvas animation/visible test video repaired adaptive-stream fixture pauses;
+terminal protocol Leave now prevents stale SDK reconnect loops after a kick.
+Vitest native node:test discovery/worker startup failure repaired by separate
+mandatory native-SDK gate and bounded two-worker Vitest execution; 38 web units
+passed. 56 media API units, mypy, Bandit and pip-audit passed diagnostically.
+
+One actual-SFU expiry diagnostic returned 404, not authentication failure: the
+empty room did not exist and upstream protocol JWT verification allows one minute
+clock skew. This must not be reported as an expiry PASS. Corrected tests separately
+require strict original 30-second application expiry and actual SFU rejection of
+a validly signed, explicitly old test token against an existing room. Independent
+guard expiry/active removal, not SFU token expiry/refresh alone, enforces our current
+access window. Source: LiveKit protocol `auth/verifier.go` (WithLeeway).
+Actual network-control outage/durable journal reconciliation diagnostic passed.
+Full regression/security/image/measurement gates still pending; nothing 07 pushed.
+
+Candidate upstream LiveKit v1.13.9 image failed Trivy with four HIGH findings:
+x/net v0.59.0 CVE-2026-78669 and Go 1.26.7 CVE-2026-78667/78669/97031.
+Preparing a checksum-verified source build with pinned Go 1.26.9/x/net v0.60.0;
+no exceptions/ignored findings. Re-scan, runtime and all full gates still pending.
+Current-eligibility owning port, strict student/viewer/service contracts and
+server-only JWT grant signer are initial implementation slices. Diagnostic 28
+contract/boundary tests passed; no actual media/isolation/revocation/TURN evidence
+yet. Initial formatting command had wrong project path from API directory; rerun
+from root corrected it, no lint failures silenced. Nothing from Sprint 07 pushed.

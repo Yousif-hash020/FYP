@@ -1,6 +1,7 @@
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -17,6 +18,7 @@ from neuroproctor.common.errors import (
     validation_error_handler,
 )
 from neuroproctor.common.middleware import RequestContextMiddleware
+from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
 from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
 from neuroproctor.modules.attempts.router import router as attempts_router
 from neuroproctor.modules.attempts.scopes import SQLAttemptScopeResolver
@@ -36,6 +38,12 @@ from neuroproctor.modules.identity.oidc import OIDCProviderClient
 from neuroproctor.modules.identity.router import router as identity_router
 from neuroproctor.modules.identity.service import IdentityService
 from neuroproctor.modules.identity.store import InMemoryIdentityStore, RedisIdentityStore
+from neuroproctor.modules.media.control import LiveKitControl
+from neuroproctor.modules.media.guard import MediaLeaseStore
+from neuroproctor.modules.media.repository import SQLMediaRepository
+from neuroproctor.modules.media.router import router as media_router
+from neuroproctor.modules.media.signaling import SignalingGateway
+from neuroproctor.modules.media.tokens import LiveKitSigner
 from neuroproctor.modules.meta.router import router as meta_router
 
 
@@ -95,6 +103,34 @@ def create_app(
         )
     app.state.identity_service = identity_service
     app.state.authorization_repository = authorization_repository
+    app.state.media_repository = None
+    app.state.media_control = None
+    app.state.media_gateway = None
+    if (
+        resolved.media_enabled
+        and authorization_repository is not None
+        and identity_service is not None
+        and resolved.livekit_url
+        and resolved.livekit_api_key
+        and resolved.livekit_api_secret
+        and resolved.media_guard_path
+    ):
+        signer = LiveKitSigner(resolved.livekit_api_key, resolved.livekit_api_secret)
+        media_repo = SQLMediaRepository(
+            authorization_repository,
+            SQLAttemptMediaAccess(SQLAttemptExamAccess(), SQLDirectoryEligibility()),
+            signer,
+        )
+        control = LiveKitControl(resolved.livekit_url, signer)
+        closers.append(control.close)
+        app.state.media_repository, app.state.media_control = media_repo, control
+        app.state.media_gateway = SignalingGateway(
+            resolved.livekit_url,
+            media_repo,
+            control,
+            identity_service,
+            MediaLeaseStore(Path(resolved.media_guard_path)),
+        )
     if isinstance(authorization_repository, SQLAuthorizationRepository):
         authorization_repository.scope_resolver = SQLAttemptScopeResolver(SQLExamScopeResolver())
     app.state.attempts_repository = (
@@ -124,6 +160,7 @@ def create_app(
     app.include_router(directory_router)
     app.include_router(exams_router)
     app.include_router(attempts_router)
+    app.include_router(media_router)
     return app
 
 

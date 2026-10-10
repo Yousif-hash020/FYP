@@ -716,6 +716,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/media/attempts/{attempt_id}/grants": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Issue */
+    post: operations["issue_api_v1_media_attempts__attempt_id__grants_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/media/grants/{grant_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read */
+    get: operations["read_api_v1_media_grants__grant_id__get"];
+    put?: never;
+    post?: never;
+    /** Revoke */
+    delete: operations["revoke_api_v1_media_grants__grant_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/media/grants/{grant_id}/rtc/validate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Validate Signaling */
+    get: operations["validate_signaling_api_v1_media_grants__grant_id__rtc_validate_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1100,6 +1152,71 @@ export interface components {
     };
     /** JoinRequest */
     JoinRequest: Record<string, never>;
+    /** MediaGrant */
+    MediaGrant: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Purpose
+       * @enum {string}
+       */
+      purpose: "student" | "invigilator";
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "ISSUED" | "REVOKED" | "EXPIRED";
+      /** Signaling Path */
+      signaling_path: string;
+      /** Can Publish */
+      can_publish: boolean;
+      /** Can Subscribe */
+      can_subscribe: boolean;
+      /** Allowed Sources */
+      allowed_sources: ("camera" | "microphone" | "screen_share")[];
+      /**
+       * Coverage
+       * @default NOT_ANALYZED
+       * @constant
+       */
+      coverage: "NOT_ANALYZED";
+      /**
+       * Recording
+       * @default NOT_IMPLEMENTED
+       * @constant
+       */
+      recording: "NOT_IMPLEMENTED";
+    };
+    /** MediaGrantRequest */
+    MediaGrantRequest: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /**
+       * Purpose
+       * @enum {string}
+       */
+      purpose: "student" | "invigilator";
+      /** Device Id */
+      device_id?: string | null;
+      /** Lease Generation */
+      lease_generation?: number | null;
+    };
     /** MemberPage */
     MemberPage: {
       /** Person Ids */
@@ -3426,6 +3543,146 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Attempt"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  issue_api_v1_media_attempts__attempt_id__grants_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MediaGrantRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MediaGrant"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_api_v1_media_grants__grant_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grant_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MediaGrant"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  revoke_api_v1_media_grants__grant_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        grant_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  validate_signaling_api_v1_media_grants__grant_id__rtc_validate_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grant_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */

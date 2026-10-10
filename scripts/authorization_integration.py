@@ -37,7 +37,7 @@ async def main(mode: str = "full") -> int:
             count = await connection.scalar(
                 text(
                     "SELECT count(*) FROM pg_tables WHERE schemaname='public' "
-                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%')"
+                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%')"
                 )
             )
             if count != 0:
@@ -46,12 +46,18 @@ async def main(mode: str = "full") -> int:
         await grant_runtime(admin)
         env = {
             **os.environ,
+            "NP_TEST_LIVEKIT_KEY": values["NEUROPROCTOR_LIVEKIT_API_KEY"],
+            "NP_TEST_LIVEKIT_SECRET": values["NEUROPROCTOR_LIVEKIT_API_SECRET"],
             "NP_TEST_ADMIN_DATABASE_URL": admin_url,
             "NP_TEST_RUNTIME_DATABASE_URL": database_url(
                 values, database, runtime=True
             ),
         }
         command = ["uv", "run", "pytest", "integration_tests"]
+        if mode == "media":
+            command.extend(["-k", "media", "-s"])
+        if mode == "media-browser":
+            command.extend(["-k", "test_two_student_actual_sfu", "-s"])
         if mode == "load":
             command.extend(
                 [
@@ -63,14 +69,13 @@ async def main(mode: str = "full") -> int:
                     "attempt_rls_append_only_final_state_runtime_grants_and_measured_reads",
                 ]
             )
-        command.append(
-            "--junitxml=../../artifacts/test-results/"
-            + (
-                "api-load-integration.xml"
-                if mode == "load"
-                else "api-authorization-integration.xml"
-            )
-        )
+        report = {
+            "full": "api-authorization-integration.xml",
+            "load": "api-load-integration.xml",
+            "media": "api-media-integration.xml",
+            "media-browser": "api-media-browser-integration.xml",
+        }[mode]
+        command.append("--junitxml=../../artifacts/test-results/" + report)
         completed = await asyncio.to_thread(
             subprocess.run,
             command,
@@ -95,7 +100,9 @@ async def main(mode: str = "full") -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["full", "load"], default="full")
+    parser.add_argument(
+        "--mode", choices=["full", "load", "media", "media-browser"], default="full"
+    )
     args = parser.parse_args()
     try:
         raise SystemExit(asyncio.run(main(args.mode)))

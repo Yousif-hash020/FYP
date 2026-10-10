@@ -18,6 +18,15 @@
     "jsx": "react-jsx",
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "vite.config.js", "playwright.config.ts", "playwright.identity.config.ts", "playwright.directory.config.ts", "playwright.exams.config.ts", "playwright.attempts.config.ts", "tests"]
+  "include": [
+    "src",
+    "vite.config.js",
+    "playwright.config.ts",
+    "playwright.identity.config.ts",
+    "playwright.directory.config.ts",
+    "playwright.exams.config.ts",
+    "playwright.attempts.config.ts",
+    "playwright.media.config.ts",
+    "tests"
+  ]
 }
-

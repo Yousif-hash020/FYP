@@ -1,6 +1,8 @@
+import json
 import re
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 
 from neuroproctor.common.config import Settings
@@ -90,6 +92,9 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/attempts/{attempt_id}/history",
         "/api/v1/attempts/{attempt_id}/student-actions/{action}",
         "/api/v1/attempts/{attempt_id}/staff-actions/{action}",
+        "/api/v1/media/attempts/{attempt_id}/grants",
+        "/api/v1/media/grants/{grant_id}",
+        "/api/v1/media/grants/{grant_id}/rtc/validate",
     }
 
 
@@ -97,3 +102,23 @@ def test_missing_identity_configuration_fails_closed() -> None:
     response = client().get("/api/v1/auth/login")
     assert response.status_code == 503
     assert response.json()["code"] == "OIDC_NOT_CONFIGURED"
+
+
+def test_request_logging_uses_templates_and_never_raw_secret_paths(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    identifier = str(uuid.uuid4())
+    with caplog.at_level("INFO", logger="neuroproctor.request"):
+        client().get(f"/api/v1/media/grants/{identifier}")
+        client().get("/unmatched/synthetic-sensitive-path?token=synthetic-sensitive-query")
+    records = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "neuroproctor.request"
+    ]
+    assert [record["path"] for record in records] == [
+        "/api/v1/media/grants/{grant_id}",
+        "/unmatched",
+    ]
+    serialized = json.dumps(records)
+    assert identifier not in serialized and "synthetic-sensitive" not in serialized

@@ -20,6 +20,8 @@ from neuroproctor.modules.exams.models import (
 
 
 class AttemptExamAccess(Protocol):
+    async def invigilator(self, access: AuthorizationTransaction, exam_id: UUID) -> None: ...
+
     async def exam(
         self,
         access: AuthorizationTransaction,
@@ -35,6 +37,24 @@ class AttemptExamAccess(Protocol):
 
 
 class SQLAttemptExamAccess:
+    async def invigilator(self, access: AuthorizationTransaction, exam_id: UUID) -> None:
+        # A metadata administrator does not automatically obtain live-view access.
+        require(
+            access.principal,
+            access.assignments,
+            Action.MEDIA_VIEW,
+            Resource(institution_id=access.principal.institution_id, id=exam_id, exam_id=exam_id),
+        )
+        assigned = await access.session.scalar(
+            select(InvigilatorRow.principal_id).where(
+                InvigilatorRow.institution_id == access.principal.institution_id,
+                InvigilatorRow.exam_id == exam_id,
+                InvigilatorRow.principal_id == access.principal.id,
+            )
+        )
+        if assigned is None:
+            raise ApiError("AUTHORIZATION_DENIED", "Access is not permitted", 403)
+
     async def exam(
         self,
         access: AuthorizationTransaction,

@@ -51,6 +51,14 @@ Original fonts are self-hosted with notices at `/THIRD_PARTY_FONTS.txt`.
 Attempt check-in at `/app/attempts` uses current enrollment/assignment, server UTC,
 exact-policy acknowledgement, supervised alternatives and same-attempt recovery.
 Single session/device leases prevent silent takeover; network loss is uncertain,
-not misconduct. READY is not identity verification; media/inference remain absent.
+not misconduct. READY is not identity verification; inference remains absent.
 See [`attempts-development.md`](docs/runbooks/attempts-development.md).
+
+Sprint 07 media engineering is in progress: private self-hosted SFU/TURN,
+cookie-authorized signaling, opaque isolated rooms, restricted source/role grants,
+current-access revocation and an independent durable cleanup guard. No browser
+URL bearer tokens. Physical-device permissions/UI belong to Sprint 08; recording
+and inference are not implemented. Consult [`media-development.md`](docs/runbooks/media-development.md)
+and the progress ledger for actual gate acceptance. Local synthetic two-student
+measurements do not establish university network readiness or 30-stream capacity.
 

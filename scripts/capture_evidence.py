@@ -105,6 +105,8 @@ def main() -> None:
         test_names.extend(["api-exams-contract.xml", "exams-playwright.xml"])
     if int(args.sprint) >= 6:
         test_names.extend(["api-attempts-contract.xml", "attempts-playwright.xml"])
+    if int(args.sprint) >= 7:
+        test_names.extend(["api-media-contract.xml", "media-playwright.xml"])
     tests = {name: junit_counts(RESULTS / name) for name in test_names}
     test_artifacts = {
         name: {
@@ -122,6 +124,7 @@ def main() -> None:
         "redis",
         "postgres",
         "rabbitmq",
+        *(["livekit", "livekit-build"] if int(args.sprint) >= 7 else []),
     ):
         path = RESULTS / f"{name}-trivy.json"
         report = load_json(path)
@@ -190,6 +193,9 @@ def main() -> None:
         "attempts_resilience": load_json(RESULTS / "attempts-resilience.json")
         if int(args.sprint) >= 6
         else None,
+        "media_measurement": load_json(RESULTS / "media-measurement.json")
+        if int(args.sprint) >= 7
+        else None,
         "license_inventory_sha256": digest(RESULTS / "license-inventory.json"),
         "license_inventory_archive": preserve(RESULTS / "license-inventory.json"),
         "measurement_artifacts": {
@@ -206,6 +212,15 @@ def main() -> None:
             )
             + (["exams-resilience.json"] if int(args.sprint) >= 5 else [])
             + (["attempts-resilience.json"] if int(args.sprint) >= 6 else [])
+            + (
+                [
+                    "media-measurement.json",
+                    "media-resource-measurement.json",
+                    "media-proxy-smoke.json",
+                ]
+                if int(args.sprint) >= 7
+                else []
+            )
         },
         "vulnerability_database": load_json(
             ROOT / "artifacts" / "trivy-cache" / "db" / "metadata.json"

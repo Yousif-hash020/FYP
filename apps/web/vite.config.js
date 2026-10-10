@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { env } from "node:process";
+import { cookieMediaTransport } from "./build/media-sdk-plugin.mjs";
 
 const testProxy = env.NP_TEST_API_PROXY;
 if (testProxy && testProxy !== "http://127.0.0.1:8010") {
@@ -12,10 +13,11 @@ if (testProxy && testProxy !== "http://127.0.0.1:8010") {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [tailwindcss(), react()],
+  plugins: [cookieMediaTransport(), tailwindcss(), react()],
+  optimizeDeps: { exclude: ["livekit-client"] },
   server: {
     proxy: {
-      "/api": testProxy ?? "http://127.0.0.1:8000",
+      "/api": { target: testProxy ?? "http://127.0.0.1:8000", ws: true },
     },
   },
 });

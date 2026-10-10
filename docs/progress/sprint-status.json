@@ -4,13 +4,40 @@
   "current_sprint": 4,
   "sprints": {
     "04": {
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "started_at": "2026-10-10T14:56:42+00:00",
-      "completed_at": null,
-      "commit": null,
-      "gates": {},
+      "completed_at": "2026-10-10T15:33:17.123531+00:00",
+      "commit": "4e27c990e2ccdd93a8f5a9f6e67ab9546c4160a4",
+      "gates": {
+        "format_lint_typecheck_build": "PASS",
+        "unit_api": "PASS_159_OF_159",
+        "unit_web": "PASS_18_OF_18",
+        "contracts_generated_types_source_boundary": "PASS",
+        "postgres_integration_including_browser_wrapper": "PASS_32_OF_32",
+        "directory_browser_actual_api_desktop_mobile": "PASS_6_OF_6",
+        "route_auth_browser_desktop_mobile": "PASS_16_OF_16",
+        "real_keycloak_pkce_desktop_mobile": "PASS_2_OF_2",
+        "migration_upgrade_downgrade_upgrade": "PASS_0001_THROUGH_0005",
+        "tenant_role_owner_rls_csrf_replay_audit_rollback": "PASS",
+        "directory_load_50_concurrency_5": "PASS_0_FAILURES_NOT_PRODUCTION_CAPACITY",
+        "bounded_atomic_import_50_rows": "PASS_MEASURED_453_16_MS_NOT_PRODUCTION_CAPACITY",
+        "redis_proxy_recreation_recovery": "PASS",
+        "bandit_pip_audit_npm_audit_secret_scan": "PASS_0_FINDINGS",
+        "images_7_iac_3_critical_high": "PASS_0_FINDINGS",
+        "licenses": "PASS_INVENTORIED_LEGAL_RELEASE_REVIEW_PENDING",
+        "visual_review_desktop_mobile": "PASS"
+      },
       "blockers": [],
-      "artifacts": ["docs/progress/SPRINT_04.md"]
+      "artifacts": [
+        "docs/progress/SPRINT_04.md",
+        "docs/progress/evidence/SPRINT_04.json",
+        "docs/adr/004-directory-atomic-onboarding-and-privacy.md",
+        "docs/runbooks/directory-development.md",
+        "docs/visual-current/sprint-04-students-directory-desktop.png",
+        "docs/visual-current/sprint-04-students-directory-mobile.png",
+        "docs/visual-current/sprint-04-rosters-directory-desktop.png",
+        "docs/visual-current/sprint-04-rosters-directory-mobile.png"
+      ]
     },
     "01": {
       "status": "PASS",

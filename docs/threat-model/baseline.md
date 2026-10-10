@@ -1,6 +1,6 @@
 # Threat model baseline
 
-Method: STRIDE-informed data-flow review. Sprints 01–03 passed; Sprint 04 directory controls are implemented with full engineering verification pending.
+Method: STRIDE-informed data-flow review. Sprints 01–04 passed their engineering gates; evidence is recorded per sprint. No institutional deployment certification is claimed.
 
 | Asset / boundary | Primary threat | Implemented controls | Residual work |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Method: STRIDE-informed data-flow review. Sprints 01–03 passed; Sprint 04 dire
 | Session store | fixation, stolen/revoked session, identifier disclosure | high-entropy rotation after callback; hashed Redis keys; TTL; logout and subject-wide revocation | operational Redis HA and incident response |
 | API errors/logs | information disclosure, log injection | opaque request IDs, UUID validation, safe error envelope, structured minimal request log | centralized redaction/telemetry |
 | Tenant resources | IDOR/BOLA, privilege escalation | trusted principal/tenant mapping, current roles/status, owner/exact resource-scope policy, composite FKs, transaction-local forced RLS, role/status audit | connect trusted exam/attempt scope owners in their sprints; independent review |
-| Directory / roster | PII exposure, category-to-role escalation, cross-tenant import, stale update | owner/admin detail, admin-only lists/import/roster writes, issuer-derived fingerprint provisioning with no roles, expected revisions, tenant FKs/RLS and atomic audit | full Sprint 04 verifier, approved real-data onboarding and future exam eligibility rechecks |
+| Directory / roster | PII exposure, category-to-role escalation, cross-tenant import, stale update | owner/admin detail, admin-only lists/import/roster writes, issuer-derived fingerprint provisioning with no roles, expected revisions, tenant FKs/RLS and atomic audit; Sprint 04 verified | approved real-data onboarding and future exam eligibility rechecks |
 | CSV import | formula/control characters, huge batches, duplicate replay, partial commit | exact headers, strict bounded parsing, 48 KB/50-row cap, no filesystem/URL inputs, hash/idempotency receipt, tenant lock, whole-batch rollback | independent review; no automatic CSV exports or spreadsheet execution |
 | Support preferences | sensitive metadata exposed in lists or logs | separate owner/admin API, two booleans only, no diagnoses, no list/import fields, opaque access audit | institutional lawful basis, encrypted deployment storage/backup and lifecycle governance |
 | Privilege changes | stale role, self-escalation, concurrent last-admin loss | university-admin-only strict DTOs, exact Origin/CSRF and rate budget, tenant lock/re-read, atomic immutable audit | independent review, institutional onboarding approval |

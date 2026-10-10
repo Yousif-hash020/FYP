@@ -1,7 +1,7 @@
 # Sprint 04 — University Directory and Roster Domain
 
 - Owner: Directory
-- Status: IN_PROGRESS
+- Status: PASS
 - Dependency: Sprint 03 PASS (`d4e8947`, evidence checkpoint `719a0e3`).
 
 ## Goal, ownership and privacy
@@ -94,3 +94,41 @@ remain external. No biometrics, exams, media or AI features belong to this sprin
   reset the existing layout's scroll container rather than capturing an unrelated
   scrolled viewport. A Vite config lint failure was repaired by explicitly importing
   Node's environment interface; no lint suppression was added.
+
+## Verified engineering evidence
+
+Full verifier `python scripts/tasks.py verify-sprint --sprint 04` exited 0 at
+2026-10-10T15:33:17.123531Z on `4e27c990e2ccdd93a8f5a9f6e67ab9546c4160a4`.
+`docs/progress/evidence/SPRINT_04.json` records 46 successful commands, JUnit
+counts, report hashes, image IDs and immutable local artifact archive paths.
+
+- Format, lint, strict types, API/web builds, generated OpenAPI drift and source
+  provenance passed; persistence-boundary AST regression passed.
+- API unit 159/159; frontend unit 18/18; real PostgreSQL integration 32/32
+  (including the browser wrapper); directory browser 6/6; route/auth browser 16/16;
+  independent real Keycloak PKCE browser 2/2. No skipped tests in these suites.
+- Disposable migration upgrade/downgrade/upgrade 0001–0005 passed. RLS, pooled
+  isolation, tenant/role/owner denial, stale roles/status, CSRF, optimistic races,
+  duplicate/concurrent/replayed imports, audit-failure rollback and runtime grants
+  were exercised. Rehearsal is not a backup/restore or data-preserving downgrade.
+- Bandit, pip/npm vulnerability and secret scans passed with zero findings;
+  seven images and three IaC scopes had zero critical/high blocking findings.
+  License inventory: 72 Python and 408 JavaScript packages; institutional legal
+  deployment review remains pending.
+- Fifty synthetic audited directory ASGI reads, concurrency 5, two DB connections:
+  zero failures, P50 79.23 ms, P95 90.14 ms. Atomic synthetic 50-row import:
+  453.16 ms. Network latency excluded; production capacity is not evaluated.
+- Redis/session recovery and proxy recovery after API recreation passed;
+  50 unauthenticated proxy requests had zero failures (P50 24.98/P95 44.23 ms).
+- Four latest synthetic desktop/mobile students/roster screenshots reviewed:
+  existing black/glass/chamfer design retained, no horizontal overflow or secret data.
+
+Affected files include Directory contracts/repository/router/models/parser,
+Authorization public provisioning/audit ports, migration 0005/runtime grants,
+typed frontend services/views, actual browser integration, tests and task/evidence
+automation. ADR 004 records the shared transaction and restricted PII decisions.
+
+No real university data, models, GPU training, paid services or production deployment.
+All model weights remain missing. Real IdP provisioning, privacy/support governance,
+encryption/backup acceptance, independent security review and production authorization
+remain external release gates. Proceed to Sprint 05; no deployment readiness claimed.

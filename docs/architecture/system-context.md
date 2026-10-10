@@ -22,3 +22,13 @@ Trust boundaries:
 
 The 16 GB/no-GPU development laptop runs only the profiles needed for the current check. Production capacity and 30-stream operation remain unverified and require university-owned hardware, networking, measurements, and approval.
 
+Current implementation: identity and authorization passed Sprints 02–03. Directory
+Sprint 04 passed its full engineering verifier at `4e27c990`. Authorization
+owns tenant/principal/role/status/audit anchors; Directory owns minimal profiles,
+restricted support preferences and rosters. Their infrastructure adapters share an
+explicit authorized transaction port for atomic onboarding and audit, not direct
+cross-domain row access. AST boundary tests guard persistence-row imports. Future
+exams/attempts must obtain eligibility and scope through typed owning-domain ports.
+Profile kind, roster membership and IdP token claims do not grant application roles.
+No media, recording, inference or actual model behavior has been implemented yet.
+

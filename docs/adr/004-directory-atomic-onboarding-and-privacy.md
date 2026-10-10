@@ -1,6 +1,7 @@
 # ADR 004 — Atomic directory onboarding and restricted support data
 
-Status: implemented; Sprint 04 full engineering verification pending.
+Status: accepted and implemented; Sprint 04 engineering PASS at `4e27c990`,
+2026-10-10T15:33:17.123531Z. Hashed evidence: `docs/progress/evidence/SPRINT_04.json`.
 
 Authorization owns tenant anchors, identity fingerprints, status, sessions, roles and
 security audit. Directory owns names, opaque-principal-linked student/staff references,

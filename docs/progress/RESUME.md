@@ -9,6 +9,19 @@ Four desktop/mobile directory screenshots were inspected. No source changed duri
 the accepted verifier. Continue automatically with Sprint 05 design and implementation,
 then full engineering/security gates. No production/model validation is claimed.
 
+Sprint 05 IN_PROGRESS on `codex/sprint-05-exams`: schedules, immutable policy
+versions, enrollment/assignment, typed Directory eligibility and real scope resolver,
+server publication, migrations 0006/runtime grants and typed existing Sessions UI
+are implemented. Targeted units: API 194 and frontend 24 passed. Real PG 52 and
+directory/exam browser 6 each passed after self-hosting original font families to
+remove a failing Google Fonts network dependency. Scoped-admin, exact student scope,
+roster bounds, RLS and audit rollback passed. Builds/contracts and security checks
+passed; local measured load 4/4 passed (not capacity). Final selection-offset repair
+is covered by the upcoming full clean-revision regression. No Sprint 05 PASS yet.
+Create the implementation checkpoint, then run the complete stable-revision
+`verify-sprint --sprint 05` before advancing Sprint 06. Raw reports from diagnostics
+are not accepted sprint evidence; Sprint 04 archives remain immutable.
+
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json

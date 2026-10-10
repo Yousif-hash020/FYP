@@ -22,6 +22,15 @@ The only third-party missing lock metadata, `xmlhttprequest-ssl@2.1.2`, was insp
 
 ## Security repairs and provenance
 
+Sprint 05 preserves Bebas Neue, DM Sans, Inter, Orbitron and Space Grotesk while
+self-hosting their existing weights through exact `@fontsource/*@5.3.0` packages.
+Registry metadata and each installed LICENSE identify OFL-1.1. Font source notices
+remain in packages and are included in the release notice inventory; institutional
+redistribution review remains pending. See [Fontsource installation documentation](https://fontsource.org/docs/getting-started/install)
+and [upstream licensing guidance](https://github.com/fontsource/fontsource/blob/main/README.md).
+There are no runtime Google Fonts/CDN stylesheet requests. These are font assets,
+not AI models; no model artifacts were downloaded.
+
 No CVE ignore rules, severity downgrades or risk acceptances were used. Vulnerable OS packages were patched or unused components removed. The JDBC update resolves a scanner version-normalization disagreement without altering JAR contents or hiding a result. Raw historical reports remain local diagnostic evidence; final reports must reference the rebuilt image IDs.
 
 Vendor references: [Microsoft driver release notes](https://learn.microsoft.com/en-us/sql/connect/jdbc/release-notes-for-the-jdbc-driver), [Microsoft JDBC source/license](https://github.com/microsoft/mssql-jdbc), [Redis licensing](https://redis.io/legal/licenses/), [Keycloak container documentation](https://www.keycloak.org/server/containers).

@@ -22,8 +22,12 @@ from neuroproctor.modules.authorization.repository import (
     SQLAuthorizationRepository,
 )
 from neuroproctor.modules.authorization.router import router as authorization_router
+from neuroproctor.modules.directory.eligibility import SQLDirectoryEligibility
 from neuroproctor.modules.directory.repository import SQLDirectoryRepository
 from neuroproctor.modules.directory.router import router as directory_router
+from neuroproctor.modules.exams.repository import SQLExamsRepository
+from neuroproctor.modules.exams.router import router as exams_router
+from neuroproctor.modules.exams.scopes import SQLExamScopeResolver
 from neuroproctor.modules.identity.oidc import OIDCProviderClient
 from neuroproctor.modules.identity.router import router as identity_router
 from neuroproctor.modules.identity.service import IdentityService
@@ -87,6 +91,13 @@ def create_app(
         )
     app.state.identity_service = identity_service
     app.state.authorization_repository = authorization_repository
+    if isinstance(authorization_repository, SQLAuthorizationRepository):
+        authorization_repository.scope_resolver = SQLExamScopeResolver()
+    app.state.exams_repository = (
+        SQLExamsRepository(authorization_repository, SQLDirectoryEligibility())
+        if authorization_repository
+        else None
+    )
     app.state.directory_repository = (
         SQLDirectoryRepository(authorization_repository) if authorization_repository else None
     )
@@ -100,6 +111,7 @@ def create_app(
     app.include_router(identity_router)
     app.include_router(authorization_router)
     app.include_router(directory_router)
+    app.include_router(exams_router)
     return app
 
 

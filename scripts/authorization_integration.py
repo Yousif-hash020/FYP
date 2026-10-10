@@ -37,7 +37,7 @@ async def main(mode: str = "full") -> int:
             count = await connection.scalar(
                 text(
                     "SELECT count(*) FROM pg_tables WHERE schemaname='public' "
-                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%')"
+                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%')"
                 )
             )
             if count != 0:
@@ -58,7 +58,8 @@ async def main(mode: str = "full") -> int:
                     "-k",
                     "measured_authenticated_authorization_concurrency or "
                     "directory_update_race_and_measured_bounded_reads or "
-                    "institution_upsert_revision_and_import_limit_with_safe_errors",
+                    "institution_upsert_revision_and_import_limit_with_safe_errors or "
+                    "frozen_started_policy_and_measured_exam_reads",
                 ]
             )
         command.append(

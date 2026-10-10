@@ -10,6 +10,7 @@ export default defineConfig({
       "tests/e2e/**",
       "tests/integration/**",
       "tests/directory-integration/**",
+      "tests/exams-integration/**",
     ],
   },
 });

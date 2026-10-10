@@ -101,6 +101,8 @@ def main() -> None:
         )
     if int(args.sprint) >= 4:
         test_names.extend(["api-directory-contract.xml", "directory-playwright.xml"])
+    if int(args.sprint) >= 5:
+        test_names.extend(["api-exams-contract.xml", "exams-playwright.xml"])
     tests = {name: junit_counts(RESULTS / name) for name in test_names}
     test_artifacts = {
         name: {
@@ -180,6 +182,9 @@ def main() -> None:
         if int(args.sprint) >= 4
         else None,
         "commands": commands,
+        "exams_resilience": load_json(RESULTS / "exams-resilience.json")
+        if int(args.sprint) >= 5
+        else None,
         "license_inventory_sha256": digest(RESULTS / "license-inventory.json"),
         "license_inventory_archive": preserve(RESULTS / "license-inventory.json"),
         "measurement_artifacts": {
@@ -194,6 +199,7 @@ def main() -> None:
                 if int(args.sprint) >= 4
                 else []
             )
+            + (["exams-resilience.json"] if int(args.sprint) >= 5 else [])
         },
         "vulnerability_database": load_json(
             ROOT / "artifacts" / "trivy-cache" / "db" / "metadata.json"

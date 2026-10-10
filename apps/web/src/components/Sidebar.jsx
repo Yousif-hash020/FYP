@@ -75,7 +75,7 @@ const Sidebar = ({ isOpen }) => {
       name: "Sessions",
       path: "/app/sessions",
       icon: Video,
-      roles: ["invigilator"],
+      roles: ["invigilator", "exam_admin", "university_admin"],
     },
     {
       name: "Profile",
@@ -102,6 +102,7 @@ const Sidebar = ({ isOpen }) => {
           "Students",
           "Staff Directory",
           "Institution & Rosters",
+          "Sessions",
         ].includes(item.name) &&
           hasRole(authorization, item.roles))),
   );

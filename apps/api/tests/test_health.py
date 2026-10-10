@@ -72,6 +72,17 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/directory/rosters/{roster_id}/members",
         "/api/v1/directory/rosters/{roster_id}/members/{person_id}",
         "/api/v1/directory/imports",
+        "/api/v1/exams",
+        "/api/v1/exams/{exam_id}",
+        "/api/v1/exams/{exam_id}/policies",
+        "/api/v1/exams/{exam_id}/policy",
+        "/api/v1/exams/{exam_id}/enrollments",
+        "/api/v1/exams/{exam_id}/enrollments/{principal_id}",
+        "/api/v1/exams/{exam_id}/invigilators",
+        "/api/v1/exams/{exam_id}/invigilators/{principal_id}",
+        "/api/v1/exams/{exam_id}/roster-enrollment",
+        "/api/v1/exams/{exam_id}/publish",
+        "/api/v1/exams/{exam_id}/close",
     }
 
 

@@ -42,14 +42,17 @@ def test_complete_role_action_matrix(role: Role, action: Action) -> None:
                 Action.AUDIT_READ,
                 Action.DIRECTORY_MANAGE,
                 Action.EXAM_MANAGE,
+                Action.EXAM_READ,
             }
         )
         or (role, action)
         in {
             (Role.STUDENT, Action.ATTEMPT_PARTICIPATE),
             (Role.INVIGILATOR, Action.MEDIA_VIEW),
+            (Role.INVIGILATOR, Action.EXAM_READ),
             (Role.REVIEWER, Action.INCIDENT_REVIEW),
             (Role.EXAM_ADMIN, Action.EXAM_MANAGE),
+            (Role.EXAM_ADMIN, Action.EXAM_READ),
         }
     )
     assert permits(principal, [assignment], action, resource) is expected

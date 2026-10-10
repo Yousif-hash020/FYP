@@ -10,9 +10,13 @@ from alembic import context
 from neuroproctor.common.database import Base
 from neuroproctor.modules.authorization import models as authorization_models
 from neuroproctor.modules.directory import models as directory_models
+from neuroproctor.modules.exams import models as exams_models
 
 # Explicit domain registrations for the shared infrastructure metadata.
-if authorization_models.PrincipalRow.metadata is not directory_models.PersonRow.metadata:
+if not (
+    authorization_models.PrincipalRow.metadata is directory_models.PersonRow.metadata
+    and directory_models.PersonRow.metadata is exams_models.ExamRow.metadata
+):
     raise RuntimeError("Domain persistence metadata is inconsistent")
 
 

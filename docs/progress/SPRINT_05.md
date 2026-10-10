@@ -1,0 +1,94 @@
+# Sprint 05 — Exam and Policy Management
+
+Owner: Exams. Status: IN_PROGRESS. Dependency: Sprint 04 PASS (`4e27c990`),
+evidence checkpoint `57b3f60`. Synthetic development data only.
+
+## Design before implementation
+
+Exams owns schedules/course/tools, immutable monitoring-policy versions, enrollment
+and explicit invigilator assignments. Directory supplies only same-tenant active
+student/staff eligibility and bounded roster IDs through a typed adapter port.
+Authorization supplies current principal/role eligibility, validated domain scopes,
+minimal audited assignment operations and atomic domain audit. No imports of other
+domains' persistence rows. Shared authorized transaction retains atomic writes/RLS.
+
+API `/api/v1/exams`: capped list/create/detail/update, policy history/update,
+individual enrollment and bounded roster enrollment, invigilator assignment/removal,
+publish/close. Strict DTOs forbid tenant/status/version/actor mass assignment.
+Expected revisions prevent silent overwrites. Dates require an explicit timezone,
+normalize to UTC; half-open intervals permit adjacent exams, not overlapping student
+or invigilator enrollment. Duration 1 minute–8 hours is a development resource bound,
+not an approved university policy. Draft/published/closed transitions are server-only.
+Published schedule/enrollment frozen; policy version changes allowed only before
+start. Closing is an authorized terminal action, not a misconduct/grade decision.
+
+Publish requires future schedule, 1–100 eligible students, and at least one eligible
+assigned invigilator. Eligibility is rechecked from current profile and security
+status/roles; roster/category alone cannot authorize. Imports are atomic; empty,
+archived, oversized or partially ineligible roster rejected, never silently filtered.
+Invigilator assignment requires an active staff profile with existing institution
+invigilator role and creates only the matching exam scope. Removing assignment
+revokes that narrow scope atomically. Generic scope grants resolve real same-tenant
+nonclosed exams; invented/foreign scopes fail. Assigned views require both current
+exact role and current domain assignment, never institution role alone.
+
+Migration 0006 owns four tables (exam, policy versions, enrollments, invigilators),
+tenant/composite FKs, checks, indexes, forced RLS. Runtime policy SELECT/INSERT only
+with append-only trigger; exam UPDATE and membership DELETE narrowly granted.
+Downgrade destroys Exams data; rehearse disposable DB only, never production, and
+do not confuse migration rehearsal with backup recovery. No async jobs yet.
+
+Frontend replaces the obsolete SessionManagement adapter within existing visual
+system and adds authorized assigned-exam detail; generated types/cookie CSRF only.
+No media, real monitoring, trained model or disciplinary authority is claimed.
+Camera/screen/mic policy flags describe disclosed future capture; mic defaults off.
+Policy includes supervised alternative and coverage disclosure. Human-approved
+privacy/monitoring rules remain external release gates.
+
+## Mandatory verification plan
+
+Strict timezone/interval/boolean/Unicode/extra-field unit tests, OpenAPI/generated
+types, persistence boundaries, all-route unauthenticated/role/tenant negatives;
+current eligibility and assignment removal; enrollment/assignment schedule conflicts;
+stale edit/publish races; policy history immutable and audit-failure rollback; RLS
+pool reuse/runtime grants; real API/PostgreSQL browser desktop/mobile flows and
+style snapshots; measured bounded synthetic reads; full build/regression/security,
+seven images/three IaC/license scans and migration up/down/up before PASS.
+
+Threat delta: publication CSRF/mass assignment, invented scope escalation, stale
+roster/identity, schedule double booking, invigilator visibility without assignment,
+policy history tamper, cross-institution IDOR, unbounded roster reads. All deny by
+default. Institutional schedule/monitoring approval and operational access remain
+external. No Sprint 06 work until complete Sprint 05 evidence checkpoint.
+
+## Interim repair record (not PASS evidence)
+
+First lint/type checks found one overlong migration string, a DTO status annotation
+and a method named `list` shadowing the built-in type. All repaired without suppressions.
+First unit command was incorrectly run from workspace root, loading the ignored local
+development `.env` into identity tests; rerun from the task runner's API working directory.
+The expanded role/action matrix also needed explicit expected permissions for new
+`EXAM_READ`; existing negative tenant/status checks are retained for every new case.
+
+First full PostgreSQL diagnostic: 45/46 passed, including all 14 new Exams checks;
+two mobile directory browser checks stalled waiting for page load. The inherited
+external Google Fonts stylesheet failed a separate bounded network probe. Self-host
+the same five font families and weights using exact Fontsource 5.3.0 OFL-1.1 packages,
+with no browser Google Fonts requests. Rerun all browser flows; do not extend timeouts,
+skip failures or claim this diagnostic is a PASS. Generated policy response requires
+explicit schema_version in the UI default; fixed TS type errors with generated types.
+
+Successful intermediate checks: 194 API units, 24 frontend units, 51 real PostgreSQL
+checks and directory/exam browser 6 each; migration 0001–0006 up/down/up; strict
+types/builds/contracts/provenance; Bandit, pip/npm and secret scan zero findings;
+72 Python/413 JavaScript license inventory. Added an exact-exam student-scope check
+and repaired SQL predicate typing (no Python bool/SQL expression mixing); rerun 52
+PG checks and complete clean-revision verifier before acceptance. Original font
+notices are bundled in full, not just SPDX labels. Visual screenshots now wait for
+mutation completion, not transient disabled buttons. A paginated selection review
+repaired old-offset response handling using the current detail request generation.
+
+Final pre-checkpoint PG suite reran 52/52 successfully, including real browser suites
+6/6 each and all scoped student/admin/current assignment, roster bounds and history
+checks. `test-load` measured four real-PG paths successfully. No production capacity
+or PASS evidence yet; the committed revision must pass the complete verifier.

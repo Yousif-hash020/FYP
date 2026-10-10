@@ -1,8 +1,17 @@
 {
   "project": "NeuroProctor Enterprise",
   "architecture_version": "3.0",
-  "current_sprint": 4,
+  "current_sprint": 5,
   "sprints": {
+    "05": {
+      "status": "IN_PROGRESS",
+      "started_at": "2026-10-10T15:40:00+00:00",
+      "completed_at": null,
+      "commit": null,
+      "gates": {},
+      "blockers": [],
+      "artifacts": ["docs/progress/SPRINT_05.md"]
+    },
     "04": {
       "status": "PASS",
       "started_at": "2026-10-10T14:56:42+00:00",

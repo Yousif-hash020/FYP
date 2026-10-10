@@ -32,3 +32,11 @@ exams/attempts must obtain eligibility and scope through typed owning-domain por
 Profile kind, roster membership and IdP token claims do not grant application roles.
 No media, recording, inference or actual model behavior has been implemented yet.
 
+Sprint 05 Exams implementation is pending full verification: schedules, immutable
+policy versions, enrollment/assignment and server publication. Directory provides a
+minimal typed eligibility adapter; Authorization owns current role/status checks and
+accepts actual nonclosed exam scopes through Exams' resolver. Shared transactions
+make narrow scope changes and audits atomic. Exam metadata access needs both current
+exact invigilator role and explicit owning-domain assignment. Policy flags do not
+start monitoring. Self-hosted original fonts remove runtime font-CDN dependencies.
+

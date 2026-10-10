@@ -41,3 +41,10 @@ use typed cookie/CSRF adapters; profiles and rosters never grant roles. See
 [`directory-development.md`](docs/runbooks/directory-development.md) for synthetic
 onboarding, visibility, import replay and non-data-preserving rollback boundaries.
 
+Exam management at `/app/sessions` provides UTC schedules, course/tools, immutable
+monitoring-policy versions, eligible enrollment and explicit invigilator assignment.
+The server authorizes publication; assigned invigilators get read-only views.
+See [`exams-development.md`](docs/runbooks/exams-development.md). Flags describe
+future disclosed capture, not implemented monitoring; missing models stay explicit.
+Original fonts are self-hosted with notices at `/THIRD_PARTY_FONTS.txt`.
+

@@ -21,6 +21,7 @@ class Action(StrEnum):
     AUDIT_READ = "audit.read"
     DIRECTORY_MANAGE = "directory.manage"
     EXAM_MANAGE = "exam.manage"
+    EXAM_READ = "exam.read"
     ATTEMPT_PARTICIPATE = "attempt.participate"
     MEDIA_VIEW = "media.view"
     INCIDENT_REVIEW = "incident.review"
@@ -81,6 +82,10 @@ def permits(
 
     if action == Action.EXAM_MANAGE:
         return admin or any(a.role == Role.EXAM_ADMIN and scoped(a) for a in current)
+    if action == Action.EXAM_READ:
+        return permits(principal, assignments, Action.EXAM_MANAGE, resource) or any(
+            a.role == Role.INVIGILATOR and scoped(a, exact=True) for a in current
+        )
     if action == Action.ATTEMPT_PARTICIPATE:
         return resource.owner_id == principal.id and any(
             a.role == Role.STUDENT and scoped(a) for a in current

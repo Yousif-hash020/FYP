@@ -22,3 +22,8 @@ This is a traceability aid, not a certification or legal-compliance claim.
 
 Control identifiers and detailed test references will be added only as the relevant modules exist and can be verified.
 
+Sprint 05 pending verification: exam publication CSRF, immutable version history,
+current tenant/status/enrollment/assignment checks and schedule serialization map to
+the above authorization/input/data-integrity principles. Evidence is pending, not
+institutional monitoring approval, legal compliance or a certification.
+

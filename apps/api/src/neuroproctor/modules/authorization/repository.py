@@ -26,6 +26,7 @@ from neuroproctor.modules.authorization.models import (
     identity_key,
 )
 from neuroproctor.modules.authorization.policy import Action, Resource, require
+from neuroproctor.modules.authorization.scopes import ScopeResolver
 from neuroproctor.modules.identity.models import UserSession
 
 
@@ -33,6 +34,13 @@ class AuthorizationTransaction(Protocol):
     principal: Principal
     assignments: list[Assignment]
     session: AsyncSession
+
+    async def exam_eligibility(self, principal_id: UUID, role: Role, exam_id: UUID) -> None: ...
+    async def exam_scope_active(self, principal_id: UUID, exam_id: UUID) -> None: ...
+    async def exam_invigilator(
+        self, principal_id: UUID, exam_id: UUID, remove: bool, request_id: UUID
+    ) -> None: ...
+    async def record_exam_audit(self, action: str, exam_id: UUID, request_id: UUID) -> None: ...
 
     async def provision_identity(
         self, issuer: str, subject: str, request_id: UUID
@@ -86,10 +94,107 @@ def assignment_dto(row: AssignmentRow) -> Assignment:
 
 
 class SQLAuthorizationTransaction:
-    def __init__(self, session: AsyncSession, principal: Principal, assignments: list[Assignment]):
+    def __init__(
+        self,
+        session: AsyncSession,
+        principal: Principal,
+        assignments: list[Assignment],
+        scope_resolver: ScopeResolver | None = None,
+    ):
         self.session = session
         self.principal = principal
         self.assignments = assignments
+        self.scope_resolver = scope_resolver
+
+    def exam_resource(self, exam_id: UUID) -> Resource:
+        return Resource(institution_id=self.principal.institution_id, id=exam_id, exam_id=exam_id)
+
+    async def exam_eligibility(self, principal_id: UUID, role: Role, exam_id: UUID) -> None:
+        require(self.principal, self.assignments, Action.EXAM_MANAGE, self.exam_resource(exam_id))
+        if role not in {Role.STUDENT, Role.INVIGILATOR}:
+            raise ValueError("Unsupported exam participant role")
+        target = await self._target(principal_id)
+        scope = (AssignmentRow.scope_type == ScopeType.INSTITUTION) & (
+            AssignmentRow.scope_id == self.principal.institution_id
+        )
+        if role == Role.STUDENT:
+            scope = scope | (
+                (AssignmentRow.scope_type == ScopeType.EXAM) & (AssignmentRow.scope_id == exam_id)
+            )
+        assigned = await self.session.scalar(
+            select(AssignmentRow.id).where(
+                AssignmentRow.institution_id == self.principal.institution_id,
+                AssignmentRow.principal_id == principal_id,
+                AssignmentRow.role == role,
+                scope,
+                AssignmentRow.revoked.is_(False),
+            )
+        )
+        if target.status != PrincipalStatus.ACTIVE or assigned is None:
+            raise ApiError("PRINCIPAL_NOT_ELIGIBLE", "Current role or status is not eligible", 409)
+
+    async def exam_invigilator(
+        self, principal_id: UUID, exam_id: UUID, remove: bool, request_id: UUID
+    ) -> None:
+        require(self.principal, self.assignments, Action.EXAM_MANAGE, self.exam_resource(exam_id))
+        if not remove:
+            await self.exam_eligibility(principal_id, Role.INVIGILATOR, exam_id)
+            if self.scope_resolver is None or not await self.scope_resolver.available(
+                self.session, self.principal.institution_id, "exam", exam_id
+            ):
+                raise ApiError("SCOPE_NOT_AVAILABLE", "Resource scope is not available", 409)
+        row = await self.session.scalar(
+            select(AssignmentRow).where(
+                AssignmentRow.institution_id == self.principal.institution_id,
+                AssignmentRow.principal_id == principal_id,
+                AssignmentRow.role == Role.INVIGILATOR,
+                AssignmentRow.scope_type == ScopeType.EXAM,
+                AssignmentRow.scope_id == exam_id,
+            )
+        )
+        if row is None and not remove:
+            row = AssignmentRow(
+                institution_id=self.principal.institution_id,
+                principal_id=principal_id,
+                role=Role.INVIGILATOR,
+                scope_type=ScopeType.EXAM,
+                scope_id=exam_id,
+            )
+            self.session.add(row)
+        elif row is not None:
+            row.revoked = remove
+        self._audit(
+            "exam.invigilator_scope.revoked" if remove else "exam.invigilator_scope.granted",
+            exam_id,
+            request_id,
+        )
+
+    async def exam_scope_active(self, principal_id: UUID, exam_id: UUID) -> None:
+        require(self.principal, self.assignments, Action.EXAM_MANAGE, self.exam_resource(exam_id))
+        assignment = await self.session.scalar(
+            select(AssignmentRow.id).where(
+                AssignmentRow.institution_id == self.principal.institution_id,
+                AssignmentRow.principal_id == principal_id,
+                AssignmentRow.role == Role.INVIGILATOR,
+                AssignmentRow.scope_type == ScopeType.EXAM,
+                AssignmentRow.scope_id == exam_id,
+                AssignmentRow.revoked.is_(False),
+            )
+        )
+        if assignment is None:
+            raise ApiError("PRINCIPAL_NOT_ELIGIBLE", "Current role or status is not eligible", 409)
+
+    async def record_exam_audit(self, action: str, exam_id: UUID, request_id: UUID) -> None:
+        read = action in {"exam.read", "exam.list", "exam.policy.read", "exam.participants.read"}
+        require(
+            self.principal,
+            self.assignments,
+            Action.EXAM_READ if read else Action.EXAM_MANAGE,
+            self.exam_resource(exam_id),
+        )
+        if not action.startswith("exam.") or len(action) > 64:
+            raise ValueError("Unsupported exam audit action")
+        self._audit(action, exam_id, request_id)
 
     async def provision_identity(self, issuer: str, subject: str, request_id: UUID) -> Principal:
         self.require_admin(Action.DIRECTORY_MANAGE)
@@ -200,9 +305,13 @@ class SQLAuthorizationTransaction:
             if request.scope_id != self.principal.institution_id:
                 raise ApiError("AUTHORIZATION_DENIED", "Access is not permitted", 403)
         else:
-            # Domain scope resolution is wired when exams/attempts exist. Never grant
-            # authority over a client-invented resource UUID in their absence.
-            raise ApiError("SCOPE_NOT_AVAILABLE", "This resource scope is not configured", 409)
+            if self.scope_resolver is None or not await self.scope_resolver.available(
+                self.session,
+                self.principal.institution_id,
+                str(request.scope_type),
+                request.scope_id,
+            ):
+                raise ApiError("SCOPE_NOT_AVAILABLE", "Resource scope is not available", 409)
         row = await self.session.scalar(
             select(AssignmentRow).where(
                 AssignmentRow.institution_id == self.principal.institution_id,
@@ -321,6 +430,7 @@ class SQLAuthorizationTransaction:
 class SQLAuthorizationRepository:
     def __init__(self, engine: AsyncEngine):
         self.sessions = async_sessionmaker(engine, expire_on_commit=False)
+        self.scope_resolver: ScopeResolver | None = None
 
     async def identity_epoch(self, issuer: str, subject: str) -> int | None:
         try:
@@ -415,7 +525,10 @@ class SQLAuthorizationRepository:
                     .order_by(AssignmentRow.id)
                 )
                 yield SQLAuthorizationTransaction(
-                    session, principal_dto(row), [assignment_dto(r) for r in roles]
+                    session,
+                    principal_dto(row),
+                    [assignment_dto(r) for r in roles],
+                    self.scope_resolver,
                 )
         except IntegrityError:
             raise ApiError(

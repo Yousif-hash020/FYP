@@ -22,6 +22,16 @@ Create the implementation checkpoint, then run the complete stable-revision
 `verify-sprint --sprint 05` before advancing Sprint 06. Raw reports from diagnostics
 are not accepted sprint evidence; Sprint 04 archives remain immutable.
 
+First full Sprint 05 verifier on `cf05f5b3060b97d8f6bacaaebfc43d5fa38f7096`
+FAILED at Docker web npm install (ECONNRESET), not an accepted PASS. Docker build
+now passed with bounded fetch retries/BuildKit cache and unchanged TLS/lock/audit.
+Publication/schedule cap review added explicit whole-roster bounds and two real-DB
+tests. The first diagnostic loaded those tests before the AuditRow fixture import
+repair and failed their final audit assertions; no failures were skipped. A fresh
+54-test PG regression passed, including both final audit assertions. Create the
+repair checkpoint, then complete the full stable-SHA
+verifier/evidence before advancing; no production, model quality or capacity claims.
+
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json

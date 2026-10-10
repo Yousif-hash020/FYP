@@ -92,3 +92,24 @@ Final pre-checkpoint PG suite reran 52/52 successfully, including real browser s
 6/6 each and all scoped student/admin/current assignment, roster bounds and history
 checks. `test-load` measured four real-PG paths successfully. No production capacity
 or PASS evidence yet; the committed revision must pass the complete verifier.
+
+First full verifier on `cf05f5b3060b97d8f6bacaaebfc43d5fa38f7096` failed at Docker
+web `npm ci` with ECONNRESET. Prior local gates/16 route E2E passed, but this revision
+is NOT accepted sprint PASS/evidence. Use a bounded npm fetch retry and BuildKit cache
+(same locked integrity checks, TLS and mandatory audit) and rerun the full gate.
+Review also requires explicit publication/schedule rejection for over-limit stored
+membership, rather than validating only a capped query prefix. Add both student and
+invigilator database regression cases before the new repair checkpoint.
+
+The repaired Docker builder completed locked install/build successfully (141.5 s
+install plus build/export), with zero npm audit findings. A separate bounded
+container registry probe returned HTTP 200. No insecure registry/TLS overrides.
+Two new cap tests correctly rejected publication/schedule but the first diagnostic
+process loaded before the AuditRow import repair, so its final audit assertions
+failed with NameError. Restore that fixture import, rerun all 54 PG tests and
+the complete verifier; never count partial assertion success as a test PASS.
+
+Fresh repaired PG regression: 54/54 passed; strict types/format/lint passed. Both cap
+cases assert no publication audit, unchanged draft state and unchanged revision.
+Proceed to a new stable repair SHA and full regression/security run. Do not reuse
+the failed `cf05f5b` verifier or claim a university capacity measurement.

@@ -218,14 +218,21 @@ class ExamsTransaction:
         )
         await self.overlap(row, pid, invigilator)
 
+    async def bounded_participants(self, row: ExamRow) -> tuple[list[UUID], list[UUID]]:
+        students, invigilators = await self.ids(row, False), await self.ids(row, True)
+        if len(students) > 100 or len(invigilators) > 20:
+            raise ApiError("EXAM_CAPACITY_LIMIT", "Development enrollment limit exceeded", 409)
+        return students, invigilators
+
     async def update(self, exam_id: UUID, body: ExamUpdate, request_id: UUID) -> Exam:
         row = await self.row(exam_id, manage=True)
         stale(body.expected_revision, row.revision)
         self.draft(row)
         if body.start_at <= now():
             raise ApiError("SCHEDULE_INVALID", "Exam must start in the future", 409)
-        for invig in (False, True):
-            for pid in await self.ids(row, invig):
+        students, invigilators = await self.bounded_participants(row)
+        for invig, ids in ((False, students), (True, invigilators)):
+            for pid in ids:
                 await self.overlap(row, pid, invig, body.start_at, body.end_at)
         row.title, row.course, row.start_at, row.end_at = (
             body.title,
@@ -354,7 +361,7 @@ class ExamsTransaction:
         self.draft(row)
         if row.start_at <= now():
             raise ApiError("SCHEDULE_INVALID", "Exam must start in the future", 409)
-        students, invigilators = await self.ids(row, False), await self.ids(row, True)
+        students, invigilators = await self.bounded_participants(row)
         if not students or not invigilators:
             raise ApiError(
                 "EXAM_NOT_ELIGIBLE",

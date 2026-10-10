@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from integration_tests.test_authorization_database import Stack, stack
 from integration_tests.test_directory_database import seed_profiles
-from neuroproctor.modules.authorization.models import AssignmentRow, PrincipalRow
+from neuroproctor.modules.authorization.models import AssignmentRow, AuditRow, PrincipalRow
 from neuroproctor.modules.directory.models import MemberRow, PersonRow, RosterRow
 from neuroproctor.modules.exams.models import EnrollmentRow, ExamRow, InvigilatorRow, PolicyRow
 
@@ -682,6 +682,60 @@ def test_exam_rls_policy_immutability_and_runtime_grants() -> None:
                             "pid": str(s.ids["foreign_admin"]),
                         },
                     )
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("invigilator,count", [(False, 101), (True, 21)])
+def test_publication_and_schedule_reject_over_limit_stored_membership(
+    invigilator: bool, count: int
+) -> None:
+    async def scenario() -> None:
+        async with stack() as s:
+            await seed_profiles(s)
+            exam = await create(s)
+            exam = await member(
+                s, exam, "student" if invigilator else "invigilator", invigilator=not invigilator
+            )
+            model = InvigilatorRow if invigilator else EnrollmentRow
+            async with async_sessionmaker(s.admin)() as db, db.begin():
+                for _ in range(count):
+                    pid = uuid4()
+                    db.add(
+                        PrincipalRow(
+                            id=pid, institution_id=s.tenant, identity_key=uuid4().hex + uuid4().hex
+                        )
+                    )
+                    await db.flush()
+                    db.add(
+                        model(
+                            institution_id=s.tenant, exam_id=UUID(str(exam["id"])), principal_id=pid
+                        )
+                    )
+            result = await request(
+                s, "exam_admin", "POST", f"/{exam['id']}/publish", revision(exam)
+            )
+            assert result.status_code == 409 and result.json()["code"] == "EXAM_CAPACITY_LIMIT"
+            body = {key: exam[key] for key in ("title", "course", "start_at", "end_at")}
+            result = await request(
+                s, "exam_admin", "PATCH", f"/{exam['id']}", {**body, **revision(exam)}
+            )
+            assert result.status_code == 409 and result.json()["code"] == "EXAM_CAPACITY_LIMIT"
+            async with async_sessionmaker(s.admin)() as db:
+                row = await db.get(ExamRow, UUID(str(exam["id"])))
+                assert (
+                    row is not None and row.status == "draft" and row.revision == exam["revision"]
+                )
+                assert (
+                    await db.scalar(
+                        select(func.count())
+                        .select_from(AuditRow)
+                        .where(
+                            AuditRow.institution_id == s.tenant, AuditRow.action == "exam.published"
+                        )
+                    )
+                    == 0
+                )
 
     asyncio.run(scenario())
 

@@ -8,7 +8,15 @@
       "started_at": "2026-10-10T15:40:00+00:00",
       "completed_at": null,
       "commit": null,
-      "gates": {},
+      "gates": {
+        "full_verifier": "FAILED_CF05F5B_ECONNRESET_REPAIR_IN_PROGRESS",
+        "unit_api_intermediate": "PASS_194_OF_194",
+        "unit_web_intermediate": "PASS_24_OF_24",
+        "postgres_intermediate": "PASS_54_OF_54_FULL_REPAIR_VERIFIER_PENDING",
+        "directory_browser_intermediate": "PASS_6_OF_6",
+        "exams_browser_intermediate": "PASS_6_OF_6",
+        "docker_builder_repair": "PASS_BOUNDED_RETRY_LOCKED_INSTALL_NO_TLS_BYPASS"
+      },
       "blockers": [],
       "artifacts": ["docs/progress/SPRINT_05.md"]
     },

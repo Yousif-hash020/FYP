@@ -13,7 +13,9 @@ WORKDIR /app
 RUN chown node:node /app
 USER node
 COPY --chown=node:node package.json package-lock.json ./
-RUN npm ci --ignore-scripts
+RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000 \
+    npm ci --ignore-scripts --fetch-retries=3 --fetch-retry-mintimeout=1000 \
+    --fetch-retry-maxtimeout=10000 --fetch-timeout=30000
 COPY --chown=node:node . .
 ARG VITE_RUNTIME_MODE=production
 ARG VITE_ENABLE_LEGACY_API=false

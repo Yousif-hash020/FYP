@@ -1,5 +1,10 @@
 import { Room } from "livekit-client";
-export { LocalVideoTrack, RoomEvent, Track } from "livekit-client";
+export {
+  LocalAudioTrack,
+  LocalVideoTrack,
+  RoomEvent,
+  Track,
+} from "livekit-client";
 import type { components } from "./generated/api";
 import { httpClient } from "./httpClient";
 
@@ -33,6 +38,7 @@ export async function releaseMediaGrant(id: string): Promise<void> {
 export async function connectMedia(
   grant: MediaGrant,
   relayOnly = false,
+  preserveUserTracks = false,
 ): Promise<Room> {
   const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
   const expiresAt = Date.parse(grant.expires_at);
@@ -51,6 +57,9 @@ export async function connectMedia(
   );
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   const room = new Room({
+    // Capture owns native tracks across bounded recovery. Ordinary callers keep
+    // the SDK default cleanup; capture still stops every owned track itself.
+    stopLocalTrackOnUnpublish: !preserveUserTracks,
     singlePeerConnection: false,
     adaptiveStream: true,
     dynacast: true,

@@ -90,35 +90,35 @@ Historical and fresh verification remain distinct. Each linked individual record
 
 ### Sprint 01 - Project Foundation
 
-Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_01.md).
+Historical PASS; fresh local baseline verification PASS on fbc64eb. Actual source/test history and the audited scope are in the sprint record and health audit. [Sprint record](docs/progress/SPRINT_01.md).
 
 ### Sprint 02 - Authentication and Identity
 
-Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_02.md).
+Historical PASS; fresh local baseline verification PASS on fbc64eb. Actual source/test history and the audited scope are in the sprint record and health audit. [Sprint record](docs/progress/SPRINT_02.md).
 
 ### Sprint 03 - Security and Multi-Tenancy
 
-Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_03.md).
+Historical PASS; fresh local baseline verification PASS on fbc64eb. Actual source/test history and the audited scope are in the sprint record and health audit. [Sprint record](docs/progress/SPRINT_03.md).
 
 ### Sprint 04 - University Directory
 
-Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_04.md).
+Historical PASS; fresh local baseline verification PASS on fbc64eb. Actual source/test history and the audited scope are in the sprint record and health audit. [Sprint record](docs/progress/SPRINT_04.md).
 
 ### Sprint 05 - Examination Management
 
-Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_05.md).
+Historical PASS; fresh local baseline verification PASS on fbc64eb. Actual source/test history and the audited scope are in the sprint record and health audit. [Sprint record](docs/progress/SPRINT_05.md).
 
 ### Sprint 06 - Student Attempt Management
 
-Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_06.md).
+Historical PASS; fresh local baseline verification PASS on fbc64eb. Actual source/test history and the audited scope are in the sprint record and health audit. [Sprint record](docs/progress/SPRINT_06.md).
 
 ### Sprint 07 - LiveKit Infrastructure
 
-Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_07.md).
+Historical PASS; fresh local baseline verification PASS on fbc64eb. Actual source/test history and the audited scope are in the sprint record and health audit. [Sprint record](docs/progress/SPRINT_07.md).
 
 ### Sprint 08 - Student Camera, Microphone and Screen Capture
 
-NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_08.md).
+SOFTWARE_IMPLEMENTED; 42 focused controller tests and strict TypeScript pass. Actual API/SFU rerun and full regression/security verification are pending. Human native permission observations remain BLOCKED; sprint acceptance is not recorded. [Sprint record](docs/progress/SPRINT_08.md).
 
 ### Sprint 09 - Invigilator Live Monitoring Console
 

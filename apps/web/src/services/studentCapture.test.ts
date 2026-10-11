@@ -121,6 +121,9 @@ beforeEach(() => {
       let loss: (() => void) | undefined;
       const room: TestRoom = {
         publish: vi.fn(async () => undefined),
+        muteMicrophone: vi.fn(async (track, muted) => {
+          track.enabled = !muted;
+        }),
         unpublish: vi.fn(async () => undefined),
         disconnect: vi.fn(async () => undefined),
         watchLoss: (fn) => {
@@ -286,6 +289,7 @@ it("disconnects and releases a room arriving after page cleanup", async () => {
   await controller.stopAll();
   const late = {
     publish: vi.fn(),
+    muteMicrophone: vi.fn(async () => undefined),
     unpublish: vi.fn(),
     watchLoss: vi.fn(),
     disconnect: vi.fn(async () => undefined),
@@ -315,6 +319,28 @@ it("renewal fetches a new capability and preserves intentional microphone mute",
   expect(track(mic).stop).not.toHaveBeenCalled();
   expect(track(mic).enabled).toBe(false);
   expect(controller.snapshot().sources.microphone).toBe("MUTED");
+});
+it("preserves mute intent when an SDK publication re-enables a native microphone", async () => {
+  const connect = vi.mocked(deps.connect).getMockImplementation()!;
+  vi.mocked(deps.connect).mockImplementation(async (g) => {
+    const room = await connect(g);
+    vi.mocked(room.publish).mockImplementation(async (source, native) => {
+      if (source === "microphone") native.enabled = true;
+    });
+    return room;
+  });
+  await controller.start("microphone");
+  const microphone = controller.snapshot().streams.microphone!;
+  controller.muteMicrophone(true);
+  await vi.advanceTimersByTimeAsync(20000);
+  expect(track(microphone).enabled).toBe(false);
+  expect(controller.snapshot().sources.microphone).toBe("MUTED");
+  expect(rooms[1].muteMicrophone).toHaveBeenCalledWith(
+    microphone.getAudioTracks()[0],
+    true,
+  );
+  expect(deps.devices.getUserMedia).toHaveBeenCalledOnce();
+  expect(track(microphone).stop).not.toHaveBeenCalled();
 });
 it("browser Stop sharing ends screen capture and never silently opens another picker", async () => {
   await controller.start("camera");
@@ -373,6 +399,18 @@ it("recovers a temporary network loss with a new grant without reacquiring permi
   expect(deps.grant).toHaveBeenCalledTimes(2);
   expect(controller.snapshot().transport).toBe("LIVE");
   expect(track(camera).stop).not.toHaveBeenCalled();
+  expect(deps.devices.getUserMedia).toHaveBeenCalledOnce();
+});
+it("does not claim live publication for a track stopped without a native ended event", async () => {
+  await controller.start("camera");
+  const camera = controller.snapshot().streams.camera!;
+  track(camera).stop(); // Programmatic MediaStreamTrack.stop() does not fire ended.
+  rooms[0].lose();
+  await flush();
+  expect(controller.snapshot().sources.camera).toBe("OFF");
+  expect(controller.snapshot().streams.camera).toBeUndefined();
+  expect(controller.snapshot().transport).toBe("STOPPED");
+  expect(rooms[1].publish).not.toHaveBeenCalled();
   expect(deps.devices.getUserMedia).toHaveBeenCalledOnce();
 });
 it("bounds repeated connection flapping within one minute", async () => {

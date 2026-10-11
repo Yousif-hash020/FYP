@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type WebSocketRoute } from "@playwright/test";
 import path from "node:path";
 import type { Room } from "livekit-client";
 type Fixture = { session: string; attemptId: string };
@@ -83,6 +83,18 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
     });
   const grantIds = new Set<string>();
   const urls: string[] = [];
+  let firstSignal: WebSocketRoute | undefined;
+  if (!manual)
+    await page.routeWebSocket(
+      (url) => /^\/api\/v1\/media\/grants\/[^/]+\/rtc$/.test(url.pathname),
+      (socket) => {
+        // Pass frames to/from the actual cookie gateway/SFU. Inject only one
+        // connection loss; never fabricate signaling replies or permissions.
+        urls.push(socket.url());
+        firstSignal ??= socket;
+        socket.connectToServer();
+      },
+    );
   page.on("websocket", (socket) => urls.push(socket.url()));
   page.on("response", async (response) => {
     if (
@@ -153,6 +165,28 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
     .click();
   await expect(panel).toContainText("Screen: PUBLISHING", { timeout: 12000 });
   console.log("Capture fixture: all requested sources published.");
+  expect(firstSignal).toBeDefined();
+  const beforeRecovery = grantIds.size;
+  await firstSignal!.close({
+    code: 1013,
+    reason: "Synthetic signaling interruption",
+  });
+  await expect
+    .poll(() => grantIds.size, { timeout: 12000 })
+    .toBeGreaterThan(beforeRecovery);
+  await expect(panel).toContainText("Connection: LIVE", { timeout: 12000 });
+  await expect(panel).toContainText("Microphone: MUTED");
+  console.log(
+    "Capture fixture: temporary signaling loss recovered with a fresh grant.",
+  );
+  expect(
+    await page.evaluate(() =>
+      window.npSyntheticCapture.streams.every((stream) =>
+        stream.getTracks().every((track) => track.readyState === "live"),
+      ),
+    ),
+  ).toBe(true);
+  const beforeRenewal = grantIds.size;
   const viewerContext = await context.browser()!.newContext();
   await viewerContext.addCookies([
     {
@@ -204,6 +238,16 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
   await expect
     .poll(() => viewer.evaluate(() => window.npCaptureViewer!.sources))
     .toEqual(expect.arrayContaining(["camera", "microphone", "screen_share"]));
+  const remoteMicrophoneMuted = () =>
+    viewer.evaluate(
+      () =>
+        Array.from(window.npCaptureViewer!.room.remoteParticipants.values())
+          .flatMap((participant) =>
+            Array.from(participant.audioTrackPublications.values()),
+          )
+          .find((publication) => publication.source === "microphone")?.isMuted,
+    );
+  await expect.poll(remoteMicrophoneMuted).toBe(true);
   await expect
     .poll(() =>
       page
@@ -211,19 +255,37 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
         .evaluate((element: HTMLVideoElement) => element.videoWidth),
     )
     .toBeGreaterThan(0);
-  await expect.poll(() => grantIds.size, { timeout: 28000 }).toBeGreaterThan(1);
+  await expect
+    .poll(() => grantIds.size, { timeout: 28000 })
+    .toBeGreaterThan(beforeRenewal);
   await expect(panel).toContainText("Connection: LIVE");
   await expect(panel).toContainText("Microphone: MUTED");
+  await expect.poll(remoteMicrophoneMuted).toBe(true);
+  expect(
+    await page.evaluate(
+      () => window.npSyntheticCapture.streams[1].getAudioTracks()[0].enabled,
+    ),
+  ).toBe(false);
   expect(await page.evaluate(() => window.npSyntheticCapture.requests)).toEqual(
     ["camera", "microphone", "screen"],
   );
   expect(
     await page.locator("main").evaluate((e) => e.scrollWidth <= e.clientWidth),
   ).toBe(true);
-  await panel.screenshot({
+  await panel.getByRole("heading").scrollIntoViewIfNeeded();
+  await page.screenshot({
     animations: "disabled",
     path: path.resolve(
       `../../docs/visual-current/sprint-08-capture-${info.project.name.includes("mobile") ? "mobile" : "desktop"}.png`,
+    ),
+  });
+  await panel
+    .getByRole("button", { name: "Unmute microphone", exact: true })
+    .scrollIntoViewIfNeeded();
+  await page.screenshot({
+    animations: "disabled",
+    path: path.resolve(
+      `../../docs/visual-current/sprint-08-capture-${info.project.name.includes("mobile") ? "mobile" : "desktop"}-microphone.png`,
     ),
   });
   await page.evaluate(() => {
@@ -247,6 +309,9 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
   expect(
     urls.some((url) => /access_token=|cookie-authenticated|eyJ/.test(url)),
   ).toBe(false);
+  expect(
+    urls.some((url) => /\/api\/v1\/media\/grants\/[^/]+\/rtc/.test(url)),
+  ).toBe(true);
   await panel
     .getByRole("button", { name: "Start camera", exact: true })
     .click();
@@ -266,14 +331,22 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
     window.npSyntheticCapture.intervals.forEach(clearInterval);
     await Promise.all(window.npSyntheticCapture.audio.map((a) => a.close()));
   });
-  await viewer.evaluate(async () => {
-    const active = window.npCaptureViewer!;
-    await active.room.disconnect();
-    const path = "/src/services/mediaTransport.ts";
-    const sdk = (await import(
-      path
-    )) as typeof import("../../src/services/mediaTransport");
-    await sdk.releaseMediaGrant(active.grantId);
+  await expect
+    .poll(() => viewer.evaluate(() => window.npCaptureViewer!.room.state), {
+      timeout: 8000,
+    })
+    .toBe("disconnected");
+  const terminalRelease = await viewer.evaluate(async () => {
+    const { csrf_token } = await fetch("/api/v1/auth/csrf").then((r) =>
+      r.json(),
+    );
+    return (
+      await fetch(`/api/v1/media/grants/${window.npCaptureViewer!.grantId}`, {
+        method: "DELETE",
+        headers: { "X-CSRF-Token": csrf_token },
+      })
+    ).status;
   });
+  expect(terminalRelease).toBe(409); // Terminal attempt no longer authorizes a media command.
   await viewerContext.close();
 });

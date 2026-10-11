@@ -238,7 +238,9 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                     / "artifacts"
                     / "test-results"
                     / (
-                        "capture-resource-measurement.json"
+                        "capture-native-resource-measurement.json"
+                        if manual
+                        else "capture-resource-measurement.json"
                         if browser_gate == "capture"
                         else "media-resource-measurement.json"
                     )

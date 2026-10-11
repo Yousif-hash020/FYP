@@ -8,10 +8,16 @@ export default defineConfig({
     ["list"],
     [
       "junit",
-      { outputFile: "../../artifacts/test-results/capture-playwright.xml" },
+      {
+        outputFile: manual
+          ? "../../artifacts/test-results/capture-native-session.xml"
+          : "../../artifacts/test-results/capture-playwright.xml",
+      },
     ],
   ],
-  outputDir: "../../artifacts/test-results/capture-browser",
+  outputDir: manual
+    ? "../../artifacts/test-results/capture-native-browser"
+    : "../../artifacts/test-results/capture-browser",
   use: {
     baseURL: "http://127.0.0.1:4175",
     trace: "off",

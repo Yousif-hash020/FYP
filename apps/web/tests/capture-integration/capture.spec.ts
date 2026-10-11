@@ -1,5 +1,6 @@
 import { expect, test, type WebSocketRoute } from "@playwright/test";
 import path from "node:path";
+import { mkdir, writeFile } from "node:fs/promises";
 import type { Room } from "livekit-client";
 type Fixture = { session: string; attemptId: string };
 declare global {
@@ -288,6 +289,44 @@ test("student capture against real API/SFU: native observations or synthetic aut
   await panel
     .getByRole("button", { name: "Unmute microphone", exact: true })
     .scrollIntoViewIfNeeded();
+  // Scrolling glass/backdrop layers can leave text pending in the compositor.
+  // Observe the actual control styles and allow two paint frames before the
+  // synthetic figure; this never runs in the human native-session branch.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  const microphoneControls = await panel
+    .getByRole("button")
+    .evaluateAll((buttons) =>
+      buttons
+        .filter((button) => button.textContent?.includes("microphone"))
+        .map((button) => {
+          const style = getComputedStyle(button);
+          return {
+            label: button.textContent?.trim(),
+            color: style.color,
+            opacity: style.opacity,
+            visibility: style.visibility,
+            display: style.display,
+          };
+        }),
+    );
+  const diagnosticDirectory = path.resolve("../../artifacts/recovery");
+  await mkdir(diagnosticDirectory, { recursive: true });
+  await writeFile(
+    path.join(
+      diagnosticDirectory,
+      `sprint08-microphone-render-${info.project.name}.json`,
+    ),
+    JSON.stringify(
+      { scope: "SYNTHETIC_UI_RENDER_DIAGNOSTIC", microphoneControls },
+      null,
+      2,
+    ) + "\n",
+  );
   await page.screenshot({
     animations: "disabled",
     path: path.resolve(

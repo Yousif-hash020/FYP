@@ -126,6 +126,12 @@ def write_result(
             check=True,
         ).stdout.strip(),
     }
+    if task == "verify-sprint" and sprint == "08":
+        payload.update(
+            scope="AUTOMATED_SOFTWARE_VERIFICATION_ONLY",
+            human_native_permission_matrix="BLOCKED_PENDING_RECORDED_OBSERVATIONS",
+            sprint_acceptance=False,
+        )
     (RESULTS / f"{task}.json").write_text(
         json.dumps(payload, indent=2) + "\n", encoding="utf-8"
     )

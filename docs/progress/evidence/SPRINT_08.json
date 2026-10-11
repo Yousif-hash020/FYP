@@ -956,7 +956,7 @@
     "typescript": "PASS",
     "python_lint": "PASS",
     "powershell_syntax": "PASS",
-    "session": "ACTIVE_AWAITING_DEVICE_INVENTORY",
+    "session": "ACTIVE_AWAITING_DEVICE_INVENTORY_AND_NAVIGATION_OBSERVATION",
     "worker_pid": 27100,
     "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
     "manual_report": "artifacts/test-results/capture-native-session.xml",
@@ -1027,10 +1027,10 @@
   "production_source_diff_against_verified_commit": [],
   "documentation_check": {
     "path": "artifacts/recovery/sprint08-document-verification-followup.json",
-    "sha256": "68f12fc33731c759efd8a95bacc75742c0110052bcf322737408706cf17ede59",
+    "sha256": "e065e164d3a168a3c02e35c76cf6af3d803a36a744b2bd642fabab61c7ec7f2e",
     "status": "PASS",
-    "checked_utc": "2026-10-11T21:52:14.032786+00:00",
-    "current_document_revision_base": "69257c24ea3cb7425aa9f1a4284bb67f3f4216c4",
+    "checked_utc": "2026-10-11T21:56:39.985009+00:00",
+    "current_document_revision_base": "bc959ea378599ce787326cadb7a1072734aa7d87",
     "verified_software_source": "f44c50025a1607c5ead9913ddb14b00912434e1b",
     "scope": "DOCUMENT_LINKS_NATIVE_CASE_COUNTS_MATRIX_ROWS_AND_UNCHANGED_EVIDENCE_REFERENCES_ONLY",
     "local_links_checked": 188,
@@ -1279,9 +1279,26 @@
         "status": "AWAITING_DEVICE_INVENTORY_NOT_TEST_OUTCOMES",
         "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
         "browser_runtime_version": "156.0.8078.4",
-        "method": "With all capture stopped, Refresh device list and report camera/microphone choices besides Browser default, hidden/unnamed entries and external USB devices available for unplug/reconnect tests."
+        "method": "Clarify whether there is one physical camera/microphone without removable USB devices, additional devices, or hidden/unchecked lists. Browser default/Communications aliases do not establish distinct devices."
+      },
+      {
+        "cases": [
+          "L02"
+        ],
+        "status": "AWAITING_USER_OBSERVATION",
+        "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
+        "browser_runtime_version": "156.0.8078.4",
+        "method": "Start blank/test-card camera and confirm publication; navigate via Dashboard; confirm camera indicator off; return via Attempts and confirm no automatic reacquisition.",
+        "scope": "Native camera navigation/return observation; no unreported microphone or screen navigation result inferred."
       }
-    ]
+    ],
+    "device_inventory": {
+      "status": "AWAITING_CONCRETE_DEVICE_ENTRIES",
+      "recorded_local_date": "2026-10-12",
+      "user_reply": "test passed",
+      "interpretation": "No device names/counts, removable hardware or test actions/outcomes were reported. This reply does not establish C05/C06/M04.",
+      "native_case_acceptance_changed": false
+    }
   },
   "followup_verification": {
     "manifest": "artifacts/recovery/archives/sprint08-render-16a7c5d/manifest.json",

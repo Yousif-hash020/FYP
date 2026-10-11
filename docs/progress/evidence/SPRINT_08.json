@@ -957,8 +957,8 @@
     "python_lint": "PASS",
     "powershell_syntax": "PASS",
     "session": "ACTIVE_AWAITING_INDEPENDENT_SOURCE_CLEANUP_OBSERVATIONS",
-    "worker_pid": 24508,
-    "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
+    "worker_pid": 33124,
+    "session_directory": "artifacts/recovery/native-capture/20261011T214450474Z-cab286d8",
     "manual_report": "artifacts/test-results/capture-native-session.xml",
     "manual_resource_report": "artifacts/test-results/capture-native-resource-measurement.json",
     "browser_trace_video_screenshots": "OFF",
@@ -986,20 +986,33 @@
           "C02",
           "C04"
         ]
+      },
+      {
+        "path": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67/session.json",
+        "status": "RUNNER_COMPLETED_NOT_NATIVE_ACCEPTANCE",
+        "exit_code": 0,
+        "database_cleanup": "Runner log confirms removal only of its newly created synthetic authorization database",
+        "manifest": "artifacts/recovery/archives/sprint08-native-completed/20261011T212818201Z-a5cb9c67/manifest.json",
+        "manifest_sha256": "8dab3363395383f2fae819770219ae4585cc65230a1732faa21634457ab9be67"
       }
     ],
     "busy_port_refusal": {
       "status": "PASS",
       "artifact": "artifacts/recovery/sprint08-native-busy-port-check-confirmed.log"
     },
-    "session_launch_source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
-    "session_started_utc": "2026-10-11T21:28:18.5754163Z",
+    "session_launch_source_commit": "c0ced242629371d2095d9c0690532c4bd5d080c2",
+    "session_started_utc": "2026-10-11T21:44:51.0918185Z",
     "screen_test_card": {
       "path": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67/synthetic-screen-card.html",
       "sha256": "f76fe02e6e66b168f9cbe528f34e8adf29f20c9acd83190ec827ae72f3f1a472",
       "title": "NeuroProctor Synthetic Screen Test",
       "initial_process_id": 23800,
       "scope": "Static synthetic local window in isolated Chromium profile; no recording and no capture/permission mocks"
+    },
+    "readiness_check": {
+      "path": "artifacts/recovery/native-capture/20261011T214450474Z-cab286d8/readiness-check.json",
+      "sha256": "776e2f69247c0db20a52027b418f47853d7f50822367a45848854217e40411de",
+      "status": "PASS_SETUP_ONLY"
     }
   },
   "visual_limitation": "Initial f44 desktop screenshot had blank labels. Follow-up synthetic screenshots on16a7c5d render readable labels after paint settling; user now reports native microphone controls readable during M03. No native camera/screen content, trace, video or screenshot was recorded.",
@@ -1213,9 +1226,10 @@
           "L01"
         ],
         "status": "AWAITING_USER_OBSERVATION",
-        "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
+        "session_directory": "artifacts/recovery/native-capture/20261011T214450474Z-cab286d8",
         "browser_runtime_version": "156.0.8078.4",
-        "method": "Start blank/test-card camera and microphone; Stop camera must release it while microphone stays publishing; Stop all capture must release every remaining preview/device."
+        "method": "Start blank/test-card camera and microphone; Stop camera must release it while microphone stays publishing; Stop all capture must release every remaining preview/device.",
+        "note": "User requested a fresh session rather than supplying L01 outcomes; L01 remains untested."
       }
     ]
   },
@@ -1292,6 +1306,30 @@
     {
       "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T205420270Z-3d9487b0/stdout.log",
       "sha256": "e1e88f8282b09000121090279fb96be5d8b2005e5089ad2197bc3c7070bcb4e0"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T212818201Z-a5cb9c67/session.json",
+      "sha256": "17a776856cf7e36c0c3a20924d8d616591b4eca044cf5cb68bd41619fd70d55f"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T212818201Z-a5cb9c67/stdout.log",
+      "sha256": "77acd9b64d26431821ffc9044cb64b799f849dc6f5e905dbaf15de9ccbd068aa"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T212818201Z-a5cb9c67/stderr.log",
+      "sha256": "c92d97fe56bc3ae6597f6603cc6b579aee0ba67323757c909f00915d50b9514d"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T212818201Z-a5cb9c67/api-capture-manual-session.xml",
+      "sha256": "c5ac15b288ebe109d87da864bf49d9f457a42d4458a1a11023cb524127337403"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T212818201Z-a5cb9c67/capture-native-session.xml",
+      "sha256": "445e90986877d00946c688a3bcdd500d4789b2ee0eee74885772f19ad76ab6a4"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T212818201Z-a5cb9c67/capture-native-resource-measurement.json",
+      "sha256": "c9535e3ba312c5bc383c1616191926bc9f0db2f780f8eee61faec00a8f945c72"
     }
   ],
   "ended_native_runner_diagnostics": {

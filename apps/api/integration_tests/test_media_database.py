@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
 
+from integration_tests.media_fixture import cleanup_private_fixture
 from integration_tests.test_attempts_database import act, active
 from integration_tests.test_attempts_database import request as attempt_request
 from integration_tests.test_authorization_database import Stack, stack
@@ -102,7 +103,7 @@ async def media_stack() -> AsyncIterator[Stack]:
                 process.terminate()
             await asyncio.wait_for(process.wait(), timeout=5)
             await control.close()
-            temporary.cleanup()
+            await cleanup_private_fixture(temporary)
 
 
 async def request(

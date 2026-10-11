@@ -84,6 +84,13 @@ started a cold checksum/digest-pinned rebuild; full PG/runtime/image gates still
 pending. Do not edit implementation or commit HEAD during this run. Read the
 current verifier/command artifacts before accepting, and capture before HEAD changes.
 
+That full run also FAILED after the cold build: 93/94 PG assertions passed, but
+another fixture's Windows SHM deletion failed. Added a five-second/50-attempt,
+permission-error-only private fixture cleanup retry after confirmed guard exit.
+Permanent failure still raises; target path is validated and actual removal is
+required. Ten focused guard/cleanup units and mypy 88 files passed. No source 07
+revision has a successful full verifier yet; commit this repair and rerun all gates.
+
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json

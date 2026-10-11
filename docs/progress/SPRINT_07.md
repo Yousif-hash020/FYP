@@ -156,6 +156,18 @@ evidence rather than dying mid-command. Retry, rebuild, scan and full gate requi
 
 ## Primary source checks
 
+The next full run on `0b9effd` rebuilt every runtime image, then again finished
+93/94 PG tests with a temporary Windows SHM deletion error, this time after all
+other-student denial assertions succeeded. The prior connection-finally repair is
+retained, but was not sufficient to eliminate this fixture shutdown race. The
+remaining SHM permits exclusive access after the test process exits. Add a strictly
+bounded five-second retry after the guard's confirmed process exit, only for
+PermissionError; require the exact generated private fixture directory to be gone.
+Unit faults cover transient success, permanent failure still raising, and refusal
+of a non-fixture target. Never ignore cleanup errors, change permissions or rotate
+runtime journals. Full stable-SHA gates must run again. The cold SFU build's large
+elapsed timestamp spans an observed host-time gap, not a performance measurement.
+
 Full verifier on `db26fa1` FAILED at 2026-10-10T21:59:56Z: 93/94 PostgreSQL
 tests passed; the independent expiry assertions succeeded, but its temporary
 Windows WAL/SHM cleanup failed with access denied. Connection review found that

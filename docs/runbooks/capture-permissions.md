@@ -1,6 +1,6 @@
 # Sprint 08 native permission observations
 
-The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01, C02, C04, M01, M03 and S01-S03 have user-reported PASS observations on2026-10-12. L04 combines the native no-reprompt/device-release observation with already verified actual API/SFU grant-renewal assertions. C02 used a saved browser Block; a fresh prompt denial was not observed. The other10 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
+The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01, C02, C04, M01, M03, S01-S03 and L01 have user-reported PASS observations on2026-10-12. L04 combines the native no-reprompt/device-release observation with already verified actual API/SFU grant-renewal assertions. C02 used a saved browser Block; a fresh prompt denial was not observed. The other9 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
 
 The prepared local session uses disposable synthetic institution/student/exam records and a trusted test session against the actual API/PostgreSQL/SFU. Authentication itself was separately tested against real Keycloak. There is no recording or inference. No physical source starts until you click it. Use a camera pointed at a blank test card, silence, and a synthetic window; do not share private desktop content or involve real students. The visible browser has no camera/microphone/screen mocks or automatic permission acceptance.
 
@@ -33,6 +33,8 @@ The user confirmed the microphone checklist in session20261011T212818201Z-a5cb9c
 
 The user then confirmed S01-S03 in the same logged session: "All checks pass: cancel retains no screen, test card publishes, native Stop sharing stops only screen, and microphone Stop releases it." This covers native picker cancellation, explicit synthetic-window publication with audio off and native Stop sharing without stopping the microphone or reopening the picker. No screen content was recorded or inspected by the agent.
 
+The user confirmed L01 in session20261011T214450474Z-cab286d8 (Chromium156.0.8078.4, launch sourcec0ced24): "Both checks pass: camera Stop preserves microphone, then Stop all releases everything." The runner subsequently completed and removed only its synthetic database; runner completion is separate from this human observation.
+
 ## Record each actual outcome
 
 Record browser/version, Windows version, source, action, visible result, OS device indicator result, and PASS/FAIL/UNSUPPORTED/BLOCKED. A denied permission is an expected safe result, not a failed student or misconduct finding. Do not invent missing observations.
@@ -52,7 +54,7 @@ Record browser/version, Windows version, source, action, visible result, OS devi
 | S01 | Share screen, then cancel native picker | No stream/publication; retry requires another explicit click | PASS: user confirms cancellation retains no screen preview/publication |
 | S02 | Select synthetic window/screen with no audio | Screen preview/publication; no incidental screen audio retained | PASS: user selected synthetic test-card window with audio off and confirmed preview/PUBLISHING |
 | S03 | Use browser's native Stop sharing control | Screen OFF; camera/mic unaffected; no reopened picker | PASS: native Stop sharing stops only screen, microphone stays publishing, no picker reopens; microphone Stop then releases it |
-| L01 | Stop one source, then Stop all while other sources are active | Independent stop, then every device/preview released | BLOCKED |
+| L01 | Stop one source, then Stop all while other sources are active | Independent stop, then every device/preview released | PASS: camera Stop preserves microphone PUBLISHING; Stop all releases every preview and device indicator |
 | L02 | Navigate away from attempt, then inspect OS indicators | All tracks released on unmount; returning does not silently reacquire | BLOCKED |
 | L03 | Disconnect network briefly, restore, then repeat/sustain failure | Visible uncertainty, bounded recovery/stop, no repeated native picker | BLOCKED |
 | L04 | Wait through >25s normal grant rotation | Fresh connection without new native permission; no leaked old resource | PASS combined evidence: user30s/no new prompt/device release; f44/16a7 real API/SFU renewal/resource assertions. User did not independently inspect grant metadata |

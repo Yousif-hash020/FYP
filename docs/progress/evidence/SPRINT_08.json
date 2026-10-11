@@ -8,7 +8,7 @@
   "started_utc": "2026-10-11T20:01:53.301140+00:00",
   "finished_utc": "2026-10-11T20:13:08.582684+00:00",
   "sprint_acceptance": false,
-  "human_native_permission_matrix": "PARTIAL_6_CASES_HAVE_PASSING_EVIDENCE_13_CASES_PENDING",
+  "human_native_permission_matrix": "PARTIAL_9_CASES_HAVE_PASSING_EVIDENCE_10_CASES_PENDING",
   "human_case_count": 19,
   "command": "python -X utf8 -u scripts/tasks.py verify-sprint --sprint 08",
   "completed_commands": 54,
@@ -956,7 +956,7 @@
     "typescript": "PASS",
     "python_lint": "PASS",
     "powershell_syntax": "PASS",
-    "session": "ACTIVE_AWAITING_SCREEN_PICKER_OBSERVATIONS",
+    "session": "ACTIVE_AWAITING_INDEPENDENT_SOURCE_CLEANUP_OBSERVATIONS",
     "worker_pid": 24508,
     "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
     "manual_report": "artifacts/test-results/capture-native-session.xml",
@@ -1006,30 +1006,36 @@
   "production_source_diff_against_verified_commit": [],
   "documentation_check": {
     "path": "artifacts/recovery/sprint08-document-verification-followup.json",
-    "sha256": "f0e3f606c114dc17e46e1e498915c6a01666a694ea6e17574eef705bd6384847",
+    "sha256": "50a0d2ac8cb7cb3b9cd74b8a1a4e4b4e981466c8b030e4b513ce66330fa06cf6",
     "status": "PASS",
-    "checked_utc": "2026-10-11T21:34:19.157285+00:00",
-    "current_document_revision_base": "b4a3a267d29e90abaebfa7eab47e2121b4031c52",
+    "checked_utc": "2026-10-11T21:39:25.569460+00:00",
+    "current_document_revision_base": "6d5d97fae3bdfdae23918f1dff7586018d069448",
     "verified_software_source": "f44c50025a1607c5ead9913ddb14b00912434e1b",
-    "scope": "DOCUMENT_LINKS_ARCHIVED_EVIDENCE_HASHES_AUTHORITY_BYTES_AND_NATIVE_OBSERVATION_ACCOUNTING_ONLY",
+    "scope": "DOCUMENT_LINKS_NATIVE_OBSERVATION_ACCOUNTING_AND_UNCHANGED_ARCHIVED_EVIDENCE_REFERENCES_ONLY",
     "local_links_checked": 188,
     "missing_links": [],
-    "evidence_hashes_checked": 123,
-    "hash_mismatches": [],
-    "canonical_matches_attachment_bytes": true,
     "human_pass_cases": [
       "C01",
       "C02",
       "C04",
       "M01",
       "M03",
-      "L04"
+      "L04",
+      "S01",
+      "S02",
+      "S03"
     ],
     "combined_evidence_cases": [
       "L04"
     ],
-    "remaining_native_cases": 13,
-    "sprint_acceptance": false
+    "remaining_native_cases": 10,
+    "sprint_acceptance": false,
+    "previous_hash_verification": {
+      "checked_utc": "2026-10-11T21:34:19.157285+00:00",
+      "evidence_hashes_checked": 123,
+      "hash_mismatches": [],
+      "references_unchanged_against_previous_ledger": true
+    }
   },
   "earlier_native_harness": {
     "revision": "48240d3956e58aaa23e96fcccb8851658cb9c8c3",
@@ -1061,7 +1067,10 @@
       "C04",
       "M01",
       "M03",
-      "L04"
+      "L04",
+      "S01",
+      "S02",
+      "S03"
     ],
     "cases": [
       {
@@ -1152,21 +1161,61 @@
         "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
         "source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
         "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
+      },
+      {
+        "id": "S01",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "Share screen, then Cancel native picker while microphone publishing",
+        "observed": "Cancellation retains no screen preview/publication",
+        "scope": "Native picker cancellation; no screen acquisition retained",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply to S01-S03 native screen checklist",
+        "user_reply": "All checks pass: cancel retains no screen, test card publishes, native Stop sharing stops only screen, and microphone Stop releases it",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
+        "source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
+      },
+      {
+        "id": "S02",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "Explicitly click Share screen again and select only the synthetic test-card window with audio off",
+        "observed": "Test-card preview and PUBLISHING state appear",
+        "scope": "Native desktop window picker/publication without selected screen audio; no actual Android/iOS support claim",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply to S01-S03 native screen checklist",
+        "user_reply": "All checks pass: cancel retains no screen, test card publishes, native Stop sharing stops only screen, and microphone Stop releases it",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
+        "source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
+      },
+      {
+        "id": "S03",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "Use browser native Stop sharing while microphone remains publishing; explicitly Stop microphone afterwards",
+        "observed": "Native Stop sharing stops only screen; microphone continues publishing; no picker reopens; subsequent microphone Stop releases it",
+        "scope": "Native screen ended handling and source independence",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply to S01-S03 native screen checklist",
+        "user_reply": "All checks pass: cancel retains no screen, test card publishes, native Stop sharing stops only screen, and microphone Stop releases it",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
+        "source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
       }
     ],
-    "remaining_cases": 13,
+    "remaining_cases": 10,
     "sprint_acceptance": false,
     "pending_actions": [
       {
         "cases": [
-          "S01",
-          "S02",
-          "S03"
+          "L01"
         ],
         "status": "AWAITING_USER_OBSERVATION",
         "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
         "browser_runtime_version": "156.0.8078.4",
-        "method": "Keep microphone publishing; cancel screen picker, explicitly retry/select synthetic test-card window without audio; native Stop sharing must stop only screen without reopening picker; explicitly Stop microphone afterwards."
+        "method": "Start blank/test-card camera and microphone; Stop camera must release it while microphone stays publishing; Stop all capture must release every remaining preview/device."
       }
     ]
   },

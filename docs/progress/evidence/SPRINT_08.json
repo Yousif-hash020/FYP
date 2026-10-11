@@ -8,7 +8,7 @@
   "started_utc": "2026-10-11T20:01:53.301140+00:00",
   "finished_utc": "2026-10-11T20:13:08.582684+00:00",
   "sprint_acceptance": false,
-  "human_native_permission_matrix": "PARTIAL_C01_REPORTED_PASS_18_CASES_PENDING",
+  "human_native_permission_matrix": "PARTIAL_C01_C02_C04_REPORTED_PASS_16_CASES_PENDING",
   "human_case_count": 19,
   "command": "python -X utf8 -u scripts/tasks.py verify-sprint --sprint 08",
   "completed_commands": 54,
@@ -956,7 +956,7 @@
     "typescript": "PASS",
     "python_lint": "PASS",
     "powershell_syntax": "PASS",
-    "session": "READY_AWAITING_C02_HUMAN_OBSERVATION",
+    "session": "ACTIVE_AWAITING_REMAINING_NATIVE_OBSERVATIONS",
     "worker_pid": 11128,
     "session_directory": "artifacts/recovery/native-capture/20261011T205706179Z-3ae3711d",
     "manual_report": "artifacts/test-results/capture-native-session.xml",
@@ -985,20 +985,23 @@
   "production_source_diff_against_verified_commit": [],
   "documentation_check": {
     "path": "artifacts/recovery/sprint08-document-verification-followup.json",
-    "sha256": "54bdc8d451822acc66cae56775baa61648b93fda5881ccf7f1bcc083598ce208",
+    "sha256": "b9d609a20fa1ae2cb9fce84dc7d2a5a26d5311acb11f14768f50d7fd4fa62500",
     "status": "PASS",
-    "checked_utc": "2026-10-11T21:00:12.639435+00:00",
-    "current_document_revision_base": "a7f22b596034e16d21834517a9831f4675f6013a",
+    "checked_utc": "2026-10-11T21:27:19.893768+00:00",
+    "current_document_revision_base": "ce33a7795054126b61d49136e31298426cab9a82",
     "verified_software_source": "f44c50025a1607c5ead9913ddb14b00912434e1b",
-    "local_links_checked": 185,
+    "scope": "DOCUMENT_LINKS_ARCHIVED_EVIDENCE_HASHES_AUTHORITY_BYTES_AND_NATIVE_OBSERVATION_ACCOUNTING_ONLY",
+    "local_links_checked": 188,
     "missing_links": [],
-    "evidence_hashes_checked": 111,
+    "evidence_hashes_checked": 115,
     "hash_mismatches": [],
     "canonical_matches_attachment_bytes": true,
     "human_pass_cases": [
-      "C01"
+      "C01",
+      "C02",
+      "C04"
     ],
-    "remaining_native_cases": 18,
+    "remaining_native_cases": 16,
     "sprint_acceptance": false
   },
   "earlier_native_harness": {
@@ -1026,7 +1029,9 @@
     "source": "Explicit user replies in this conversation",
     "earlier_reply": "not tested",
     "reported_pass_cases": [
-      "C01"
+      "C01",
+      "C02",
+      "C04"
     ],
     "cases": [
       {
@@ -1038,11 +1043,58 @@
         "version_in_this_earlier_observation": "NOT_RECORDED_AT_RUNTIME",
         "expected_managed_version": "156.0.8078.4",
         "exact_session_binding": "Earlier isolated native fixtures; the user did not identify which launch",
-        "source_scope": "Production capture source unchanged from verifiedf44c500"
+        "source_scope": "Production capture source unchanged from verifiedf44c500",
+        "reconfirmation": {
+          "recorded_local_date": "2026-10-12",
+          "user_reply": "I chose Allow; the camera works",
+          "browser_runtime_version": "156.0.8078.4",
+          "session_directory": "artifacts/recovery/native-capture/20261011T205706179Z-3ae3711d",
+          "source_commit": "a7f22b596034e16d21834517a9831f4675f6013a",
+          "scope": "Allow/capture behavior only; does not establish denial or revocation"
+        }
+      },
+      {
+        "id": "C02",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "After saved Camera Block in browser site controls, explicitly Stop camera then Start camera",
+        "observed": "Restart shows DENIED; no camera preview and indicator stays off",
+        "scope": "Saved browser Block denial only; initial native permission-prompt denial not observed",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply in this conversation",
+        "user_reply": "Blocking stops the camera; restarting shows DENIED and indicator stays off",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T205706179Z-3ae3711d",
+        "source_commit": "a7f22b596034e16d21834517a9831f4675f6013a",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
+      },
+      {
+        "id": "C04",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "Change Camera permission to Block while camera active",
+        "observed": "Blocking stops the camera; denied restart and indicator stays off",
+        "scope": "Native active-camera revocation and denied explicit restart",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply in this conversation",
+        "user_reply": "Blocking stops the camera; restarting shows DENIED and indicator stays off",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T205706179Z-3ae3711d",
+        "source_commit": "a7f22b596034e16d21834517a9831f4675f6013a",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
       }
     ],
-    "remaining_cases": 18,
-    "sprint_acceptance": false
+    "remaining_cases": 16,
+    "sprint_acceptance": false,
+    "pending_actions": [
+      {
+        "cases": [
+          "M01",
+          "M03",
+          "L04"
+        ],
+        "status": "AWAITING_USER_OBSERVATION",
+        "method": "Allow microphone; observe publication/meter/no echo, Mute and wait30seconds without another permission prompt, Unmute then Stop and observe microphone indicator release and readable controls."
+      }
+    ]
   },
   "followup_verification": {
     "manifest": "artifacts/recovery/archives/sprint08-render-16a7c5d/manifest.json",

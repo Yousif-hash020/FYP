@@ -1,6 +1,6 @@
 # Sprint 08 native permission observations
 
-The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01 has a reported PASS from the user on2026-10-12 (camera preview, PUBLISHING, device indicator). The other18 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
+The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01, C02 and C04 have user-reported PASS observations on2026-10-12. C02 used a saved browser Block; a fresh prompt denial was not observed. The other16 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
 
 The prepared local session uses disposable synthetic institution/student/exam records and a trusted test session against the actual API/PostgreSQL/SFU. Authentication itself was separately tested against real Keycloak. There is no recording or inference. No physical source starts until you click it. Use a camera pointed at a blank test card, silence, and a synthetic window; do not share private desktop content or involve real students. The visible browser has no camera/microphone/screen mocks or automatic permission acceptance.
 
@@ -27,6 +27,8 @@ The original automated desktop microphone figure rendered two blank labels immed
 
 C01's earlier session did not log its runtime browser version; it used the managed Chromium pin. The current fresh session logs actual Chromium156.0.8078.4. C02 and later results must identify their tested session/version; do not invent missing earlier metadata.
 
+The user subsequently confirmed Allow/camera working in the currently logged Chromium156.0.8078.4 session. This reconfirms C01. The next explicit reply was: “Blocking stops the camera; restarting shows DENIED and indicator stays off.” This records C04 active revocation and C02 denied acquisition using a saved browser Block in session20261011T205706179Z-3ae3711d (launch sourcea7f22b5, production capture unchanged fromf44c500). A fresh permission-prompt denial was not observed. The earlier “camera runs fine” reply referred to Allow and supplies no denial evidence.
+
 ## Record each actual outcome
 
 Record browser/version, Windows version, source, action, visible result, OS device indicator result, and PASS/FAIL/UNSUPPORTED/BLOCKED. A denied permission is an expected safe result, not a failed student or misconduct finding. Do not invent missing observations.
@@ -34,9 +36,9 @@ Record browser/version, Windows version, source, action, visible result, OS devi
 | Case | Action | Expected safe behavior | Actual outcome |
 | --- | --- | --- | --- |
 | C01 | Start camera; Allow native permission | Preview and LIVE/PUBLISHING; device indicator on only after choice | PASS: user2026-10-12 observed preview, PUBLISHING and indicator |
-| C02 | Start camera; Deny permission | DENIED, no stream/publication; useful retry instruction | BLOCKED |
+| C02 | Start camera; Deny permission | DENIED, no stream/publication; useful retry instruction | PASS: user observed DENIED, no preview/indicator after saved browser Block; fresh prompt denial untested |
 | C03 | Dismiss camera prompt, then Stop camera/all; later allow if prompt remains | No late stream retained; device indicator turns off | BLOCKED |
-| C04 | Revoke camera permission in browser settings while active | Track/status stops or next native action is denied; no silent restart | BLOCKED |
+| C04 | Revoke camera permission in browser settings while active | Track/status stops or next native action is denied; no silent restart | PASS: user observed blocking stops camera; denied restart and indicator stays off |
 | C05 | Stop camera, select another listed camera, restart | Explicit fresh acquisition of selected device; old device released | BLOCKED |
 | C06 | Camera absent/busy/unavailable | UNAVAILABLE with recovery instruction; no false misconduct | BLOCKED |
 | M01 | Start microphone; Allow permission | Independent microphone state and silent level preview, no speaker echo | BLOCKED |

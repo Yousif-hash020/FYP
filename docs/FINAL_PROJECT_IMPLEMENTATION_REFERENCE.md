@@ -530,7 +530,7 @@ Evidence: [health](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [pre-development
 
 ## Deployment readiness, limits and future research
 
-NOT PRODUCTION READY. No real institutional permission/privacy/legal certification, consented student data, independently accepted vision/biometric model, native human permission evidence or university network/load acceptance. Historical default/forced ICE tests selected relay, not direct ICE; small synthetic media test is not30-stream capacity. Future recording/privacy/evidence/review, independently evaluated models, real authorized LMS, encrypted restore/HA/capacity and release hardening must pass original gates. Ordinary local work is authorized, but remote writes, production, unusual rights, real student data, major driver/OS change, substantial data/weights and longGPUrun require their specific authority.
+NOT PRODUCTION READY. No real institutional permission/privacy/legal certification, consented student data, independently accepted vision/biometric model, complete native human permission acceptance or university network/load acceptance. Historical default/forced ICE tests selected relay, not direct ICE; small synthetic media test is not30-stream capacity. Future recording/privacy/evidence/review, independently evaluated models, real authorized LMS, encrypted restore/HA/capacity and release hardening must pass original gates. Ordinary local work is authorized, but remote writes, production, unusual rights, real student data, major driver/OS change, substantial data/weights and longGPUrun require their specific authority.
 
 ## FYP chapter and artifact mapping
 

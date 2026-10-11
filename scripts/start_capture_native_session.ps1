@@ -15,9 +15,20 @@ if (-not (Test-Path -LiteralPath $pythonPath)) {
 }
 
 if (-not $Worker) {
-    $listeners = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-        Where-Object { $_.LocalPort -in @(4175, 8010) }
-    if ($listeners) { throw 'Ports 4175/8010 are busy. Finish the existing fixture first.' }
+    $portsInUse = @()
+    foreach ($port in @(4175, 8010)) {
+        $client = New-Object System.Net.Sockets.TcpClient
+        try {
+            if ($client.ConnectAsync('127.0.0.1', $port).Wait(1000) -and $client.Connected) {
+                $portsInUse += $port
+            }
+        } catch {
+            # A refused connection means this loopback fixture port is free.
+        } finally {
+            $client.Dispose()
+        }
+    }
+    if ($portsInUse.Count -gt 0) { throw 'Ports 4175/8010 are busy. Finish the existing fixture first.' }
     $sessionName = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
     $SessionDirectory = Join-Path $nativeRoot $sessionName
     New-Item -ItemType Directory -Path $SessionDirectory -Force | Out-Null
@@ -45,6 +56,7 @@ $state = [ordered]@{
     status = 'STARTING_OR_RUNNING'
     started_utc = [DateTime]::UtcNow.ToString('o')
     worker_pid = $PID
+    launcher_sha256 = (Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant()
     duration_seconds = $DurationSeconds
     sprint_acceptance = $false
     human_matrix = 'PENDING_RECORDED_OBSERVATIONS'

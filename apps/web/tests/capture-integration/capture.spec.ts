@@ -134,6 +134,9 @@ test("student capture against real API/SFU: native observations or synthetic aut
   ).toBeEnabled();
   if (manual) {
     console.log(
+      `Native observation browser version: ${context.browser()?.version()}`,
+    );
+    console.log(
       "Human native permission session ready. No capture mocks. Follow capture-permissions runbook; Resume when finished. Completion does not accept the human matrix.",
     );
     await page.pause();

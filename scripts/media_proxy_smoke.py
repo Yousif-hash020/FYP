@@ -61,9 +61,9 @@ async def main() -> None:
                 checks += 1
     probe = (
         "from pathlib import Path; import os, stat; "
-        "from neuroproctor.modules.media.guard import MediaLeaseStore; "
+        "from neuroproctor.modules.media.health import journal_healthy; "
         "p=Path('/var/lib/neuroproctor/media/cleanup.sqlite'); "
-        "MediaLeaseStore(p).ready(); assert os.getuid()==10001; "
+        "assert journal_healthy(p); assert os.getuid()==10001; "
         "assert stat.S_IMODE(p.stat().st_mode)==0o600; "
         "assert stat.S_IMODE(p.parent.stat().st_mode)==0o700; "
         "assert int(next(x.split(':',1)[1] for x in Path('/proc/self/status').read_text().splitlines() if x.startswith('CapEff:')),16)==0"

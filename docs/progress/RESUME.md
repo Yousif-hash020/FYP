@@ -115,6 +115,19 @@ delimiters (`unknown directive 36}/rtc$`). Location is now quoted; web image bui
 must run `nginx -t`. Rebuild the actual image/proxy and rerun the complete verifier
 on a newly committed source SHA. Never capture 5ec6fbd as PASS; no 07 push yet.
 
+Quoted nginx image built successfully with mandatory actual `nginx -t`; source
+checkpoint `42441c3`. Actual all-service diagnostic startup was healthy. Proxy
+smoke passed eight access denials, then its permission subprocess timed out from
+the same heavy guard import. It now uses shared lightweight journal health, keeping
+all UID/mode/capability/freshness assertions and the original 15 s deadline. Rerun
+actual smoke, commit this final repair and run the full verifier on its stable SHA.
+
+Latest actual diagnostic passed full Docker startup, eight nginx/API media denials,
+strict private guard probe, real Keycloak browser 2/2, recreated-API/proxy recovery
+and synthetic Redis/proxy 50-request measurement (zero failures). No scan/full-run
+acceptance inferred. Commit the smoke repair, run complete verifier 07 on new stable
+source, capture only PASS before HEAD changes, review visuals and checkpoint/push.
+
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json

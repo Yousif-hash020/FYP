@@ -156,6 +156,23 @@ evidence rather than dying mid-command. Retry, rebuild, scan and full gate requi
 
 ## Primary source checks
 
+Latest diagnostic after the lightweight smoke repair: actual all-service Docker
+startup healthy; nginx/API denied all eight unauthenticated/foreign-origin
+HTTP/WS accesses and private guard freshness/UID/mode/capability assertions passed.
+Real Keycloak desktop/mobile PKCE/session/CSRF/logout/revocation tests 2/2 passed;
+only the newly created synthetic identity fixture was removed. API was recreated
+with nginx kept running; synthetic Redis contract/unauthenticated proxy measurement
+50 requests at concurrency 5 had zero failures (87.00/195.21 ms P50/P95). These
+are diagnostics, not a full stable-SHA verifier, capacity test or acceptance.
+
+After the quoted nginx rebuild, an actual diagnostic all-service Compose startup
+passed every health check. Docker proxy smoke passed its eight HTTP/WS denials but
+timed out on its own permission probe, which still imported the heavyweight guard
+module. Switch only that probe to the shared lightweight journal health function;
+retain exact UID 10001, 0600/0700 modes, zero effective capabilities, strict freshness,
+15 s bound and all access assertions. Full smoke is not yet PASS; rerun and bind
+the final complete verifier to a fresh source revision. No 07 push yet.
+
 Full verifier `5ec6fbd` passed 305 API/39 web, ALL 94 real PG tests, and Docker
 guard/Keycloak/API health, but FAILED on web health. An actual isolated image
 `nginx -t` identified `unknown directive "36}/rtc$"`: the regex quantifier's braces

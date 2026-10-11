@@ -2,7 +2,7 @@
 
 ## Latest software checkpoint - 2026-10-12
 
-Sprint08 is SOFTWARE_VERIFIED on `f44c50025a1607c5ead9913ddb14b00912434e1b`: full automated verifier PASS,309 API/82 frontend/95 PostgreSQL tests, real identity/media/browser checks and nine image/security scans. [Sprint08 record](SPRINT_08.md) and [source-bound evidence](evidence/SPRINT_08.json) preserve raw outcomes independently from the baseline below. The native headful helper is ready; Ten native matrix cases have passing evidence (L04 combines human no-reprompt observation and automated renewal assertions);9 cases remain pending. C02 used a saved browser Block. Sprint08 acceptance is false and09-25 remain NOT STARTED/gated. QA follow-up16a7c5d passed real media regression and synthetic rendering checks; launchera7f22b5 records actual browser provenance. Production source remains unchanged from the verified revision.
+Sprint08 is SOFTWARE_VERIFIED on `f44c50025a1607c5ead9913ddb14b00912434e1b`: full automated verifier PASS,309 API/82 frontend/95 PostgreSQL tests, real identity/media/browser checks and nine image/security scans. [Sprint08 record](SPRINT_08.md) and [source-bound evidence](evidence/SPRINT_08.json) preserve raw outcomes independently from the baseline below. The native headful helper is ready; Twelve native matrix cases have passing evidence (L04 combines human no-reprompt observation and automated renewal assertions);7 cases remain pending. C02 used a saved browser Block. Sprint08 acceptance is false and09-25 remain NOT STARTED/gated. QA follow-up16a7c5d passed real media regression and synthetic rendering checks; launchera7f22b5 records actual browser provenance. Production source remains unchanged from the verified revision.
 
 ## Baseline re-verification - 2026-10-11
 

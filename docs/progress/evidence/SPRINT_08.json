@@ -8,7 +8,7 @@
   "started_utc": "2026-10-11T20:01:53.301140+00:00",
   "finished_utc": "2026-10-11T20:13:08.582684+00:00",
   "sprint_acceptance": false,
-  "human_native_permission_matrix": "PARTIAL_10_CASES_HAVE_PASSING_EVIDENCE_9_CASES_PENDING",
+  "human_native_permission_matrix": "PARTIAL_12_CASES_HAVE_PASSING_EVIDENCE_7_CASES_PENDING",
   "human_case_count": 19,
   "command": "python -X utf8 -u scripts/tasks.py verify-sprint --sprint 08",
   "completed_commands": 54,
@@ -956,7 +956,7 @@
     "typescript": "PASS",
     "python_lint": "PASS",
     "powershell_syntax": "PASS",
-    "session": "ACTIVE_AWAITING_PERMISSION_DISMISSAL_AND_DENIAL_OBSERVATIONS",
+    "session": "ACTIVE_AWAITING_DEVICE_INVENTORY",
     "worker_pid": 27100,
     "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
     "manual_report": "artifacts/test-results/capture-native-session.xml",
@@ -1027,16 +1027,15 @@
   "production_source_diff_against_verified_commit": [],
   "documentation_check": {
     "path": "artifacts/recovery/sprint08-document-verification-followup.json",
-    "sha256": "b7032070f5ac78f62bff0aa314f771dd985d18a0027908efc9818791e3b0fbf0",
+    "sha256": "68f12fc33731c759efd8a95bacc75742c0110052bcf322737408706cf17ede59",
     "status": "PASS",
-    "checked_utc": "2026-10-11T21:48:30.725380+00:00",
-    "current_document_revision_base": "aacbc28342b0a26dfd6e3bac62f1c46e9bdcd34e",
+    "checked_utc": "2026-10-11T21:52:14.032786+00:00",
+    "current_document_revision_base": "69257c24ea3cb7425aa9f1a4284bb67f3f4216c4",
     "verified_software_source": "f44c50025a1607c5ead9913ddb14b00912434e1b",
-    "scope": "DOCUMENT_LINKS_NATIVE_CASE_COUNTS_NEW_ARCHIVE_HASHES_AND_SESSION_PROVENANCE_ONLY",
+    "scope": "DOCUMENT_LINKS_NATIVE_CASE_COUNTS_MATRIX_ROWS_AND_UNCHANGED_EVIDENCE_REFERENCES_ONLY",
     "local_links_checked": 188,
     "missing_links": [],
-    "new_archived_native_files_verified": 6,
-    "full_automated_archive_references_unchanged": true,
+    "raw_evidence_references_unchanged": true,
     "human_pass_cases": [
       "C01",
       "C02",
@@ -1047,12 +1046,14 @@
       "S01",
       "S02",
       "S03",
-      "L01"
+      "L01",
+      "C03",
+      "M02"
     ],
     "combined_evidence_cases": [
       "L04"
     ],
-    "remaining_native_cases": 9,
+    "remaining_native_cases": 7,
     "sprint_acceptance": false
   },
   "earlier_native_harness": {
@@ -1089,7 +1090,9 @@
       "S01",
       "S02",
       "S03",
-      "L01"
+      "L01",
+      "C03",
+      "M02"
     ],
     "cases": [
       {
@@ -1234,20 +1237,49 @@
         "session_directory": "artifacts/recovery/native-capture/20261011T214450474Z-cab286d8",
         "source_commit": "c0ced242629371d2095d9c0690532c4bd5d080c2",
         "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
+      },
+      {
+        "id": "C03",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "Start camera; dismiss native prompt without choosing Allow/Block; Stop camera",
+        "observed": "Dismissed camera stays off with no preview/device indicator",
+        "scope": "Native prompt dismissal followed by Stop. A subsequent late Allow was not reported; late-result cleanup is covered by existing controller regression evidence, not a new native observation.",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply to native C03/M02 checklist",
+        "user_reply": "All performed checks pass: dismissed sources stay off, microphone Block shows DENIED, camera is unaffected and Stop all releases it",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
+        "source_commit": "aacbc28342b0a26dfd6e3bac62f1c46e9bdcd34e",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
+      },
+      {
+        "id": "M02",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "While camera publishing, dismiss microphone prompt and Stop microphone; explicitly retry and choose Block; finally Stop all",
+        "observed": "Dismissed microphone stays off; explicit Block shows DENIED while camera remains unaffected; Stop all releases camera",
+        "scope": "Native microphone prompt dismissal/pending-source cleanup, initial native prompt denial and independent camera publication",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply to native C03/M02 checklist",
+        "user_reply": "All performed checks pass: dismissed sources stay off, microphone Block shows DENIED, camera is unaffected and Stop all releases it",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
+        "source_commit": "aacbc28342b0a26dfd6e3bac62f1c46e9bdcd34e",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
       }
     ],
-    "remaining_cases": 9,
+    "remaining_cases": 7,
     "sprint_acceptance": false,
     "pending_actions": [
       {
         "cases": [
-          "C03",
-          "M02"
+          "C05",
+          "C06",
+          "M04"
         ],
-        "status": "AWAITING_USER_OBSERVATION",
+        "status": "AWAITING_DEVICE_INVENTORY_NOT_TEST_OUTCOMES",
         "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
-        "method": "Dismiss camera prompt then Stop; microphone prompt dismissed then stopped while camera publishing; explicitly retry microphone and choose Block to verify denial/source independence.",
-        "browser_runtime_version": "156.0.8078.4"
+        "browser_runtime_version": "156.0.8078.4",
+        "method": "With all capture stopped, Refresh device list and report camera/microphone choices besides Browser default, hidden/unnamed entries and external USB devices available for unplug/reconnect tests."
       }
     ]
   },

@@ -1,6 +1,6 @@
 # Sprint 08 native permission observations
 
-The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01, C02, C04, M01, M03, S01-S03 and L01 have user-reported PASS observations on2026-10-12. L04 combines the native no-reprompt/device-release observation with already verified actual API/SFU grant-renewal assertions. C02 used a saved browser Block; a fresh prompt denial was not observed. The other9 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
+The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01-C04, M01-M03, S01-S03 and L01 have user-reported PASS observations on2026-10-12. L04 combines the native no-reprompt/device-release observation with already verified actual API/SFU grant-renewal assertions. C02 used a saved browser Block; a fresh prompt denial was not observed. The other7 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
 
 The prepared local session uses disposable synthetic institution/student/exam records and a trusted test session against the actual API/PostgreSQL/SFU. Authentication itself was separately tested against real Keycloak. There is no recording or inference. No physical source starts until you click it. Use a camera pointed at a blank test card, silence, and a synthetic window; do not share private desktop content or involve real students. The visible browser has no camera/microphone/screen mocks or automatic permission acceptance.
 
@@ -35,6 +35,8 @@ The user then confirmed S01-S03 in the same logged session: "All checks pass: ca
 
 The user confirmed L01 in session20261011T214450474Z-cab286d8 (Chromium156.0.8078.4, launch sourcec0ced24): "Both checks pass: camera Stop preserves microphone, then Stop all releases everything." The runner subsequently completed and removed only its synthetic database; runner completion is separate from this human observation.
 
+The user confirmed C03/M02 in session20261011T214650638Z-bc8b8c6a (Chromium156.0.8078.4, launch sourceaacbc28): "All performed checks pass: dismissed sources stay off, microphone Block shows DENIED, camera is unaffected and Stop all releases it." Native dismissal/Stop and microphone initial-prompt denial are observed. No subsequent late camera Allow was reported; do not attribute that native subcase to this reply. Device selection/unavailability and remaining lifecycle outcomes are still pending.
+
 ## Record each actual outcome
 
 Record browser/version, Windows version, source, action, visible result, OS device indicator result, and PASS/FAIL/UNSUPPORTED/BLOCKED. A denied permission is an expected safe result, not a failed student or misconduct finding. Do not invent missing observations.
@@ -43,12 +45,12 @@ Record browser/version, Windows version, source, action, visible result, OS devi
 | --- | --- | --- | --- |
 | C01 | Start camera; Allow native permission | Preview and LIVE/PUBLISHING; device indicator on only after choice | PASS: user2026-10-12 observed preview, PUBLISHING and indicator |
 | C02 | Start camera; Deny permission | DENIED, no stream/publication; useful retry instruction | PASS: user observed DENIED, no preview/indicator after saved browser Block; fresh prompt denial untested |
-| C03 | Dismiss camera prompt, then Stop camera/all; later allow if prompt remains | No late stream retained; device indicator turns off | BLOCKED |
+| C03 | Dismiss camera prompt, then Stop camera/all; later allow if prompt remains | No late stream retained; device indicator turns off | PASS: user confirms dismissed camera stays off after Stop; native late Allow not observed |
 | C04 | Revoke camera permission in browser settings while active | Track/status stops or next native action is denied; no silent restart | PASS: user observed blocking stops camera; denied restart and indicator stays off |
 | C05 | Stop camera, select another listed camera, restart | Explicit fresh acquisition of selected device; old device released | BLOCKED |
 | C06 | Camera absent/busy/unavailable | UNAVAILABLE with recovery instruction; no false misconduct | BLOCKED |
 | M01 | Start microphone; Allow permission | Independent microphone state and silent level preview, no speaker echo | PASS: user confirmed PUBLISHING, level meter and no echo |
-| M02 | Deny/dismiss microphone permission; Stop while pending | No microphone retained, camera/screen unaffected | BLOCKED |
+| M02 | Deny/dismiss microphone permission; Stop while pending | No microphone retained, camera/screen unaffected | PASS: dismissed mic stays off after Stop; initial prompt Block shows DENIED with camera unaffected; Stop all releases it |
 | M03 | Mute/unmute, wait through grant renewal, then Stop microphone | Intentional mute preserved; stop releases mic rather than merely muting | PASS: readable controls, mute persists30s/no prompt, Unmute/Stop and indicator off; actual renewal covered by automated assertions |
 | M04 | Revoke mic permission, choose another mic, or unavailable device | Safe visible state, explicit restart; no silent replacement | BLOCKED |
 | S01 | Share screen, then cancel native picker | No stream/publication; retry requires another explicit click | PASS: user confirms cancellation retains no screen preview/publication |

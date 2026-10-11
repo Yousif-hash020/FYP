@@ -76,6 +76,14 @@ capture db26fa1 as PASS. Next commit the repair, rerun the complete verifier on 
 new stable source SHA, and capture only if every required gate passes. No cleanup
 error suppression or skip. Docker stack stopped without deleting named volumes.
 
+Repair source `0b9effd6761a4e7c23d429b36ec8cb93964634b8` is committed. Full
+`python scripts/tasks.py verify-sprint --sprint 07` is now running on that unchanged
+revision: 290 API units, 39 web units, two native SDK checks, types/build/contracts,
+dependency/secret/license gates and 16 browser regressions passed so far. Docker
+started a cold checksum/digest-pinned rebuild; full PG/runtime/image gates still
+pending. Do not edit implementation or commit HEAD during this run. Read the
+current verifier/command artifacts before accepting, and capture before HEAD changes.
+
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json

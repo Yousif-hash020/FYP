@@ -21,7 +21,7 @@ declare global {
 const students: Fixture[] = JSON.parse(process.env.NP_MEDIA_STUDENTS ?? "null");
 const manual = process.env.NP_CAPTURE_MANUAL === "true";
 
-test("explicit student controls publish synthetic sources to real API/SFU, renew and clean up", async ({
+test("student capture against real API/SFU: native observations or synthetic automation", async ({
   page,
   context,
 }, info) => {
@@ -136,10 +136,16 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
       "Human native permission session ready. No capture mocks. Follow capture-permissions runbook; Resume when finished. Completion does not accept the human matrix.",
     );
     await page.pause();
-    await panel
-      .getByRole("button", { name: "Stop all capture", exact: true })
-      .click();
-    await expect(panel).toContainText("Connection: STOPPED");
+    const stop = panel.getByRole("button", {
+      name: "Stop all capture",
+      exact: true,
+    });
+    // Navigation/logout cases already unmount the capture controller. Do not
+    // wait for a panel that the person intentionally removed during the matrix.
+    if (!page.isClosed() && (await stop.isVisible())) {
+      await stop.click();
+      await expect(panel).toContainText("Connection: STOPPED");
+    }
     return;
   }
   expect(await page.evaluate(() => window.npSyntheticCapture.requests)).toEqual(

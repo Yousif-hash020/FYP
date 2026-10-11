@@ -956,9 +956,9 @@
     "typescript": "PASS",
     "python_lint": "PASS",
     "powershell_syntax": "PASS",
-    "session": "ACTIVE_AWAITING_REMAINING_NATIVE_OBSERVATIONS",
-    "worker_pid": 11128,
-    "session_directory": "artifacts/recovery/native-capture/20261011T205706179Z-3ae3711d",
+    "session": "ACTIVE_AWAITING_MICROPHONE_OBSERVATIONS",
+    "worker_pid": 24508,
+    "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
     "manual_report": "artifacts/test-results/capture-native-session.xml",
     "manual_resource_report": "artifacts/test-results/capture-native-resource-measurement.json",
     "browser_trace_video_screenshots": "OFF",
@@ -974,12 +974,26 @@
         "path": "artifacts/recovery/native-capture/20261011T205420270Z-3d9487b0/session.json",
         "status": "RUNNER_COMPLETED_NOT_NATIVE_ACCEPTANCE",
         "exit_code": 0
+      },
+      {
+        "path": "artifacts/recovery/native-capture/20261011T205706179Z-3ae3711d/session.json",
+        "status": "FAILED_NOT_NATIVE_ACCEPTANCE",
+        "exit_code": 1,
+        "cause": "1800-second native fixture lifetime elapsed while Inspector remained paused",
+        "database_cleanup": "Runner confirms only its newly created synthetic database removed",
+        "observations_preserved": [
+          "C01",
+          "C02",
+          "C04"
+        ]
       }
     ],
     "busy_port_refusal": {
       "status": "PASS",
       "artifact": "artifacts/recovery/sprint08-native-busy-port-check-confirmed.log"
-    }
+    },
+    "session_launch_source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
+    "session_started_utc": "2026-10-11T21:28:18.5754163Z"
   },
   "visual_limitation": "Initial f44 desktop screenshot had blank labels. Follow-up synthetic screenshots on16a7c5d render readable labels after paint settling; native rendering and permissions remain untested.",
   "production_source_diff_against_verified_commit": [],
@@ -1092,7 +1106,10 @@
           "L04"
         ],
         "status": "AWAITING_USER_OBSERVATION",
-        "method": "Allow microphone; observe publication/meter/no echo, Mute and wait30seconds without another permission prompt, Unmute then Stop and observe microphone indicator release and readable controls."
+        "method": "Allow microphone; observe publication/meter/no echo, Mute and wait30seconds without another permission prompt, Unmute then Stop and observe microphone indicator release and readable controls.",
+        "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
+        "browser_runtime_version": "156.0.8078.4",
+        "scope": "M01/M03 plus native no-reprompt observation after30seconds for L04; actual grant renewal/resource assertions already covered by source-bound automated evidence."
       }
     ]
   },
@@ -1170,5 +1187,12 @@
       "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T205420270Z-3d9487b0/stdout.log",
       "sha256": "e1e88f8282b09000121090279fb96be5d8b2005e5089ad2197bc3c7070bcb4e0"
     }
-  ]
+  ],
+  "ended_native_runner_diagnostics": {
+    "manifest": "artifacts/recovery/archives/sprint08-native-ended/20261011T205706179Z-3ae3711d/manifest.json",
+    "sha256": "ff85166472b9adb3f8863905bb584fe6a880bd2327da5297ee0d0a9a5348e9ce",
+    "status": "FAILED_NOT_NATIVE_ACCEPTANCE",
+    "scope": "Timeout diagnostics; reports predating this launch explicitly marked prior-run context",
+    "sprint_acceptance": false
+  }
 }

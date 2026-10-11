@@ -8,7 +8,7 @@
   "started_utc": "2026-10-11T20:01:53.301140+00:00",
   "finished_utc": "2026-10-11T20:13:08.582684+00:00",
   "sprint_acceptance": false,
-  "human_native_permission_matrix": "PARTIAL_C01_C02_C04_REPORTED_PASS_16_CASES_PENDING",
+  "human_native_permission_matrix": "PARTIAL_6_CASES_HAVE_PASSING_EVIDENCE_13_CASES_PENDING",
   "human_case_count": 19,
   "command": "python -X utf8 -u scripts/tasks.py verify-sprint --sprint 08",
   "completed_commands": 54,
@@ -956,7 +956,7 @@
     "typescript": "PASS",
     "python_lint": "PASS",
     "powershell_syntax": "PASS",
-    "session": "ACTIVE_AWAITING_MICROPHONE_OBSERVATIONS",
+    "session": "ACTIVE_AWAITING_SCREEN_PICKER_OBSERVATIONS",
     "worker_pid": 24508,
     "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
     "manual_report": "artifacts/test-results/capture-native-session.xml",
@@ -993,29 +993,42 @@
       "artifact": "artifacts/recovery/sprint08-native-busy-port-check-confirmed.log"
     },
     "session_launch_source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
-    "session_started_utc": "2026-10-11T21:28:18.5754163Z"
+    "session_started_utc": "2026-10-11T21:28:18.5754163Z",
+    "screen_test_card": {
+      "path": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67/synthetic-screen-card.html",
+      "sha256": "f76fe02e6e66b168f9cbe528f34e8adf29f20c9acd83190ec827ae72f3f1a472",
+      "title": "NeuroProctor Synthetic Screen Test",
+      "initial_process_id": 23800,
+      "scope": "Static synthetic local window in isolated Chromium profile; no recording and no capture/permission mocks"
+    }
   },
-  "visual_limitation": "Initial f44 desktop screenshot had blank labels. Follow-up synthetic screenshots on16a7c5d render readable labels after paint settling; native rendering and permissions remain untested.",
+  "visual_limitation": "Initial f44 desktop screenshot had blank labels. Follow-up synthetic screenshots on16a7c5d render readable labels after paint settling; user now reports native microphone controls readable during M03. No native camera/screen content, trace, video or screenshot was recorded.",
   "production_source_diff_against_verified_commit": [],
   "documentation_check": {
     "path": "artifacts/recovery/sprint08-document-verification-followup.json",
-    "sha256": "b9d609a20fa1ae2cb9fce84dc7d2a5a26d5311acb11f14768f50d7fd4fa62500",
+    "sha256": "f0e3f606c114dc17e46e1e498915c6a01666a694ea6e17574eef705bd6384847",
     "status": "PASS",
-    "checked_utc": "2026-10-11T21:27:19.893768+00:00",
-    "current_document_revision_base": "ce33a7795054126b61d49136e31298426cab9a82",
+    "checked_utc": "2026-10-11T21:34:19.157285+00:00",
+    "current_document_revision_base": "b4a3a267d29e90abaebfa7eab47e2121b4031c52",
     "verified_software_source": "f44c50025a1607c5ead9913ddb14b00912434e1b",
     "scope": "DOCUMENT_LINKS_ARCHIVED_EVIDENCE_HASHES_AUTHORITY_BYTES_AND_NATIVE_OBSERVATION_ACCOUNTING_ONLY",
     "local_links_checked": 188,
     "missing_links": [],
-    "evidence_hashes_checked": 115,
+    "evidence_hashes_checked": 123,
     "hash_mismatches": [],
     "canonical_matches_attachment_bytes": true,
     "human_pass_cases": [
       "C01",
       "C02",
-      "C04"
+      "C04",
+      "M01",
+      "M03",
+      "L04"
     ],
-    "remaining_native_cases": 16,
+    "combined_evidence_cases": [
+      "L04"
+    ],
+    "remaining_native_cases": 13,
     "sprint_acceptance": false
   },
   "earlier_native_harness": {
@@ -1045,7 +1058,10 @@
     "reported_pass_cases": [
       "C01",
       "C02",
-      "C04"
+      "C04",
+      "M01",
+      "M03",
+      "L04"
     ],
     "cases": [
       {
@@ -1094,22 +1110,63 @@
         "session_directory": "artifacts/recovery/native-capture/20261011T205706179Z-3ae3711d",
         "source_commit": "a7f22b596034e16d21834517a9831f4675f6013a",
         "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
+      },
+      {
+        "id": "M01",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "Start microphone and choose Allow",
+        "observed": "PUBLISHING, visible level meter, no speaker echo",
+        "scope": "Native microphone Allow and local preview/publication state",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply to the microphone/renewal checklist in this conversation",
+        "user_reply": "All checks pass, including no new prompt and microphone indicator off after Stop",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
+        "source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
+      },
+      {
+        "id": "M03",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "Mute, wait30seconds, Unmute, then Stop microphone",
+        "observed": "Controls readable; intentional mute persists without new prompt; Stop turns microphone indicator off",
+        "scope": "Native mute/unmute, readable controls and explicit device release; actual grant rotation already verified automatically",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply to the microphone/renewal checklist in this conversation",
+        "user_reply": "All checks pass, including no new prompt and microphone indicator off after Stop",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
+        "source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
+      },
+      {
+        "id": "L04",
+        "status": "PASS_USER_OBSERVATION_WITH_AUTOMATED_RENEWAL_EVIDENCE",
+        "action": "Keep intentionally muted microphone active for30seconds, then Unmute and Stop",
+        "observed": "No new native permission prompt; mute persists; indicator off after Stop",
+        "scope": "Human confirms native no-reprompt/device-release behavior only. Fresh grant rotation and old-resource cleanup are supported by the f44 full verifier and16a7 targeted actual API/SFU assertions, not separately attested by this user reply.",
+        "recorded_local_date": "2026-10-12",
+        "source": "Explicit user reply to the microphone/renewal checklist in this conversation",
+        "user_reply": "All checks pass, including no new prompt and microphone indicator off after Stop",
+        "browser_runtime_version": "156.0.8078.4",
+        "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
+        "source_commit": "2b97814388b542e7c244960ac5ae9aae66094de3",
+        "production_source_scope": "Unchanged from verified f44c50025a1607c5ead9913ddb14b00912434e1b"
       }
     ],
-    "remaining_cases": 16,
+    "remaining_cases": 13,
     "sprint_acceptance": false,
     "pending_actions": [
       {
         "cases": [
-          "M01",
-          "M03",
-          "L04"
+          "S01",
+          "S02",
+          "S03"
         ],
         "status": "AWAITING_USER_OBSERVATION",
-        "method": "Allow microphone; observe publication/meter/no echo, Mute and wait30seconds without another permission prompt, Unmute then Stop and observe microphone indicator release and readable controls.",
         "session_directory": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67",
         "browser_runtime_version": "156.0.8078.4",
-        "scope": "M01/M03 plus native no-reprompt observation after30seconds for L04; actual grant renewal/resource assertions already covered by source-bound automated evidence."
+        "method": "Keep microphone publishing; cancel screen picker, explicitly retry/select synthetic test-card window without audio; native Stop sharing must stop only screen without reopening picker; explicitly Stop microphone afterwards."
       }
     ]
   },

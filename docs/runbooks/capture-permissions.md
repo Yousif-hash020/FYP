@@ -1,6 +1,6 @@
 # Sprint 08 native permission observations
 
-The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01, C02 and C04 have user-reported PASS observations on2026-10-12. C02 used a saved browser Block; a fresh prompt denial was not observed. The other16 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
+The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01, C02, C04, M01 and M03 have user-reported PASS observations on2026-10-12. L04 combines the native no-reprompt/device-release observation with already verified actual API/SFU grant-renewal assertions. C02 used a saved browser Block; a fresh prompt denial was not observed. The other13 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
 
 The prepared local session uses disposable synthetic institution/student/exam records and a trusted test session against the actual API/PostgreSQL/SFU. Authentication itself was separately tested against real Keycloak. There is no recording or inference. No physical source starts until you click it. Use a camera pointed at a blank test card, silence, and a synthetic window; do not share private desktop content or involve real students. The visible browser has no camera/microphone/screen mocks or automatic permission acceptance.
 
@@ -29,6 +29,8 @@ C01's earlier session did not log its runtime browser version; it used the manag
 
 The user subsequently confirmed Allow/camera working in the currently logged Chromium156.0.8078.4 session. This reconfirms C01. The next explicit reply was: “Blocking stops the camera; restarting shows DENIED and indicator stays off.” This records C04 active revocation and C02 denied acquisition using a saved browser Block in session20261011T205706179Z-3ae3711d (launch sourcea7f22b5, production capture unchanged fromf44c500). A fresh permission-prompt denial was not observed. The earlier “camera runs fine” reply referred to Allow and supplies no denial evidence.
 
+The user confirmed the microphone checklist in session20261011T212818201Z-a5cb9c67 (Chromium156.0.8078.4, launch source2b97814): "All checks pass, including no new prompt and microphone indicator off after Stop." This records M01/M03 and L04's native no-reprompt/release portion; L04's actual fresh-grant/resource assertions come from existing source-bound automated evidence. No new production source or full-verifier result is claimed. A separate isolated Chromium app window titled "NeuroProctor Synthetic Screen Test" contains only a local static test card for S01-S03; select that window with audio off.
+
 ## Record each actual outcome
 
 Record browser/version, Windows version, source, action, visible result, OS device indicator result, and PASS/FAIL/UNSUPPORTED/BLOCKED. A denied permission is an expected safe result, not a failed student or misconduct finding. Do not invent missing observations.
@@ -41,9 +43,9 @@ Record browser/version, Windows version, source, action, visible result, OS devi
 | C04 | Revoke camera permission in browser settings while active | Track/status stops or next native action is denied; no silent restart | PASS: user observed blocking stops camera; denied restart and indicator stays off |
 | C05 | Stop camera, select another listed camera, restart | Explicit fresh acquisition of selected device; old device released | BLOCKED |
 | C06 | Camera absent/busy/unavailable | UNAVAILABLE with recovery instruction; no false misconduct | BLOCKED |
-| M01 | Start microphone; Allow permission | Independent microphone state and silent level preview, no speaker echo | BLOCKED |
+| M01 | Start microphone; Allow permission | Independent microphone state and silent level preview, no speaker echo | PASS: user confirmed PUBLISHING, level meter and no echo |
 | M02 | Deny/dismiss microphone permission; Stop while pending | No microphone retained, camera/screen unaffected | BLOCKED |
-| M03 | Mute/unmute, wait through grant renewal, then Stop microphone | Intentional mute preserved; stop releases mic rather than merely muting | BLOCKED |
+| M03 | Mute/unmute, wait through grant renewal, then Stop microphone | Intentional mute preserved; stop releases mic rather than merely muting | PASS: readable controls, mute persists30s/no prompt, Unmute/Stop and indicator off; actual renewal covered by automated assertions |
 | M04 | Revoke mic permission, choose another mic, or unavailable device | Safe visible state, explicit restart; no silent replacement | BLOCKED |
 | S01 | Share screen, then cancel native picker | No stream/publication; retry requires another explicit click | BLOCKED |
 | S02 | Select synthetic window/screen with no audio | Screen preview/publication; no incidental screen audio retained | BLOCKED |
@@ -51,7 +53,7 @@ Record browser/version, Windows version, source, action, visible result, OS devi
 | L01 | Stop one source, then Stop all while other sources are active | Independent stop, then every device/preview released | BLOCKED |
 | L02 | Navigate away from attempt, then inspect OS indicators | All tracks released on unmount; returning does not silently reacquire | BLOCKED |
 | L03 | Disconnect network briefly, restore, then repeat/sustain failure | Visible uncertainty, bounded recovery/stop, no repeated native picker | BLOCKED |
-| L04 | Wait through >25s normal grant rotation | Fresh connection without new native permission; no leaked old resource | BLOCKED |
+| L04 | Wait through >25s normal grant rotation | Fresh connection without new native permission; no leaked old resource | PASS combined evidence: user30s/no new prompt/device release; f44/16a7 real API/SFU renewal/resource assertions. User did not independently inspect grant metadata |
 | L05 | Use separate 120s exam; remain until server deadline | All capture stops, controls ineligible; no continued media | BLOCKED |
 | L06 | Submit attempt, or log out last | All devices released; capture cannot continue on old authorization | BLOCKED |
 

@@ -1,6 +1,21 @@
 # Resume state
 
-## Current authoritative checkpoint — Sprint 07 PASS
+## Current verified baseline - 2026-10-11
+
+The Part3A local health gate is PASS on recovery code revision `fbc64eb9204be1c8a4acf90510fa78c58780085a`. Original 01-07 software is VERIFIED COMPLETE for its documented local scope. API309/309 (305 existing +4 scanner regressions), web40/40 (39 existing +1 legacy transport regression), SDK2/2, route/auth browser16/16, PostgreSQL94/94 (zero failures/errors/skips), actual Directory/Exams/Attempts browser6each, real Keycloak2/2 and actual synthetic SFU browser1pass. Seven contracts/generated types, formatting/lint/types/build, dependency/secret/license gates pass. ESLint retains two historical warnings; no passing module was redesigned.
+
+`python scripts/tasks.py smoke` and `python scripts/tasks.py test-images` both exited0. Nine image reports have nonempty scanned targets and zeroHIGH/CRITICAL; three IaC invocations cover five Dockerfiles with zeroHIGH/CRITICAL. Official vulnerability and Java OCI databases are SHA256 verified and dated2026-10-11. Failed earlier database transfers and incompatible Bandit results remain recorded as failed/invalid attempts. Real cookie signaling, source/room/role denials, original expiry, independent guard/restart and revocation passed. Proxy denied eight unauthorized/foreign-origin probes; private nonroot guard readiness passed; recreated API recovered behind running nginx. Synthetic50-request Redis/proxy measurement: zero failures, p50=14.06ms/p95=34.42ms; this is not production capacity.
+
+Default ICE and forced-relay measurements both selected TURN relay; direct ICE and 30-stream capacity remain UNVERIFIED and do not become PASS. Human native camera/mic/screen permission matrix remains BLOCKED for Sprint08, institution/privacy/real-data approvals remain external, and no models/data/training exist. These limitations were already outside accepted baseline media scope. Sprint08 may now be reconstructed under existing local authorization, then independently verified; later sprints remain NOT STARTED.
+
+Raw logs: artifacts/recovery/api-python312-unit.log/xml, web-repaired-tests.log, browser-baseline-tests.log, compatible-core-gates.log, actual-stack-smoke.log and image-security-complete.log; actual reports under artifacts/test-results. Fresh overwritten screenshot bytes were copied to artifacts/recovery/visuals, then ONLY test-overwritten historical PNGs restored to exact HEAD bytes. Historical sprint acceptance ledgers are preserved. [Recovery evidence](evidence/RECOVERY_HEALTH.json) records hashes and separate outcomes. GitHub Actions remains disabled; no remote write/deployment occurred.
+
+Earlier sections below are chronological audit snapshots, superseded by this current checkpoint.
+
+Current branch: codex/recovery-health-audit. Continue Sprint08 reconstruction; no old push instruction grants a remote write under the new authority.
+
+
+## Historical authoritative checkpoint — Sprint 07 PASS
 
 Full verifier exited 0 at 2026-10-11T14:40:26.627203Z on unchanged
 `039aae1a5fd1e7335743f50209b43e5249f62ac1`. Captured matching evidence BEFORE

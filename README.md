@@ -4,11 +4,11 @@ NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination
 
 The controlling plan is the latest [consolidated user handover](docs/specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Earlier master prompts are superseded. Development uses synthetic data only. Ordinary local implementation is authorized after the baseline audit; large downloads, long GPU work, real student data, remote writes and production operations require their specific approvals.
 
-Recovery audit: [completed-sprint health](docs/progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [all locked dependencies](docs/progress/DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md), [25-sprint reconciliation](docs/progress/SPRINT_RECONCILIATION_MATRIX.md), [next development sequence](docs/progress/UPDATED_DEVELOPMENT_ROADMAP.md) and [12 AI work packages](docs/progress/AI_SPRINT_INTEGRATION_PLAN.md). Historical acceptance covers 01–07; fresh verification is in progress. No Sprint 08 capture implementation was recovered in this checkout, and no AI dataset/model is present or accepted. This remains a work in progress.
+Recovery audit: [completed-sprint health](docs/progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [all locked dependencies](docs/progress/DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md), [25-sprint reconciliation](docs/progress/SPRINT_RECONCILIATION_MATRIX.md), [next development sequence](docs/progress/UPDATED_DEVELOPMENT_ROADMAP.md) and [12 AI work packages](docs/progress/AI_SPRINT_INTEGRATION_PLAN.md). Historical acceptance covers 01–07; fresh local baseline verification now passes (309API/40web/94PG, real IdP/SFU and nine image scans). No Sprint 08 capture implementation was recovered in this checkout, and no AI dataset/model is present or accepted. This remains a work in progress.
 
 ## Local development
 
-Prerequisites: Node.js 24+, Python 3.12+, `uv`, and Docker Desktop/Engine with Compose v2.
+Prerequisites: Node.js 24+, managed Python 3.12.14 (apps/api/.python-version; pinned Bandit is incompatible with Python3.14), `uv`, and Docker Desktop/Engine with Compose v2.
 
 ```powershell
 python scripts/tasks.py bootstrap

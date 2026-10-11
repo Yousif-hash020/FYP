@@ -1,0 +1,46 @@
+# Sprints 01â€“07 recovery health audit
+
+Audit date: 2026-10-11. Baseline: `a36937a2e05f185e8017da862a1e3794be53b066`.
+Authority: [consolidated user handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Parts 2â€“4 and 12. Previous master prompts are superseded. This report supplements historical acceptance; it does not rewrite it.
+
+## Current execution evidence
+
+| Command | Actual result | Limit |
+| --- | --- | --- |
+| `python -B scripts/verify_source_boundary.py` | PASS | Frontend exists; legacy backend/ai_service absent |
+| `python -B scripts/security_scan.py` | PASS | No high-signal credential patterns; not a penetration test |
+| `python -B -m pytest apps/api/tests/test_module_boundaries.py -o addopts= -p no:cacheprovider -q` | PASS, 1 test, 0.09 s | AST/module boundaries only; not the API suite |
+| `python -B -m pip check` | PASS | Global Python environment, not project dependency verification |
+| Python AST parsing, API sources/scripts/Alembic | PASS | Syntax only; 53 API source files, 14 scripts, 9 migration files |
+| `docker images` / `docker ps` | Empty | Engine works; no project images or services |
+| GitHub REST `GET /repos/Yousif-hash020/FYP/actions/permissions` | `enabled: false` | Read only; Actions remains disabled |
+
+No available test was intentionally skipped. Dependency-bound checks are BLOCKED, not PASS or a fabricated test failure. Raw historical ignored artifacts are absent; the committed evidence summaries are available.
+
+## Independent requirement-to-source reconciliation
+
+| Sprint | Original requirements | Implementation/file evidence | Functional status | Security status | Tests/commands and results | Dependencies | Issues | Acceptance status | Minimal next action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 01 | Modular API, preserved frontend, containers, typed contracts and code gates | `apps/api/src/neuroproctor`, `apps/web`, `packages/contracts`, `infrastructure`, `scripts/tasks.py` | Sources present; module/source boundaries pass | Secret scan passes; legacy Socket.IO escape found | Boundary pytest 1 PASS; source/secret scans PASS; formatting/build/type gates BLOCKED | API venv, node_modules, browsers, images absent | SessionContext calls old socket despite disabled Axios; obsolete master in verifier inputs | IMPLEMENTED BUT UNVERIFIED; historical PASS, FIX REQUIRED for legacy transport | Install frozen deps; reproduce/fix only old socket path; update authority references |
+| 02 | Keycloak OIDC/PKCE, server session, CSRF, logout/revocation, protected routes | `apps/api/src/neuroproctor/modules/identity`, `apps/web/src/context/AuthContext.jsx`, `apps/api/tests/identity`, `scripts/identity_integration.py`, web integration tests | Implemented; runtime not reverified | Issuer/audience/signature/time and nonce/state checks, exact Origin and HttpOnly cookie implementation inspected | Identity pytest and real Keycloak browser checks BLOCKED | Locked API/web deps, Redis, Keycloak, browser | No reproduced defect in accepted identity implementation | IMPLEMENTED BUT UNVERIFIED | Run focused tests, real synthetic login/revocation and outage tests |
+| 03 | Tenant/resource RBAC, PostgreSQL forced RLS, immutable audit | `modules/authorization`, migrations `0001`â€“`0004`, `scripts/authorization_integration.py`, authorization test suite | Sources present; DB behavior not reverified | Composite tenant keys, limited runtime role, forced RLS and append-only audit inspected | Negative authorization unit/PG/browser checks BLOCKED | API deps and PostgreSQL images/runtime roles | No reproduced isolation defect; source review alone cannot accept security | IMPLEMENTED BUT UNVERIFIED | Execute tenant/role/resource negatives and migration round trip |
+| 04 | Institution/student/staff directory, rosters, bounded atomic CSV import | `modules/directory`, migration `0005`, `apps/web/src/pages/admin`, directory tests | Typed adapters and bounded import implementation present | Server authorization, tenant keys and transactional replay controls inspected | Directory unit/PG and six actual API browser checks BLOCKED | Frozen deps, PG, authenticated synthetic users | No reproduced directory defect | IMPLEMENTED BUT UNVERIFIED | Test validation, atomic rollback, replay and cross-tenant denials |
+| 05 | UTC scheduling, immutable policy revisions, enrollment/assignment, publication states | `modules/exams`, migration `0006`, `apps/web/src/pages/ExamManagement.tsx`, exams tests | Implementation present | Publication and current access eligibility server-side, policy immutable | Exams unit/PG and actual API browser checks BLOCKED | Frozen deps and synthetic stack | Policy flags describe future capture; they do not prove monitoring | IMPLEMENTED BUT UNVERIFIED | Run schedule/state/concurrency/policy negatives |
+| 06 | Check-in, policy ack, attempt states, device leases, alternatives/recovery | `modules/attempts`, migration `0007`, `apps/web/src/pages/AttemptManagement.tsx`, attempts tests | Implementation present; no capture UI | Clock-independent generations, policy/deadline and session/device lease checks inspected | Attempts unit/PG and actual API browser checks BLOCKED | Frozen deps, PG, Redis/Keycloak | READY is not identity verification; preserve device ID across future capture | IMPLEMENTED BUT UNVERIFIED | Test stale lease, forced takeover, expiry and idempotent recovery |
+| 07 | Private SFU/TURN, isolated rooms, restricted grants, cookie signaling, independent removal | `modules/media`, migration `0008`, `apps/web/src/services/mediaTransport.ts`, pinned SDK plugin, `infrastructure/media`, media test suites | Infrastructure/code present; no running SFU | Grants 30 s, original expiry guard, no URL JWT, role/source isolation inspected | API media tests, 2 SDK tests, actual SFU and forced TURN checks BLOCKED | Frozen deps, patched LiveKit image, synthetic stack/browser | Original default ICE and forced TURN both selected relay; direct ICE and 30-stream capacity never verified | IMPLEMENTED BUT UNVERIFIED | Re-run real SFU revocation/expiry/source isolation, guard outage/restart and relay evidence |
+
+## Historical evidence and preservation
+
+`docs/progress/sprint-status.json` reports PASS 01â€“07. Evidence JSON for 02â€“07 is committed. Sprint 07 historical results include 305 API tests, 39 web tests, 94 PG tests, two SDK tests and real synthetic browser/SFU checks. These are not fresh results. Accepted source revision `039aae1a5fd1e7335743f50209b43e5249f62ac1` and baseline HEAD have identical implementation/config/lockfiles; later changes concern documentation/screenshots.
+
+No critical/high exploit was reproduced in the accepted API modules. A specific legacy transport defect needs a narrow repair: `SessionContext.jsx` creates a Socket.IO client for `http://localhost:5000` and connects on authenticated user state without the explicit legacy opt-in. The Axios-only guard cannot stop Socket.IO. Browser reproduction is pending dependencies. Nginx CSP limits this in the deployed frontend; Vite development does not have that CSP.
+
+The verifier includes deleted `MASTER_CODEX_PROMPT.md` in its stable-code input list, and README calls it controlling. Replace that obsolete reference with the new canonical handover, preserving the user's deletion. This is a recovery compatibility change, not authority to redesign accepted modules.
+
+No completed sprint needs a broad rewrite. Do not begin capture integration until baseline prerequisite checks are addressed; external/human subgates must stay explicit.
+
+## Post-report recovery update
+
+Ordinary local installation began after the baseline report. The user approved the estimated1?3GB cold test-stack/scanner download on2026-10-11. Frozen `npm ci --ignore-scripts --no-audit --no-fund` installed377applicable packages. Existing frontend baseline:39/39PASS; TypeScript and buildPASS; lintPASS with two historical hook warnings in AlertsCenter/Reports; pinned SDK2/2PASS. Native Chromium installation and Docker builds are ongoing.
+
+The targeted SessionContext regression failed before repair (socket.connect called once with legacy opt-in disabled), then passed after reusing `legacyApiExplicitlyEnabled` in its effect. Source changes are limited to that flag/effect, one regression test, the obsolete verifier authority path and documentation. Logs: artifacts/recovery/legacy-socket-reproduction.log, legacy-socket-fixed.log, web-baseline-tests.log, web-baseline-types.log, web-baseline-build.log, web-lint.log and web-sdk.log. No remaining gate is silently accepted.

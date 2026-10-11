@@ -1,0 +1,84 @@
+{
+  "audit_date": "2026-10-11",
+  "baseline_commit": "a36937a2e05f185e8017da862a1e3794be53b066",
+  "acceptance": false,
+  "scope": "Recovery diagnostics, not historical sprint acceptance",
+  "checks": [
+    {
+      "name": "source-boundary",
+      "command": "python -B scripts/verify_source_boundary.py",
+      "status": "PASS",
+      "count": null
+    },
+    {
+      "name": "module-boundary",
+      "command": "python -B -m pytest apps/api/tests/test_module_boundaries.py -o addopts= -p no:cacheprovider -q",
+      "status": "PASS",
+      "count": 1
+    },
+    {
+      "name": "secret-scan",
+      "command": "python -B scripts/security_scan.py",
+      "status": "PASS",
+      "count": null
+    },
+    {
+      "name": "global-package-check",
+      "command": "python -B -m pip check",
+      "status": "PASS",
+      "count": null
+    },
+    {
+      "name": "web-baseline",
+      "command": "npm test",
+      "status": "PASS",
+      "count": 39
+    },
+    {
+      "name": "web-types",
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "count": null
+    },
+    {
+      "name": "web-build",
+      "command": "npm run build",
+      "status": "PASS",
+      "count": null
+    },
+    {
+      "name": "web-lint",
+      "command": "npm run lint",
+      "status": "PASS_WITH_2_EXISTING_WARNINGS",
+      "count": null
+    },
+    {
+      "name": "pinned-sdk",
+      "command": "npm run test:media-sdk",
+      "status": "PASS",
+      "count": 2
+    },
+    {
+      "name": "legacy-reproduction",
+      "command": "npm exec -- vitest run src/context/SessionContext.test.jsx --reporter=verbose",
+      "status": "EXPECTED_FAILURE_BEFORE_FIX",
+      "count": 1
+    },
+    {
+      "name": "legacy-repaired",
+      "command": "same targeted command after shared opt-in fix",
+      "status": "PASS",
+      "count": 1
+    }
+  ],
+  "blocked": [
+    "full backend dependency-bound checks",
+    "actual cold-container integration/security",
+    "browser binary pending",
+    "native human permission matrix",
+    "institutional/data-license approvals"
+  ],
+  "actions_enabled": false,
+  "user_master_deletion_preserved": true,
+  "large_local_test_downloads_approved": true
+}

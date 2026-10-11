@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const legacyApiExplicitlyEnabled =
+export const legacyApiExplicitlyEnabled =
   import.meta.env.VITE_ENABLE_LEGACY_API === "true";
 
 if (!legacyApiExplicitlyEnabled) {

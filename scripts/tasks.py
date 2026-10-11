@@ -548,7 +548,7 @@ def verify_sprint(sprint: str | None) -> None:
         "model_registry",
         ".env.example",
         "Makefile",
-        "MASTER_CODEX_PROMPT.md",
+        "docs/specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md",
     ]
     revision = subprocess.run(
         [tool("git"), "rev-parse", "HEAD"],

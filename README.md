@@ -2,7 +2,9 @@
 
 NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination monitoring platform under staged development. AI outputs are observations for human review, never proof of misconduct and never an automatic sanction.
 
-The controlling plan is [`MASTER_CODEX_PROMPT.md`](MASTER_CODEX_PROMPT.md). Development uses synthetic data only. Production use, real biometric data, external model weights, university integrations, and deployment all require their documented approvals.
+The controlling plan is the latest [consolidated user handover](docs/specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Earlier master prompts are superseded. Development uses synthetic data only. Ordinary local implementation is authorized after the baseline audit; large downloads, long GPU work, real student data, remote writes and production operations require their specific approvals.
+
+Recovery audit: [completed-sprint health](docs/progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [all locked dependencies](docs/progress/DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md), [25-sprint reconciliation](docs/progress/SPRINT_RECONCILIATION_MATRIX.md), [next development sequence](docs/progress/UPDATED_DEVELOPMENT_ROADMAP.md) and [12 AI work packages](docs/progress/AI_SPRINT_INTEGRATION_PLAN.md). Historical acceptance covers 01â€“07; fresh verification is in progress. No Sprint 08 capture implementation was recovered in this checkout, and no AI dataset/model is present or accepted. This remains a work in progress.
 
 ## Local development
 
@@ -62,3 +64,201 @@ and inference are not implemented. Consult [`media-development.md`](docs/runbook
 and the progress ledger for exact evidence and limitations. Local synthetic two-student
 measurements do not establish university network readiness or 30-stream capacity.
 
+
+## Academic overview, problem and objectives
+
+Remote university exams need reliable identity/access controls, scoped scheduling, transparent student capture, authorized monitoring and reviewable observations. Target users are administrators, students, invigilators and reviewers. The FYP objectives combine reproducible software, tenant isolation and independently evaluated AI while reserving academic decisions to humans. Institutional permissions, consent/alternatives and privacy review precede real deployment.
+
+## Actual architecture and technology stack
+
+```mermaid
+flowchart LR
+    Browser[React browser] -->|same-origin cookie and CSRF| Proxy[Nginx]
+    Proxy --> API[FastAPI modular API]
+    API --> PG[PostgreSQL forced RLS]
+    API --> Redis[Redis sessions]
+    Browser -->|OIDC with PKCE| KC[Keycloak]
+    Proxy -->|cookie signaling| SFU[Private LiveKit SFU]
+    Browser -->|authorized WebRTC| SFU
+    Guard[Independent removal guard] --> SFU
+```
+
+Locked frontend: React19.2.3, TypeScript5.9.3, rolldown-vite7.2.5, Tailwind4.1.18, Axios1.20.0 and LiveKit client2.22.4 for preserved UI/typed HTTP/media. Locked API: FastAPI0.143.0, Starlette1.7.0, SQLAlchemy2.1.4, asyncpg0.32.0, Alembic1.20.0, Redis8.1.0 and PyJWT2.15.1 for requests, migrations, durable authorization and sessions. PostgreSQL17, Redis8, Keycloak26.7.5 and patched LiveKit1.13.9 use constrained pinned containers; this does not claim all containers currently run. Testing: pytest9.1.1, Vitest5.0.3, Playwright1.64.0, Ruff0.14.2, mypy1.18.2, Bandit1.8.6, Trivy0.75.0. Full installed/missing inventory and lockfiles are linked above. AI/computer vision/registry, recording/evidence and operational telemetry remain planned.
+
+## Complete original sprint index
+
+Historical and fresh verification remain distinct. Each linked individual record covers objectives, features, architecture/files, packages, testing, outcome and remaining work.
+
+### Sprint 01 ? Project Foundation
+
+Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_01.md).
+
+### Sprint 02 ? Authentication and Identity
+
+Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_02.md).
+
+### Sprint 03 ? Security and Multi-Tenancy
+
+Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_03.md).
+
+### Sprint 04 ? University Directory
+
+Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_04.md).
+
+### Sprint 05 ? Examination Management
+
+Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_05.md).
+
+### Sprint 06 ? Student Attempt Management
+
+Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_06.md).
+
+### Sprint 07 ? LiveKit Infrastructure
+
+Historical PASS; new-machine verification incomplete. Actual source/test history is in the sprint record; fresh results are in the health audit. [Sprint record](docs/progress/SPRINT_07.md).
+
+### Sprint 08 ? Student Camera, Microphone and Screen Capture
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_08.md).
+
+### Sprint 09 ? — Invigilator Live Monitoring Console
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_09.md).
+
+### Sprint 10 ? — Secure Recording and Protected Evidence Storage
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_10.md).
+
+### Sprint 11 ? — AI Serving, Model Registry and Fresh Local Training Infrastructure
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_11.md).
+
+### Sprint 12 ? — Secure Biometric Enrollment, Consent and Alternatives
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_12.md).
+
+### Sprint 13 ? — Continuous Face Verification and Re-Verification
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_13.md).
+
+### Sprint 14 ? — Presentation Attack Detection and Media Integrity
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_14.md).
+
+### Sprint 15 ? — Person, Mobile Phone, Objects, Tracking and Pose Observation
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_15.md).
+
+### Sprint 16 ? — Temporal Behavior / Versioned Monitoring Rules
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_16.md).
+
+### Sprint 17 ? — Incident Lifecycle and Evidence Integrity
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_17.md).
+
+### Sprint 18 ? — Real-Time Assigned-Invigilator Alerts
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_18.md).
+
+### Sprint 19 ? — Human Review, Decisions, Counterevidence and Appeals
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_19.md).
+
+### Sprint 20 ? — Access-Controlled Reports and Operational Analytics
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_20.md).
+
+### Sprint 21 ? — Evidence-Grounded AI Session Intelligence and Q&A
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_21.md).
+
+### Sprint 22 ? — University SIS/LMS Adapters and Integration
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_22.md).
+
+### Sprint 23 ? — Privacy and Biometric/Evidence Lifecycle Governance
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_23.md).
+
+### Sprint 24 ? — Reliability, Telemetry, Recovery and Capacity
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_24.md).
+
+### Sprint 25 ? — Final Hardening, Reproducible Release and FYP Delivery
+
+NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_25.md).
+
+## AI development work packages
+
+All are PLANNED / NOT EVALUATED. [AI plan](docs/progress/AI_SPRINT_INTEGRATION_PLAN.md) covers owning sprints, annotation/splits, model/training/optimization proposals, evaluation and integration.
+
+### AI-WP01 ? — AI Environment and GPU Verification
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP02 ? — Dataset Collection and Processing
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP03 ? — Mobile Phone Detection
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP04 ? — Person and Prohibited Object Detection
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP05 ? — Face Detection and Landmark Estimation
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP06 ? — Face Verification
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP07 ? — Presentation Attack Detection
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP08 ? — Tracking and Pose Estimation
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP09 ? — Training Automation and Hyperparameter Optimization
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP10 ? — Model Registry and Export
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP11 ? — Secure Backend Integration
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+### AI-WP12 ? — Live Webcam Integration and Incident Evaluation
+
+Planned; no data version, trained architecture, optimization run, evaluation or accepted model integration. See the AI plan for requirements and acceptance.
+
+## Dataset/model catalogs and training methodology
+
+Actual datasets used: NONE; dataset source/license/count/classes/processing/split/version: N/A. Actual trained/exported/accepted models: NONE; all model metrics NOT EVALUATED. Candidate datasets and their access/license blockers are listed separately in the AI plan. Old Kaggle artifacts are unavailable. No invented training commands are supplied because training source does not yet exist.
+
+Planned pipeline: annotation/provenance/duplicate validation; source/person/video/session-isolated train/validation/holdout; train-only augmentation; validation-only bounded tuning; seeds/configs, early stopping, checkpoint/resume; independent webcam-style image/video evaluation. Use4GiB dedicated VRAM and preregistered applicable ?90% accuracy/P/R/F1 plus detection/biometric/PAD/tracking/pose/event gates. Webcam event evaluation is not yet implemented; false alerts/hour, FPS and PTS latency remain NOT EVALUATED.
+
+## Security/privacy, results and current limitations
+
+Actual implemented boundaries: OIDC/PKCE, cookie sessions, CSRF/Origin, resource authorization, forced tenant RLS, append-only audit and expiring restricted SFU grants. Fresh runtime acceptance is in the recovery reports. Biometric templates, protected recordings, evidence retention/deletion and appeal workflows are future scope, not deployed safeguards. No production, university capacity, legal compliance or model performance claim is made.
+
+Recovery source/secret checks and one module-boundary test passed. The frozen frontend baseline passed39tests, TypeScript and production build. A legacy Socket.IO regression reproduced an unsolicited connection and passed after a narrow opt-in repair. Other gates are in progress. Historical07counts and images remain historical. Human native permission evidence, real institution access, data licenses/privacy basis and independently accepted AI remain unavailable. Project status:01?07historically accepted;08not recovered;09?25planned. See health/reconciliation reports before citing fresh results.
+
+## Testing and running AI
+
+Actual task commands: `python scripts/tasks.py fmt`, `lint`, `typecheck`, `build`, `test-unit`, `test-contract`, `test-security`, `test-e2e`, `smoke`, `test-images`. Setup/dev commands appear above and in runbooks. `test-ai` explicitly reports not applicable until11 and is not a real model test. Dataset preparation/training/resume/evaluation/export/inference commands are NOT IMPLEMENTED; do not invent them.
+
+## Folder structure, evidence and FYP guide
+
+`apps/web`: React pages/typed adapters/browser suites. `apps/api`: modular API/unit+integration tests/Alembic. `infrastructure`: database/identity/media containers and Compose. `packages/contracts`: API schemas. `scripts`: reproducibility/security tasks. `docs/adr`, `docs/runbooks`, `docs/progress`: decisions/setup/sprints/evidence. No current ML training/registry directory or model cards exists.
+
+[Detailed FYP implementation reference](docs/FINAL_PROJECT_IMPLEMENTATION_REFERENCE.md) maps source, chronology, DB/API decisions, tests, results and limitations. Introduction/problem/objectives: this overview. Requirements: canonical prompt/all25matrix. Design/implementation: ADRs, source and individual sprint records. AI methodology: plan until actual experiments. Evaluation/results: genuine dated outputs, separated from history. Discussion/conclusion/future work: truthful unfinished stages. Diagrams: actual architecture above and design docs; tables: health/dependencies/reconciliation/AI mapping; figures: dated `docs/visual-current` historical screenshots. Actual training configs/manifests/model cards/evaluation reports are absent until AI work happens; no academic reference is invented.

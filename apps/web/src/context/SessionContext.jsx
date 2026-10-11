@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { AuthContext } from './AuthContext';
+import { legacyApiExplicitlyEnabled } from '../services/legacyApiGuard';
 
 export const SessionContext = createContext();
 
@@ -33,7 +34,7 @@ export const SessionProvider = ({ children }) => {
 
   // ─── Socket.IO: listen for scheduler-triggered status changes ───────────────
   useEffect(() => {
-    if (!user) return;
+    if (!user || !legacyApiExplicitlyEnabled) return;
 
     socket.connect();
 

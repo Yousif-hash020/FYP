@@ -166,12 +166,17 @@ test("real isolated SFU video, forced relay and active staff revocation without 
   const publishers = await Promise.all(
     students.map((student) => open(browser, student.session, urls)),
   );
+  console.log("SFU fixture: publisher pages and SDK ready.");
   const viewers = await Promise.all([
     open(browser, staff, urls),
     open(browser, staff, urls),
   ]);
+  console.log("SFU fixture: viewer pages and SDK ready.");
   try {
     for (const relayOnly of [false, true]) {
+      console.log(
+        `SFU fixture: connecting ${relayOnly ? "forced relay" : "default ICE"} phase.`,
+      );
       const grants = await Promise.all(
         publishers.map((page, i) =>
           connect(page, students[i], true, relayOnly, i ? "blue" : "red"),
@@ -182,6 +187,7 @@ test("real isolated SFU video, forced relay and active staff revocation without 
           connect(page, students[i], false, relayOnly, ""),
         ),
       );
+      console.log("SFU fixture: publishers and viewers connected.");
       for (let i = 0; i < 2; i++) {
         await expect
           .poll(

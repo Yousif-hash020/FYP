@@ -93,22 +93,28 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
       grantIds.add((await response.json()).id);
   });
   await page.goto("/app/attempts");
+  async function action(label: string, action: string) {
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" &&
+          r.url().endsWith(`/student-actions/${action}`),
+      ),
+      page.getByRole("button", { name: label, exact: true }).click(),
+    ]);
+    expect(response.ok(), `${action} returned ${response.status()}`).toBe(true);
+  }
   await page
     .getByRole("button", { name: "Join / resume", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Begin check-in", exact: true })
-    .click();
+  await action("Begin check-in", "check_in");
   await page.getByRole("checkbox").check();
-  await page
-    .getByRole("button", { name: "Acknowledge policy", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Mark workflow ready", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Start attempt", exact: true })
-    .click();
+  await action("Acknowledge policy", "acknowledge");
+  await action("Mark workflow ready", "ready");
+  await action("Start attempt", "start");
+  console.log(
+    "Capture fixture: real attempt started; checking explicit controls.",
+  );
   const panel = page.getByRole("region", { name: "Student media capture" });
   await expect(
     panel.getByRole("button", { name: "Start camera", exact: true }),
@@ -130,11 +136,14 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
   await panel
     .getByRole("button", { name: "Start camera", exact: true })
     .click();
-  await expect(panel).toContainText("Camera: PUBLISHING");
+  await expect(panel).toContainText("Camera: PUBLISHING", { timeout: 30000 });
+  console.log("Capture fixture: camera published.");
   await panel
     .getByRole("button", { name: "Start microphone", exact: true })
     .click();
-  await expect(panel).toContainText("Microphone: PUBLISHING");
+  await expect(panel).toContainText("Microphone: PUBLISHING", {
+    timeout: 12000,
+  });
   await panel
     .getByRole("button", { name: "Mute microphone", exact: true })
     .click();
@@ -142,7 +151,8 @@ test("explicit student controls publish synthetic sources to real API/SFU, renew
   await panel
     .getByRole("button", { name: "Share screen", exact: true })
     .click();
-  await expect(panel).toContainText("Screen: PUBLISHING");
+  await expect(panel).toContainText("Screen: PUBLISHING", { timeout: 12000 });
+  console.log("Capture fixture: all requested sources published.");
   const viewerContext = await context.browser()!.newContext();
   await viewerContext.addCookies([
     {

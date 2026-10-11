@@ -1,11 +1,8 @@
 import type { Attempt } from "./attemptService";
-import {
-  connectMedia,
+import type {
   issueMediaGrant,
   releaseMediaGrant,
-  RoomEvent,
-  Track,
-  type MediaGrant,
+  MediaGrant,
 } from "./mediaTransport";
 
 export type CaptureSource = "camera" | "microphone" | "screen_share";
@@ -70,10 +67,20 @@ export function captureAllowed(context: CaptureContext, source: CaptureSource) {
 export function browserCaptureDependencies(): CaptureDependencies {
   return {
     devices: navigator.mediaDevices,
-    grant: issueMediaGrant,
-    release: releaseMediaGrant,
+    async grant(...args) {
+      // Load the SDK before issuing the short-lived grant, only after a source
+      // was explicitly acquired. Ordinary application navigation needs no SDK.
+      const { issueMediaGrant } = await import("./mediaTransport");
+      return issueMediaGrant(...args);
+    },
+    async release(...args) {
+      const { releaseMediaGrant } = await import("./mediaTransport");
+      return releaseMediaGrant(...args);
+    },
     now: Date.now,
     async connect(grant) {
+      const { connectMedia, Track, RoomEvent } =
+        await import("./mediaTransport");
       const room = await connectMedia(grant);
       return {
         async publish(source, track) {

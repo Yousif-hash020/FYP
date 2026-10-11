@@ -101,6 +101,20 @@ with admission. Actual rebuilt Docker guard became healthy (successful probe
 New unit contracts and full verification of final source still required before PASS.
 Nothing 07 pushed; main stays accepted Sprint 06. Commit repairs and rerun all gates.
 
+Latest committed repair `5ec6fbd5998ab8c681e8aa31b3c612c47adbda08`: full
+`python scripts/tasks.py verify-sprint --sprint 07` is RUNNING on unchanged source.
+Focused media 83/83 and mypy 90 files passed before that run; actual diagnostic
+Docker guard was healthy under the unchanged freshness/CPU/RAM limits. Freeze code
+and HEAD until the verifier finishes; capture before changing HEAD only on full
+PASS. Then update acceptance/visual/security records, checkpoint and push main+07.
+
+Latest full `5ec6fbd` also FAILED: 305 API/39 web and 94 PG passed; Docker guard,
+identity and API became healthy, but nginx web did not start. Isolated `nginx -t`
+confirmed unquoted regex braces in the exact media location were treated as config
+delimiters (`unknown directive 36}/rtc$`). Location is now quoted; web image build
+must run `nginx -t`. Rebuild the actual image/proxy and rerun the complete verifier
+on a newly committed source SHA. Never capture 5ec6fbd as PASS; no 07 push yet.
+
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json

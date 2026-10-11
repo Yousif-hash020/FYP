@@ -28,7 +28,7 @@ RUN apk del nginx-module-acme nginx-module-geoip nginx-module-image-filter \
     && apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-RUN chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/run
+RUN nginx -t && chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/run
 USER nginx
 EXPOSE 8080
 

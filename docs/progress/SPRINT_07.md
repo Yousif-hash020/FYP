@@ -156,6 +156,15 @@ evidence rather than dying mid-command. Retry, rebuild, scan and full gate requi
 
 ## Primary source checks
 
+Full verifier `5ec6fbd` passed 305 API/39 web, ALL 94 real PG tests, and Docker
+guard/Keycloak/API health, but FAILED on web health. An actual isolated image
+`nginx -t` identified `unknown directive "36}/rtc$"`: the regex quantifier's braces
+were not quoted and were parsed as configuration delimiters. Quote the exact
+grant-only signaling location and make nginx syntax validation mandatory during
+web image build. No URI/auth/origin restriction removed, startup health bypassed,
+or failed revision captured. Rebuild/check real proxy, rerun full stable-source
+gates and scans before acceptance. Nothing 07 pushed.
+
 Full verifier `e26d535` passed 293 API units, 39 web units, 94/94 real PG tests
 including the strict Windows cleanup and actual SFU browser, then FAILED at Docker
 guard readiness. Direct diagnosis: process running, zero restarts/OOM, correct

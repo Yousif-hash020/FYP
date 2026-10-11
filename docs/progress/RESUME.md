@@ -91,6 +91,16 @@ Permanent failure still raises; target path is validated and actual removal is
 required. Ten focused guard/cleanup units and mypy 88 files passed. No source 07
 revision has a successful full verifier yet; commit this repair and rerun all gates.
 
+Full `e26d535` passed 293 API/39 web and ALL 94 real PG cases, including strict
+Windows cleanup, but FAILED at Docker media-guard health. Guard itself had a fresh
+heartbeat/private 0700 directory/UID 10001/no OOM/no restart; health history showed
+two-second probe timeouts from importing heavy HTTP/ASGI dependencies at 0.5 CPU.
+Stdlib-only read-only probe now shares strict four-second finite/numeric freshness
+with admission. Actual rebuilt Docker guard became healthy (successful probe
+0.54 s). Added 45 s cold-start failure-count grace only, never early readiness.
+New unit contracts and full verification of final source still required before PASS.
+Nothing 07 pushed; main stays accepted Sprint 06. Commit repairs and rerun all gates.
+
 ```powershell
 git status --short --branch
 Get-Content docs/progress/sprint-status.json

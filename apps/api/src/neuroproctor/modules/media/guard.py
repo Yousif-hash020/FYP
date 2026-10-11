@@ -15,6 +15,7 @@ from uuid import UUID
 
 from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.media.control import LiveKitControl
+from neuroproctor.modules.media.health import heartbeat_fresh
 
 
 @dataclass(frozen=True)
@@ -76,8 +77,7 @@ class MediaLeaseStore:
     def ready(self) -> None:
         with self.connection() as db:
             row = db.execute("SELECT tick FROM health WHERE id=1").fetchone()
-        age = time.time() - float(row[0]) if row else float("inf")
-        if age < 0 or age > 4:
+        if row is None or not heartbeat_fresh(row[0]):
             raise ApiError("MEDIA_GUARD_UNAVAILABLE", "Media cleanup is unavailable", 503)
 
     def tick(self) -> None:
@@ -92,8 +92,7 @@ class MediaLeaseStore:
             db.execute("BEGIN IMMEDIATE")
             try:
                 row = db.execute("SELECT tick FROM health WHERE id=1").fetchone()
-                age = time.time() - float(row[0]) if row else float("inf")
-                if not 0 <= age <= 4:
+                if row is None or not heartbeat_fresh(row[0]):
                     raise ApiError("MEDIA_GUARD_UNAVAILABLE", "Media cleanup is unavailable", 503)
                 pending, total = db.execute(
                     "SELECT count(*) FILTER(WHERE removed_at IS NULL), count(*) FROM connections"

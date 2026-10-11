@@ -29,10 +29,13 @@ services:
       - media-journal:/var/lib/neuroproctor/media
     depends_on: ["livekit"]
     healthcheck:
-      test: ["CMD", "python", "-c", "from pathlib import Path; from neuroproctor.modules.media.guard import MediaLeaseStore; MediaLeaseStore(Path('/var/lib/neuroproctor/media/cleanup.sqlite')).ready()"]
+      test: ["CMD", "python", "-m", "neuroproctor.modules.media.health"]
       interval: 2s
       timeout: 2s
       retries: 10
+      # Cold initialization may be slow at 0.5 CPU. This delays failure counting,
+      # never readiness: API still waits for a fresh, successfully probed heartbeat.
+      start_period: 45s
     read_only: true
     mem_limit: 128m
     cpus: 0.5

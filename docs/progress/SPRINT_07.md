@@ -156,6 +156,27 @@ evidence rather than dying mid-command. Retry, rebuild, scan and full gate requi
 
 ## Primary source checks
 
+Full verifier `e26d535` passed 293 API units, 39 web units, 94/94 real PG tests
+including the strict Windows cleanup and actual SFU browser, then FAILED at Docker
+guard readiness. Direct diagnosis: process running, zero restarts/OOM, correct
+UID 10001/private 0700 directory and fresh journal heartbeat; Docker health history
+shows repeated two-second probe timeouts. The probe imported the full guard/HTTP/
+ASGI dependency graph inside a 0.5-CPU container. Replace it with a stdlib-only,
+read-only bounded SQLite probe sharing the unchanged four-second heartbeat predicate
+with admission. Missing/stale/future/nonfinite/corrupt states still fail closed;
+no health timeout/freshness allowance increased. Verify actual Docker health plus
+the full stable-source gates again. No Sprint 07 PASS or push yet.
+
+Actual rebuilt Docker guard diagnostic subsequently reached healthy, zero OOM/
+restarts, with its successful lightweight probe taking 0.54 s. Add a bounded 45 s
+cold-start failure-count grace at 0.5 CPU: this never reports healthy or admits
+traffic; API still depends on a successful fresh-heartbeat probe. Shared predicate
+also denies null/text/nonfinite heartbeat corruption without unhandled conversion.
+Initial probe-unit subprocess lint diagnostics were replaced by direct entrypoint
+and source-import contracts; no scanner exemptions added. An isolated build initially
+omitted dependent identity/app Compose profiles; rerunning the full profile list
+completed the build. Final stable-source full verification remains mandatory.
+
 The next full run on `0b9effd` rebuilt every runtime image, then again finished
 93/94 PG tests with a temporary Windows SHM deletion error, this time after all
 other-student denial assertions succeeded. The prior connection-finally repair is

@@ -1,6 +1,7 @@
 # Local synthetic media development
 
-Sprint 07 engineering candidate; consult progress record for actual acceptance.
+Sprint 07 full engineering gates passed at `039aae1`; consult its hashed evidence
+and progress record for exact scope. This is not university deployment approval.
 No real people, biometric data, recordings, AI inference or production deployment.
 
 ```powershell

@@ -34,7 +34,8 @@ device leases, supervised alternatives and non-punitive disconnection handling.
 References: Attempts unit/real-PG/browser tests, ADR 006, runbook and progress record.
 No biometric assurance, accessibility acceptance or lawful-basis approval is claimed.
 
-Sprint 07 candidate controls (not yet full-verifier acceptance): Media current-
+Sprint 07 controls verified by full gates at `039aae1` (hashed evidence in
+`docs/progress/evidence/SPRINT_07.json`): Media current-
 eligibility/tenant/role/device enforcement maps to object authorization, cookie/
 Origin admission to CSWSH protection, server-only SFU Bearer and response redaction
 to credential minimization, and bounded signaling/control/durable guard cleanup to

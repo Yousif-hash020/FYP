@@ -22,7 +22,7 @@ The only third-party missing lock metadata, `xmlhttprequest-ssl@2.1.2`, was insp
 
 ## Security repairs and provenance
 
-Sprint 07 candidate additions: livekit-client 2.22.4 and livekit-protocol 1.1.27
+Sprint 07 verified additions: livekit-client 2.22.4 and livekit-protocol 1.1.27
 are Apache-2.0. The SDK adaptation preserves upstream licensing and validates its
 exact original source SHA-256 before removing only two query-credential writes;
 there is no altered upstream-license or general WebSocket override. Protobuf
@@ -30,7 +30,8 @@ there is no altered upstream-license or general WebSocket override. Protobuf
 inventory. LiveKit v1.13.9 SFU is built from checksum-verified Apache-2.0 source
 with Go 1.26.9 and x/net v0.60.0 security updates (Go components use BSD-family
 notices). Runtime retains upstream LICENSE/NOTICE plus exact generated go.mod/sum.
-Runtime and builder scans are separate mandatory gates; not yet sprint acceptance.
+Runtime and builder scans passed separate mandatory gates at `039aae1`; see
+`docs/progress/evidence/SPRINT_07.json` for exact image/report hashes.
 These are code dependencies, not downloaded AI models. Container notices and full
 release Go-transitive SBOM/redistribution obligations remain release review work.
 

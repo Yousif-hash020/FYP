@@ -1,9 +1,65 @@
 # Sprint 07 — WebRTC media gateway
 
-Owner: Media Access. Status: IN_PROGRESS. Dependencies: Sprints 01–06 PASS;
+Owner: Media Access. Status: PASS. Dependencies: Sprints 01–06 PASS;
 Sprint 06 evidence checkpoint `6e57f9f4fb7b78085bda4a4ed7772af4150b5967`,
 verified implementation `672d9d4`. Completed checkpoints remotely verified in
 private `Yousif-hash020/FYP`; Actions disabled, mandatory local gates unchanged.
+
+## Accepted full verification
+
+`python scripts/tasks.py verify-sprint --sprint 07` exited 0 at
+2026-10-11T14:40:26.627203Z on unchanged implementation
+`039aae1a5fd1e7335743f50209b43e5249f62ac1`. Capture ran before changing HEAD:
+`docs/progress/evidence/SPRINT_07.json` contains 54 successful command records,
+artifact hashes, image IDs and immutable ignored local archives. Historical failed
+candidate/diagnostic statements below are superseded, never accepted as evidence.
+
+Passed: format/lint/strict types/API wheel/frontend build; 305 API units, 39 web
+units, two native pinned-SDK tests; seven OpenAPI contracts/generated types/source
+boundaries; 94 real PostgreSQL integration tests (zero skipped), including actual
+API/browser wrappers. Directory/Exams/Attempts browser checks: six each; route/auth
+16; independent real Keycloak two; actual two-student SFU browser one. Migration
+0001–0008 up/down/up, tenant/RLS/runtime privileges/immutability/audit/CSRF/current
+eligibility/lease/source/role negatives passed. Invalid and explicitly old signed
+JWTs rejected by actual SFU; original application expiry and independent guard
+removal passed without an API watcher. Durable refused-control/restart removal and
+active assigned-staff revocation/reconnect denial passed. This is not a physical
+API-crash benchmark or production HA validation.
+
+Actual default ICE and forced TURN both selected relay on this Docker/NAT host;
+no direct-candidate claim. Four measurements received 516–706 video bytes and three
+decoded frames each; viewer connect 2327.4–2445.8 ms, selected-pair RTT 3–15 ms.
+Synthetic animated canvases only. SFU snapshots include startup and active media,
+peak observed 46.44 MiB / 512 MiB, 53.33% Docker CPU; cumulative network counters,
+not an SLO or 30-stream capacity benchmark. `CAPACITY_30_UNVERIFIED` remains.
+
+Docker nginx/API denied eight unauthenticated/foreign-origin media accesses;
+independent guard UID 10001, private directory/file modes, zero effective
+capabilities and fresh heartbeat passed. All required containers became healthy;
+API recreation through the existing proxy recovered. Bounded 50-request/concurrency
+five proxy denial measurement: zero failures, P50 58.18/P95 109.67 ms. Audited ASGI
+reads with real PostgreSQL, concurrency five/pool two: Attempts 279.19/394.74 ms,
+Exams 199.62/341.26, Directory 205.05/260.54, Authorization 80.65/163.80 (P50/P95,
+network excluded), zero failures; 50-row atomic import 1448.88 ms.
+
+Bandit/pip/npm/secret gates: zero findings; nine images (including SFU runtime and
+builder) and three IaC scans: zero HIGH/CRITICAL findings. Locked license inventory
+75 Python/427 JavaScript; institutional legal/redistribution review pending.
+Fresh Attempts desktop/mobile, Exams desktop/mobile, Directory mobile and Access
+desktop screenshots visually reviewed: retained monochrome glass/chamfer layout,
+self-hosted typography, wrapped mobile content. No physical-media screenshots.
+Existing two legacy hook lint warnings and build-size/deprecation warnings remain
+reported, not suppressed; no mandatory failure ignored.
+
+Implemented: private SFU/TURN source build, isolated Media domain/migration,
+current owning-domain ports, typed cookie/CSRF grant API, strict signaling/protobuf
+redaction, pinned SDK integration, independent durable removal guard, resource and
+failure limits, actual unit/PG/SFU/browser/proxy/security tests and reproducible
+Compose/runbook/ADR/evidence. Student physical permission UI belongs to Sprint 08.
+Recording, inference and answers are not implemented. Recorder/AI service contracts
+remain disabled. All external weights absent; `NOT_ANALYZED`, no accuracy claims.
+University network/TLS/privacy/accessibility/model/capacity/independent-security and
+production authorization gates remain pending. Next: Sprint 08 after checkpoint.
 
 ## Design before implementation
 

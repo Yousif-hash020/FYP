@@ -47,7 +47,7 @@ non-punitive interrupted states and supervised approval. Attempts owns four tabl
 and append-only workflow history; current rights precede command replay. READY does
 not mean verified identity. No media capture, recording, inference or answers yet.
 
-Sprint 07 candidate (full gates pending): Media owns tenant-RLS room/grant tables
+Sprint 07 full gates passed at `039aae1`: Media owns tenant-RLS room/grant tables
 and obtains current attempt eligibility through a typed Attempts port. Exams owns
 the exact invigilator business-assignment check. HTTP cookie/CSRF grant mutations
 and exact-Origin WebSocket admission expose no JWT or client-selected room. Only

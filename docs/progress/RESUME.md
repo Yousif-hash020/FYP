@@ -1,5 +1,25 @@
 # Resume state
 
+## Current authoritative checkpoint — Sprint 07 PASS
+
+Full verifier exited 0 at 2026-10-11T14:40:26.627203Z on unchanged
+`039aae1a5fd1e7335743f50209b43e5249f62ac1`. Captured matching evidence BEFORE
+HEAD changes: `docs/progress/evidence/SPRINT_07.json`, 54 successful commands with
+hashes/image IDs/immutable ignored archives. API 305, web 39, native SDK two, PG
+94 (zero skipped), seven contracts, route/auth 16, real Keycloak two and actual
+Directory/Exams/Attempts browser six each plus actual SFU browser one passed.
+0001–0008 up/down/up; nine images/three IaC zero HIGH/CRITICAL; security/license
+gates passed. Fresh affected desktop/mobile visuals reviewed. Physical capture UI,
+recording, inference and answers absent; all weights absent, NOT_ANALYZED.
+
+Next: checkpoint accepted docs/evidence/visuals, non-force push to private FYP main
+and codex/sprint-07-media, verify exact remote SHA; then design/start Sprint 08.
+Actions remain disabled. No source edits or scope expansion authorize real data,
+cloud spend or production. Manual native browser permission matrix will need human
+observations using only blank/test-card camera, silence and synthetic screen.
+
+## Historical resume notes (superseded by the checkpoint above)
+
 Sprints 01–06 PASS. Sprint 06 full verifier exited 0 at
 2026-10-10T17:52:19.989375Z on unchanged implementation revision
 `672d9d42136a3add47bcb00cd62695eba46884f2`. Evidence captured before HEAD changes:
@@ -127,6 +147,13 @@ strict private guard probe, real Keycloak browser 2/2, recreated-API/proxy recov
 and synthetic Redis/proxy 50-request measurement (zero failures). No scan/full-run
 acceptance inferred. Commit the smoke repair, run complete verifier 07 on new stable
 source, capture only PASS before HEAD changes, review visuals and checkpoint/push.
+
+Current stable source `039aae1a5fd1e7335743f50209b43e5249f62ac1`: full
+`python scripts/tasks.py verify-sprint --sprint 07` is RUNNING after all diagnostic
+Docker/identity/proxy repairs. Source and HEAD must remain frozen. Previous full
+verifier artifacts are failed historical attempts until this run finishes; only
+capture matching full PASS, before HEAD changes. No Sprint 08 advancement or 07 push
+until all regression/runtime/security/image/evidence/visual gates pass.
 
 ```powershell
 git status --short --branch

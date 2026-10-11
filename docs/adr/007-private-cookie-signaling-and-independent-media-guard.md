@@ -1,6 +1,8 @@
 # ADR 007: private SFU bearer signaling and independent cleanup guard
 
-Status: implemented engineering candidate in Sprint 07; full gates pending.
+Status: accepted Sprint 07 engineering decision. Full verifier PASS at
+`039aae1`; hashed evidence in `docs/progress/evidence/SPRINT_07.json`.
+University deployment/privacy/network/capacity acceptance remains pending.
 
 ## Context
 

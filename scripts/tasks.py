@@ -550,6 +550,8 @@ def not_applicable(task_name: str, detail: str) -> None:
 
 
 def test_all() -> None:
+    if os.environ.get("NP_CAPTURE_MANUAL") == "true":
+        raise TaskFailure("Automated full verification refuses human-session mode")
     for action in (
         fmt,
         lint,
@@ -566,7 +568,7 @@ def test_all() -> None:
 
 
 def verify_sprint(sprint: str | None) -> None:
-    if sprint not in {"01", "02", "03", "04", "05", "06", "07"}:
+    if sprint not in {"01", "02", "03", "04", "05", "06", "07", "08"}:
         raise TaskFailure(f"Sprint {sprint or '<missing>'} has no verifier yet")
     tracked = [
         "apps",

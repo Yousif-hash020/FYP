@@ -4,6 +4,7 @@ import asyncio
 import os
 import sys
 import tempfile
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
@@ -47,8 +48,10 @@ from neuroproctor.modules.media.tokens import LiveKitSigner
 
 
 @asynccontextmanager
-async def media_stack() -> AsyncIterator[Stack]:
-    async with stack() as s, asyncio.timeout(150):
+async def media_stack(*, timeout_seconds: int = 150) -> AsyncIterator[Stack]:
+    if timeout_seconds not in {150, 360, 1800}:
+        raise ValueError("Unsupported local fixture timeout")
+    async with stack() as s, asyncio.timeout(timeout_seconds):
         # Missing SFU credentials are a test failure, never a skipped/fake backend.
         signer = LiveKitSigner(
             os.environ["NP_TEST_LIVEKIT_KEY"], SecretStr(os.environ["NP_TEST_LIVEKIT_SECRET"])
@@ -85,9 +88,10 @@ async def media_stack() -> AsyncIterator[Stack]:
             leases,
         )
         try:
-            # Cold Windows interpreter startup can exceed five seconds under Docker/
-            # browser load; bounded 15-second startup still requires actual readiness.
-            for _ in range(300):
+            # Measured cold Windows guard import: 30.83s under local load. Keep a
+            # separate bounded startup budget; the 4s live-heartbeat rule is unchanged.
+            startup_deadline = time.monotonic() + 60
+            while time.monotonic() < startup_deadline:
                 try:
                     await asyncio.to_thread(leases.ready)
                     break

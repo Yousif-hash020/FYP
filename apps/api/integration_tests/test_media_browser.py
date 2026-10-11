@@ -25,15 +25,38 @@ from neuroproctor.modules.authorization.models import AssignmentRow
 from neuroproctor.modules.exams.models import ExamRow
 
 
+@pytest.mark.parametrize("browser_gate", ["baseline", "capture"])
 def test_two_student_actual_sfu_isolation_revocation_and_turn(
     caplog: pytest.LogCaptureFixture,
+    browser_gate: str,
 ) -> None:
     caplog.set_level(logging.INFO, logger="neuroproctor.media")
+    manual = browser_gate == "capture" and os.environ.get("NP_CAPTURE_MANUAL") == "true"
 
     async def scenario() -> None:
-        async with media_stack() as s:
+        # Includes cold guard/Node/browser startup and two capture projects. Actual
+        # HTTP, signaling, expiry and per-browser-test deadlines stay unchanged.
+        async with media_stack(timeout_seconds=1800 if manual else 360) as s:
             await seed_profiles(s)
             exam = await create(s)
+            if browser_gate == "capture":
+                policy = await request(
+                    s,
+                    "exam_admin",
+                    "PUT",
+                    f"/{exam['id']}/policy",
+                    {
+                        "policy": {
+                            "camera_required": True,
+                            "screen_required": True,
+                            "microphone_required": True,
+                            "coverage_notice": "Synthetic only. No recording or analysis.",
+                        },
+                        **revision(exam),
+                    },
+                )
+                assert policy.status_code == 200, policy.text
+                exam = dict(policy.json())
             for label in ("student", "other_student"):
                 exam = await member(s, exam, label)
             exam = await member(s, exam, "invigilator", invigilator=True)
@@ -45,7 +68,13 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                 row = await db.get(ExamRow, UUID(str(exam["id"])))
                 assert row is not None
                 row.start_at = datetime.now(UTC) - timedelta(minutes=1)
-                row.end_at = row.start_at + timedelta(hours=1)
+                if manual:
+                    duration = int(os.environ.get("NP_CAPTURE_MANUAL_DURATION_SECONDS", "1800"))
+                    if not 60 <= duration <= 1800:
+                        raise ValueError("Native session duration must be 60-1800 seconds")
+                    row.end_at = datetime.now(UTC) + timedelta(seconds=duration)
+                else:
+                    row.end_at = row.start_at + timedelta(hours=1)
                 scope = await db.scalar(
                     select(AssignmentRow.id).where(
                         AssignmentRow.principal_id == s.ids["invigilator"],
@@ -67,6 +96,8 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                     ("ready", {}),
                     ("start", {}),
                 ):
+                    if browser_gate == "capture":
+                        break  # The browser UI must acquire its own real device lease.
                     started = await attempt_request(
                         s,
                         label,
@@ -87,6 +118,8 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                 attempts.append((label, attempt, device))
 
             async def heartbeat_fixture() -> None:
+                if browser_gate == "capture":
+                    await asyncio.Future()  # The real attempt page owns its heartbeat.
                 while True:
                     await asyncio.sleep(20)
                     for label, attempt, device in attempts:
@@ -181,7 +214,9 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                         "playwright",
                         "test",
                         "--config",
-                        "playwright.media.config.ts",
+                        "playwright.capture.config.ts"
+                        if browser_gate == "capture"
+                        else "playwright.media.config.ts",
                     ],
                     cwd=Path(__file__).resolve().parents[2] / "web",
                     env={
@@ -202,12 +237,22 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                     Path(__file__).resolve().parents[3]
                     / "artifacts"
                     / "test-results"
-                    / "media-resource-measurement.json"
+                    / (
+                        "capture-resource-measurement.json"
+                        if browser_gate == "capture"
+                        else "media-resource-measurement.json"
+                    )
                 )
                 evidence.write_text(
                     json.dumps(
                         {
-                            "scope": "LOCAL_SYNTHETIC_TWO_STUDENT_TWO_VIEWER_BROWSER_RUN",
+                            "scope": (
+                                "LOCAL_HUMAN_NATIVE_PERMISSION_SESSION_NO_RECORDING"
+                                if manual
+                                else "LOCAL_SYNTHETIC_STUDENT_CAPTURE_UI_WITH_REAL_API_SFU"
+                                if browser_gate == "capture"
+                                else "LOCAL_SYNTHETIC_TWO_STUDENT_TWO_VIEWER_BROWSER_RUN"
+                            ),
                             "limits": {"memory_mib": 512, "cpus": 2},
                             "capacity_30": "UNVERIFIED",
                             "samples": resources,

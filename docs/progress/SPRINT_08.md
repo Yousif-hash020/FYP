@@ -1,35 +1,58 @@
 # Sprint 08 - Student Camera, Microphone and Screen Capture
 
-## Identification
+Status: SOFTWARE_IMPLEMENTED; verification IN_PROGRESS; acceptance BLOCKED pending human native-browser observations. Start:2026-10-11. End/acceptance:NOT RECORDED. Baseline01-07 local health gate passed before reconstruction; no historical local capture source was recovered. Authority: [consolidated user prompt](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part3/3A/12.
 
-Status: NOT STARTED; planning record only. Start/end: NOT RECORDED. Depends on accepted prior software prerequisites. AI acceptance is a separate track. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part3.
+## Original requirements and implementation
 
-## Original requirements and acceptance
+Explicit independent camera, microphone and screen controls; camera/screen video previews and silent microphone level preview; camera/microphone device selection; per-source permission/capture and connection state; complete resource cleanup; fresh short-lived grants; bounded network recovery and deadline handling. Preserve the original visual style, server workflow, tenant/RLS, session/CSRF, and private media boundary. No capture request occurs before a source click. Only standard ACTIVE, current-policy, locally held leases are eligible; supervised alternatives retain their workflow.
 
-Explicit camera/microphone/screen controls; previews; device selection; capture status; resource cleanup; short-lived grant renewal; bounded network recovery/expiration. Full regression/security, actual synthetic SFU integration and human native-browser permission evidence are required. Historical local implementation was not recovered.
+`apps/web/src/components/StudentCapturePanel.tsx` lives inside the selected owned attempt. The parent passes its existing ephemeral device UUID and lease generation; no hardware fingerprint or browser storage. Device labels may remain hidden until permission. Stop a source before choosing/restarting a different device. Screen choice occurs synchronously inside the native action; screen audio is never requested and incidental extra tracks are discarded. Microphone preview measures bounded RMS locally without connecting audio to speakers.
 
-## Features and architecture
+`apps/web/src/services/studentCapture.ts` owns capture streams and cancellation generations. Native requests may remain pending until a browser choice; Stop/unmount invalidates them and stops late returned tracks. Policy/state/lease changes, deadline, submit and logout/navigation tear down tracks. Ending the browser screen track stops that source without silently requesting a new picker. Intentional microphone mute survives grant rotation.
 
-No implementation accepted for this scope in this checkout. Preserve the existing UI, modular API, forced tenant RLS, server session/CSRF and private SFU boundaries. Source/endpoints/tables/migrations for this stage: NOT IMPLEMENTED. Prior source is in [reconciliation](SPRINT_RECONCILIATION_MATRIX.md).
+Publication uses existing cookie/CSRF `issueMediaGrant`/`connectMedia`/`releaseMediaGrant`. Validate attempt/purpose/source/rights/expiry; do not manufacture a publisher or subscription capability. Renew ten seconds before original expiry with a fresh grant, disconnect old room with stopTracks=false and release its grant, then republish only owned tracks. The independent guard's original expiry never changes. Connection attempts are limited to three with500/1500ms backoff, transport-level deadlines remain in the existing adapter, repeated loss is capped at three recoveries per minute, and authorization denial stops all capture. Network loss is uncertainty, not misconduct. No raw media goes through application HTTP/base64; no media is persisted.
 
-## Technologies and implementation details
+Nginx document Permissions-Policy permits only same-origin camera/microphone/display-capture and denies geolocation. CSP adds only local media preview sources; signaling remains same-origin and cookie-only. Existing backend endpoints/tables/migrations and dependencies are unchanged. `Attempt.media_capture=NOT_IMPLEMENTED` remains a legacy server-side capability marker, not an attestation of current browser tracks; actual browser controls report their local state and do not imply backend monitoring/recording/analysis. READY is not identity verification, coverage remains NOT_ANALYZED.
 
-No sprint-specific package installed or version chosen. Future components and version/access questions: [dependency inventory](DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md). Pin and justify actual selections when implemented. No model/data acquisition or metric is recorded.
+## Source and tests
 
-## Tests, challenges and outcome
+39 focused controller tests passed: eligibility/source restrictions; native denial/unavailable/cancellation; partial cleanup; late permission/grant/connect cleanup; duplicate acquisition; source stop; mute/renewal; native-track ended; denial and malformed grants; bounded recovery/flapping; policy/generation/terminal-state changes; server-clock deadline; heartbeat preservation. Strict TypeScript passes; lint has only two pre-existing unrelated hook warnings. Focused actual API/SFU integration and full regression/security verification remain IN_PROGRESS, so these are not acceptance results.
 
-Sprint-specific tests: NONE. Acceptance: NOT ACCEPTED. Current prerequisite verification is recorded separately in [health audit](COMPLETED_SPRINTS_HEALTH_AUDIT.md). Dependency, native human or institution checks cannot be passed by mocks. This planning record does not complete a sprint.
+New `playwright.capture.config.ts` runs desktop/mobile `tests/capture-integration/capture.spec.ts`. Fresh synthetic exam policy and students are provisioned in disposable PostgreSQL. The production attempt UI must acquire its own real lease, acknowledge policy and start the attempt. Only native source acquisition is replaced with blank canvas video/silent oscillator; API, CSRF, cookie signaling, SFU, grant renewal and track publication remain real. The test verifies preview frames, source state, mute preservation, no URL credential, no repeated permission during renewal, browser screen-stop simulation, explicit stop and submit cleanup. Synthetic browser frames are not native-human permission evidence.
 
-## Academic notes
+The existing actual-SFU fixture is parameterized into baseline/capture scenarios; all baseline assertions are retained. Existing94PG integrations become95 after adding one capture wrapper, and media browser coverage becomes baseline1 plus capture2 projects. Mandatory full verifier supports08; its automated exit cannot accept the human matrix. No existing historical acceptance JSON is overwritten.
 
-Use this approved scope for requirements/design; implementation/results must cite future actual code, exact versions and real test/evaluation evidence. No start/end dates or results are invented.
+## Human acceptance gate
 
-## Implementation plan after baseline verification
+BLOCKED until a person records native desktop browser allow/deny/dismiss/revoke, camera/microphone device choice/unavailability, screen picker cancellation/browser Stop sharing, independent source stop, navigation/logout/submit, expiration and network recovery. Use only a blank/test-card camera, silence and a synthetic screen/window; no real student or private desktop content. Record browser/version, each action and actual observation, including unsupported cases. Automated mocks cannot pass this gate. Later sprint acceptance remains gated by this prerequisite.
 
-Preserve `AttemptManagement.tsx` and its existing appearance. Add a student-only capture panel within the selected attempt detail. Pass the existing ephemeral device UUID and current lease generation from the parent; do not create a second owner identity. Local permission/preview must be explicitly user initiated; only ACTIVE, acknowledged, owned attempts can publish through current server media eligibility. Supervised alternatives and undisclosed/disabled sources remain available without forced capture.
+## Evidence and limitations
 
-Use a testable bounded capture controller for source acquisition, selected device constraints, stream previews and track stop. Serialize control operations, reject late acquisitions after stop/unmount, clean partial acquisition failures, and preserve intentional microphone muting. Screen selection stays a native user action; stopping its browser track updates the UI and prevents silent restart. No real media persistence or backend base64 transport.
+Current diagnostic logs: artifacts/recovery/sprint08-controller-tests.log, sprint08-actual-sfu.log (failed ImportError), sprint08-integration-import-diagnostic.log (missing uv PATH in diagnostic), sprint08-actual-sfu-retry.log (pending). Failed attempts remain failed; current PASS requires completed output. Screenshots generated by synthetic tests illustrate software only; historical screenshots are preserved separately. Production, institutional privacy/monitoring approval, mobile native-screen support, direct ICE/capacity, recording and AI/model readiness are not established by this sprint.
 
-Publication uses existing `issueMediaGrant` / `connectMedia` / `releaseMediaGrant` and actual allowed sources. Fetch a new grant before the original expires, switch the room within deadline limits, and release old resources. Treat grant denial, revoked ownership, deadline, logout and terminal attempt as stop/cleanup. Allow only bounded reconnect with visible uncertain state; never infinite retries or silent capture restarts. Do not weaken the independent guard's original expiry.
+## Academic use
 
-Narrow document Permissions-Policy to same-origin camera/microphone and local preview media CSP; retain denied geolocation, tenant isolation and cookie-only signaling. Add focused lifecycle/security tests plus desktop/mobile synthetic browser checks and real API/SFU integration. Human native allow/deny/dismiss/revoke/share-picker/device-unavailable tests remain BLOCKED until actual evidence is supplied. No later console, recording, inference or automated allegations belong to this sprint.
+This record supports requirements/design and test methodology. Results/evaluation must cite the final actual commands, source revision, artifacts, human observation matrix and limitations. No completion date, acceptance or human/model metric is invented.
+
+## Recovery and native-session support update - 2026-10-12
+
+The first actual-SFU diagnostic failed before browser execution because both baseline/capture guard fixtures exceeded the15s startup budget. A fresh isolated import was measured at30.829s under local load. Only test fixture startup was widened to60s; the4s live-heartbeat rule and runtime expiry/revocation are unchanged. The next diagnostic remains pending. No readiness check was removed or skipped.
+
+A separate `authorization_integration.py --mode capture-manual` provisions a bounded30-minute native Chromium session with no capture mocks. [Runbook and observation matrix](../runbooks/capture-permissions.md). Optional120s exam mode exercises actual deadline cleanup. Full automated verification rejects manual-session mode; interactive runner completion is not human acceptance. A new concurrency regression covers stopping one pending source without cancelling another source's independent permission choice, pending execution with the full suite.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Off
+    Off --> Requesting: explicit eligible source click
+    Requesting --> Preview: native permission allowed
+    Requesting --> Off: deny/cancel/Stop
+    Preview --> Publishing: current lease and fresh grant + SFU publish
+    Preview --> Off: authorization denial
+    Publishing --> Publishing: fresh grant rotation, preserve owned tracks/mute
+    Publishing --> Recovering: network uncertainty
+    Recovering --> Publishing: bounded new-grant recovery
+    Recovering --> Off: denial/retry budget exhausted
+    Publishing --> Off: Stop/native ended/deadline/lease or policy change/unmount
+```
+
+Measured cold startup profile: guard46.254s, Settings1.672s, HTTP client3.5s. Type annotations imported attempt/database repositories transitively for12.510s; deferring those imports in media/tokens.py reduced guard import to29.239s, without changing signing/authorization logic. Browser fixture lifetime is now separately bounded360s (includes guard, Node/Vite and two capture projects); its runtime HTTP/signaling/grant expiry deadlines remain unchanged. Source publication is verified with a real assigned viewer subscribing to all three source types and decoding video. Prior fixture/proxy failures remain failed evidence, not acceptance.

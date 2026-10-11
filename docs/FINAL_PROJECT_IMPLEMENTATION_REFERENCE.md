@@ -1,6 +1,6 @@
 # Final project implementation reference ? work in progress
 
-Current local baseline: VERIFIED COMPLETE01-07 on `fbc64eb9204be1c8a4acf90510fa78c58780085a`; 309API/40web/94PG and actual service/browser/security gates pass. See [current recovery audit](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint08 remains the next incomplete scope; all model and production gates remain open.
+Current local baseline: VERIFIED COMPLETE01-07 on `fbc64eb9204be1c8a4acf90510fa78c58780085a`; 309API/40web/94PG and actual service/browser/security gates pass. See [current recovery audit](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint08 source is reconstructed and undergoing verification; native acceptance remains blocked; all model and production gates remain open.
 
 Continuous factual FYP record, not final-delivery acceptance. [Authority](specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Recovery2026-10-11, baselinea36937a2e05f185e8017da862a1e3794be53b066. Original25sprints approved;01-07historical PASS, fresh gates in progress,08not recovered and09-25not implemented. No accepted AI dataset/model exists. Unknown dates/configurations/metrics remain NOT RECORDED/NOT EVALUATED.
 
@@ -533,3 +533,5 @@ NOT PRODUCTION READY. No real institutional permission/privacy/legal certificati
 ## FYP chapter and artifact mapping
 
 Introduction/problem/objectives: README overview. Requirements: canonical prompt and25matrix. Design: architecture docs/ADRs, actual database/module/media boundaries. Implementation: each sprint source/feature record. AI methodology: prospective plan until configs/model cards/data exist. Testing/evaluation/results: actual reproducible outputs with historical/fresh distinction. Discussion/limitations: current blocks, failure cases, hardware/domain limits. Conclusion/future work: incomplete stages, no false completion. Diagrams: actual-system Mermaid in README/design docs. Tables: health/reconciliation/dependencies/AI mapping. Figures: dated historical screenshots. Literature citations: NOT RECORDED; do not invent them.
+
+Sprint08 source/lifecycle, actual synthetic media methodology and current acceptance limits are tracked in [Sprint08](progress/SPRINT_08.md). Human native permission cases use the [bounded local runbook](runbooks/capture-permissions.md), independently from mock/synthetic automated results.

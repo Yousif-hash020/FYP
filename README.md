@@ -4,7 +4,7 @@ NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination
 
 The controlling plan is the latest [consolidated user handover](docs/specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Earlier master prompts are superseded. Development uses synthetic data only. Ordinary local implementation is authorized after the baseline audit; large downloads, long GPU work, real student data, remote writes and production operations require their specific approvals.
 
-Recovery audit: [completed-sprint health](docs/progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [all locked dependencies](docs/progress/DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md), [25-sprint reconciliation](docs/progress/SPRINT_RECONCILIATION_MATRIX.md), [next development sequence](docs/progress/UPDATED_DEVELOPMENT_ROADMAP.md) and [12 AI work packages](docs/progress/AI_SPRINT_INTEGRATION_PLAN.md). Historical acceptance covers 01–07; fresh local baseline verification now passes (309API/40web/94PG, real IdP/SFU and nine image scans). No Sprint 08 capture implementation was recovered in this checkout, and no AI dataset/model is present or accepted. This remains a work in progress.
+Recovery audit: [completed-sprint health](docs/progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [all locked dependencies](docs/progress/DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md), [25-sprint reconciliation](docs/progress/SPRINT_RECONCILIATION_MATRIX.md), [next development sequence](docs/progress/UPDATED_DEVELOPMENT_ROADMAP.md) and [12 AI work packages](docs/progress/AI_SPRINT_INTEGRATION_PLAN.md). Historical acceptance covers 01–07; fresh local baseline verification now passes (309API/40web/94PG, real IdP/SFU and nine image scans). Sprint08 capture controls have now been reconstructed; full verification and human native-permission acceptance remain pending. No AI dataset/model is present or accepted. This remains a work in progress.
 
 ## Local development
 
@@ -46,8 +46,7 @@ onboarding, visibility, import replay and non-data-preserving rollback boundarie
 Exam management at `/app/sessions` provides UTC schedules, course/tools, immutable
 monitoring-policy versions, eligible enrollment and explicit invigilator assignment.
 The server authorizes publication; assigned invigilators get read-only views.
-See [`exams-development.md`](docs/runbooks/exams-development.md). Flags describe
-future disclosed capture, not implemented monitoring; missing models stay explicit.
+See [`exams-development.md`](docs/runbooks/exams-development.md). Flags govern disclosed capture availability; AI monitoring remains unavailable and missing models stay explicit.
 Original fonts are self-hosted with notices at `/THIRD_PARTY_FONTS.txt`.
 
 Attempt check-in at `/app/attempts` uses current enrollment/assignment, server UTC,
@@ -268,3 +267,5 @@ Actual task commands: `python scripts/tasks.py fmt`, `lint`, `typecheck`, `build
 Isolated development Python3.12.14, exact75applicableAPIlockrecords and frozen/offline sync verified. Current suites:309backend tests (305existing +4scanner-gate regressions),40frontend tests (39existing +1legacy-socket regression),2SDK tests and16desktop/mobile route/auth browser tests pass. Formatting/lint/typecheck/both builds and seven API contract checks/generated types pass. Bandit scans5710source lines with0errors/0findings; pip/npm audits find0known vulnerabilities; three IaC invocations cover5Dockerfiles with0HIGH/CRITICAL. Real service/SFU integration and image vulnerability scans remain pending.
 
 The earlier Python3.14Bandit scan skipped51files despite exit0 and is explicitly INVALID. The security gate now rejects incomplete coverage. Windows CRLF checkout drift was corrected by a repositoryLFpolicy without functional source changes. Historical screenshots were retained; fresh browser screenshots are in recovery artifacts. No Sprint08capture acceptance or AI model/data/training is claimed.
+
+Sprint08 native acceptance instructions: [prepared permission matrix](docs/runbooks/capture-permissions.md). Automated regression supports `python scripts/tasks.py verify-sprint --sprint 08`; its success cannot accept human observations. Implementation/test progress: [Sprint08](docs/progress/SPRINT_08.md).

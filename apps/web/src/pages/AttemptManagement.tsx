@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { ClipboardCheck } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
+import StudentCapturePanel from "../components/StudentCapturePanel";
 import type { AuthorizationContext } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 import { listExams, type Exam } from "../services/examService";
@@ -301,10 +302,10 @@ export default function AttemptManagement() {
       </p>
       <div role="note" className="glass-panel p-4 text-white/60">
         Synthetic development only. Models are not configured: NOT_ANALYZED.
-        Identity verification and media capture are not implemented. READY means
-        workflow readiness, not verified identity. No camera, microphone or
-        screen permissions are requested here. University privacy/monitoring
-        approval is required before real use.
+        Identity verification is not implemented. READY means workflow
+        readiness, not verified identity. Media capture requires your explicit
+        source choices during an eligible active attempt. University
+        privacy/monitoring approval is required before real use.
       </div>
       {error && (
         <p role="alert" className="border border-white/30 p-4">
@@ -455,7 +456,7 @@ export default function AttemptManagement() {
             {selected.exam.policy.microphone_required
               ? "required by policy; approval needed"
               : "disabled"}
-            . Capture is not implemented.
+            . Capture is controlled by your explicit choices below.
           </p>
           <p>
             Allowed tools:{" "}
@@ -614,6 +615,14 @@ export default function AttemptManagement() {
               Connection status is uncertain. Assigned supervision is needed to
               resume; this is not misconduct.
             </p>
+          )}
+          {student && owned && (
+            <StudentCapturePanel
+              key={selected.id}
+              attempt={selected}
+              deviceId={device.current}
+              ownedLease={heldLeases.current.has(selected.id)}
+            />
           )}
           <h3 className="uppercase font-bold">Workflow history</h3>
           {events.map((e) => (

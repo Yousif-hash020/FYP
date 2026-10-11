@@ -1,13 +1,18 @@
 """Server-only LiveKit JWT signer; no bearer URL or client-supplied capabilities."""
 
+from __future__ import annotations
+
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 import jwt
 from pydantic import SecretStr
 
-from neuroproctor.modules.attempts.media_access import MediaEligibility, MediaPurpose
-from neuroproctor.modules.media.contracts import MediaSource
+if TYPE_CHECKING:
+    # The independent guard needs signing, not owning-domain SQL repositories.
+    from neuroproctor.modules.attempts.media_access import MediaEligibility, MediaPurpose
+    from neuroproctor.modules.media.contracts import MediaSource
 
 
 def sources(eligible: MediaEligibility) -> list[MediaSource]:

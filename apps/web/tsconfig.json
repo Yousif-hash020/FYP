@@ -27,6 +27,7 @@
     "playwright.exams.config.ts",
     "playwright.attempts.config.ts",
     "playwright.media.config.ts",
+    "playwright.capture.config.ts",
     "tests"
   ]
 }

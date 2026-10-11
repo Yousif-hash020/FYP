@@ -53,11 +53,15 @@ async def main(mode: str = "full") -> int:
                 values, database, runtime=True
             ),
         }
+        if mode == "capture-manual":
+            env["NP_CAPTURE_MANUAL"] = "true"
         command = ["uv", "run", "pytest", "integration_tests"]
         if mode == "media":
             command.extend(["-k", "media", "-s"])
         if mode == "media-browser":
             command.extend(["-k", "test_two_student_actual_sfu", "-s"])
+        if mode == "capture-manual":
+            command.extend(["-k", "test_two_student_actual_sfu and capture", "-s"])
         if mode == "load":
             command.extend(
                 [
@@ -74,6 +78,7 @@ async def main(mode: str = "full") -> int:
             "load": "api-load-integration.xml",
             "media": "api-media-integration.xml",
             "media-browser": "api-media-browser-integration.xml",
+            "capture-manual": "api-capture-manual-session.xml",
         }[mode]
         command.append("--junitxml=../../artifacts/test-results/" + report)
         completed = await asyncio.to_thread(
@@ -101,7 +106,9 @@ async def main(mode: str = "full") -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--mode", choices=["full", "load", "media", "media-browser"], default="full"
+        "--mode",
+        choices=["full", "load", "media", "media-browser", "capture-manual"],
+        default="full",
     )
     args = parser.parse_args()
     try:

@@ -1,4 +1,4 @@
-# Sprint 12 ? — Secure Biometric Enrollment, Consent and Alternatives
+# Sprint 12 - Secure Biometric Enrollment, Consent and Alternatives
 
 ## Identification
 

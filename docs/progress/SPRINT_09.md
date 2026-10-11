@@ -1,4 +1,4 @@
-# Sprint 09 ? — Invigilator Live Monitoring Console
+# Sprint 09 - Invigilator Live Monitoring Console
 
 ## Identification
 

@@ -1,4 +1,4 @@
-# Sprint 24 ? — Reliability, Telemetry, Recovery and Capacity
+# Sprint 24 - Reliability, Telemetry, Recovery and Capacity
 
 ## Identification
 

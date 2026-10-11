@@ -1,4 +1,4 @@
-# Sprint 19 ? — Human Review, Decisions, Counterevidence and Appeals
+# Sprint 19 - Human Review, Decisions, Counterevidence and Appeals
 
 ## Identification
 

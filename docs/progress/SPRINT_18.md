@@ -1,4 +1,4 @@
-# Sprint 18 ? — Real-Time Assigned-Invigilator Alerts
+# Sprint 18 - Real-Time Assigned-Invigilator Alerts
 
 ## Identification
 

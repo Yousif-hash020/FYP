@@ -1,6 +1,6 @@
 # Final project implementation reference ? work in progress
 
-Continuous factual FYP record, not final-delivery acceptance. [Authority](specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Recovery2026-10-11, baselinea36937a2e05f185e8017da862a1e3794be53b066. Original25sprints approved;01?07historical PASS, fresh gates in progress,08not recovered and09?25not implemented. No accepted AI dataset/model exists. Unknown dates/configurations/metrics remain NOT RECORDED/NOT EVALUATED.
+Continuous factual FYP record, not final-delivery acceptance. [Authority](specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Recovery2026-10-11, baselinea36937a2e05f185e8017da862a1e3794be53b066. Original25sprints approved;01-07historical PASS, fresh gates in progress,08not recovered and09-25not implemented. No accepted AI dataset/model exists. Unknown dates/configurations/metrics remain NOT RECORDED/NOT EVALUATED.
 
 ## Verified development chronology and evidence discipline
 
@@ -22,57 +22,57 @@ Source-defined tasks: bootstrap; generate_dev_env.py; fmt/lint/typecheck/build/t
 
 ## All25 original software stages
 
-The following scope/acceptance requirements are plans unless actual sources/evidence in the linked individual record establish otherwise. Future endpoints/tables/packages/start/end/testing outcomes are NOT RECORDED rather than guessed. The [current health matrix](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md) qualifies fresh01?07status.
+The following scope/acceptance requirements are plans unless actual sources/evidence in the linked individual record establish otherwise. Future endpoints/tables/packages/start/end/testing outcomes are NOT RECORDED rather than guessed. The [current health matrix](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md) qualifies fresh01-07status.
 
-### Sprint 01 ? Project Foundation
+### Sprint 01 - Project Foundation
 
 Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_01.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
-### Sprint 02 ? Authentication and Identity
+### Sprint 02 - Authentication and Identity
 
 Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_02.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
-### Sprint 03 ? Security and Multi-Tenancy
+### Sprint 03 - Security and Multi-Tenancy
 
 Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_03.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
-### Sprint 04 ? University Directory
+### Sprint 04 - University Directory
 
 Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_04.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
-### Sprint 05 ? Examination Management
+### Sprint 05 - Examination Management
 
 Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_05.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
-### Sprint 06 ? Student Attempt Management
+### Sprint 06 - Student Attempt Management
 
 Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_06.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
-### Sprint 07 ? LiveKit Infrastructure
+### Sprint 07 - LiveKit Infrastructure
 
 Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_07.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
-### Sprint 08 ? Student Camera, Microphone and Screen Capture
+### Sprint 08 - Student Camera, Microphone and Screen Capture
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_08.md).
 
 Explicit camera/microphone/screen controls; previews; device selection; capture status; resource cleanup; short-lived grant renewal; bounded network recovery/expiration. Full regression/security, actual synthetic SFU integration and human native-browser permission evidence are required. Historical local implementation was not recovered.
 
-### Sprint 09 ? — Invigilator Live Monitoring Console
+### Sprint 09 - Invigilator Live Monitoring Console
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_09.md).
 
@@ -84,7 +84,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_09.md).
 
 **Acceptance gate:** Authorized assigned viewer works; unassigned/revoked viewer denied and removed; cross-tenant isolation; low-bandwidth/quality changes; reconnect; UI accessibility and desktop/mobile; real local SFU smoke using synthetic media. Document actual tests, failures, files and screenshots.
 
-### Sprint 10 ? — Secure Recording and Protected Evidence Storage
+### Sprint 10 - Secure Recording and Protected Evidence Storage
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_10.md).
 
@@ -96,7 +96,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_10.md).
 
 **Acceptance gate:** Authorized create/replay, unauthorized and cross-tenant denial, private bucket/network isolation, hash-tamper detection, partial/failing recording, cleanup, deletion/hold semantics and audit evidence.
 
-### Sprint 11 ? — AI Serving, Model Registry and Fresh Local Training Infrastructure
+### Sprint 11 - AI Serving, Model Registry and Fresh Local Training Infrastructure
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_11.md).
 
@@ -108,7 +108,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_11.md).
 
 **Acceptance gate:** Security/tenant negative tests, schema/PTS validation, corrupt model rejection, absent model behavior, production TEST_MODE refusal, rollback, bounded resource usage, model registry status, API contracts and reproducible local ML smoke. Mark `AI_CONTRACT_ONLY` when no accepted models are present; separately `AI_MODEL_ACCEPTED` only after real independent evaluation.
 
-### Sprint 12 ? — Secure Biometric Enrollment, Consent and Alternatives
+### Sprint 12 - Secure Biometric Enrollment, Consent and Alternatives
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_12.md).
 
@@ -120,7 +120,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_12.md).
 
 **Acceptance gate:** Unauthorized/invalid/low-quality enrollment denial, encryption and template isolation, cleanup and withdrawal, supervised alternatives, audit, accessibility, quality evaluation and documented external approval blockers.
 
-### Sprint 13 ? — Continuous Face Verification and Re-Verification
+### Sprint 13 - Continuous Face Verification and Re-Verification
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_13.md).
 
@@ -132,7 +132,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_13.md).
 
 **Acceptance gate:** Secure contract/integration and negative tests, uncertain/fallback handling, reference isolation, realistic model verification. If model not evaluated, software may be `SOFTWARE_VERIFIED / AI_CONTRACT_ONLY`, not real identity verification approved.
 
-### Sprint 14 ? — Presentation Attack Detection and Media Integrity
+### Sprint 14 - Presentation Attack Detection and Media Integrity
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_14.md).
 
@@ -144,7 +144,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_14.md).
 
 **Acceptance gate:** Permission/privacy/contract tests, uncertainty and absent-model modes, independently evaluated PAD gates and accessibility fallbacks. No automated identity sanctions.
 
-### Sprint 15 ? — Person, Mobile Phone, Objects, Tracking and Pose Observation
+### Sprint 15 - Person, Mobile Phone, Objects, Tracking and Pose Observation
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_15.md).
 
@@ -156,7 +156,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_15.md).
 
 **Acceptance:** Pre-register >=90% applicable image-level accuracy, box precision, box recall and box F1 targets; also independently report AP50/AP75/mAP50:95, small-object AP, per-class performance, video event F1, false alerts per hour and inference latency; task-specific tracking IDF1/identity switches/pose error. Meet all predeclared applicable quality gates before `AI_MODEL_ACCEPTED`. A `SOFTWARE_VERIFIED` contract-only sprint may be documented while models remain rejected/experimental; never claim the detection feature works with real weights unless verified.
 
-### Sprint 16 ? — Temporal Behavior / Versioned Monitoring Rules
+### Sprint 16 - Temporal Behavior / Versioned Monitoring Rules
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_16.md).
 
@@ -166,7 +166,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_16.md).
 
 **Acceptance gate:** Deterministic temporal scenarios and real-world negative cases, policy versioning, false-alert rate, missing frame/PTS tests and explainability. No autonomous cheating determination.
 
-### Sprint 17 ? — Incident Lifecycle and Evidence Integrity
+### Sprint 17 - Incident Lifecycle and Evidence Integrity
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_17.md).
 
@@ -176,7 +176,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_17.md).
 
 **Acceptance gate:** Forged observation denial, cross-tenant denial, evidence integrity/tamper detection, immutable finalization, correct video timestamps, legal hold/delete behavior, incident concurrency and reviewer permissions.
 
-### Sprint 18 ? — Real-Time Assigned-Invigilator Alerts
+### Sprint 18 - Real-Time Assigned-Invigilator Alerts
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_18.md).
 
@@ -186,7 +186,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_18.md).
 
 **Acceptance gate:** Cross-exam and cross-tenant delivery denial, forced-removal behavior, reconnect replay, durable ack, duplicate storms, measured latency at documented load and privacy checks.
 
-### Sprint 19 ? — Human Review, Decisions, Counterevidence and Appeals
+### Sprint 19 - Human Review, Decisions, Counterevidence and Appeals
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_19.md).
 
@@ -196,7 +196,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_19.md).
 
 **Acceptance gate:** Cross-tenant denial, two-reviewer race protection, access to relevant counterevidence, appeals, audit integrity and benign false-alert cases. Never automatically impose grades/disciplinary sanctions.
 
-### Sprint 20 ? — Access-Controlled Reports and Operational Analytics
+### Sprint 20 - Access-Controlled Reports and Operational Analytics
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_20.md).
 
@@ -206,7 +206,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_20.md).
 
 **Acceptance gate:** Tenant/role/report-scope isolation, accurate reconciliation to trusted source records, high-volume export/timeout, no leakage, immutable export audit and no 'confirmed cheating' for unresolved AI flags.
 
-### Sprint 21 ? — Evidence-Grounded AI Session Intelligence and Q&A
+### Sprint 21 - Evidence-Grounded AI Session Intelligence and Q&A
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_21.md).
 
@@ -216,7 +216,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_21.md).
 
 **Acceptance gate:** No hallucinated observations, correct summary arithmetic, evidence links/timecodes, controlled visibility, timeout/caching/invalidation, model-absent fallbacks and user review of uncertain findings.
 
-### Sprint 22 ? — University SIS/LMS Adapters and Integration
+### Sprint 22 - University SIS/LMS Adapters and Integration
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_22.md).
 
@@ -226,7 +226,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_22.md).
 
 **Acceptance gate:** Local fake/sandbox provider contract tests, idempotency and replay protection, tenant mapping, outage recovery and failure isolation. Actual university rollout remains BLOCKED until real institution credentials/approval exist.
 
-### Sprint 23 ? — Privacy and Biometric/Evidence Lifecycle Governance
+### Sprint 23 - Privacy and Biometric/Evidence Lifecycle Governance
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_23.md).
 
@@ -236,7 +236,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_23.md).
 
 **Acceptance gate:** Deletion with hold exceptions, access/data export protections, encryption/key handling, unauthorized disclosure denial, policy consistency. Never claim institutional approval or regulatory certification without evidence.
 
-### Sprint 24 ? — Reliability, Telemetry, Recovery and Capacity
+### Sprint 24 - Reliability, Telemetry, Recovery and Capacity
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_24.md).
 
@@ -246,7 +246,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_24.md).
 
 **Acceptance gate:** Documented backup restore, fault/reconnect recovery, rate/resource limits, synthetic load-test results, measured bottlenecks and honest concurrency limits. Do not claim support for 100 users without testing on a suitable environment.
 
-### Sprint 25 ? — Final Hardening, Reproducible Release and FYP Delivery
+### Sprint 25 - Final Hardening, Reproducible Release and FYP Delivery
 
 Status: NOT STARTED here. [Individual record](progress/SPRINT_25.md).
 
@@ -262,7 +262,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_25.md).
 
 No artifact/metric/model acceptance exists. See [AI integration plan](progress/AI_SPRINT_INTEGRATION_PLAN.md) for owner/dependency mapping; software-contract/model acceptance are separate.
 
-### AI-WP01 ? — AI Environment and GPU Verification
+### AI-WP01 - AI Environment and GPU Verification
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -280,7 +280,7 @@ Acceptance:
 
 Environment verified and reproducible; GPU capability and limitations documented.
 
-### AI-WP02 ? — Dataset Collection and Processing
+### AI-WP02 - Dataset Collection and Processing
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -300,7 +300,7 @@ Acceptance:
 
 Verified data quality and split isolation.
 
-### AI-WP03 ? — Mobile Phone Detection
+### AI-WP03 - Mobile Phone Detection
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -319,7 +319,7 @@ Acceptance:
 
 All applicable predefined model and video evaluation gates passed.
 
-### AI-WP04 ? — Person and Prohibited Object Detection
+### AI-WP04 - Person and Prohibited Object Detection
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -339,7 +339,7 @@ Acceptance:
 
 Per-class detection gates and independent evaluation passed.
 
-### AI-WP05 ? — Face Detection and Landmark Estimation
+### AI-WP05 - Face Detection and Landmark Estimation
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -357,7 +357,7 @@ Acceptance:
 
 Suitable detection and localization metrics passed on authorized representative datasets.
 
-### AI-WP06 ? — Face Verification
+### AI-WP06 - Face Verification
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -378,7 +378,7 @@ Acceptance:
 
 Defined security and verification metrics passed.
 
-### AI-WP07 ? — Presentation Attack Detection
+### AI-WP07 - Presentation Attack Detection
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -395,7 +395,7 @@ Acceptance:
 
 Defined APCER/BPCER/ACER and security gates passed.
 
-### AI-WP08 ? — Tracking and Pose Estimation
+### AI-WP08 - Tracking and Pose Estimation
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -413,7 +413,7 @@ Acceptance:
 
 Tracking, pose and event-level benchmarks passed.
 
-### AI-WP09 ? — Training Automation and Hyperparameter Optimization
+### AI-WP09 - Training Automation and Hyperparameter Optimization
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -435,7 +435,7 @@ Acceptance:
 
 Reproducible training and evaluation pipeline verified.
 
-### AI-WP10 ? — Model Registry and Export
+### AI-WP10 - Model Registry and Export
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -456,7 +456,7 @@ Acceptance:
 
 Only validated artifacts can be promoted to approved deployment status.
 
-### AI-WP11 ? — Secure Backend Integration
+### AI-WP11 - Secure Backend Integration
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -482,7 +482,7 @@ Acceptance:
 
 Functional, security and integration tests passed.
 
-### AI-WP12 ? — Live Webcam Integration and Incident Evaluation
+### AI-WP12 - Live Webcam Integration and Incident Evaluation
 
 Status: PLANNED / NOT EVALUATED. Original approved work-package scope:
 
@@ -516,7 +516,7 @@ Actual datasets used: NONE; sources/licenses/sample counts/classes/processing/sp
 
 Prospective11pipeline: isolated compatible PyTorch/CUDA verified by actual allocation; 4GiB dedicated GTX1650Ti, small smoke and one GPU process; conservative batch1?2/320?416small detector only after measurement; all memory/time/storage estimates refined before long runs. License initialization weights and distinguish fine-tuning from random-init. Validate class/geometry/provenance/duplicates, freeze source/person/video/session splits, augment train only, validation-only bounded tuning with seed/config/checkpoint/resume/early stopping; seal independent holdout. Record failures rather than endlessly retraining. Actual architecture/hyperparameters/config/epochs/training-time: NOT RECORDED.
 
-Applicable image presence and box accuracy/P/R/F1?90% gates are distinct from AP50/AP75/mAP/small-object AP. Face verification requires FAR/FRR/TAR/ROC/DET; PAD requires APCER/BPCER/ACER and attack-type evidence; tracking/pose requires identity/pose/occlusion metrics; temporal rules require event P/R/F1/false alerts per hour/missed events/PTS latency/FPS. None is evaluated here. Independent webcam videos with benign gaze/disability/connectivity negatives require consent/rights and independent annotation; public street/object images alone do not validate exam behavior. No universal cheating/deepfake guarantee or automatic penalty.21uses scoped evidence-cited deterministic CPU baseline before any separately evaluated optional model.
+Applicable image presence and box accuracy/P/R/F1>=90% gates are distinct from AP50/AP75/mAP/small-object AP. Face verification requires FAR/FRR/TAR/ROC/DET; PAD requires APCER/BPCER/ACER and attack-type evidence; tracking/pose requires identity/pose/occlusion metrics; temporal rules require event P/R/F1/false alerts per hour/missed events/PTS latency/FPS. None is evaluated here. Independent webcam videos with benign gaze/disability/connectivity negatives require consent/rights and independent annotation; public street/object images alone do not validate exam behavior. No universal cheating/deepfake guarantee or automatic penalty.21uses scoped evidence-cited deterministic CPU baseline before any separately evaluated optional model.
 
 ## Actual recovery outcomes, challenges and evidence index
 

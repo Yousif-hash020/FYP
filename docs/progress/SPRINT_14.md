@@ -1,4 +1,4 @@
-# Sprint 14 ? — Presentation Attack Detection and Media Integrity
+# Sprint 14 - Presentation Attack Detection and Media Integrity
 
 ## Identification
 

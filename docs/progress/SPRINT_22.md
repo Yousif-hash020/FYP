@@ -1,4 +1,4 @@
-# Sprint 22 ? — University SIS/LMS Adapters and Integration
+# Sprint 22 - University SIS/LMS Adapters and Integration
 
 ## Identification
 

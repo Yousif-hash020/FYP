@@ -1,4 +1,4 @@
-# Sprint 16 ? — Temporal Behavior / Versioned Monitoring Rules
+# Sprint 16 - Temporal Behavior / Versioned Monitoring Rules
 
 ## Identification
 

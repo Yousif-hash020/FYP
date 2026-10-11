@@ -284,8 +284,40 @@ def test_contract() -> None:
     )
 
 
+def verify_bandit_report(path: Path) -> None:
+    report = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(report, dict) or not isinstance(report.get("errors"), list):
+        raise TaskFailure("Bandit did not return a complete scanner report")
+    if report["errors"]:
+        raise TaskFailure(
+            "Bandit skipped files due to scanner errors; security gate is incomplete"
+        )
+    metrics = report.get("metrics")
+    totals = metrics.get("_totals") if isinstance(metrics, dict) else None
+    lines = totals.get("loc") if isinstance(totals, dict) else None
+    if not isinstance(lines, int) or lines <= 0:
+        raise TaskFailure(
+            "Bandit did not scan any source lines; security gate is incomplete"
+        )
+
+
 def test_security() -> None:
-    run(uv("bandit", "-c", "pyproject.toml", "-r", "src"), cwd=API)
+    report = RESULTS / "bandit.json"
+    run(
+        uv(
+            "bandit",
+            "-c",
+            "pyproject.toml",
+            "-r",
+            "src",
+            "-f",
+            "json",
+            "-o",
+            str(report),
+        ),
+        cwd=API,
+    )
+    verify_bandit_report(report)
     run(uv("pip-audit"), cwd=API)
     run(npm("audit", "--audit-level=high"), cwd=WEB)
     run([sys.executable, str(ROOT / "scripts" / "security_scan.py")])
@@ -547,6 +579,7 @@ def verify_sprint(sprint: str | None) -> None:
         "ml-training",
         "model_registry",
         ".env.example",
+        ".gitattributes",
         "Makefile",
         "docs/specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md",
     ]

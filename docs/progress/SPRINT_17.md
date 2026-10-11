@@ -1,4 +1,4 @@
-# Sprint 17 ? — Incident Lifecycle and Evidence Integrity
+# Sprint 17 - Incident Lifecycle and Evidence Integrity
 
 ## Identification
 

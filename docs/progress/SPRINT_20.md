@@ -1,4 +1,4 @@
-# Sprint 20 ? — Access-Controlled Reports and Operational Analytics
+# Sprint 20 - Access-Controlled Reports and Operational Analytics
 
 ## Identification
 

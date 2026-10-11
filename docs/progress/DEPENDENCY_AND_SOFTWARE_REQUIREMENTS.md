@@ -561,3 +561,13 @@ Initial installs: uv18.1MB, isolated Python, existing API lock, existing web loc
 ## Post-report progress
 
 The user approved the concrete local cold-stack/security-database download estimate; no dataset/training/remote deployment is included. Frozen frontend dependencies installed (377applicable records, optional platform records excluded). Baseline39frontend tests/typecheck/build, lint with two existing warnings and two SDK tests pass. One additional legacy Socket.IO regression was reproduced and repaired with a passing targeted check. Backend install, Chromium and pinned Docker build verification continue; these are not PASS claims. See the latest completed-sprint health update for commands/logs.
+
+## Installed-tool update
+
+uv0.12.20is installed from a SHAverified official18,134,160bytewheel after the original streaming download stalled. Trivy0.75.0is installed from its runbook SHAverified52,927,180byteofficialarchive; one range attempt timed out, then bounded smaller ranges against the official final download endpoint succeeded. Chromium156.0.8078.4/Playwright1248, matching headless shell, FFmpeg1013 and Winldd1007installed successfully; actual browser downloads were197.5MiB +118.1MiB +1.6MiB +0.1MiB (greater than the preliminary150?250MBestimate; no dataset/model is involved). Initial package tables remain a pre-install snapshot.
+
+An isolatedAPIvenvuses existingPython3.14.6:projectrequires>=3.12and lock includes compatibleWindowswheels. Frozen sync is ongoing; a hashed exact74wheelWindowswheelhouse (uvloopinapplicable/projecteditableexcluded) provides a bounded transport fallback. Projectdependency verification remains pending, so no GPUinterpreter compatibility claim is implied.
+
+## Verified interpreter correction
+
+Python3.14passed305application tests but is INSTALLED_BUT_INCOMPATIBLE with pinnedBandit1.8.6(removed AST aliases;51scanner errors). Therefore installed isolatedPython3.12.14(21MiBofficialuvdistribution) and pinned apps/api/.python-version; no globalPython/tool upgrade. Reuse hashed wheels where compatible and fetch only newly requiredcp312wheels. Full frozen/security confirmation under3.12is pending; the earlier zero-exitBandit report is INVALID, not PASS.

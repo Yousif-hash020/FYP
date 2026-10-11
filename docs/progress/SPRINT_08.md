@@ -1,4 +1,4 @@
-# Sprint 08 ? Student Camera, Microphone and Screen Capture
+# Sprint 08 - Student Camera, Microphone and Screen Capture
 
 ## Identification
 

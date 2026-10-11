@@ -1,4 +1,4 @@
-# Sprint 25 ? — Final Hardening, Reproducible Release and FYP Delivery
+# Sprint 25 - Final Hardening, Reproducible Release and FYP Delivery
 
 ## Identification
 

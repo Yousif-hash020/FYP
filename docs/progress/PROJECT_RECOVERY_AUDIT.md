@@ -8,7 +8,7 @@ The latest user attachment, `07a507d8-ea81-4833-8d72-1517ac58eb1b/Pasted text.tx
 
 ## Recovery result
 
-Sprints 01â€“07 have committed implementations and historical acceptance. Fresh acceptance is pending dependency-bound checks; see [health matrix](COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint 08 is NOT STARTED in this checkout, despite the earlier machine's report of local progress. No historical 30 capture tests or reported desktop/mobile tests can be claimed here. Sprints 09â€“25 have no accepted implementation in this checkout. Preserved legacy live monitoring/alerts/report screens are not implementations of their new contracts.
+Sprints 01–07 have committed implementations and historical acceptance. Fresh acceptance is pending dependency-bound checks; see [health matrix](COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint 08 is NOT STARTED in this checkout, despite the earlier machine's report of local progress. No historical 30 capture tests or reported desktop/mobile tests can be claimed here. Sprints 09–25 have no accepted implementation in this checkout. Preserved legacy live monitoring/alerts/report screens are not implementations of their new contracts.
 
 ## Narrow next implementation
 

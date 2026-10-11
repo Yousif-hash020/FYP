@@ -69,16 +69,111 @@
       "command": "same targeted command after shared opt-in fix",
       "status": "PASS",
       "count": 1
+    },
+    {
+      "name": "web-repaired-full-suite",
+      "command": "npm test after repair",
+      "status": "PASS",
+      "count": 40
+    },
+    {
+      "name": "route-auth-desktop-mobile-browser",
+      "command": "python scripts/tasks.py test-e2e",
+      "status": "PASS",
+      "count": 16
+    },
+    {
+      "name": "npm-dependency-audit",
+      "command": "npm audit --audit-level=high --json",
+      "status": "PASS",
+      "vulnerability_counts": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0
+      }
+    },
+    {
+      "name": "trivy-iac",
+      "command": "trivy config infrastructure / apps/api / apps/web",
+      "status": "PASS",
+      "invocations": 3,
+      "targets": 5,
+      "high_critical_findings": 0
+    },
+    {
+      "name": "api-application-units-python314",
+      "command": "uv run --project . --offline pytest tests --junitxml=../../artifacts/recovery/api-unit.xml",
+      "status": "PASS",
+      "count": 305,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "module_counts": {
+        "foundation": 8,
+        "identity": 41,
+        "authorization": 68,
+        "directory": 48,
+        "exams": 30,
+        "attempts": 27,
+        "media": 83
+      }
+    },
+    {
+      "name": "core-gates",
+      "command": "scripts/tasks.py fmt/lint/typecheck/build/test-contract",
+      "status": "PASS_AFTER_EOL_REPAIR"
+    },
+    {
+      "name": "bandit-python314",
+      "command": "Bandit1.8.6 under Python3.14.6",
+      "status": "INVALID_SCANNER_RESULT",
+      "scanner_errors": 51,
+      "process_exit_code": 0
+    },
+    {
+      "name": "security-gate-regressions",
+      "command": "pytest apps/api/tests/test_security_gate.py",
+      "status": "PASS",
+      "count": 4
+    },
+    {
+      "name": "actual-incomplete-bandit-report-rejection",
+      "command": "verify_bandit_report(actual Python3.14 report)",
+      "status": "PASS_REJECTED_51_SCANNER_ERRORS"
+    },
+    {
+      "name": "api-python312-full-suite",
+      "command": "uv run --project . --offline pytest tests --junitxml=../../artifacts/recovery/api-python312-unit.xml",
+      "status": "PASS",
+      "count": 309,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "name": "exact-project-lock-install",
+      "command": "uv sync --frozen --offline and PEP503 normalized installed-version comparison",
+      "status": "PASS",
+      "count": 75
+    },
+    {
+      "name": "compatible-bandit",
+      "command": "Bandit1.8.6 JSON report + coverage validation on Python3.12.14",
+      "status": "PASS",
+      "scanner_errors": 0,
+      "findings": 0,
+      "source_lines": 5710
     }
   ],
   "blocked": [
-    "full backend dependency-bound checks",
-    "actual cold-container integration/security",
-    "browser binary pending",
+    "actual container integration/image security pending",
     "native human permission matrix",
     "institutional/data-license approvals"
   ],
   "actions_enabled": false,
   "user_master_deletion_preserved": true,
-  "large_local_test_downloads_approved": true
+  "large_local_test_downloads_approved": true,
+  "recovery_code_commit": "673a5ec"
 }

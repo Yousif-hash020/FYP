@@ -1,4 +1,4 @@
-# Sprint 10 ? — Secure Recording and Protected Evidence Storage
+# Sprint 10 - Secure Recording and Protected Evidence Storage
 
 ## Identification
 

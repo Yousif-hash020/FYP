@@ -1,4 +1,4 @@
-# Sprint 23 ? — Privacy and Biometric/Evidence Lifecycle Governance
+# Sprint 23 - Privacy and Biometric/Evidence Lifecycle Governance
 
 ## Identification
 

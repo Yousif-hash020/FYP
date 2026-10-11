@@ -1,4 +1,4 @@
-# Sprint 15 ? — Person, Mobile Phone, Objects, Tracking and Pose Observation
+# Sprint 15 - Person, Mobile Phone, Objects, Tracking and Pose Observation
 
 ## Identification
 

@@ -1,4 +1,4 @@
-# Sprint 13 ? — Continuous Face Verification and Re-Verification
+# Sprint 13 - Continuous Face Verification and Re-Verification
 
 ## Identification
 

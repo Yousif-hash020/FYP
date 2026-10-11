@@ -1,4 +1,4 @@
-# Sprint 11 ? — AI Serving, Model Registry and Fresh Local Training Infrastructure
+# Sprint 11 - AI Serving, Model Registry and Fresh Local Training Infrastructure
 
 ## Identification
 

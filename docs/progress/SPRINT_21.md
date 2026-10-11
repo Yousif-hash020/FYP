@@ -1,4 +1,4 @@
-# Sprint 21 ? — Evidence-Grounded AI Session Intelligence and Q&A
+# Sprint 21 - Evidence-Grounded AI Session Intelligence and Q&A
 
 ## Identification
 

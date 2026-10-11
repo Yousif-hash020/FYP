@@ -1,6 +1,6 @@
 # Sprint 08 native permission observations
 
-The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. This matrix remains BLOCKED until a person records actual outcomes. Completing the interactive runner does not automatically accept it.
+The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01 has a reported PASS from the user on2026-10-12 (camera preview, PUBLISHING, device indicator). The other18 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
 
 The prepared local session uses disposable synthetic institution/student/exam records and a trusted test session against the actual API/PostgreSQL/SFU. Authentication itself was separately tested against real Keycloak. There is no recording or inference. No physical source starts until you click it. Use a camera pointed at a blank test card, silence, and a synthetic window; do not share private desktop content or involve real students. The visible browser has no camera/microphone/screen mocks or automatic permission acceptance.
 
@@ -9,24 +9,23 @@ The prepared local session uses disposable synthetic institution/student/exam re
 Run after the full automated verifier has finished, from the repository in PowerShell:
 
 ```powershell
-$env:PATH = (Join-Path $env:APPDATA 'Python\Python314\Scripts') + ';' + $env:PATH
 docker compose --env-file .env -f infrastructure/compose/compose.yml -f infrastructure/compose/media.yml --profile infra --profile media up -d --wait postgres livekit
-.\apps\api\.venv\Scripts\python.exe -u scripts/authorization_integration.py --mode capture-manual
+.\scripts\start_capture_native_session.ps1
 ```
 
-This creates a fresh disposable database, rehearses migrations, starts a local fixture API and Vite, then opens native Chromium with the student already checked in under the disclosed synthetic policy. Playwright Inspector pauses the runner while the application stays interactive. Leave that terminal running. Follow the cases below, then click Inspector **Resume**; the runner stops any remaining visible capture panel and removes only its new synthetic database/session. Navigation/logout already unmounts the panel; Resume does not wait for it to reappear. It is bounded to 30 minutes. The exam deadline starts when the fixture is seeded, before browser startup, so the optional120s case has less than120s remaining at the ready pause point. On any setup error, do not record a PASS; report the error type and visible behavior without credentials. Closing the runner/browser ends the test session. The PostgreSQL/SFU development containers remain until stopped.
+This creates a fresh disposable database, rehearses migrations, starts a local fixture API and Vite, then opens native Chromium with the student already checked in under the disclosed synthetic policy. Playwright Inspector pauses the runner while the application stays interactive. The [Windows launcher](../../scripts/start_capture_native_session.ps1) runs the helper in a separate hidden PowerShell worker and returns its PID and session artifact directory; Chromium/Inspector remain visible. Keep Inspector paused while testing. Per-session stdout/stderr and session.json record setup/runner outcome without accepting the matrix. Follow the cases below, then click Inspector **Resume**; the runner stops any remaining visible capture panel and removes only its new synthetic database/session. Navigation/logout already unmounts the panel; Resume does not wait for it to reappear. The default exam is bounded to30minutes; Resume ends that session. The exam deadline starts when the fixture is seeded, before browser startup, so the optional120s case has less than120s remaining at the ready pause point. On any setup error, do not record a PASS; report the error type and visible behavior without credentials. Closing the runner/browser ends the test session. The PostgreSQL/SFU development containers remain until stopped.
 
 For the separate deadline case, start another session with:
 
 ```powershell
-$env:NP_CAPTURE_MANUAL_DURATION_SECONDS = '120'
-.\apps\api\.venv\Scripts\python.exe -u scripts/authorization_integration.py --mode capture-manual
-Remove-Item Env:NP_CAPTURE_MANUAL_DURATION_SECONDS
+.\scripts\start_capture_native_session.ps1 -DurationSeconds 120
 ```
 
 Use browser site permissions to reset decisions between cases, then reload the session page and rejoin if necessary. A reload never silently reacquires media; the browser page's previous device lease may require assigned recovery, so a fresh runner is the reliable way to isolate permission decisions. The helper creates new synthetic fixtures each time. Keep submission/logout cases last; they invalidate the current attempt/session.
 
-The automated desktop microphone figure rendered two blank button labels. During M03 also confirm that Start/Unmute/Stop labels are readable in the native browser; record any visible failure rather than accepting the screenshot.
+The original automated desktop microphone figure rendered two blank labels immediately after scroll. A follow-up synthetic run allowed two paint frames and now shows all three labels; production component/styles are unchanged. Confirm readable controls during the actual M03 case as well. Native JUnit/resource reports use separate capture-native filenames and cannot replace automated evidence.
+
+C01's earlier session did not log its runtime browser version; it used the managed Chromium pin. The current fresh session logs actual Chromium156.0.8078.4. C02 and later results must identify their tested session/version; do not invent missing earlier metadata.
 
 ## Record each actual outcome
 
@@ -34,7 +33,7 @@ Record browser/version, Windows version, source, action, visible result, OS devi
 
 | Case | Action | Expected safe behavior | Actual outcome |
 | --- | --- | --- | --- |
-| C01 | Start camera; Allow native permission | Preview and LIVE/PUBLISHING; device indicator on only after choice | BLOCKED |
+| C01 | Start camera; Allow native permission | Preview and LIVE/PUBLISHING; device indicator on only after choice | PASS: user2026-10-12 observed preview, PUBLISHING and indicator |
 | C02 | Start camera; Deny permission | DENIED, no stream/publication; useful retry instruction | BLOCKED |
 | C03 | Dismiss camera prompt, then Stop camera/all; later allow if prompt remains | No late stream retained; device indicator turns off | BLOCKED |
 | C04 | Revoke camera permission in browser settings while active | Track/status stops or next native action is denied; no silent restart | BLOCKED |

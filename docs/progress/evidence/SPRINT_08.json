@@ -8,7 +8,7 @@
   "started_utc": "2026-10-11T20:01:53.301140+00:00",
   "finished_utc": "2026-10-11T20:13:08.582684+00:00",
   "sprint_acceptance": false,
-  "human_native_permission_matrix": "BLOCKED_PENDING_RECORDED_OBSERVATIONS",
+  "human_native_permission_matrix": "PARTIAL_C01_REPORTED_PASS_18_CASES_PENDING",
   "human_case_count": 19,
   "command": "python -X utf8 -u scripts/tasks.py verify-sprint --sprint 08",
   "completed_commands": 54,
@@ -870,77 +870,143 @@
     {
       "path": "docs/visual-current/sprint-03-access-desktop-chromium.png",
       "fresh_sha256": "a4554f2d1ff94e3bb5da88c9e70475ba2c5ff92b01fa6e53405e3ee238a478c7",
-      "restored_historical_sha256": "e1027a1591ff02cb0c7485eefbac9fe9286cfcbb235509aa83315b0f0b1b6179"
+      "restored_historical_sha256": "e1027a1591ff02cb0c7485eefbac9fe9286cfcbb235509aa83315b0f0b1b6179",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-03-access-desktop-chromium.png"
     },
     {
       "path": "docs/visual-current/sprint-03-access-mobile-chromium.png",
       "fresh_sha256": "2e25585679eedd450da3f78d8c6d528a06bc72175565dd58cfeed54a08bb709e",
-      "restored_historical_sha256": "8f48faa5ee7fb0fe27e1a3fe6d822c01aa8bfc932d6853788d278e5105001e3c"
+      "restored_historical_sha256": "8f48faa5ee7fb0fe27e1a3fe6d822c01aa8bfc932d6853788d278e5105001e3c",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-03-access-mobile-chromium.png"
     },
     {
       "path": "docs/visual-current/sprint-04-rosters-directory-desktop.png",
       "fresh_sha256": "deff251d4ed83543c40156ff9498d89824a19edd7cd4bf2f5f9a7630679342ab",
-      "restored_historical_sha256": "ab93b85e5893c18cf1605049e3318ab23cd9ddd546d35ff9ed032e37ba0e787b"
+      "restored_historical_sha256": "ab93b85e5893c18cf1605049e3318ab23cd9ddd546d35ff9ed032e37ba0e787b",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-04-rosters-directory-desktop.png"
     },
     {
       "path": "docs/visual-current/sprint-04-rosters-directory-mobile.png",
       "fresh_sha256": "b3119c28264eb1d11f39c2e23367943b42c4e1ca4fde9c1fd2b6bf7b155a0398",
-      "restored_historical_sha256": "f5db078e288ab995268a368689016a4a82c386da43144f659ea04b5c4ba2c93b"
+      "restored_historical_sha256": "f5db078e288ab995268a368689016a4a82c386da43144f659ea04b5c4ba2c93b",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-04-rosters-directory-mobile.png"
     },
     {
       "path": "docs/visual-current/sprint-04-students-directory-desktop.png",
       "fresh_sha256": "b962197585e2fbc0055ce33fdb52a01f8c4a157fcfdee07ee65e4779ccb3f92a",
-      "restored_historical_sha256": "49012ff9d515598b5d7d2e60b958ce0287580f3bd8269d2cfcfa3bc52c900866"
+      "restored_historical_sha256": "49012ff9d515598b5d7d2e60b958ce0287580f3bd8269d2cfcfa3bc52c900866",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-04-students-directory-desktop.png"
     },
     {
       "path": "docs/visual-current/sprint-04-students-directory-mobile.png",
       "fresh_sha256": "965ee8eaa6e8e7815c5d89f374c837f57e1f4b677ae298b8da9e2007fc961bc7",
-      "restored_historical_sha256": "3dc017f8917e772bae9b21babf47aa42117fe45add6aed96946246eb1c0262e0"
+      "restored_historical_sha256": "3dc017f8917e772bae9b21babf47aa42117fe45add6aed96946246eb1c0262e0",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-04-students-directory-mobile.png"
     },
     {
       "path": "docs/visual-current/sprint-05-exams-desktop.png",
       "fresh_sha256": "5fd4f53df881c5ad88292015a6836c4805383354471c35029e062a44c1df8f12",
-      "restored_historical_sha256": "e315c0e7e6f2d4563413cac2d985324fd1de39e216ecb56d221279d6cc657f08"
+      "restored_historical_sha256": "e315c0e7e6f2d4563413cac2d985324fd1de39e216ecb56d221279d6cc657f08",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-05-exams-desktop.png"
     },
     {
       "path": "docs/visual-current/sprint-05-exams-mobile.png",
       "fresh_sha256": "f3c0436b1bd2034113c29bf9788c1da007efedbb2eec58404c8a69bf8415d64d",
-      "restored_historical_sha256": "8cf9331775d10ff76f79001e7695a2c05d908e77ed7728714fceb8278fd66b7a"
+      "restored_historical_sha256": "8cf9331775d10ff76f79001e7695a2c05d908e77ed7728714fceb8278fd66b7a",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-05-exams-mobile.png"
     },
     {
       "path": "docs/visual-current/sprint-06-attempts-desktop.png",
       "fresh_sha256": "410ea0dcb8d6c17a6cc939e65d83f8a4e85c461f40ca760602fde8d0d8d8ed09",
-      "restored_historical_sha256": "a3a23660b4d1f5d162bf123c74ffb8fdfbbafc6efcf578f6096da7d9f71c9f91"
+      "restored_historical_sha256": "a3a23660b4d1f5d162bf123c74ffb8fdfbbafc6efcf578f6096da7d9f71c9f91",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-06-attempts-desktop.png"
     },
     {
       "path": "docs/visual-current/sprint-06-attempts-mobile.png",
       "fresh_sha256": "d5716122418266227544819eb0fd112d84dfe015e7b0bd6d1927e50b83e46cea",
-      "restored_historical_sha256": "402a2f458bc6c4a321b17abf3f598b85bf0b8f49d342a9eebef89f52fd35ea25"
+      "restored_historical_sha256": "402a2f458bc6c4a321b17abf3f598b85bf0b8f49d342a9eebef89f52fd35ea25",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-06-attempts-mobile.png"
     },
     {
       "path": "docs/visual-current/sprint-08-capture-desktop-microphone.png",
-      "fresh_sha256": "cbb755176be90b8f5057e0b87931b942d2aba65413a7d96b9f7c10f41192be41"
+      "fresh_sha256": "cbb755176be90b8f5057e0b87931b942d2aba65413a7d96b9f7c10f41192be41",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-08-capture-desktop-microphone.png"
     },
     {
       "path": "docs/visual-current/sprint-08-capture-desktop.png",
-      "fresh_sha256": "13d46674bedc1e95b56e63d6447c4f719fb70ce3b90cad2c99606b7fb2780875"
+      "fresh_sha256": "13d46674bedc1e95b56e63d6447c4f719fb70ce3b90cad2c99606b7fb2780875",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-08-capture-desktop.png"
     },
     {
       "path": "docs/visual-current/sprint-08-capture-mobile-microphone.png",
-      "fresh_sha256": "6847f66d04ce0c29818305a8ab3df4e1f56a67277d5aa6058f89e5ce0b089cec"
+      "fresh_sha256": "6847f66d04ce0c29818305a8ab3df4e1f56a67277d5aa6058f89e5ce0b089cec",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-08-capture-mobile-microphone.png"
     },
     {
       "path": "docs/visual-current/sprint-08-capture-mobile.png",
-      "fresh_sha256": "08ca31a4bf78f538641d9f2bf080ce9568d806aaf4fa7d7519d336deb3ef4a3a"
+      "fresh_sha256": "08ca31a4bf78f538641d9f2bf080ce9568d806aaf4fa7d7519d336deb3ef4a3a",
+      "archive_path": "artifacts/recovery/archives/sprint08-f44/docs/visual-current/sprint-08-capture-mobile.png"
     }
   ],
   "evidence_note": "Use the archived source-bound 54-command journal/logs and verify-sprint.json. Old standalone task summaries remain archived as context and are explicitly excluded from this result. Wrapper and browser test counts overlap and must not be added as independent tests.",
   "native_harness": {
+    "revision": "a7f22b596034e16d21834517a9831f4675f6013a",
+    "post_verifier_change": "QA-only: independent hidden background worker, separate native reports, synthetic screenshot paint settling and style diagnostics. Production source and automated publication assertions unchanged.",
+    "format": "PASS",
+    "typescript": "PASS",
+    "python_lint": "PASS",
+    "powershell_syntax": "PASS",
+    "session": "READY_AWAITING_C02_HUMAN_OBSERVATION",
+    "worker_pid": 11128,
+    "session_directory": "artifacts/recovery/native-capture/20261011T205706179Z-3ae3711d",
+    "manual_report": "artifacts/test-results/capture-native-session.xml",
+    "manual_resource_report": "artifacts/test-results/capture-native-resource-measurement.json",
+    "browser_trace_video_screenshots": "OFF",
+    "sprint_acceptance": false,
+    "browser_runtime_version": "156.0.8078.4",
+    "prior_background_workers": [
+      {
+        "path": "artifacts/recovery/native-capture/20261011T205000957Z-5508e96c/session.json",
+        "status": "RUNNER_COMPLETED_NOT_NATIVE_ACCEPTANCE",
+        "exit_code": 0
+      },
+      {
+        "path": "artifacts/recovery/native-capture/20261011T205420270Z-3d9487b0/session.json",
+        "status": "RUNNER_COMPLETED_NOT_NATIVE_ACCEPTANCE",
+        "exit_code": 0
+      }
+    ],
+    "busy_port_refusal": {
+      "status": "PASS",
+      "artifact": "artifacts/recovery/sprint08-native-busy-port-check-confirmed.log"
+    }
+  },
+  "visual_limitation": "Initial f44 desktop screenshot had blank labels. Follow-up synthetic screenshots on16a7c5d render readable labels after paint settling; native rendering and permissions remain untested.",
+  "production_source_diff_against_verified_commit": [],
+  "documentation_check": {
+    "path": "artifacts/recovery/sprint08-document-verification-followup.json",
+    "sha256": "54bdc8d451822acc66cae56775baa61648b93fda5881ccf7f1bcc083598ce208",
+    "status": "PASS",
+    "checked_utc": "2026-10-11T21:00:12.639435+00:00",
+    "current_document_revision_base": "a7f22b596034e16d21834517a9831f4675f6013a",
+    "verified_software_source": "f44c50025a1607c5ead9913ddb14b00912434e1b",
+    "local_links_checked": 185,
+    "missing_links": [],
+    "evidence_hashes_checked": 111,
+    "hash_mismatches": [],
+    "canonical_matches_attachment_bytes": true,
+    "human_pass_cases": [
+      "C01"
+    ],
+    "remaining_native_cases": 18,
+    "sprint_acceptance": false
+  },
+  "earlier_native_harness": {
     "revision": "48240d3956e58aaa23e96fcccb8851658cb9c8c3",
     "post_verifier_change": "Only manual observation teardown and the shared test title; production application, services, SDK, policies, dependencies and automated assertions remain unchanged from the full verified revision. No full-verifier PASS is claimed for this later helper revision.",
     "format": "PASS",
     "typescript": "PASS",
-    "session": "READY_AWAITING_HUMAN_OBSERVATIONS",
+    "session": "ENDED_WITHOUT_RECORDED_NATIVE_OBSERVATIONS",
     "automatic_native_permission_acceptance": false,
     "browser_trace_video_screenshots": "OFF",
     "results_are_not_sprint_acceptance": true,
@@ -955,15 +1021,102 @@
       }
     ]
   },
-  "visual_limitation": "Desktop microphone screenshot renders Start/Unmute labels blank; actual native rendering remains to be observed before visual acceptance.",
-  "production_source_diff_against_verified_commit": [],
-  "documentation_check": {
-    "path": "artifacts/recovery/sprint08-document-verification.json",
-    "sha256": "4cffdf7244a346bf18574bebb704cd8d8a5a823301e354fca48c9d36f31bd8e0",
+  "human_observations": {
+    "recorded_local_date": "2026-10-12",
+    "source": "Explicit user replies in this conversation",
+    "earlier_reply": "not tested",
+    "reported_pass_cases": [
+      "C01"
+    ],
+    "cases": [
+      {
+        "id": "C01",
+        "status": "PASS_USER_OBSERVATION",
+        "action": "Start camera; Allow native permission in the prepared Chromium fixture",
+        "observed": "Camera preview, PUBLISHING state, and device indicator appear",
+        "browser_family": "Managed Chromium via pinned Playwright1.64",
+        "version_in_this_earlier_observation": "NOT_RECORDED_AT_RUNTIME",
+        "expected_managed_version": "156.0.8078.4",
+        "exact_session_binding": "Earlier isolated native fixtures; the user did not identify which launch",
+        "source_scope": "Production capture source unchanged from verifiedf44c500"
+      }
+    ],
+    "remaining_cases": 18,
+    "sprint_acceptance": false
+  },
+  "followup_verification": {
+    "manifest": "artifacts/recovery/archives/sprint08-render-16a7c5d/manifest.json",
+    "manifest_sha256": "00ed431bbe9fa1124a04c0d7b07a90662300ec05e5dd85bf79a52041921054cd",
     "status": "PASS",
-    "local_links_checked": 184,
-    "missing_links": 0,
-    "frozen_artifact_hash_mismatches": 0,
-    "canonical_attachment_bytes_match": true
-  }
+    "source_commit": "16a7c5d412605e8a77554a1ca14186abc233b910",
+    "scope": "TARGETED_REAL_API_SFU_REGRESSION_AND_SYNTHETIC_UI_RENDER_CHECK_ONLY",
+    "tests": {
+      "api-media-browser-integration.xml": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "media-playwright.xml": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "capture-playwright.xml": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "current_synthetic_figures": [
+    {
+      "path": "docs/visual-current/sprint-08-capture-desktop-microphone.png",
+      "archive_path": "artifacts/recovery/archives/sprint08-render-16a7c5d/docs/visual-current/sprint-08-capture-desktop-microphone.png",
+      "sha256": "85ad3d466b125cf2e1f6fb05620db779854f0ee11f7a73b0beae09385fdf1058"
+    },
+    {
+      "path": "docs/visual-current/sprint-08-capture-desktop.png",
+      "archive_path": "artifacts/recovery/archives/sprint08-render-16a7c5d/docs/visual-current/sprint-08-capture-desktop.png",
+      "sha256": "f9df37bc43e3801607487154fc96d3226f9b5ec55cdabccb1ee6085b84ddfae6"
+    },
+    {
+      "path": "docs/visual-current/sprint-08-capture-mobile-microphone.png",
+      "archive_path": "artifacts/recovery/archives/sprint08-render-16a7c5d/docs/visual-current/sprint-08-capture-mobile-microphone.png",
+      "sha256": "d6eecebe65ab4253b489cce7c4f6a1d9aac9f8287e780e10ea7f2fc0463f5778"
+    },
+    {
+      "path": "docs/visual-current/sprint-08-capture-mobile.png",
+      "archive_path": "artifacts/recovery/archives/sprint08-render-16a7c5d/docs/visual-current/sprint-08-capture-mobile.png",
+      "sha256": "08ca31a4bf78f538641d9f2bf080ce9568d806aaf4fa7d7519d336deb3ef4a3a"
+    }
+  ],
+  "completed_native_runner_artifacts": [
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T205000957Z-5508e96c/session.json",
+      "sha256": "e51d70fcd7c1cdb0e8e54835b2c883c142ff60c7593f9a1a44baaa062f3ff252"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T205000957Z-5508e96c/stderr.log",
+      "sha256": "1c570071620315c75c23e9c7603c310f44beca8a67a7dee41106b2c9f24416f5"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T205000957Z-5508e96c/stdout.log",
+      "sha256": "1262dcc454e7081ebe2c07bcc9b0efa2398ab07c81f05480f4dbbb573dd166a4"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T205420270Z-3d9487b0/session.json",
+      "sha256": "79a5735dc5a8f0f3be847f297a9a50681652448fb1a972557db392c3f7df5af3"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T205420270Z-3d9487b0/stderr.log",
+      "sha256": "511d4ea264402921cc85bd4e37529d2f3f68a3a986b9be302cb0318ef9abca25"
+    },
+    {
+      "path": "artifacts/recovery/archives/sprint08-native-completed/20261011T205420270Z-3d9487b0/stdout.log",
+      "sha256": "e1e88f8282b09000121090279fb96be5d8b2005e5089ad2197bc3c7070bcb4e0"
+    }
+  ]
 }

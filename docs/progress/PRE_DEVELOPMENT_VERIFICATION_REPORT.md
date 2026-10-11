@@ -2,7 +2,7 @@
 
 ## Latest software checkpoint - 2026-10-12
 
-Sprint08 is SOFTWARE_VERIFIED on `f44c50025a1607c5ead9913ddb14b00912434e1b`: full automated verifier PASS,309 API/82 frontend/95 PostgreSQL tests, real identity/media/browser checks and nine image/security scans. [Sprint08 record](SPRINT_08.md) and [source-bound evidence](evidence/SPRINT_08.json) preserve raw outcomes independently from the baseline below. The native headful helper is ready; all19 human observations remain BLOCKED pending recorded outcomes. Sprint08 acceptance is false and09-25 remain NOT STARTED/gated. Post-verifier helper-only revision48240d3 has formatting/types and actual headful setup checked; production source matches the verified revision.
+Sprint08 is SOFTWARE_VERIFIED on `f44c50025a1607c5ead9913ddb14b00912434e1b`: full automated verifier PASS,309 API/82 frontend/95 PostgreSQL tests, real identity/media/browser checks and nine image/security scans. [Sprint08 record](SPRINT_08.md) and [source-bound evidence](evidence/SPRINT_08.json) preserve raw outcomes independently from the baseline below. The native headful helper is ready; C01 has a user-reported PASS;18 human observations remain pending. Sprint08 acceptance is false and09-25 remain NOT STARTED/gated. QA follow-up16a7c5d passed real media regression and synthetic rendering checks; launchera7f22b5 records actual browser provenance. Production source remains unchanged from the verified revision.
 
 ## Baseline re-verification - 2026-10-11
 

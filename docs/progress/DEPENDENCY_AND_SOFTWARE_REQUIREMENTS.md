@@ -2,6 +2,8 @@
 
 2026-10-11 current verified package inventory; initial pre-install snapshot retained in artifacts/recovery/dependency-inventory-initial.md. Exact source of truth: `apps/api/pyproject.toml`, `apps/api/uv.lock`, `apps/web/package.json`, `apps/web/package-lock.json`, Dockerfiles and CI. Frozen resolution only; do not replace pins with current latest. This inventory covers 76 API lock records and 427 non-root frontend lock records, plus build tools/services/future components. Project Python3.12.14 environment and node_modules are installed; global packages are diagnostic only. Platform-only optional dependencies are explicitly noted; Linux containers still need their locked equivalents.
 
+Sprint08 full software verification completed on2026-10-12 using these existing pins; no new runtime packages, datasets or models were added. See [source-bound Sprint08 results](SPRINT_08.md).
+
 ## Tool/service inventory
 
 | Component | Purpose / owning sprint | Required version/source | Installed version | State | Download needed | Install / verify command | Size estimate | Current/future |

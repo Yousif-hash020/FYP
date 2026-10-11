@@ -4,7 +4,7 @@ NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination
 
 The controlling plan is the latest [consolidated user handover](docs/specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Earlier master prompts are superseded. Development uses synthetic data only. Ordinary local implementation is authorized after the baseline audit; large downloads, long GPU work, real student data, remote writes and production operations require their specific approvals.
 
-Recovery audit: [completed-sprint health](docs/progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [all locked dependencies](docs/progress/DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md), [25-sprint reconciliation](docs/progress/SPRINT_RECONCILIATION_MATRIX.md), [next development sequence](docs/progress/UPDATED_DEVELOPMENT_ROADMAP.md) and [12 AI work packages](docs/progress/AI_SPRINT_INTEGRATION_PLAN.md). Historical acceptance covers 01–07; fresh local baseline verification now passes (309API/40web/94PG, real IdP/SFU and nine image scans). Sprint08 capture controls have now been reconstructed; full verification and human native-permission acceptance remain pending. No AI dataset/model is present or accepted. This remains a work in progress.
+Recovery audit: [completed-sprint health](docs/progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [all locked dependencies](docs/progress/DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md), [25-sprint reconciliation](docs/progress/SPRINT_RECONCILIATION_MATRIX.md), [next development sequence](docs/progress/UPDATED_DEVELOPMENT_ROADMAP.md) and [12 AI work packages](docs/progress/AI_SPRINT_INTEGRATION_PLAN.md). Historical acceptance covers 01–07; fresh local baseline verification now passes (309API/40web/94PG, real IdP/SFU and nine image scans). Sprint08 capture software is now VERIFIED on `f44c500` (309API/82web/95PG; full real-service/browser/security gate PASS). Human native-permission acceptance remains BLOCKED; Sprint09-25 remain gated. No AI dataset/model is present or accepted. This remains a work in progress.
 
 ## Local development
 
@@ -118,7 +118,7 @@ Historical PASS; fresh local baseline verification PASS on fbc64eb. Actual sourc
 
 ### Sprint 08 - Student Camera, Microphone and Screen Capture
 
-SOFTWARE_IMPLEMENTED; 42 focused controller tests and strict TypeScript pass. Actual API/SFU rerun and full regression/security verification are pending. Human native permission observations remain BLOCKED; sprint acceptance is not recorded. [Sprint record](docs/progress/SPRINT_08.md).
+SOFTWARE_VERIFIED on `f44c500`; 42 capture controller cases within82 frontend tests,309 API tests and95 PostgreSQL integrations pass, with actual SFU publication/renewal/recovery, browser and security checks. Human native permission observations remain BLOCKED; sprint acceptance is not recorded. [Sprint record](docs/progress/SPRINT_08.md).
 
 ### Sprint 09 - Invigilator Live Monitoring Console
 
@@ -250,7 +250,7 @@ Planned pipeline: annotation/provenance/duplicate validation; source/person/vide
 
 Actual implemented boundaries: OIDC/PKCE, cookie sessions, CSRF/Origin, resource authorization, forced tenant RLS, append-only audit and expiring restricted SFU grants. Fresh runtime acceptance is in the recovery reports. Biometric templates, protected recordings, evidence retention/deletion and appeal workflows are future scope, not deployed safeguards. No production, university capacity, legal compliance or model performance claim is made.
 
-Recovery source/secret checks and one module-boundary test passed. The frozen frontend baseline passed39tests, TypeScript and production build. A legacy Socket.IO regression reproduced an unsolicited connection and passed after a narrow opt-in repair. Other gates are in progress. Historical07counts and images remain historical. Human native permission evidence, real institution access, data licenses/privacy basis and independently accepted AI remain unavailable. Project status:01-07historically accepted;08not recovered;09-25planned. See health/reconciliation reports before citing fresh results.
+The recovery baseline passed after the narrow opt-in legacy Socket.IO repair and compatible isolated tooling. The completed Sprint08 verifier on `f44c500` passed309 API/82 frontend/95 PostgreSQL tests, real Keycloak/SFU, browser, contract/build/type and security gates. Historical acceptance and screenshots are preserved. Human native observations, real institution access and independently accepted AI remain unavailable. Status:01-07verified locally;08software verified but not accepted;09-25planned and gated.
 
 ## Testing and running AI
 
@@ -264,7 +264,7 @@ Actual task commands: `python scripts/tasks.py fmt`, `lint`, `typecheck`, `build
 
 ## Latest recovery verification snapshot
 
-Isolated development Python3.12.14, exact75applicableAPIlockrecords and frozen/offline sync verified. Current suites:309backend tests (305existing +4scanner-gate regressions),40frontend tests (39existing +1legacy-socket regression),2SDK tests and16desktop/mobile route/auth browser tests pass. Formatting/lint/typecheck/both builds and seven API contract checks/generated types pass. Bandit scans5710source lines with0errors/0findings; pip/npm audits find0known vulnerabilities; three IaC invocations cover5Dockerfiles with0HIGH/CRITICAL. Real service/SFU integration and image vulnerability scans remain pending.
+Isolated development Python3.12.14, exact75applicableAPIlockrecords and frozen/offline sync verified. Current source-bound Sprint08 suites:309 backend tests,82 frontend tests (including42 capture controller cases),2 SDK tests,16 route/auth browser tests and95 real PostgreSQL integrations pass. Actual Keycloak2, baseline SFU1, capture desktop/mobile2 and Directory/Exams/Attempts6each pass. Formatting/lint/typecheck/build and seven API contract checks/generated types pass. Bandit scans5713 source lines with0errors/0findings; pip/npm audits find0known vulnerabilities; nine nonempty image scans and three IaC invocations covering5Dockerfiles report0HIGH/CRITICAL. See [Sprint08 evidence](docs/progress/evidence/SPRINT_08.json). Counts of browser cases nested inside integration wrappers are not additive.
 
 The earlier Python3.14Bandit scan skipped51files despite exit0 and is explicitly INVALID. The security gate now rejects incomplete coverage. Windows CRLF checkout drift was corrected by a repositoryLFpolicy without functional source changes. Historical screenshots were retained; fresh browser screenshots are in recovery artifacts. No Sprint08capture acceptance or AI model/data/training is claimed.
 

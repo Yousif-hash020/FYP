@@ -1,8 +1,8 @@
 # Final project implementation reference - work in progress
 
-Current local baseline: VERIFIED COMPLETE01-07 on `fbc64eb9204be1c8a4acf90510fa78c58780085a`; 309API/40web/94PG and actual service/browser/security gates pass. See [current recovery audit](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint08 source is reconstructed and undergoing verification; native acceptance remains blocked; all model and production gates remain open.
+Current local baseline: VERIFIED COMPLETE01-07 on `fbc64eb9204be1c8a4acf90510fa78c58780085a`; 309API/40web/94PG and actual service/browser/security gates pass. See [current recovery audit](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint08 software is VERIFIED by the full `f44c500` automatic gate (309API/82web/95PG, actual services/browser/security); native acceptance remains blocked; all model and production gates remain open.
 
-Continuous factual FYP record, not final-delivery acceptance. [Authority](specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Recovery2026-10-11, baselinea36937a2e05f185e8017da862a1e3794be53b066. Original25sprints approved;01-07historical and fresh local baseline PASS,08reconstructed with verification pending and09-25not implemented. No accepted AI dataset/model exists. Unknown dates/configurations/metrics remain NOT RECORDED/NOT EVALUATED.
+Continuous factual FYP record, not final-delivery acceptance. [Authority](specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Recovery2026-10-11, baselinea36937a2e05f185e8017da862a1e3794be53b066. Original25sprints approved;01-07historical and fresh local baseline PASS,08software verified with native acceptance pending and09-25not implemented. No accepted AI dataset/model exists. Unknown dates/configurations/metrics remain NOT RECORDED/NOT EVALUATED.
 
 ## Verified development chronology and evidence discipline
 
@@ -28,51 +28,51 @@ The following scope/acceptance requirements are plans unless actual sources/evid
 
 ### Sprint 01 - Project Foundation
 
-Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_01.md).
+Status: historical PASS; fresh local baseline verification PASS onfbc64eb; regression rechecked in the fullf44c500 gate. [Individual record](progress/SPRINT_01.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
 ### Sprint 02 - Authentication and Identity
 
-Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_02.md).
+Status: historical PASS; fresh local baseline verification PASS onfbc64eb; regression rechecked in the fullf44c500 gate. [Individual record](progress/SPRINT_02.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
 ### Sprint 03 - Security and Multi-Tenancy
 
-Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_03.md).
+Status: historical PASS; fresh local baseline verification PASS onfbc64eb; regression rechecked in the fullf44c500 gate. [Individual record](progress/SPRINT_03.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
 ### Sprint 04 - University Directory
 
-Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_04.md).
+Status: historical PASS; fresh local baseline verification PASS onfbc64eb; regression rechecked in the fullf44c500 gate. [Individual record](progress/SPRINT_04.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
 ### Sprint 05 - Examination Management
 
-Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_05.md).
+Status: historical PASS; fresh local baseline verification PASS onfbc64eb; regression rechecked in the fullf44c500 gate. [Individual record](progress/SPRINT_05.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
 ### Sprint 06 - Student Attempt Management
 
-Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_06.md).
+Status: historical PASS; fresh local baseline verification PASS onfbc64eb; regression rechecked in the fullf44c500 gate. [Individual record](progress/SPRINT_06.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
 ### Sprint 07 - LiveKit Infrastructure
 
-Status: historical PASS; fresh verification incomplete. [Individual record](progress/SPRINT_07.md).
+Status: historical PASS; fresh local baseline verification PASS onfbc64eb; regression rechecked in the fullf44c500 gate. [Individual record](progress/SPRINT_07.md).
 
 Original requirements: canonical Part2. Accepted architecture/source/features/packages/tests: individual sprint record. Fresh execution/remaining gates: current health audit.
 
 ### Sprint 08 - Student Camera, Microphone and Screen Capture
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_08.md).
+Status: SOFTWARE_VERIFIED onf44c500;19 native observations BLOCKED; acceptance not recorded. [Individual record](progress/SPRINT_08.md).
 
-Explicit camera/microphone/screen controls; previews; device selection; capture status; resource cleanup; short-lived grant renewal; bounded network recovery/expiration. Full regression/security, actual synthetic SFU integration and human native-browser permission evidence are required. Historical local implementation was not recovered.
+Explicit camera/microphone/screen controls; previews; device selection; capture status; resource cleanup; short-lived grant renewal; bounded network recovery/expiration. Full regression/security and actual synthetic SFU integration now PASS; human native-browser permission evidence remains required. The missing historical implementation was reconstructed using the verified contracts.
 
 ### Sprint 09 - Invigilator Live Monitoring Console
 
@@ -524,7 +524,7 @@ Applicable image presence and box accuracy/P/R/F1>=90% gates are distinct from A
 
 This initial snapshot is superseded by the current baseline checkpoint at the top and the Sprint08 verification record.
 
-Initial source/secret checks and one module-boundary pytest passed. Frozen frontend baseline39tests, typecheck and build passed; chunk-size advisory is not a reason for unrelated redesign. A new test reproduced the legacy Socket.IO connection bypassing the Axios disabled guard; sharing the opt-in flag fixed its targeted regression. README/verifier authority references now point to canonical prompt. User master deletion remains preserved. Backend/browser/container/security results are in progress, never presumed PASS.
+Initial source/secret checks and one module-boundary pytest passed. Frozen frontend baseline39tests, typecheck and build passed; chunk-size advisory is not a reason for unrelated redesign. A new test reproduced the legacy Socket.IO connection bypassing the Axios disabled guard; sharing the opt-in flag fixed its targeted regression. README/verifier authority references now point to canonical prompt. User master deletion remains preserved. This initial snapshot was superseded by the completed baseline and full Sprint08 verifier:309API/82web/95PG, actual Keycloak/SFU/browser and security PASS onf44c500. Human native acceptance remains BLOCKED. See [source-bound results](progress/evidence/SPRINT_08.json).
 
 Evidence: [health](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [pre-development gate](progress/PRE_DEVELOPMENT_VERIFICATION_REPORT.md), [recovery audit](progress/PROJECT_RECOVERY_AUDIT.md), [all25matrix](progress/SPRINT_RECONCILIATION_MATRIX.md), [roadmap](progress/UPDATED_DEVELOPMENT_ROADMAP.md), historical ledger/evidence and each sprint document. Current raw logs: artifacts/recovery; old ignored logs were unavailable on clone. Historical figures: docs/visual-current with dated sprint links; no fresh screenshot assertion. Current configs/data manifests/model cards/evaluation reports do not exist yet.
 

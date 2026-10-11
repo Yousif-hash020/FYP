@@ -1,6 +1,6 @@
 # Sprint 08 - Student Camera, Microphone and Screen Capture
 
-Status: SOFTWARE_IMPLEMENTED; verification IN_PROGRESS; acceptance BLOCKED pending human native-browser observations. Start:2026-10-11. End/acceptance:NOT RECORDED. Baseline01-07 local health gate passed before reconstruction; no historical local capture source was recovered. Authority: [consolidated user prompt](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part3/3A/12.
+Status: SOFTWARE_VERIFIED on `f44c50025a1607c5ead9913ddb14b00912434e1b`; automated verification PASS; acceptance BLOCKED pending human native-browser observations. Start:2026-10-11. Software verification:2026-10-12 01:13:08 Asia/Karachi. End/acceptance:NOT RECORDED. Baseline01-07 local health gate passed before reconstruction; no historical local capture source was recovered. Authority: [consolidated user prompt](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part3/3A/12.
 
 ## Original requirements and implementation
 
@@ -16,7 +16,7 @@ Nginx document Permissions-Policy permits only same-origin camera/microphone/dis
 
 ## Source and tests
 
-42 focused controller tests passed: eligibility/source restrictions; native denial/unavailable/cancellation; partial cleanup; late permission/grant/connect cleanup; duplicate acquisition; source stop; mute/renewal; native-track ended; denial and malformed grants; bounded recovery/flapping; policy/generation/terminal-state changes; server-clock deadline; heartbeat preservation. Strict TypeScript passes; lint has only two pre-existing unrelated hook warnings. Focused actual API/SFU integration and full regression/security verification remain IN_PROGRESS, so these are not acceptance results.
+42 focused controller tests passed: eligibility/source restrictions; native denial/unavailable/cancellation; partial cleanup; late permission/grant/connect cleanup; duplicate acquisition; source stop; mute/renewal; native-track ended; denial and malformed grants; bounded recovery/flapping; policy/generation/terminal-state changes; server-clock deadline; heartbeat preservation. Strict TypeScript passes; lint has only two pre-existing unrelated hook warnings. The actual API/SFU integration and full regression/security verifier now PASS on the committed revision; these automated results do not accept native-human observations.
 
 New `playwright.capture.config.ts` runs desktop/mobile `tests/capture-integration/capture.spec.ts`. Fresh synthetic exam policy and students are provisioned in disposable PostgreSQL. The production attempt UI must acquire its own real lease, acknowledge policy and start the attempt. Only native source acquisition is replaced with blank canvas video/silent oscillator; API, CSRF, cookie signaling, SFU, grant renewal and track publication remain real. The test verifies preview frames, source state, mute preservation, no URL credential, no repeated permission during renewal, browser screen-stop simulation, explicit stop and submit cleanup. Synthetic browser frames are not native-human permission evidence.
 
@@ -34,7 +34,9 @@ Current diagnostic logs: artifacts/recovery/sprint08-controller-tests.log, sprin
 
 This record supports requirements/design and test methodology. Results/evaluation must cite the final actual commands, source revision, artifacts, human observation matrix and limitations. No completion date, acceptance or human/model metric is invented.
 
-## Recovery and native-session support update - 2026-10-12
+## Earlier diagnostic snapshots (superseded by the completed checkpoint below)
+
+### Recovery and native-session support update - 2026-10-12
 
 The first actual-SFU diagnostic failed before browser execution because both baseline/capture guard fixtures exceeded the15s startup budget. A fresh isolated import was measured at30.829s under local load. Only test fixture startup was widened to60s; the4s live-heartbeat rule and runtime expiry/revocation are unchanged. The next diagnostic remains pending. No readiness check was removed or skipped.
 
@@ -76,3 +78,34 @@ The full verifier on03afb59 was interrupted deliberately when this new defect wa
 The mute-fixed actual run passed baseline default/forced-relay isolation and active staff revocation. Both capture viewports passed publication, remote/native mute preservation through renewal, independent screen stop, Stop all and submission cleanup, then failed because test teardown tried releasing an already terminal attempt grant. The API's409 is correct; the fixture now explicitly requires terminal denial and viewer disconnection rather than an unauthorized successful command. Synthetic screenshots use visible viewport views plus a separate microphone view; clipped overflow-region screenshots are not acceptance figures.
 
 A one-shot test-only WebSocket route forwards unchanged frames to/from the real gateway/SFU, then closes one signaling connection. Native-human mode installs no route or source mocks. This discovered SDK disconnect cleanup stopping native tracks before recovery: capture-specific connect now sets stopLocalTrackOnUnpublish=false and watches SignalReconnecting as well as full reconnect/disconnect. The ordinary media caller retains its prior default. Capture owns explicit native stop, deadline/eligibility cleanup and exhausted recovery; an already ended track is removed rather than claimed as LIVE. The added ended-without-event regression covers native programmatic stop semantics. All42 capture controller tests,10 transport tests and strict TypeScript pass. Final real-service rerun/full source-bound verification remain pending.
+
+## Targeted real-service gate PASS - 2026-10-12
+
+`authorization_integration.py --mode media-browser` completed with2/2 PostgreSQL wrapper cases passed,93 deselected, no failure/error/skip. The baseline SFU browser1/1 and capture desktop/mobile2/2 passed. Capture verifies actual decoded camera frames, all3 source subscriptions, SDK/native mute before/after a fresh grant rotation, one real forwarded signaling interruption followed by a new grant, no native reacquisition, independent browser screen stop, Stop all, restart, submit cleanup, viewer disconnection and terminal409 denial. Raw log: `artifacts/recovery/sprint08-actual-sfu-track-ownership-fixed.log`; elapsed84.32s. Synthetic source/one-shot fault injection remains distinct from native-human observations.
+
+Full regression/security verification subsequently completed PASS on committed implementation `f44c500`; the final checkpoint below supersedes the earlier pending diagnostic snapshots. No sprint acceptance is implied by this targeted result.
+
+## Completed automated checkpoint - 2026-10-12
+
+`python -X utf8 -u scripts/tasks.py verify-sprint --sprint 08` exited0 on `f44c50025a1607c5ead9913ddb14b00912434e1b`, from2026-10-11T20:01:53Z to20:13:08Z (2026-10-12 local). All54 recorded commands exited0. [Source-bound evidence](evidence/SPRINT_08.json). Full log: `artifacts/recovery/sprint08-full-verifier-final.log`. Frozen raw archive: `artifacts/recovery/archives/sprint08-f44/manifest.json`;101 current-run/supporting records and14 preserved fresh visuals, with earlier standalone task summaries explicitly labelled prior-run context. Shared task summary JSONs were not refreshed by the composed verifier: use its command logs and final verify-sprint.json. Historical02-07 ledgers were not rewritten; ten overwritten historical figures were restored to exact prior Git bytes after archiving the new images.
+
+| Gate | Actual completed result | Scope |
+| --- | --- | --- |
+| API units |309 passed;0 failure/error/skip| Existing API plus scanner completeness regressions |
+| Frontend units / SDK pin |82 /2 passed| Includes42 capture controller cases |
+| Actual PostgreSQL |95 passed;0 failure/error/skip| Forced RLS/runtime privileges, concurrency, complete migrations up/down/up; browser wrappers included |
+| Browser route/auth |16 passed| Mock HTTP contract/route checks, desktop/mobile |
+| Actual service/browser |Keycloak2; Directory/Exams/Attempts6each; baseline SFU1; capture2 passed| Real services; capture sources and one signaling fault are synthetic |
+| Contracts/types/build/style |7 API contracts, generated types, mypy91files, strict TS, builds, formatting/lint PASS| Two existing hook warnings and existing large bundle advisory remain |
+| Source/dependency security |Bandit5713LOC,0errors/0findings; pip/npm0known vulnerabilities; secret scan PASS| License inventory75Python/427JS, not legal approval |
+| Image/IaC security |9 image reports and3 IaC reports, nonempty targets,0HIGH/CRITICAL| Five Dockerfiles covered; hash-verified current scanner DBs |
+| Proxy/guard/restart |8 negative probes, private nonroot guard readiness, API recreation behind nginx PASS| Actual local gateway; same-origin native-capture policy header separately checked |
+| Synthetic request measurement |50requests, concurrency5,0failures; p50=18.05ms/p95=70.83ms| Redis/unauthenticated proxy contracts; not production capacity |
+
+Browser cases nested in PG wrappers overlap those counts. Default and forced-relay paths both selected TURN; direct ICE and30-stream capacity remain UNVERIFIED. No media was recorded, no AI result/model/data/training exists. Readiness is not identity verification.
+
+Post-verifier helper revision `48240d3` changes only the interactive test title and manual Resume cleanup when navigation/logout has already removed the panel. Prettier and strict TypeScript pass; the actual headful helper reached its ready/pause point with no capture mocks. Production application/service/SDK/configuration/dependency source and automated assertions remain unchanged from the fully verified revision. No full-verifier PASS is claimed for this later helper revision. The session is awaiting actual human observations; reaching the pause point is setup evidence only. Do not label its eventual runner completion as sprint acceptance.
+
+Synthetic desktop/mobile figures: [desktop capture](../visual-current/sprint-08-capture-desktop.png), [desktop microphone](../visual-current/sprint-08-capture-desktop-microphone.png), [mobile disclosure](../visual-current/sprint-08-capture-mobile.png), [mobile microphone](../visual-current/sprint-08-capture-mobile-microphone.png). These show synthetic software states, not native permission dialogs or real mobile hardware. Two button labels are blank in the desktop microphone screenshot; check their actual native-session rendering before visual acceptance rather than treating that figure as proof of readable labels.
+
+All19 native observations remain BLOCKED until recorded in the [human matrix](../runbooks/capture-permissions.md). Parts3/12 and Part13 rule14 require satisfying that gate before Sprint08 acceptance or Sprint09 progression. No future sprint completion is claimed.

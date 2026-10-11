@@ -14,7 +14,7 @@ docker compose --env-file .env -f infrastructure/compose/compose.yml -f infrastr
 .\apps\api\.venv\Scripts\python.exe -u scripts/authorization_integration.py --mode capture-manual
 ```
 
-This creates a fresh disposable database, rehearses migrations, starts a local fixture API and Vite, then opens native Chromium with the student already checked in under the disclosed synthetic policy. Playwright Inspector pauses the runner while the application stays interactive. Leave that terminal running. Follow the cases below, then click Inspector **Resume**; the runner stops all capture and removes only its new synthetic database/session. It is bounded to 30 minutes. On any setup error, do not record a PASS; report the error type and visible behavior without credentials. Closing the runner/browser ends the test session. The PostgreSQL/SFU development containers remain until stopped.
+This creates a fresh disposable database, rehearses migrations, starts a local fixture API and Vite, then opens native Chromium with the student already checked in under the disclosed synthetic policy. Playwright Inspector pauses the runner while the application stays interactive. Leave that terminal running. Follow the cases below, then click Inspector **Resume**; the runner stops any remaining visible capture panel and removes only its new synthetic database/session. Navigation/logout already unmounts the panel; Resume does not wait for it to reappear. It is bounded to 30 minutes. The exam deadline starts when the fixture is seeded, before browser startup, so the optional120s case has less than120s remaining at the ready pause point. On any setup error, do not record a PASS; report the error type and visible behavior without credentials. Closing the runner/browser ends the test session. The PostgreSQL/SFU development containers remain until stopped.
 
 For the separate deadline case, start another session with:
 
@@ -25,6 +25,8 @@ Remove-Item Env:NP_CAPTURE_MANUAL_DURATION_SECONDS
 ```
 
 Use browser site permissions to reset decisions between cases, then reload the session page and rejoin if necessary. A reload never silently reacquires media; the browser page's previous device lease may require assigned recovery, so a fresh runner is the reliable way to isolate permission decisions. The helper creates new synthetic fixtures each time. Keep submission/logout cases last; they invalidate the current attempt/session.
+
+The automated desktop microphone figure rendered two blank button labels. During M03 also confirm that Start/Unmute/Stop labels are readable in the native browser; record any visible failure rather than accepting the screenshot.
 
 ## Record each actual outcome
 

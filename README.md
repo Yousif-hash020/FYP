@@ -1,5 +1,7 @@
 # NeuroProctor Enterprise
 
+Current development checkpoint (2026-10-12): Sprint09 main components are implemented and accepted for the user-directed focused local scope; Sprint10 recording/protected-storage architecture is active. See [Sprint09 evidence](docs/progress/evidence/SPRINT_09.json) and [resume state](docs/progress/RESUME.md). This is not a fresh full-regression or production acceptance. Sprint08 native deadline case L05 remains unresolved and recorded; the user explicitly authorized continuation after core checks.
+
 NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination monitoring platform under staged development. AI outputs are observations for human review, never proof of misconduct and never an automatic sanction.
 
 The controlling plan is the latest [consolidated user handover](docs/specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Earlier master prompts are superseded. Development uses synthetic data only. Ordinary local implementation is authorized after the baseline audit; large downloads, long GPU work, real student data, remote writes and production operations require their specific approvals.

@@ -1,5 +1,7 @@
 # Authoritative development roadmap
 
+Current continuation (2026-10-12): Sprint09 focused main-component acceptance is recorded; Sprint10 architecture is active. The later user instruction requires targeted checks and progression, so a repeated full gate or additional manual testing is not a prerequisite for this continuation. Sprint08 L05 remains explicitly unresolved. See [resume state](RESUME.md) and [Sprint09 evidence](evidence/SPRINT_09.json). Earlier checkpoint text below is historical.
+
 ## Latest software checkpoint - 2026-10-12
 
 Sprint08 is SOFTWARE_VERIFIED on `f44c50025a1607c5ead9913ddb14b00912434e1b`: full automated verifier PASS,309 API/82 frontend/95 PostgreSQL tests, real identity/media/browser checks and nine image/security scans. [Sprint08 record](SPRINT_08.md) and [source-bound evidence](evidence/SPRINT_08.json) preserve raw outcomes independently from the baseline below. Twelve earlier human matrix cases retain passing evidence; the remaining seven human cases stay unobserved. The later user directive replaces manual sign-off with autonomous positive/negative tests; the controlled-native-API matrix and fresh full verification are pending, with no further manual input required. C02 used a saved browser Block. Sprint08 acceptance is false and09-25 remain NOT STARTED/gated. QA follow-up16a7c5d passed real media regression and synthetic rendering checks; launchera7f22b5 records actual browser provenance. Production source remains unchanged from the verified revision.

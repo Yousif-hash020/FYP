@@ -1,7 +1,7 @@
 {
   "project": "NeuroProctor Enterprise",
   "architecture_version": "3.0",
-  "current_sprint": 9,
+  "current_sprint": 10,
   "sprints": {
     "07": {
       "status": "PASS",
@@ -260,10 +260,65 @@
       ]
     },
     "09": {
+      "status": "FOCUSED_LOCAL_SOFTWARE_ACCEPTED",
+      "source_commit": "e9aae1840f0eeeff0ca2484da06b8fb1f8c82178",
+      "full_regression_pass": false,
+      "acceptance_scope": "USER_DIRECTED_FOCUSED_MAIN_COMPONENTS_LOCAL_SYNTHETIC_MEDIA",
+      "gates": {
+        "viewer_controller": {
+          "tests": 8,
+          "failures": 0
+        },
+        "grid_access": {
+          "tests": 2,
+          "failures": 0
+        },
+        "request_panel": {
+          "tests": 2,
+          "failures": 0
+        },
+        "request_contracts": {
+          "tests": 6,
+          "failures": 0
+        },
+        "actual_request_postgresql": {
+          "tests": 2,
+          "failures": 0,
+          "migration_round_trip": "0001_THROUGH_0009_PASS"
+        },
+        "actual_sfu_monitoring": {
+          "browser_tests": 1,
+          "postgresql_wrappers": 1,
+          "failures": 0,
+          "source_commit": "bfaaf7c",
+          "migration_round_trip": "0001_THROUGH_0008_PASS"
+        },
+        "layout_accessibility_basics": {
+          "tests": 2,
+          "failures": 0,
+          "api": "MOCKED_LAYOUT_ONLY",
+          "desktop_mobile": "CHROMIUM_DESKTOP_AND_MOBILE_EMULATION"
+        },
+        "typescript": "PASS",
+        "mypy": "PASS_4_SOURCE_FILES",
+        "production_build": "PASS_CHUNK_SIZE_WARNING_RETAINED",
+        "request_service_bandit": {
+          "findings": 0,
+          "errors": 0,
+          "scanned_loc": 128
+        }
+      },
+      "artifacts": [
+        "docs/progress/SPRINT_09.md",
+        "docs/progress/evidence/SPRINT_09.json",
+        "docs/adr/009-assigned-live-grid-and-policy-gated-requests.md"
+      ]
+    },
+    "10": {
       "status": "IN_PROGRESS",
+      "stage": "ARCHITECTURE",
       "started_local_date": "2026-10-12",
-      "focus": "Assigned live grid, private subscribe-only viewer and revocation cleanup",
-      "full_acceptance": false
+      "acceptance": false
     }
   },
   "environment": {

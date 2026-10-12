@@ -2,7 +2,7 @@
 
 ## Identification
 
-Status: IN PROGRESS; implementation design started 2026-10-12. End: NOT RECORDED. The user's focused-testing continuation instruction governs verification. AI acceptance is a separate track. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part4.
+Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED, 2026-10-12. Implementation started and focused checkpoint completed on2026-10-12. The user's focused-testing continuation instruction governs verification; no fresh full-regression PASS is claimed. AI acceptance is a separate track. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part4, and later [testing instruction](../specifications/SPRINT_08_AUTOMATION_OVERRIDE.md).
 
 ## Original requirements and acceptance
 
@@ -32,9 +32,13 @@ Reuse the installed LiveKit client 2.22.4, React 19 and existing FastAPI/Postgre
 
 Core implementation: `LiveMonitoring.tsx`, `LiveViewerTile.tsx` and `liveViewer.ts`; the legacy monitor was removed. Eight focused controller tests and two grid/access tests pass. The controller tests cover subscribe-only and cross-attempt capabilities, revocation, bounded failure/flapping, lost-response idempotency, renewal and late completion cleanup. Grid tests cover four-viewer bounds, pagination disposal and an unassigned exam. Strict TypeScript passes for the core implementation. Reports: artifacts/recovery/sprint09-viewer-core-focused.log, sprint09-grid-core.log and sprint09-final-typecheck.log.
 
-One real API/PostgreSQL/SFU monitoring smoke is being prepared, using two synthetic canvas publishers and the actual page. It checks separate private camera/screen feeds, bandwidth control and assignment revocation while students keep publishing. It must pass before real integration is claimed. No new dataset, device capture or recording is involved.
+The actual two-student monitoring smoke passed on bfaaf7c: isolated private camera/screen previews, bandwidth control and assignment revocation while student publication stayed connected. One browser case and its PostgreSQL wrapper passed;0001-0008 migrations up/down/up passed. It used synthetic canvases, actual API/PostgreSQL/SFU, no physical device capture or recording. Report: artifacts/recovery/sprint09-actual-monitoring.log.
 
-Remaining Sprint09 work: policy-gated communication/reverification request metadata and student retrieval, actual desktop/mobile visual/accessibility checks, and the real monitoring smoke outcome. Acceptance: NOT ACCEPTED. Earlier baseline security/integration checks remain evidence for their original scope; they are not fresh Sprint09 test results.
+Policy-gated requests and owner receipt acknowledgement are implemented in Attempts, migration0009, generated OpenAPI/TypeScript, exam policy controls and staff/student panels. Six contract cases, two actual PostgreSQL cases and two request-panel cases pass. Positive creation/acknowledgement and negative policy, role, tenant, CSRF, idempotency, revocation, immutable content and post-submit checks passed;0001-0009 migrations up/down/up passed. Mypy and TypeScript pass after correcting test annotations and the new default policy value. The production build passes; the new request service's Bandit scan has zero findings/errors. No package was added.
+
+Two desktop/mobile layout checks pass; exported screenshots were visually reviewed. API responses are mocked for these images, so they establish layout/labels/keyboard focus/overflow only. Full content export expands the viewport height at the original tested width because the application uses a nested scroll container. Original clipped exports and worker-startup/type-check failures remain raw diagnostic history; no failed attempt is called PASS.
+
+The focused local checkpoint covers the main implemented components and reuses prior unchanged server security evidence with explicit revision provenance. Physical microphone playback, native mobile behavior, measured bandwidth savings/capacity and comprehensive WCAG remain unverified. See [evidence](evidence/SPRINT_09.json), [ADR009](../adr/009-assigned-live-grid-and-policy-gated-requests.md) and [runbook](../runbooks/live-monitoring.md). Proceed to Sprint10 under the user's instruction.
 
 ## Academic notes
 

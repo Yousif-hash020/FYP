@@ -1,5 +1,14 @@
 # Resume state
 
+## Current checkpoint - Sprint10 architecture, 2026-10-12
+
+Sprint09 main components are implemented and accepted for the user-directed focused local scope on e9aae18: assigned live grid/private viewer, camera/screen, explicit microphone listening, bounded recovery/renewal/disposal, policy-gated requests and owner receipt acknowledgement. Controller8/grid2/request-panel2/contract6/actual-request-PG2/actual-SFU-browser1/layout2 pass. TypeScript, Mypy, production build and scoped request-service Bandit pass. The SFU smoke ran on bfaaf7c; request tests ran on the working tree later committed as e9aae18. No fresh full-regression claim is made. See docs/progress/evidence/SPRINT_09.json and its immutable archive manifest.
+
+Current sprint: **10, architecture stage**. Next: evaluate a private S3-compatible store and the existing LiveKit Egress/compatible recorder integration, design recording/evidence contracts, least-privilege access and retention/hold semantics, and implement/test the main components using synthetic media only. No recorder/object-store package or image has been acquired yet. No remote deployment, real participant recording, AI dataset/model download or training is authorized by this checkpoint. Original Part12 large-download approval rules continue to apply to new acquisitions outside the already approved local stack.
+
+Sprint08 L05 native deadline remains unresolved; all raw failures and18 mixed-revision passing native case IDs are retained. The later user instruction explicitly permits progression after main-component checks; do not restart broad verification or request manual observations.
+
+
 ## Current focused continuation - 2026-10-12
 
 Current sprint: **09, in progress**. The user requested core component checks followed by progression, replacing repeated full gates; see [the testing override](../specifications/SPRINT_08_AUTOMATION_OVERRIDE.md). No manual test input is requested.

@@ -1,5 +1,7 @@
 # Final project implementation reference - work in progress
 
+Current checkpoint (2026-10-12): Sprint09 assigned private monitoring and policy-gated requests are implemented with focused local acceptance. Sprint10 is at architecture stage; recording/storage are not implemented yet. [Evidence](progress/evidence/SPRINT_09.json) discloses reused revisions, real integration checks, mocked visual checks and limits. The unresolved Sprint08 native deadline is retained under the later focused-testing continuation instruction. Earlier full-baseline summaries below remain historical evidence.
+
 Current local baseline: VERIFIED COMPLETE01-07 on `fbc64eb9204be1c8a4acf90510fa78c58780085a`; 309API/40web/94PG and actual service/browser/security gates pass. See [current recovery audit](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint08 software is VERIFIED by the full `f44c500` automatic gate (309API/82web/95PG, actual services/browser/security); native acceptance remains blocked; all model and production gates remain open.
 
 Continuous factual FYP record, not final-delivery acceptance. [Authority](specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md). Recovery2026-10-11, baselinea36937a2e05f185e8017da862a1e3794be53b066. Original25sprints approved;01-07historical and fresh local baseline PASS,08software verified with native acceptance pending and09-25not implemented. No accepted AI dataset/model exists. Unknown dates/configurations/metrics remain NOT RECORDED/NOT EVALUATED.

@@ -464,6 +464,9 @@ export class StudentCapture {
 
   private async establish(epoch: number) {
     // Three total tries per recovery, capped by grant expiry and native-track cleanup.
+    // A lost HTTP response can hide a committed grant. Retry that same command
+    // so the server's idempotency check returns it instead of creating a conflict.
+    let grantCommandId = crypto.randomUUID();
     for (let attempt = 0; attempt < 3; attempt++) {
       if (epoch !== this.epoch || !this.hasTracks()) return;
       const context = this.context;
@@ -487,7 +490,7 @@ export class StudentCapture {
       try {
         if (!this.room) {
           incomingGrant = await this.deps.grant(context.attempt.id, {
-            command_id: crypto.randomUUID(),
+            command_id: grantCommandId,
             purpose: "student",
             device_id: context.deviceId,
             lease_generation: context.attempt.lease_generation,
@@ -583,11 +586,14 @@ export class StudentCapture {
         this.emit();
         return;
       } catch (error) {
+        const knownGrant = incomingGrant ?? this.grant;
         if (incomingRoom && incomingRoom !== this.room)
           await incomingRoom.disconnect().catch(() => undefined);
-        if (incomingGrant && incomingGrant !== this.grant)
+        if (incomingGrant && incomingGrant !== this.grant) {
           await this.deps.release(incomingGrant.id).catch(() => undefined);
+        }
         await this.closeTransport();
+        if (knownGrant) grantCommandId = crypto.randomUUID();
         if (epoch !== this.epoch) return;
         if (
           error instanceof IneligibleGrant ||

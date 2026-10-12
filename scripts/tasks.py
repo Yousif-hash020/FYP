@@ -128,9 +128,12 @@ def write_result(
     }
     if task == "verify-sprint" and sprint == "08":
         payload.update(
-            scope="AUTOMATED_SOFTWARE_VERIFICATION_ONLY",
-            human_native_permission_matrix="BLOCKED_PENDING_RECORDED_OBSERVATIONS",
-            sprint_acceptance=False,
+            scope="AUTOMATED_LOCAL_SOFTWARE_WITH_CONTROLLED_NATIVE_MEDIA",
+            acceptance_authority="docs/specifications/SPRINT_08_AUTOMATION_OVERRIDE.md",
+            human_native_permission_matrix="HISTORICAL_PARTIAL_NOT_REQUIRED_BY_LATEST_USER_INSTRUCTION",
+            automated_capture_matrix="artifacts/test-results/capture-native-auto-matrix.json",
+            physical_hardware_and_os_indicators="UNVERIFIED",
+            sprint_acceptance=status == "PASS",
         )
     (RESULTS / f"{task}.json").write_text(
         json.dumps(payload, indent=2) + "\n", encoding="utf-8"
@@ -184,6 +187,7 @@ def fmt() -> None:
             "playwright.attempts.config.ts",
             "playwright.media.config.ts",
             "playwright.capture.config.ts",
+            "playwright.capture-native.config.ts",
             "build",
             "vitest.config.ts",
         ),
@@ -560,6 +564,8 @@ def not_applicable(task_name: str, detail: str) -> None:
 def test_all() -> None:
     if os.environ.get("NP_CAPTURE_MANUAL") == "true":
         raise TaskFailure("Automated full verification refuses human-session mode")
+    if os.environ.get("NP_NATIVE_SCENARIOS"):
+        raise TaskFailure("Full verification refuses a partial native scenario selection")
     for action in (
         fmt,
         lint,
@@ -578,6 +584,7 @@ def test_all() -> None:
 def verify_sprint(sprint: str | None) -> None:
     if sprint not in {"01", "02", "03", "04", "05", "06", "07", "08"}:
         raise TaskFailure(f"Sprint {sprint or '<missing>'} has no verifier yet")
+    verification_started = datetime.now(UTC).timestamp()
     tracked = [
         "apps",
         "services",
@@ -592,6 +599,7 @@ def verify_sprint(sprint: str | None) -> None:
         ".gitattributes",
         "Makefile",
         "docs/specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md",
+        "docs/specifications/SPRINT_08_AUTOMATION_OVERRIDE.md",
     ]
     revision = subprocess.run(
         [tool("git"), "rev-parse", "HEAD"],
@@ -622,6 +630,30 @@ def verify_sprint(sprint: str | None) -> None:
             "Commit implementation changes before binding the full verifier to a revision"
         )
     test_all()
+    if sprint == "08":
+        matrix_path = RESULTS / "capture-native-auto-matrix.json"
+        try:
+            matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+            expected = {
+                *(f"C{i:02d}" for i in range(1, 7)),
+                *(f"M{i:02d}" for i in range(1, 5)),
+                *(f"S{i:02d}" for i in range(1, 4)),
+                *(f"L{i:02d}" for i in range(1, 7)),
+            }
+            current_matrix = (
+                matrix["status"] == "PASS"
+                and matrix["source_commit"] == revision
+                and matrix["case_count"] == 19
+                and matrix["scenario_count"] == 8
+                and set(matrix["passed_cases"]) == expected
+                and matrix_path.stat().st_mtime >= verification_started
+            )
+        except (OSError, ValueError, KeyError, TypeError):
+            current_matrix = False
+        if not current_matrix:
+            raise TaskFailure(
+                "Sprint08 requires a fresh complete source-bound automated capture matrix"
+            )
     completed_revision = subprocess.run(
         [tool("git"), "rev-parse", "HEAD"],
         cwd=ROOT,

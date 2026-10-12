@@ -8,7 +8,7 @@
   "started_utc": "2026-10-11T20:01:53.301140+00:00",
   "finished_utc": "2026-10-11T20:13:08.582684+00:00",
   "sprint_acceptance": false,
-  "human_native_permission_matrix": "PARTIAL_12_CASES_HAVE_PASSING_EVIDENCE_7_CASES_PENDING",
+  "human_native_permission_matrix": "HISTORICAL_12_CASES_REPORTED_USER_REPLACED_MANUAL_SIGNOFF_WITH_AUTOMATED_ACCEPTANCE",
   "human_case_count": 19,
   "command": "python -X utf8 -u scripts/tasks.py verify-sprint --sprint 08",
   "completed_commands": 54,
@@ -956,14 +956,13 @@
     "typescript": "PASS",
     "python_lint": "PASS",
     "powershell_syntax": "PASS",
-    "session": "ACTIVE_AWAITING_DEVICE_INVENTORY_AND_NAVIGATION_OBSERVATION",
-    "worker_pid": 27100,
-    "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
+    "session": "HISTORICAL_MANUAL_SESSION_ENDED_AUTOMATED_TESTING_REPLACES_MANUAL_INPUT",
+    "worker_pid": 23772,
+    "session_directory": "artifacts/recovery/native-capture/20261011T231213321Z-d87bea5e",
     "manual_report": "artifacts/test-results/capture-native-session.xml",
     "manual_resource_report": "artifacts/test-results/capture-native-resource-measurement.json",
     "browser_trace_video_screenshots": "OFF",
     "sprint_acceptance": false,
-    "browser_runtime_version": "156.0.8078.4",
     "prior_background_workers": [
       {
         "path": "artifacts/recovery/native-capture/20261011T205000957Z-5508e96c/session.json",
@@ -1002,25 +1001,38 @@
         "database_cleanup": "Runner confirms only its synthetic database removed",
         "manifest": "artifacts/recovery/archives/sprint08-native-completed/20261011T214450474Z-cab286d8/manifest.json",
         "manifest_sha256": "0cfe0641c2048c754fa7675eb2628ed3b2ee762347fdca7e53043af080ce10b5"
+      },
+      {
+        "path": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a/session.json",
+        "status": "FAILED_NOT_NATIVE_ACCEPTANCE",
+        "exit_code": 1,
+        "cause": "1800-second fixture timeout; identified leftover Playwright/Vite processes stopped after API exit",
+        "database_cleanup": "Runner confirms only its newly created synthetic database removed",
+        "observations_preserved": [
+          "C03",
+          "M02"
+        ],
+        "manifest": "artifacts/recovery/archives/sprint08-native-ended/20261011T214650638Z-bc8b8c6a/manifest.json",
+        "manifest_sha256": "7a15dd916f70ea72baf125329f32a8ade311fd87531e3b3fb46783f1fb370f24",
+        "prior_readiness_check": {
+          "path": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a/readiness-check.json",
+          "sha256": "1afc9d5e8be6164db2250cecf33892c65edb52e29a637a52e4a877fb3427213a",
+          "status": "PASS_SETUP_ONLY"
+        }
       }
     ],
     "busy_port_refusal": {
       "status": "PASS",
       "artifact": "artifacts/recovery/sprint08-native-busy-port-check-confirmed.log"
     },
-    "session_launch_source_commit": "aacbc28342b0a26dfd6e3bac62f1c46e9bdcd34e",
-    "session_started_utc": "2026-10-11T21:46:51.3524569Z",
+    "session_launch_source_commit": "d04ea9fdc5cec3de4143c43b0053bef16d0f37e1",
+    "session_started_utc": "2026-10-11T23:12:16.6251977Z",
     "screen_test_card": {
       "path": "artifacts/recovery/native-capture/20261011T212818201Z-a5cb9c67/synthetic-screen-card.html",
       "sha256": "f76fe02e6e66b168f9cbe528f34e8adf29f20c9acd83190ec827ae72f3f1a472",
       "title": "NeuroProctor Synthetic Screen Test",
       "initial_process_id": 23800,
       "scope": "Static synthetic local window in isolated Chromium profile; no recording and no capture/permission mocks"
-    },
-    "readiness_check": {
-      "path": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a/readiness-check.json",
-      "sha256": "1afc9d5e8be6164db2250cecf33892c65edb52e29a637a52e4a877fb3427213a",
-      "status": "PASS_SETUP_ONLY"
     }
   },
   "visual_limitation": "Initial f44 desktop screenshot had blank labels. Follow-up synthetic screenshots on16a7c5d render readable labels after paint settling; user now reports native microphone controls readable during M03. No native camera/screen content, trace, video or screenshot was recorded.",
@@ -1269,36 +1281,17 @@
     ],
     "remaining_cases": 7,
     "sprint_acceptance": false,
-    "pending_actions": [
-      {
-        "cases": [
-          "C05",
-          "C06",
-          "M04"
-        ],
-        "status": "AWAITING_DEVICE_INVENTORY_NOT_TEST_OUTCOMES",
-        "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
-        "browser_runtime_version": "156.0.8078.4",
-        "method": "Clarify whether there is one physical camera/microphone without removable USB devices, additional devices, or hidden/unchecked lists. Browser default/Communications aliases do not establish distinct devices."
-      },
-      {
-        "cases": [
-          "L02"
-        ],
-        "status": "AWAITING_USER_OBSERVATION",
-        "session_directory": "artifacts/recovery/native-capture/20261011T214650638Z-bc8b8c6a",
-        "browser_runtime_version": "156.0.8078.4",
-        "method": "Start blank/test-card camera and confirm publication; navigate via Dashboard; confirm camera indicator off; return via Attempts and confirm no automatic reacquisition.",
-        "scope": "Native camera navigation/return observation; no unreported microphone or screen navigation result inferred."
-      }
-    ],
+    "pending_actions": [],
     "device_inventory": {
       "status": "AWAITING_CONCRETE_DEVICE_ENTRIES",
       "recorded_local_date": "2026-10-12",
       "user_reply": "test passed",
       "interpretation": "No device names/counts, removable hardware or test actions/outcomes were reported. This reply does not establish C05/C06/M04.",
-      "native_case_acceptance_changed": false
-    }
+      "native_case_acceptance_changed": false,
+      "latest_user_reply": "The lists are hidden/unnamed, or I have not checked them"
+    },
+    "remaining_cases_note": "Seven human cases remain historically unobserved; no further user test input required under the later automation instruction.",
+    "navigation_latest_reply": "I could not perform the navigation check"
   },
   "followup_verification": {
     "manifest": "artifacts/recovery/archives/sprint08-render-16a7c5d/manifest.json",
@@ -1429,5 +1422,60 @@
     "status": "FAILED_NOT_NATIVE_ACCEPTANCE",
     "scope": "Timeout diagnostics; reports predating this launch explicitly marked prior-run context",
     "sprint_acceptance": false
+  },
+  "acceptance_policy": {
+    "authority": "docs/specifications/SPRINT_08_AUTOMATION_OVERRIDE.md",
+    "recorded_local_date": "2026-10-12",
+    "user_instruction": "no manual testing create the positive and negative cases and test them by your self you have full authroziation",
+    "method": "AUTOMATED_POSITIVE_AND_NEGATIVE_TESTS_WITHOUT_FURTHER_MANUAL_INPUT",
+    "supersedes": "Earlier manual sign-off prerequisite for local Sprint08 software acceptance",
+    "physical_hardware_and_os_indicators": "NOT_ATTESTED_BY_AUTOMATION",
+    "sprint_acceptance": false
+  },
+  "automated_native_matrix": {
+    "status": "IN_PROGRESS",
+    "scope": "Controlled Chromium devices and native media APIs with real API/PostgreSQL/SFU",
+    "expected_case_count": 19,
+    "command": "scripts/authorization_integration.py --mode capture-native-auto",
+    "initial_attempt": "FAILED_FIXTURE_ACTION_RATE_LIMIT_BEFORE_BROWSER_TESTS",
+    "initial_log": "artifacts/recovery/sprint08-native-auto-initial.log",
+    "paced_retry_log": "artifacts/recovery/sprint08-native-auto-paced.log",
+    "matrix_artifact": "artifacts/test-results/capture-native-auto-matrix.json",
+    "sprint_acceptance": false,
+    "attempts": [
+      {
+        "log": "artifacts/recovery/sprint08-native-auto-initial.log",
+        "status": "FAILED_FIXTURE_ACTION_RATE_LIMIT_BEFORE_BROWSER_TESTS"
+      },
+      {
+        "log": "artifacts/recovery/sprint08-native-auto-paced.log",
+        "status": "FAILED_FIXTURE_ACTION_RATE_LIMIT_BEFORE_BROWSER_TESTS"
+      },
+      {
+        "log": "artifacts/recovery/sprint08-native-auto-budgeted.log",
+        "status": "FAILED_PLAYWRIGHT_DESCRIBE_LAUNCH_OPTIONS_BEFORE_CASE_EXECUTION"
+      },
+      {
+        "log": "artifacts/recovery/sprint08-native-auto-projects.log",
+        "status": "RUNNING_SEPARATE_NATIVE_MEDIA_AND_PICKER_REJECT_PROJECTS"
+      }
+    ],
+    "evidence_validator": {
+      "tests": 9,
+      "failures": 0,
+      "log": "artifacts/recovery/sprint08-native-evidence-validator.log"
+    },
+    "host_cpu_measured_percent": 100,
+    "worker_priority_metadata": "artifacts/recovery/sprint08-native-auto-worker-priority.json",
+    "discovery": {
+      "status": "PASS",
+      "tests": 8,
+      "projects": [
+        "native-media",
+        "native-picker-reject"
+      ],
+      "case_ids": 19,
+      "note": "Discovery validates runner configuration; no test outcome inferred."
+    }
   }
 }

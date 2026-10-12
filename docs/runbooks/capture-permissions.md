@@ -1,4 +1,6 @@
-# Sprint 08 native permission observations
+# Historical Sprint 08 native permission observations
+
+The user subsequently instructed autonomous testing without manual input. The [automation override](../specifications/SPRINT_08_AUTOMATION_OVERRIDE.md) and [automated cases](capture-automated-cases.md) now govern local software acceptance. This page preserves the earlier manual method and actual reported observations; its unobserved rows remain historical gaps, not requests for additional user testing. The original manual gate text below is superseded for this task.
 
 The automatic capture tests use canvas video and silent oscillator audio. They verify software/API/SFU behavior but cannot accept native dialogs, pickers or device behavior. C01-C04, M01-M03, S01-S03 and L01 have user-reported PASS observations on2026-10-12. L04 combines the native no-reprompt/device-release observation with already verified actual API/SFU grant-renewal assertions. C02 used a saved browser Block; a fresh prompt denial was not observed. The other7 cases remain pending; sprint acceptance stays BLOCKED until the complete required outcomes are assessed. Completing the interactive runner does not automatically accept it.
 

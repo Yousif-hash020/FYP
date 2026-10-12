@@ -32,7 +32,11 @@ async def main(mode: str = "full") -> int:
             created = True
         await configure_role(admin, values["NEUROPROCTOR_APP_DB_PASSWORD"])
         await asyncio.to_thread(alembic, admin_url, "upgrade", "head")
-        await asyncio.to_thread(alembic, admin_url, "downgrade", "base")
+        diagnostic = mode == "capture-native-auto" and bool(
+            os.environ.get("NP_NATIVE_SCENARIOS")
+        )
+        if not diagnostic:
+            await asyncio.to_thread(alembic, admin_url, "downgrade", "base")
         async with admin.connect() as connection:
             count = await connection.scalar(
                 text(
@@ -40,9 +44,14 @@ async def main(mode: str = "full") -> int:
                     "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%')"
                 )
             )
-            if count != 0:
+            if count != 0 and not diagnostic:
                 raise RuntimeError("Downgrade left module tables behind")
-        await asyncio.to_thread(alembic, admin_url, "upgrade", "head")
+        if not diagnostic:
+            await asyncio.to_thread(alembic, admin_url, "upgrade", "head")
+        else:
+            print(
+                "DIAGNOSTIC: fresh database upgrade only; full migration round-trip remains required"
+            )
         await grant_runtime(admin)
         env = {
             **os.environ,
@@ -62,6 +71,14 @@ async def main(mode: str = "full") -> int:
             command.extend(["-k", "test_two_student_actual_sfu", "-s"])
         if mode == "capture-manual":
             command.extend(["-k", "test_two_student_actual_sfu and capture", "-s"])
+        if mode == "capture-native-auto":
+            command = [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests/test_capture_native_browser.py",
+                "-s",
+            ]
         if mode == "load":
             command.extend(
                 [
@@ -79,6 +96,7 @@ async def main(mode: str = "full") -> int:
             "media": "api-media-integration.xml",
             "media-browser": "api-media-browser-integration.xml",
             "capture-manual": "api-capture-manual-session.xml",
+            "capture-native-auto": "api-capture-native-auto.xml",
         }[mode]
         command.append("--junitxml=../../artifacts/test-results/" + report)
         completed = await asyncio.to_thread(
@@ -107,7 +125,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--mode",
-        choices=["full", "load", "media", "media-browser", "capture-manual"],
+        choices=[
+            "full",
+            "load",
+            "media",
+            "media-browser",
+            "capture-manual",
+            "capture-native-auto",
+        ],
         default="full",
     )
     args = parser.parse_args()

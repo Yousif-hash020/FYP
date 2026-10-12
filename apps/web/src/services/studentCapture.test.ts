@@ -390,6 +390,46 @@ it("exhausts three failed connection attempts and stops native devices", async (
   expect(deps.connect).toHaveBeenCalledTimes(3);
   expect(deps.release).toHaveBeenCalledTimes(3);
   expect(controller.snapshot().transport).toBe("STOPPED");
+  expect(
+    new Set(vi.mocked(deps.grant).mock.calls.map((call) => call[1].command_id))
+      .size,
+  ).toBe(3);
+});
+it("retries a lost grant response with the same command without reacquiring capture", async () => {
+  const committed = grant();
+  vi.mocked(deps.grant)
+    .mockRejectedValueOnce(new Error("Response lost after server commit"))
+    .mockResolvedValueOnce(committed);
+  const starting = controller.start("camera");
+  await flush();
+  await vi.advanceTimersByTimeAsync(500);
+  await starting;
+  const calls = vi.mocked(deps.grant).mock.calls;
+  expect(calls).toHaveLength(2);
+  expect(calls[1]).toEqual(calls[0]);
+  expect(deps.connect).toHaveBeenCalledWith(committed);
+  expect(deps.devices.getUserMedia).toHaveBeenCalledOnce();
+  expect(controller.snapshot().sources.camera).toBe("PUBLISHING");
+});
+it("uses a fresh command after releasing a connected grant whose publication failed", async () => {
+  const connect = vi.mocked(deps.connect).getMockImplementation()!;
+  vi.mocked(deps.connect).mockImplementationOnce(async (issued) => {
+    const room = await connect(issued);
+    vi.mocked(room.publish).mockRejectedValueOnce(
+      new Error("Publication failed"),
+    );
+    return room;
+  });
+  const starting = controller.start("camera");
+  await flush();
+  await vi.advanceTimersByTimeAsync(500);
+  await starting;
+  const calls = vi.mocked(deps.grant).mock.calls;
+  expect(calls).toHaveLength(2);
+  expect(calls[1][1].command_id).not.toBe(calls[0][1].command_id);
+  expect(deps.release).toHaveBeenCalledOnce();
+  expect(deps.devices.getUserMedia).toHaveBeenCalledOnce();
+  expect(controller.snapshot().sources.camera).toBe("PUBLISHING");
 });
 it("recovers a temporary network loss with a new grant without reacquiring permission", async () => {
   await controller.start("camera");

@@ -79,6 +79,16 @@ async def main(mode: str = "full") -> int:
                 "integration_tests/test_capture_native_browser.py",
                 "-s",
             ]
+        if mode == "monitoring":
+            command = [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests/test_media_browser.py",
+                "-k",
+                "monitoring",
+                "-s",
+            ]
         if mode == "load":
             command.extend(
                 [
@@ -97,6 +107,7 @@ async def main(mode: str = "full") -> int:
             "media-browser": "api-media-browser-integration.xml",
             "capture-manual": "api-capture-manual-session.xml",
             "capture-native-auto": "api-capture-native-auto.xml",
+            "monitoring": "api-monitoring-integration.xml",
         }[mode]
         command.append("--junitxml=../../artifacts/test-results/" + report)
         completed = await asyncio.to_thread(
@@ -132,6 +143,7 @@ if __name__ == "__main__":
             "media-browser",
             "capture-manual",
             "capture-native-auto",
+            "monitoring",
         ],
         default="full",
     )

@@ -29,6 +29,7 @@
     "playwright.media.config.ts",
     "playwright.capture.config.ts",
     "playwright.capture-native.config.ts",
+    "playwright.monitoring.config.ts",
     "tests"
   ]
 }

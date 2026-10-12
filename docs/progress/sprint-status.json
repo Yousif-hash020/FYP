@@ -1,7 +1,7 @@
 {
   "project": "NeuroProctor Enterprise",
   "architecture_version": "3.0",
-  "current_sprint": 7,
+  "current_sprint": 9,
   "sprints": {
     "07": {
       "status": "PASS",
@@ -240,6 +240,30 @@
         "docs/visual-current/sprint-02-login-mobile.png",
         "docs/visual-current/sprint-02-landing-desktop.png"
       ]
+    },
+    "08": {
+      "status": "SOFTWARE_VERIFIED_FOCUSED_CONTINUATION",
+      "full_acceptance": false,
+      "source_commit": "bcb9ed05a04a5d185acb1806ef05cd270e43ce02",
+      "gates": {
+        "existing_full_software_baseline": "PASS_ON_f44c500",
+        "web_components": "PASS_85_TESTS",
+        "strict_types": "PASS",
+        "native_permissions_and_devices": "PASS_9_CASES",
+        "other_native_scenarios": "REUSED_6_PASS_ON_22eeaf5",
+        "native_deadline": "UNRESOLVED_SETUP_TIMEOUT"
+      },
+      "progression": "USER_AUTHORIZED_FOCUSED_TESTING_CONTINUATION",
+      "artifacts": [
+        "docs/progress/evidence/SPRINT_08.json",
+        "artifacts/recovery/sprint08-focused-checkpoint.json"
+      ]
+    },
+    "09": {
+      "status": "IN_PROGRESS",
+      "started_local_date": "2026-10-12",
+      "focus": "Assigned live grid, private subscribe-only viewer and revocation cleanup",
+      "full_acceptance": false
     }
   },
   "environment": {
@@ -262,4 +286,3 @@
   "deferred_model_validation": [],
   "production_release": "NOT_AUTHORIZED"
 }
-

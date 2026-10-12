@@ -25,7 +25,7 @@ from neuroproctor.modules.authorization.models import AssignmentRow
 from neuroproctor.modules.exams.models import ExamRow
 
 
-@pytest.mark.parametrize("browser_gate", ["baseline", "capture"])
+@pytest.mark.parametrize("browser_gate", ["baseline", "capture", "monitoring"])
 def test_two_student_actual_sfu_isolation_revocation_and_turn(
     caplog: pytest.LogCaptureFixture,
     browser_gate: str,
@@ -39,7 +39,7 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
         async with media_stack(timeout_seconds=1800 if manual else 360) as s:
             await seed_profiles(s)
             exam = await create(s)
-            if browser_gate == "capture":
+            if browser_gate in {"capture", "monitoring"}:
                 policy = await request(
                     s,
                     "exam_admin",
@@ -92,7 +92,7 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                 attempt, device = dict(joined.json()), uuid4()
                 for action, extras in (
                     ("check_in", {"path": "standard"}),
-                    ("acknowledge", {"policy_version": 1}),
+                    ("acknowledge", {"policy_version": exam["policy_version"]}),
                     ("ready", {}),
                     ("start", {}),
                 ):
@@ -216,6 +216,8 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                         "--config",
                         "playwright.capture.config.ts"
                         if browser_gate == "capture"
+                        else "playwright.monitoring.config.ts"
+                        if browser_gate == "monitoring"
                         else "playwright.media.config.ts",
                     ],
                     cwd=Path(__file__).resolve().parents[2] / "web",
@@ -225,6 +227,7 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                         "NP_MEDIA_STAFF_SESSION": s.sessions["invigilator"].session_id,
                         "NP_MEDIA_ADMIN_SESSION": s.sessions["university_admin"].session_id,
                         "NP_MEDIA_SCOPE_ID": str(scope),
+                        "NP_MEDIA_EXAM_ID": str(exam["id"]),
                     },
                 )
                 assert completed.returncode == 0, "Actual SFU/media/relay browser gate failed"
@@ -242,6 +245,8 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                         if manual
                         else "capture-resource-measurement.json"
                         if browser_gate == "capture"
+                        else "monitoring-resource-measurement.json"
+                        if browser_gate == "monitoring"
                         else "media-resource-measurement.json"
                     )
                 )
@@ -253,6 +258,8 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                                 if manual
                                 else "LOCAL_SYNTHETIC_STUDENT_CAPTURE_UI_WITH_REAL_API_SFU"
                                 if browser_gate == "capture"
+                                else "LOCAL_SYNTHETIC_ASSIGNED_MONITORING_UI_WITH_REAL_API_SFU"
+                                if browser_gate == "monitoring"
                                 else "LOCAL_SYNTHETIC_TWO_STUDENT_TWO_VIEWER_BROWSER_RUN"
                             ),
                             "limits": {"memory_mib": 512, "cpus": 2},

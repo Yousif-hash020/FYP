@@ -1430,10 +1430,11 @@
     "method": "AUTOMATED_POSITIVE_AND_NEGATIVE_TESTS_WITHOUT_FURTHER_MANUAL_INPUT",
     "supersedes": "Earlier manual sign-off prerequisite for local Sprint08 software acceptance",
     "physical_hardware_and_os_indicators": "NOT_ATTESTED_BY_AUTOMATION",
-    "sprint_acceptance": false
+    "sprint_acceptance": false,
+    "focused_testing_instruction": "test only main components not just all time the time testing test and move on we have to aslo complwt other sprints got it"
   },
   "automated_native_matrix": {
-    "status": "IN_PROGRESS",
+    "status": "HISTORICAL_COMPLETE_RUN_6_PASS_2_FAIL_FOCUSED_PERMISSIONS_RERUN_PASS_DEADLINE_UNRESOLVED",
     "scope": "Controlled Chromium devices and native media APIs with real API/PostgreSQL/SFU",
     "expected_case_count": 19,
     "command": "scripts/authorization_integration.py --mode capture-native-auto",
@@ -1461,9 +1462,9 @@
       }
     ],
     "evidence_validator": {
-      "tests": 9,
+      "tests": 10,
       "failures": 0,
-      "log": "artifacts/recovery/sprint08-native-evidence-validator.log"
+      "log": "artifacts/recovery/sprint08-native-evidence-validator-complete.log"
     },
     "host_cpu_measured_percent": 100,
     "worker_priority_metadata": "artifacts/recovery/sprint08-native-auto-worker-priority.json",
@@ -1477,5 +1478,139 @@
       "case_ids": 19,
       "note": "Discovery validates runner configuration; no test outcome inferred."
     }
+  },
+  "focused_continuation": {
+    "recorded_at": "2026-10-12T04:57:46.911353+00:00",
+    "status": "FOCUSED_CORE_COMPONENTS_VERIFIED_WITH_PENDING_NATIVE_DEADLINE",
+    "authority": "docs/specifications/SPRINT_08_AUTOMATION_OVERRIDE.md",
+    "mixed_revisions": true,
+    "passed_case_ids": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "L01",
+      "L02",
+      "L03",
+      "L04",
+      "L06",
+      "M01",
+      "M02",
+      "M03",
+      "M04",
+      "S01",
+      "S02",
+      "S03"
+    ],
+    "native_deadline": "TIMED_OUT_DURING_SETUP_BEFORE_CAPTURE_NO_CASE_COMPLETED",
+    "fresh_full_verifier": false,
+    "complete_single_revision_native_matrix": false,
+    "sprint_acceptance": false,
+    "progression_to_sprint09": "AUTHORIZED_BY_LATER_USER_FOCUSED_TESTING_INSTRUCTION",
+    "core_web_tests": 85,
+    "core_web_failures": 0,
+    "strict_types": "PASS",
+    "checks": [
+      {
+        "scenario": "screen",
+        "status": "passed",
+        "passed_cases": [
+          "S02",
+          "S03",
+          "L01"
+        ],
+        "source_commit": "22eeaf58d05bb62c12e0da20f64f79f72edfa5de",
+        "run_id": "f5530ca679f64636a249aa1068c7d69b",
+        "report": "artifacts/recovery/archives/sprint08-native-22eeaf5-failed/artifacts/test-results/capture-native-auto-cases/screen.json",
+        "sha256": "b7bfeb147d1c1cda0277948dab5604314402110ab911fc8c56d163107be5fa5b"
+      },
+      {
+        "scenario": "recovery",
+        "status": "passed",
+        "passed_cases": [
+          "M03",
+          "L04",
+          "L03"
+        ],
+        "source_commit": "22eeaf58d05bb62c12e0da20f64f79f72edfa5de",
+        "run_id": "f5530ca679f64636a249aa1068c7d69b",
+        "report": "artifacts/recovery/archives/sprint08-native-22eeaf5-failed/artifacts/test-results/capture-native-auto-cases/recovery.json",
+        "sha256": "bf9f5ad27a0f383c3845625fc8e75d6f6e3a2cddca51e6600691d990e4c60e43"
+      },
+      {
+        "scenario": "navigation",
+        "status": "passed",
+        "passed_cases": [
+          "L02"
+        ],
+        "source_commit": "22eeaf58d05bb62c12e0da20f64f79f72edfa5de",
+        "run_id": "f5530ca679f64636a249aa1068c7d69b",
+        "report": "artifacts/recovery/archives/sprint08-native-22eeaf5-failed/artifacts/test-results/capture-native-auto-cases/navigation.json",
+        "sha256": "005d8e4feeb2c5731a90612a90e234faca1c867f7c97d693c7b0f5567bdb0d1b"
+      },
+      {
+        "scenario": "submit",
+        "status": "passed",
+        "passed_cases": [
+          "L06-submit"
+        ],
+        "source_commit": "22eeaf58d05bb62c12e0da20f64f79f72edfa5de",
+        "run_id": "f5530ca679f64636a249aa1068c7d69b",
+        "report": "artifacts/recovery/archives/sprint08-native-22eeaf5-failed/artifacts/test-results/capture-native-auto-cases/submit.json",
+        "sha256": "e97299fa6f1a732245cacb4a2677383f554517a9107b04b6706bb3cf49a7c790"
+      },
+      {
+        "scenario": "logout",
+        "status": "passed",
+        "passed_cases": [
+          "L06-logout"
+        ],
+        "source_commit": "22eeaf58d05bb62c12e0da20f64f79f72edfa5de",
+        "run_id": "f5530ca679f64636a249aa1068c7d69b",
+        "report": "artifacts/recovery/archives/sprint08-native-22eeaf5-failed/artifacts/test-results/capture-native-auto-cases/logout.json",
+        "sha256": "6777c9c5e28ed1825da96b252e3ae0ad5766d50e270512c20e04c2ccace99a7f"
+      },
+      {
+        "scenario": "screen-cancel",
+        "status": "passed",
+        "passed_cases": [
+          "S01"
+        ],
+        "source_commit": "22eeaf58d05bb62c12e0da20f64f79f72edfa5de",
+        "run_id": "f5530ca679f64636a249aa1068c7d69b",
+        "report": "artifacts/recovery/archives/sprint08-native-22eeaf5-failed/artifacts/test-results/capture-native-auto-cases/screen-cancel.json",
+        "sha256": "b57b8215c68810e033af1a6efbe3a45f2d5fd93005fb4eacf5d2a73c492877b0"
+      },
+      {
+        "scenario": "permissions",
+        "status": "passed",
+        "passed_cases": [
+          "C03",
+          "C01",
+          "M02",
+          "M01",
+          "C05",
+          "C06",
+          "C04",
+          "M04",
+          "C02"
+        ],
+        "source_commit": "bcb9ed05a04a5d185acb1806ef05cd270e43ce02",
+        "run_id": "f2a24bce6f5f451684b639bd6f1afdc6",
+        "report": "artifacts/recovery/archives/sprint08-focused-bcb9ed0/permissions.json",
+        "sha256": "effc7f167a31deda6ea799584fb3e24250c98a292646d570c3998f4dc6649e6f"
+      },
+      {
+        "scenario": "deadline",
+        "status": "timedOut",
+        "passed_cases": [],
+        "source_commit": "bcb9ed05a04a5d185acb1806ef05cd270e43ce02",
+        "run_id": "097085d5d45548d7ad96baf9e40ed6b8",
+        "report": "artifacts/recovery/archives/sprint08-focused-bcb9ed0/deadline.json",
+        "sha256": "c0f4c064d77170f486ee1e663918a65947c23afb3ef6f4b5087ea6c293f43ca8"
+      }
+    ]
   }
 }

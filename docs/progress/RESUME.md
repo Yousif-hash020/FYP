@@ -1,5 +1,16 @@
 # Resume state
 
+## Current focused continuation - 2026-10-12
+
+Current sprint: **09, in progress**. The user requested core component checks followed by progression, replacing repeated full gates; see [the testing override](../specifications/SPRINT_08_AUTOMATION_OVERRIDE.md). No manual test input is requested.
+
+Sprint08: bcb9ed0 fixes a real stale-refresh/Start race, demonstrated by a failing regression before the fix. All85 web tests and strict TypeScript passed. Its native permission/device scenario passed all9 cases, including actual native Allow actions. The six other passing scenarios on22eeaf5 are retained, with explicit mixed-revision provenance. L05 native deadline timed out in workflow setup before capture after ERR_NETWORK_IO_SUSPENDED and SFU health timeouts; no deadline outcome or causal attribution is invented. No repeated broad verifier is required for continuation. Full Sprint08 acceptance remains false; the user authorized Sprint09 progression under the focused scope. Evidence: docs/progress/evidence/SPRINT_08.json and artifacts/recovery/sprint08-focused-checkpoint.json.
+
+Sprint09: replace the legacy localhost AI monitor with the assigned private live grid. Core controller8 and grid2 tests pass; type checking passes. The page supports camera/screen, one explicit microphone listener, bandwidth control, four visible viewers, assignment filtering, renewal and disposal. Next main checks/work: one actual SFU/UI isolation/revocation smoke, policy-gated secure requests, and responsive visual/accessibility inspection. Do not claim complete Sprint09 acceptance until its implemented scope is actually verified.
+
+Earlier sections below are historical checkpoints and do not change the current focused instruction.
+
+
 ## Current automated continuation - 2026-10-12
 
 The user explicitly replaced manual testing with autonomous positive/negative tests. Follow [the automation override](../specifications/SPRINT_08_AUTOMATION_OVERRIDE.md) and [automated matrix](../runbooks/capture-automated-cases.md). Preserve12 historical human observations; do not request more manual input or fabricate the other7. The controlled-device Chromium suite calls native media APIs with actual PostgreSQL/API/SFU. No physical hardware/OS-indicator/mobile attestation is claimed.

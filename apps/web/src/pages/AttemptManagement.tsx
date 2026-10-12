@@ -160,6 +160,9 @@ export default function AttemptManagement() {
       )
     )
       return;
+    // An older list refresh must not begin a selected-detail read while this
+    // command is pending and invalidate its accepted state update.
+    generation.current += 1;
     busyRef.current = true;
     setBusy(true);
     setError("");

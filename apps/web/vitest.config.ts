@@ -15,6 +15,7 @@ export default defineConfig({
       "tests/attempts-integration/**",
       "tests/media-integration/**",
       "tests/capture-integration/**",
+      "tests/capture-native-integration/**",
       // Native node:test build contract is mandatory via test:media-sdk, not Vitest.
       "tests/media-sdk-plugin.test.mjs",
     ],

@@ -11,3 +11,9 @@ The acceptance basis is the complete automated software, security and integratio
 Automated software acceptance does not attest to physical cameras/microphones, OS indicators, actual Android/iOS hardware, institutional deployment, capacity or AI readiness. These remain explicitly scoped limitations; no further manual test input is requested under this instruction.
 
 The original [authoritative handover](NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md) remains byte-for-byte preserved. The [automated matrix](../runbooks/capture-automated-cases.md) records execution and acceptance evidence separately from the [historical human matrix](../runbooks/capture-permissions.md).
+
+On 2026-10-12 the user further instructed:
+
+> test only main components not just all time the time testing test and move on we have to aslo complwt other sprints got it
+
+This changes the continuation gate to focused component verification. Reuse recorded passing baseline checks, rerun affected core flows after fixes, and advance to Sprint 09 without repeating the entire infrastructure/security/browser suite. Record each check's actual revision and scope; a combined focused checkpoint must not be presented as a fresh full-verifier PASS or a single-revision complete native matrix. Broader verification remains available for material changes and release preparation.

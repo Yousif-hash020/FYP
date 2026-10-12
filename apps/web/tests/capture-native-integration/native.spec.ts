@@ -506,24 +506,7 @@ test("permissions", async ({ page, context }) => {
     ).toBeVisible();
     await stop(page, "microphone");
   });
-  await check("C02", async () => {
-    await stop(page, "camera");
-    const before = await page.evaluate(
-      () => window.npNativeCapture.streams.length,
-    );
-    await permission("camera", "denied");
-    await page
-      .getByRole("button", { name: "Start camera", exact: true })
-      .click();
-    await expect(panel).toContainText("Camera: DENIED");
-    expect(
-      await page.evaluate(() => window.npNativeCapture.streams.length),
-    ).toBe(before);
-    await allEnded(page);
-    await permission("camera", "granted");
-  });
   await check("C05", async () => {
-    await stop(page, "camera");
     await page
       .getByRole("button", { name: "Refresh device list", exact: true })
       .click();
@@ -534,6 +517,7 @@ test("permissions", async ({ page, context }) => {
         es.map((e) => (e as HTMLOptionElement).value).filter(Boolean),
       );
     expect(values.length).toBeGreaterThanOrEqual(2);
+    await stop(page, "camera");
     for (const device of values.slice(0, 2)) {
       await page
         .getByLabel("Camera device", { exact: true })
@@ -574,6 +558,7 @@ test("permissions", async ({ page, context }) => {
     await start(page, "camera");
   });
   await check("M04", async () => {
+    await start(page, "microphone");
     const values = await page
       .getByLabel("Microphone device", { exact: true })
       .locator("option")
@@ -583,6 +568,7 @@ test("permissions", async ({ page, context }) => {
           .filter((v) => v && v !== "default"),
       );
     expect(values.length).toBeGreaterThanOrEqual(2);
+    await stop(page, "microphone");
     for (const device of values.slice(0, 2)) {
       await page
         .getByLabel("Microphone device", { exact: true })
@@ -615,6 +601,22 @@ test("permissions", async ({ page, context }) => {
       .click();
     await expect(panel).toContainText("Microphone: DENIED");
     await expect(panel).toContainText("Camera: PUBLISHING");
+  });
+  await check("C02", async () => {
+    await stop(page, "camera");
+    const before = await page.evaluate(
+      () => window.npNativeCapture.streams.length,
+    );
+    await permission("camera", "denied");
+    await page
+      .getByRole("button", { name: "Start camera", exact: true })
+      .click();
+    await expect(panel).toContainText("Camera: DENIED");
+    expect(
+      await page.evaluate(() => window.npNativeCapture.streams.length),
+    ).toBe(before);
+    await allEnded(page);
+    await permission("camera", "granted");
   });
   await panel
     .getByRole("button", { name: "Stop all capture", exact: true })

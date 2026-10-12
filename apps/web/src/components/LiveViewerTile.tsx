@@ -6,6 +6,7 @@ import {
   type ViewerSnapshot,
 } from "../services/liveViewer";
 import type { Attempt } from "../services/attemptService";
+import LiveRequestsPanel from "./LiveRequestsPanel";
 
 const button =
   "glass-button border border-white/20 px-3 py-2 text-sm disabled:opacity-40";
@@ -207,6 +208,7 @@ export default function LiveViewerTile({
         <p>{snapshot.message}</p>
         {fullscreenError && <p role="alert">{fullscreenError}</p>}
       </div>
+      <LiveRequestsPanel key={attempt.id} attempt={attempt} staff />
     </section>
   );
 }

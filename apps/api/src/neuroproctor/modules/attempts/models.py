@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import unicodedata
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -218,3 +219,67 @@ class ReceiptRow(Base):
     payload_hash: Mapped[str] = mapped_column(String(64))
     actor_id: Mapped[UUID] = mapped_column(Uuid)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class LiveRequestBody(StrictModel):
+    command_id: UUID
+    kind: Literal["message", "reverification"]
+    message: str = Field(min_length=1, max_length=500)
+
+    @field_validator("message")
+    @classmethod
+    def safe_message(cls, value: str) -> str:
+        value = value.strip()
+        if not value or any(unicodedata.category(c).startswith("C") for c in value):
+            raise ValueError("A nonempty message without control characters is required")
+        return value
+
+
+class LiveRequest(StrictModel):
+    id: UUID
+    attempt_id: UUID
+    kind: Literal["message", "reverification"]
+    message: str
+    policy_version: int
+    created_at: datetime
+    expires_at: datetime
+    acknowledged_at: datetime | None
+    identity_verification: Literal["NOT_PERFORMED"] = "NOT_PERFORMED"
+
+
+class LiveRequestPage(StrictModel):
+    items: list[LiveRequest]
+    offset: int
+    limit: int
+
+
+class LiveRequestRow(Base):
+    __tablename__ = "attempts_live_requests"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["institution_id", "attempt_id"],
+            ["attempts_attempts.institution_id", "attempts_attempts.id"],
+        ),
+        ForeignKeyConstraint(
+            ["institution_id", "actor_id"],
+            ["authz_principals.institution_id", "authz_principals.id"],
+        ),
+        UniqueConstraint("institution_id", "attempt_id", "actor_id", "command_id"),
+        CheckConstraint("kind IN ('message','reverification')"),
+        CheckConstraint("length(message) BETWEEN 1 AND 500"),
+        CheckConstraint("policy_version > 0 AND length(payload_hash) = 64"),
+        CheckConstraint("expires_at > created_at"),
+        CheckConstraint("acknowledged_at IS NULL OR acknowledged_at >= created_at"),
+    )
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    institution_id: Mapped[UUID] = mapped_column(Uuid, index=True)
+    attempt_id: Mapped[UUID] = mapped_column(Uuid, index=True)
+    actor_id: Mapped[UUID] = mapped_column(Uuid)
+    command_id: Mapped[UUID] = mapped_column(Uuid)
+    payload_hash: Mapped[str] = mapped_column(String(64))
+    kind: Mapped[str] = mapped_column(String(16))
+    message: Mapped[str] = mapped_column(String(500))
+    policy_version: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

@@ -40,6 +40,7 @@ class MonitoringPolicy(StrictModel):
     camera_required: bool = Field(default=True, strict=True)
     screen_required: bool = Field(default=False, strict=True)
     microphone_required: bool = Field(default=False, strict=True)
+    live_requests_allowed: bool = Field(default=False, strict=True)
     supervised_alternative: bool = Field(default=True, strict=True)
     allowed_tools: list[Text] = Field(default_factory=list, max_length=20)
     coverage_notice: str = Field(min_length=1, max_length=500)

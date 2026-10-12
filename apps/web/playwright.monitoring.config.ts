@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests/monitoring-integration",
+  testMatch: "monitoring.spec.ts",
   workers: 1,
   timeout: 120000,
   reporter: [

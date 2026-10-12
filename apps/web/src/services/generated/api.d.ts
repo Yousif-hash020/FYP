@@ -597,6 +597,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/attempts/{attempt_id}/live-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Live Requests */
+    get: operations["read_live_requests_api_v1_attempts__attempt_id__live_requests_get"];
+    put?: never;
+    /** Send Live Request */
+    post: operations["send_live_request_api_v1_attempts__attempt_id__live_requests_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/attempts/{attempt_id}/live-requests/{notice_id}/acknowledge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Acknowledge Live Request */
+    post: operations["acknowledge_live_request_api_v1_attempts__attempt_id__live_requests__notice_id__acknowledge_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/attempts/eligible-exams": {
     parameters: {
       query?: never;
@@ -1152,6 +1187,70 @@ export interface components {
     };
     /** JoinRequest */
     JoinRequest: Record<string, never>;
+    /** LiveRequest */
+    LiveRequest: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "message" | "reverification";
+      /** Message */
+      message: string;
+      /** Policy Version */
+      policy_version: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Acknowledged At */
+      acknowledged_at: string | null;
+      /**
+       * Identity Verification
+       * @default NOT_PERFORMED
+       * @constant
+       */
+      identity_verification: "NOT_PERFORMED";
+    };
+    /** LiveRequestBody */
+    LiveRequestBody: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "message" | "reverification";
+      /** Message */
+      message: string;
+    };
+    /** LiveRequestPage */
+    LiveRequestPage: {
+      /** Items */
+      items: components["schemas"]["LiveRequest"][];
+      /** Offset */
+      offset: number;
+      /** Limit */
+      limit: number;
+    };
     /** MediaGrant */
     MediaGrant: {
       /**
@@ -1266,6 +1365,11 @@ export interface components {
        * @default false
        */
       microphone_required: boolean;
+      /**
+       * Live Requests Allowed
+       * @default false
+       */
+      live_requests_allowed: boolean;
       /**
        * Supervised Alternative
        * @default true
@@ -3275,6 +3379,119 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Exam"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_live_requests_api_v1_attempts__attempt_id__live_requests_get: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LiveRequestPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  send_live_request_api_v1_attempts__attempt_id__live_requests_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LiveRequestBody"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LiveRequest"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  acknowledge_live_request_api_v1_attempts__attempt_id__live_requests__notice_id__acknowledge_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+        notice_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LiveRequest"];
         };
       };
       /** @description Validation Error */

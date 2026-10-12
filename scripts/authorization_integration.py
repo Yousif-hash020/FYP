@@ -89,6 +89,14 @@ async def main(mode: str = "full") -> int:
                 "monitoring",
                 "-s",
             ]
+        if mode == "monitoring-requests":
+            command = [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests/test_live_requests_database.py",
+                "-s",
+            ]
         if mode == "load":
             command.extend(
                 [
@@ -108,6 +116,7 @@ async def main(mode: str = "full") -> int:
             "capture-manual": "api-capture-manual-session.xml",
             "capture-native-auto": "api-capture-native-auto.xml",
             "monitoring": "api-monitoring-integration.xml",
+            "monitoring-requests": "api-live-requests-integration.xml",
         }[mode]
         command.append("--junitxml=../../artifacts/test-results/" + report)
         completed = await asyncio.to_thread(
@@ -144,6 +153,7 @@ if __name__ == "__main__":
             "capture-manual",
             "capture-native-auto",
             "monitoring",
+            "monitoring-requests",
         ],
         default="full",
     )

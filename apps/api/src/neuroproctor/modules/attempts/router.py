@@ -4,12 +4,16 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Request
 
 from neuroproctor.common.errors import ApiError
+from neuroproctor.modules.attempts import live_requests
 from neuroproctor.modules.attempts.models import (
     Attempt,
     AttemptPage,
     Command,
     EventPage,
     JoinRequest,
+    LiveRequest,
+    LiveRequestBody,
+    LiveRequestPage,
     StudentCommand,
 )
 from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
@@ -29,6 +33,47 @@ def repository(request: Request) -> SQLAttemptsRepository:
 
 
 Repository = Annotated[SQLAttemptsRepository, Depends(repository)]
+
+
+@router.post(
+    "/{attempt_id}/live-requests", response_model=LiveRequest, dependencies=[Depends(csrf_guard)]
+)
+async def send_live_request(
+    attempt_id: UUID, body: LiveRequestBody, request: Request, current: Current, repo: Repository
+) -> LiveRequest:
+    async with repo.transaction(current, write=True) as tx:
+        return await live_requests.create(tx, attempt_id, body, request_id(request))
+
+
+@router.get("/{attempt_id}/live-requests", response_model=LiveRequestPage)
+async def read_live_requests(
+    attempt_id: UUID,
+    request: Request,
+    current: Current,
+    repo: Repository,
+    offset: Offset = 0,
+    limit: Limit = 20,
+) -> LiveRequestPage:
+    async with repo.transaction(current) as tx:
+        return LiveRequestPage(
+            items=await live_requests.list_requests(
+                tx, attempt_id, offset, limit, request_id(request)
+            ),
+            offset=offset,
+            limit=limit,
+        )
+
+
+@router.post(
+    "/{attempt_id}/live-requests/{notice_id}/acknowledge",
+    response_model=LiveRequest,
+    dependencies=[Depends(csrf_guard)],
+)
+async def acknowledge_live_request(
+    attempt_id: UUID, notice_id: UUID, request: Request, current: Current, repo: Repository
+) -> LiveRequest:
+    async with repo.transaction(current, write=True) as tx:
+        return await live_requests.acknowledge(tx, attempt_id, notice_id, request_id(request))
 
 
 @router.get("/eligible-exams", response_model=ExamPage)

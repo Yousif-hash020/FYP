@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { ClipboardCheck } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import StudentCapturePanel from "../components/StudentCapturePanel";
+import LiveRequestsPanel from "../components/LiveRequestsPanel";
 import type { AuthorizationContext } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 import { listExams, type Exam } from "../services/examService";
@@ -628,6 +629,13 @@ export default function AttemptManagement() {
             />
           )}
           <h3 className="uppercase font-bold">Workflow history</h3>
+          {student && (
+            <LiveRequestsPanel
+              key={selected.id}
+              attempt={selected}
+              staff={false}
+            />
+          )}
           {events.map((e) => (
             <p key={e.id} className="text-sm break-all">
               {e.created_at} · {e.from_state} → {e.to_state} · {e.reason}

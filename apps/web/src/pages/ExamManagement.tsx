@@ -62,6 +62,16 @@ function PolicyFields({
       <p className="text-white/50 text-sm">
         Supervised alternative remains available. Flags do not start capture.
       </p>
+      <label className="flex gap-3 items-center">
+        <input
+          type="checkbox"
+          checked={policy.live_requests_allowed ?? false}
+          onChange={(e) =>
+            onChange({ ...policy, live_requests_allowed: e.target.checked })
+          }
+        />
+        Allow invigilator messages and supervised review requests
+      </label>
       <label className="block">
         Allowed tools (comma separated)
         <input
@@ -119,6 +129,7 @@ function ScheduleForm({
       camera_required: true,
       screen_required: false,
       microphone_required: false,
+      live_requests_allowed: false,
       supervised_alternative: true,
       allowed_tools: [],
       coverage_notice: notice,

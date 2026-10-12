@@ -151,6 +151,9 @@ class SQLAuthorizationTransaction:
             "media.read",
             "media.joined",
             "media.revoked",
+            "attempt.live_request_created",
+            "attempt.live_request_read",
+            "attempt.live_request_acknowledged",
         }
         if action not in allowed:
             raise ValueError("Unsupported attempt audit action")

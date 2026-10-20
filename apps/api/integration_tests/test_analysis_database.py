@@ -390,7 +390,7 @@ def test_registry_rollback_revocation_forced_rls_and_immutable_history(tmp_path:
                         text(
                             "INSERT INTO analysis_bindings "
                             "(institution_id,task,model_revision,revision) "
-                            "VALUES (:tenant,'audio',:model,1)"
+                            "VALUES (:tenant,'person_objects',:model,1)"
                         ),
                         {"tenant": s.foreign_tenant, "model": UUID(first)},
                     )

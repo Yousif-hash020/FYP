@@ -293,14 +293,18 @@ def create_worker_app(
         ):
             await browser.close(code=1008)
             return
-        current = await identity.session(job.current.session_id)
-        await repo.worker(current, recording_id)
-        query = parameters(list(browser.query_params.multi_items()))
-        async with repo.access.transaction(current) as tx:
-            room, token = await rooms.issue(
-                tx, current, job.recording.attempt_id, recording_id, job.recording.deadline
-            )
-        await asyncio.to_thread(leases.admit, recording_id, room, job.recording.deadline)
+        try:
+            current = await identity.session(job.current.session_id)
+            await repo.worker(current, recording_id)
+            query = parameters(list(browser.query_params.multi_items()))
+            async with repo.access.transaction(current) as tx:
+                room, token = await rooms.issue(
+                    tx, current, job.recording.attempt_id, recording_id, job.recording.deadline
+                )
+            await asyncio.to_thread(leases.admit, recording_id, room, job.recording.deadline)
+        except (ApiError, ValueError, OSError):
+            await browser.close(code=1008, reason="Recording authority is unavailable")
+            return
         job.connected = True
         target = sfu_origin.replace("https://", "wss://", 1).replace("http://", "ws://", 1)
         try:
@@ -365,7 +369,7 @@ def create_worker_app(
             await asyncio.to_thread(leases.request, recording_id)
             await control.remove(room, recording_id)
             await asyncio.to_thread(leases.acknowledged, recording_id)
-            if browser.application_state.value == 1 and browser.client_state.value == 1:
+            if browser.application_state.value != 2 and browser.client_state.value != 2:
                 await browser.close(code=1000)
 
     @app.get("/media/evidence/{grant_id}")

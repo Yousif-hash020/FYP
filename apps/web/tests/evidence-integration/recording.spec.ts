@@ -215,6 +215,7 @@ test("actual synthetic camera recording is encrypted and replayed only by its as
     // Resizing preserves the desktop drawer's open state. Dismiss its mobile
     // backdrop as a user would before interacting with the evidence page.
     await reviewer.mouse.click(375, 600);
+    await expect(reviewer.locator("aside").first()).not.toBeInViewport();
     expect(
       await reviewer.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

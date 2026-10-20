@@ -25,7 +25,11 @@ async function record() {
     screen_share: Track.Source.ScreenShare,
   }[plan.source];
   const deadline = Date.parse(plan.deadline) - 600;
-  const room = new Room({ adaptiveStream: false, singlePeerConnection: false });
+  const room = new Room({
+    adaptiveStream: false,
+    singlePeerConnection: false,
+    reconnectPolicy: { nextRetryDelayInMs: () => null },
+  });
   let timer: ReturnType<typeof setTimeout> | undefined;
   let media: MediaRecorder | undefined;
   let video: HTMLVideoElement | undefined;

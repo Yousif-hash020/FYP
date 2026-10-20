@@ -1,56 +1,92 @@
 {
   "sprint": "11",
-  "status": "IN_PROGRESS_CONTRACT_AND_QUARANTINE_CORE_VERIFIED",
-  "source_commit": "b3a1b656018b33b3302bff69ece9f8db3acaf8b8",
-  "recorded_at": "2026-10-20T10:18:53.115475+00:00",
+  "status": "FOCUSED_SOFTWARE_FOUNDATIONS_VERIFIED_AI_CONTRACT_ONLY",
+  "source_commit": "98b0147fa1f072f1fbbbecab796d8ddc443ee0a8",
+  "recorded_at": "2026-10-20T14:18:00.495381+00:00",
+  "focused_software_foundation_acceptance": true,
   "sprint_acceptance": false,
+  "full_sprint_acceptance": false,
   "model_acceptance": false,
-  "model_status": "AI_CONTRACT_ONLY_NO_RUNTIME_OR_ACCEPTED_MODEL",
+  "model_status": "AI_CONTRACT_ONLY_NO_RUNTIME_OR_ACCEPTED_REAL_MODEL",
   "fresh_full_regression_verifier": false,
+  "progression": "USER_DIRECTED_FOCUSED_CONTRACT_CONTINUATION_TO_SPRINT_12; ML workstream remains open",
   "gates": {
-    "focused_tests": {
-      "tests": 20,
+    "analysis_foundation_units": {
+      "tests": 90,
+      "passed": 89,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 3.199,
+      "scope": "Gateway/quarantine/structural format/training metadata; synthetic files and fixture ports"
+    },
+    "operator_import_cli": {
+      "tests": 1,
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "seconds": 1.095,
-      "scope": "Real private ASGI app and filesystem quarantine; fixture scope/catalog ports, no PostgreSQL registry or inference"
+      "seconds": 0.283
     },
-    "typed_openapi_body": "PASS_SEPARATE_1_CASE_0.79_SECONDS_AFTER_STRONGER_ASSERTION",
-    "ruff": "PASS",
-    "mypy": "PASS_SOURCE_TESTS_AND_SCHEMA_EXPORTER",
-    "schema_drift": "PASS",
+    "actual_postgresql_registry": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 3.953,
+      "migration_round_trip": "0001-0011_UP_DOWN_UP_PASS",
+      "cleanup": "ONLY_NEW_SYNTHETIC_DATABASE_REMOVED"
+    },
+    "authorization_tenant_csrf_trusted_reports_independent_approval": "PASS_ACTUAL_API_AND_POSTGRESQL",
+    "canonical_signed_report_jsonb_round_trip": "PASS_AFTER_FIX_RETAINED_INITIAL_FAILURE",
+    "promotion_rollback_role_and_model_revocation": "PASS",
+    "forced_rls_immutable_history_composite_fk_binding_revision": "PASS",
+    "ruff_mypy": "PASS_SCOPED_SOURCE_AND_TESTS",
+    "generated_public_private_contracts": "GENERATED_REVIEWED; PRIVATE_SCHEMA_DRIFT_CHECK_PASS",
+    "typescript": "PASS",
     "bandit": {
       "findings": 0,
       "errors": 0,
-      "scanned_loc": 344
+      "scanned_loc": 1782,
+      "scope": "Analysis source and owning authorization audit port"
+    },
+    "secret_scan": "PASS",
+    "actual_ml_preflight": {
+      "exit_code": 2,
+      "state": "BLOCKED_FRAMEWORK_ABSENT",
+      "training_smoke": "NOT_RUN",
+      "training_adapter": "NOT_IMPLEMENTED",
+      "gpu": "GTX1650Ti_4096MiB_DRIVER617.42_HARDWARE_ONLY"
     }
   },
   "implemented": [
-    "Strict versioned metadata-only request/result and model manifest schemas",
-    "HMAC service principals with configured tenant allowlists and owning scope/catalog ports",
-    "Transport/request replay denial, PTS/timebase/source validation, size/rate/deadline limits",
-    "Bounded concurrency/waiting capacity, timeout and capacity recovery",
-    "MODEL_NOT_CONFIGURED/NOT_ANALYZED without media retrieval or fabricated predictions",
-    "Accepted catalog revision without installed runtime returns MODEL_RUNTIME_UNAVAILABLE",
-    "TEST_MODE refused outside explicit test environment",
-    "Bounded checksum-verified import into generated quarantine paths; no model loading or automatic promotion",
-    "Deterministic separate v1 JSON schema export/check"
+    "Six forced-RLS PostgreSQL registry tables with immutable provenance, reports, policies, governance and deployment history",
+    "University-administrator-only cookie/CSRF metadata routes and owning audit port",
+    "Separate trusted operator validation/evaluation attestations with canonical HMAC JSON and exact immutable bindings",
+    "Predeclared task policies, independent administrator approval, revision-controlled promotion/rollback and immediate revocation",
+    "Private accepted catalog rechecks signed evidence, task gates and current decision",
+    "Bounded safe local import CLI and non-executing safetensors structure validator; ONNX unavailable",
+    "Strict training config/provenance/group-disjoint manifests, byte integrity, checkpoint resume compatibility and experiment metadata",
+    "Actual read-only hardware/framework preflight; no package/data/model acquisition"
   ],
   "pending": [
-    "PostgreSQL forced-RLS registry, audit/governance and rollback",
-    "Actual owning attempt/policy/segment scope and accepted-catalog adapters",
-    "Validated safe-format loaders, accepted model runtime and process resource enforcement",
-    "Training configuration, checkpoint/resume, experiment and video evaluation commands",
-    "Approved ML environment, licensed datasets and genuine reproducible ML smoke",
-    "Independent held-out model quality/security acceptance"
+    "Actual compatible isolated ML framework and CPU/GPU runtime adapters",
+    "Executable train/evaluate/resume/checkpoint and independent video evaluation runs",
+    "Dataset/license/label audit, authorized acquisition and independent held-out quality/security evaluation",
+    "Approved AI-processing policy/notice and trusted per-frame extractor binding; current whole-segment hashes cannot authorize frame analysis",
+    "ONNX parser/runtime and deployment/HA/capacity verification"
   ],
   "limits": [
-    "Gateway is a separate app factory, not mounted or deployed",
-    "Replay/rate/queue state is process-local; no multiworker or HA claim",
-    "Quarantine checksum validity does not prove ONNX/safetensors format validity, license rights or model quality",
-    "No dataset, weights, ML framework install, training, evaluation metric or real participant data",
-    "No broad baseline or production acceptance"
+    "Single Windows symlink test skipped because host account cannot create symlinks; actual hard-link rejection passes",
+    "Training metadata validation does not load or resume a real model",
+    "Signed test evaluation values are synthetic software fixtures in disposable DBs, not real model quality results",
+    "No actual real-model acceptance or production activation; default operator attestation key is unconfigured",
+    "No real biometric/screen/audio collection or model/dataset/framework download",
+    "Process-local gateway replay/rate/queue state; no distributed or production claim",
+    "Contract progress to Sprint12 under later focused user instruction does not close pending Sprint11 ML implementation/evaluation"
   ],
-  "archive_manifest": "artifacts/recovery/archives/sprint11-contract-core-b3a1b65/manifest.json"
+  "archive_manifests": [
+    "artifacts/recovery/archives/sprint11-contract-core-b3a1b65/manifest.json",
+    "artifacts/recovery/archives/sprint11-registry-98b0147/manifest.json"
+  ],
+  "test_checkpoint_commit": "15457ddbee84f6a582c5ab7279c628e78b1147af"
 }

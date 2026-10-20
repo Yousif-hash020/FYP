@@ -2,7 +2,7 @@
 
 ## Identification
 
-Status: NOT STARTED; planning record only. Start/end: NOT RECORDED. Depends on accepted prior software prerequisites. AI acceptance is a separate track. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part4.
+Status: IN PROGRESS, initial consent and template-protection core. Started 2026-10-20 after focused Sprint 11 software-foundation verification. Full Sprint 11 ML execution/quality work remains open; the later user instruction permits focused software progression. No full Sprint 12, real enrollment or biometric-quality acceptance is claimed.
 
 ## Original requirements and acceptance
 
@@ -14,18 +14,14 @@ Status: NOT STARTED; planning record only. Start/end: NOT RECORDED. Depends on a
 
 **Acceptance gate:** Unauthorized/invalid/low-quality enrollment denial, encryption and template isolation, cleanup and withdrawal, supervised alternatives, audit, accessibility, quality evaluation and documented external approval blockers.
 
-## Features and architecture
+## Initial implementation scope
 
-No implementation accepted for this scope in this checkout. Preserve the existing UI, modular API, forced tenant RLS, server session/CSRF and private SFU boundaries. Source/endpoints/tables/migrations for this stage: NOT IMPLEMENTED. Prior source is in [reconciliation](SPRINT_RECONCILIATION_MATRIX.md).
+This slice contains metadata-only notice/participant-choice/withdrawal contracts and server-context enrollment eligibility checks, plus minimal private template encryption on source 15457dd. The assisted non-biometric path remains independent of biometric consent. Wrong student/tenant, inactive authorization, missing/expired approved basis, changed notice, withdrawal and unavailable quality model must deny biometric eligibility. No fake quality score, face count, landmark or embedding is generated.
 
-## Technologies and implementation details
+Template sealing is an isolated cryptographic primitive using existing cryptography, purpose-separated HKDF, random-nonce AES-256-GCM and authenticated tenant/student/reference/model/policy/version/expiry context. It does not provide a public image/template upload or capture service. Only bounded 16?2048 finite float32 dimensions enter the private encryption primitive. Synthetic template values exercise software isolation/integrity only; no real biometric input is collected or processed.
 
-No sprint-specific package installed or version chosen. Future components and version/access questions: [dependency inventory](DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md). Pin and justify actual selections when implemented. No model/data acquisition or metric is recorded.
+See [ADR 012](../adr/012-consented-enrollment-and-protected-references.md). This initial core has no enrollment database table/migration, capture/quality worker, consent persistence/API, durable deletion or enrollment UI. Those owning components and actual authorization checks remain to be integrated; a helper contract cannot replace institutional approval or durable revocation.
 
-## Tests, challenges and outcome
+## Verification and next work
 
-Sprint-specific tests: NONE. Acceptance: NOT ACCEPTED. Current prerequisite verification is recorded separately in [health audit](COMPLETED_SPRINTS_HEALTH_AUDIT.md). Dependency, native human or institution checks cannot be passed by mocks. This planning record does not complete a sprint.
-
-## Academic notes
-
-Use this approved scope for requirements/design; implementation/results must cite future actual code, exact versions and real test/evaluation evidence. No start/end dates or results are invented.
+Initial source 15457dd passes eight focused cases in 0.451 seconds with zero failures/errors/skips. Ruff/Mypy pass for the four source/test files; scoped Bandit has zero findings/errors. Cases exercise metadata-only requests, owner/tenant denial, approved/current basis/notice/choice/expiry/withdrawal, assisted-path independence, honest model/runtime absence, finite float32 vector bounds, randomized encryption, every authenticated context field, tampering, wrong key, expiry and explicit active=False denial. The current-authority snapshot and active flag are caller-supplied trusted inputs; these tests do not establish actual persisted consent or withdrawal. See [evidence](evidence/SPRINT_12.json) and its hashed archive. Next: bind consent/reference metadata to forced-RLS persistence and current roster/student authority, then implement the assisted path and private quality-gated reference flow with actual current authorization, withdrawal/expiry/deletion/audit and accessible UI. Preserve the explicit missing-model path until accepted face-quality capability exists. Real model quality and institution/participant approvals remain separate external gates.

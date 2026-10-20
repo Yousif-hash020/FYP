@@ -1,6 +1,6 @@
 # Authoritative development roadmap
 
-Current continuation (2026-10-20): Sprint 10 has focused local acceptance; Sprint 11 implementation is active. Test the affected main components and continue implementation without manual testing or repeated full baselines. Sprint 08 L05 remains unresolved. See [resume state](RESUME.md) and [Sprint 10 evidence](evidence/SPRINT_10.json). Earlier checkpoint text below is historical.
+Current continuation (2026-10-20): Sprint 11 software foundations have focused verification; real ML execution/quality work remains open. Sprint 12 consent/template-protection contracts are active under the later instruction to test main components and progress. No manual tests or broad baseline rerun are required. See [resume state](RESUME.md) and [Sprint 11 evidence](evidence/SPRINT_11.json). Earlier checkpoint text is historical.
 
 ## Latest software checkpoint - 2026-10-12
 

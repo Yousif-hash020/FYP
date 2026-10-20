@@ -1,6 +1,6 @@
 # NeuroProctor Enterprise
 
-Current development checkpoint (2026-10-20): Sprint 10 secure recording and protected evidence storage is accepted for the user-directed focused local synthetic-camera scope. Sprint 11 AI contracts and registry foundations are in progress. See [Sprint 10 evidence](docs/progress/evidence/SPRINT_10.json) and [resume state](docs/progress/RESUME.md). Testing covers the affected main components, with no fresh full-regression or production acceptance. The storage image scan uses the disclosed October 11 cached vulnerability database. Sprint 08 deadline case L05 remains unresolved under the authorized continuation scope.
+Current development checkpoint (2026-10-20): Sprint 11 model-registry/governance and training software foundations are verified for focused contract progress; Sprint 12 consent and template-protection implementation has started. See [Sprint 11 evidence](docs/progress/evidence/SPRINT_11.json) and [resume state](docs/progress/RESUME.md). Actual training, model quality and full Sprint 11 acceptance remain open. Sprint 10 retains its focused local synthetic-camera acceptance; its image scan uses the disclosed October 11 cached vulnerability database. This is not full-regression or production acceptance.
 
 NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination monitoring platform under staged development. AI outputs are observations for human review, never proof of misconduct and never an automatic sanction.
 

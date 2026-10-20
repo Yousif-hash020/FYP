@@ -1,7 +1,7 @@
 {
   "project": "NeuroProctor Enterprise",
   "architecture_version": "3.0",
-  "current_sprint": 11,
+  "current_sprint": 12,
   "sprints": {
     "07": {
       "status": "PASS",
@@ -326,17 +326,40 @@
       "full_regression_pass": false
     },
     "11": {
-      "status": "IN_PROGRESS",
-      "stage": "CONTRACT_AND_QUARANTINE_CORE_VERIFIED_REGISTRY_NEXT",
+      "status": "FOCUSED_SOFTWARE_FOUNDATIONS_VERIFIED_AI_CONTRACT_ONLY",
+      "stage": "REGISTRY_AND_TRAINING_FOUNDATIONS_VERIFIED_ML_TRACK_OPEN",
       "started_local_date": "2026-10-20",
       "acceptance": false,
-      "model_status": "AI_CONTRACT_ONLY_NO_RUNTIME_OR_ACCEPTED_MODEL",
-      "source_commit": "b3a1b656018b33b3302bff69ece9f8db3acaf8b8",
+      "model_status": "AI_CONTRACT_ONLY",
+      "source_commit": "98b0147fa1f072f1fbbbecab796d8ddc443ee0a8",
       "evidence": "docs/progress/evidence/SPRINT_11.json",
       "focused_tests": {
-        "tests": 20,
+        "foundation_passed": 89,
+        "foundation_skipped": 1,
+        "operator_import_passed": 1,
+        "actual_postgresql_passed": 2,
         "failures": 0
-      }
+      },
+      "focused_software_foundation_acceptance": true,
+      "full_sprint_acceptance": false,
+      "progression": "USER_DIRECTED_FOCUSED_CONTRACT_CONTINUATION",
+      "test_checkpoint_commit": "15457ddbee84f6a582c5ab7279c628e78b1147af"
+    },
+    "12": {
+      "status": "IN_PROGRESS",
+      "stage": "INITIAL_CONSENT_AND_TEMPLATE_CORE_VERIFIED_PERSISTENCE_NEXT",
+      "started_local_date": "2026-10-20",
+      "acceptance": false,
+      "model_status": "AI_CONTRACT_ONLY",
+      "real_biometric_capture": false,
+      "source_commit": "15457ddbee84f6a582c5ab7279c628e78b1147af",
+      "evidence": "docs/progress/evidence/SPRINT_12.json",
+      "focused_tests": {
+        "tests": 8,
+        "failures": 0,
+        "skipped": 0
+      },
+      "full_regression_pass": false
     }
   },
   "environment": {

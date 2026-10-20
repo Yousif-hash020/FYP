@@ -1,6 +1,6 @@
 # ADR 011: AI contracts, model registry and local training
 
-Status: implementation started on 2026-10-20. The private contract/quarantine core is verified on b3a1b65; registry persistence and training remain pending. Authority: consolidated handover, Sprint 11 and Part 12. Software acceptance and model acceptance are separate.
+Status: focused software foundations verified on 98b0147, 2026-10-20. PostgreSQL registry/governance, safe structural validation and training metadata are implemented. Actual ML execution and full Sprint 11/model acceptance remain pending; Sprint 12 contract work proceeds under the later focused-progress instruction. Authority: consolidated handover, Sprint 11 and Part 12. Software acceptance and model acceptance are separate.
 
 ## Service boundary
 
@@ -9,17 +9,17 @@ The transactional API owns registry metadata, authorization and audit. A separat
 | Component | Responsibility and current state |
 | --- | --- |
 | Private contract gateway | Implemented: authenticated service principals, tenant allowlists, strict v1 metadata schemas, request/nonce replay rejection, PTS/source validation and bounded admission |
-| Owning scope/catalog ports | Protocols implemented; real policy/segment and PostgreSQL adapters pending |
-| Quarantine import | Implemented: bounded stream copy, exact SHA-256/size verification, generated paths and explicit QUARANTINED receipt; no model loader or format-validity claim |
-| Core registry/governance | Pending: forced tenant RLS, immutable provenance/evaluation references, audited transitions, promotion and rollback |
+| Owning scope/catalog ports | Private PostgreSQL accepted catalog implemented with signed proof/current revocation checks; approved processing policy and trusted frame extraction remain pending |
+| Quarantine import | Implemented: bounded operator CLI, exact copy/hash bindings and safe safetensors structural validation; ONNX unavailable, no model loading or quality claim |
+| Core registry/governance | Implemented: six forced-RLS tables, immutable provenance/policies/signed reports/history, independent approval, audit, versioned promotion/rollback and revocation |
 | Model execution adapters | Pending: validated artifacts, CPU/GPU selection, subprocess resource limits, bounded actual inference and runtime observability |
-| Training commands | Pending: versioned configs, dataset/split validation, actual train/evaluate, checkpoint resume and experiment/video evaluation artifacts |
+| Training commands | Config/dataset/split/hash/byte checks, checkpoint compatibility and experiment metadata implemented; actual framework/train/evaluate/resume/video execution remains pending |
 
 The gateway defaults to two concurrent and four waiting requests, a two-second processing timeout, 32 KiB request bodies, 32 frames per request and 60 requests per service-principal/tenant minute. Configured limits are bounded. Requests have a maximum ten-second deadline and retain exact segment/PTS/timebase/digest bindings. Replay/rate/queue state is process-local; no distributed or production acceptance is implied. TEST_MODE is allowed only in the explicit test environment and never bypasses authentication. The app factory is not mounted on the ordinary API or deployed.
 
 ## Artifact and model governance
 
-Bundles begin QUARANTINED. The implemented import accepts only ONNX/safetensors manifest formats but does not parse or load those formats. A matching hash proves only that copied bytes match the submitted manifest; its receipt explicitly says format validation NOT_PERFORMED. Future validation must check format, bounded tensor shapes/offsets, task labels, provenance, license rights and runtime compatibility before a validated state. No arbitrary pickle or executable Python model import is allowed. Never infer AI_MODEL_ACCEPTED from a submitted metric, file extension or artifact hash. Promotion requires independent task-specific held-out evaluations and governance approval; rollback selects a previously accepted immutable revision without rewriting history.
+Bundles begin QUARANTINED. The initial copy receipt remains QUARANTINED with format validation NOT_PERFORMED. A separate non-executing validator checks saved manifest/artifact bindings, duplicate-free JSON, supported safetensors dtypes, bounded shapes and exact data offsets/payload coverage. ONNX remains UNAVAILABLE. Structural validity cannot establish model/runtime compatibility, task labels, license rights or quality. Promotion requires signed operator validation and independent evaluation against an immutable policy declared before the run, followed by an administrator distinct from the registrar/report uploader. Signatures use canonical JSON so PostgreSQL JSONB key reordering preserves verification. The operator attestation key is separate and unconfigured by default. The registry and catalog recheck tenant/task/artifact/config/manifest/data/rights/gate bindings; no web client can submit an unsigned PASS flag to approve a model. No arbitrary pickle or executable Python model import is allowed. Never infer AI_MODEL_ACCEPTED from a submitted metric, file extension or artifact hash. Promotion requires independent task-specific held-out evaluations and governance approval; rollback selects a previously accepted immutable revision without rewriting history.
 
 ## Training and acquisition
 
@@ -31,4 +31,4 @@ Ordinary local contract/registry/training-command code proceeds under existing a
 
 ## Focused evidence
 
-Twenty contract/quarantine cases pass, with an additional strengthened typed-OpenAPI case. Ruff, Mypy and deterministic schema checks pass; scoped Bandit reports zero findings/errors. See [Sprint 11 evidence](../progress/evidence/SPRINT_11.json). These checks use real ASGI handling and temporary filesystem imports with fixture scope/catalog ports. PostgreSQL registry isolation, governance/rollback, genuine ML smoke and independent model acceptance remain unverified. The current service status is AI_CONTRACT_ONLY.
+Eighty-nine of ninety focused foundation cases pass; the host cannot create the one skipped symlink fixture. A separate operator-import case and two actual PostgreSQL/API governance flows pass. Migrations 0001?0011 pass upgrade/downgrade/upgrade. Ruff, Mypy, generated contracts, TypeScript, scoped Bandit and secret checks pass. [Sprint 11 evidence](../progress/evidence/SPRINT_11.json) records runtime source 98b0147 and the final same-task foreign-tenant test refinement. Signed evaluation values in disposable tests are software fixtures, not real ML results. Actual preflight exits 2 with absent Torch/NumPy, training smoke NOT_RUN and training adapter NOT_IMPLEMENTED. No accepted real model, deployed inference or real participant data exists. The software foundation is accepted for focused continuation; the ML workstream and full Sprint 11 acceptance remain open.

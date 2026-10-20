@@ -1,0 +1,48 @@
+{
+  "sprint": "12",
+  "status": "IN_PROGRESS_INITIAL_CONSENT_AND_TEMPLATE_CORE_VERIFIED",
+  "source_commit": "15457ddbee84f6a582c5ab7279c628e78b1147af",
+  "recorded_at": "2026-10-20T14:24:25.315708+00:00",
+  "sprint_acceptance": false,
+  "model_acceptance": false,
+  "model_status": "AI_CONTRACT_ONLY",
+  "gates": {
+    "focused_initial_core": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.451
+    },
+    "ruff": "PASS",
+    "mypy": "PASS_4_SOURCE_TEST_FILES",
+    "bandit": {
+      "findings": 0,
+      "errors": 0,
+      "scanned_loc": 213
+    }
+  },
+  "implemented": [
+    "Strict metadata-only versioned notice/choice/withdrawal contracts; server-owned authority snapshot",
+    "Own active student/tenant eligibility, current approved basis/notice/choice, expiry and withdrawal gates",
+    "Assisted path independent of biometric consent; missing model/runtime remains NOT_ANALYZED",
+    "Private 16-2048 finite float32 template envelope, HKDF purpose separation, random AES256GCM nonce",
+    "Tenant/student/reference/model/policy/version/expiry AAD binding, integrity/expiry and explicit current-active check"
+  ],
+  "pending": [
+    "Actual current authentication/roster/policy/reference owning ports",
+    "Forced-RLS consent/reference persistence and immutable history",
+    "Consent/withdrawal/assistance API, audit and accessible UI",
+    "Private authorized capture/quality/embedding worker and accepted face-quality model",
+    "Durable withdrawal/revocation/deletion/key lifecycle and cleanup verification",
+    "Institutional/participant approval and independent real biometric-quality tests"
+  ],
+  "limits": [
+    "Synthetic vectors only; no biometric image/template collected from any person",
+    "Current authority is a trusted helper input, not actual database authorization or a public grant",
+    "Crypto active=False is a caller-supplied current status check, not durable withdrawal enforcement",
+    "No raw image input, public template upload, capture API or camera start",
+    "No model scoring, trained model, model data/framework download, production or full enrollment acceptance"
+  ],
+  "archive_manifest": "artifacts/recovery/archives/sprint12-initial-core-15457dd/manifest.json"
+}

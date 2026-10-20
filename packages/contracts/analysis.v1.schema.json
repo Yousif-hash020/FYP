@@ -1,0 +1,408 @@
+{
+  "$defs": {
+    "AnalysisRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "format": "uuid",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "attempt_id": {
+          "format": "uuid",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "recording_id": {
+          "format": "uuid",
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "policy_version": {
+          "minimum": 1,
+          "title": "Policy Version",
+          "type": "integer"
+        },
+        "task": {
+          "enum": [
+            "person_objects",
+            "face_verification",
+            "presentation_attack",
+            "pose",
+            "audio"
+          ],
+          "title": "Task",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "camera",
+            "microphone",
+            "screen_share"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "model_revision": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Revision"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "deadline": {
+          "format": "date-time",
+          "title": "Deadline",
+          "type": "string"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/FrameReference"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Frames",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "institution_id",
+        "attempt_id",
+        "recording_id",
+        "policy_version",
+        "task",
+        "source",
+        "captured_at",
+        "deadline",
+        "frames"
+      ],
+      "title": "AnalysisRequest",
+      "type": "object"
+    },
+    "FrameReference": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "format": "uuid",
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "pts": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Pts",
+          "type": "integer"
+        },
+        "timebase": {
+          "$ref": "#/$defs/Timebase"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "pts",
+        "timebase",
+        "sha256"
+      ],
+      "title": "FrameReference",
+      "type": "object"
+    },
+    "ModelManifest": {
+      "additionalProperties": false,
+      "description": "A manifest describes a quarantined artifact; it does not confer approval.",
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "revision": {
+          "format": "uuid",
+          "title": "Revision",
+          "type": "string"
+        },
+        "task": {
+          "enum": [
+            "person_objects",
+            "face_verification",
+            "presentation_attack",
+            "pose",
+            "audio"
+          ],
+          "title": "Task",
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "onnx",
+            "safetensors"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "artifact_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Artifact Sha256",
+          "type": "string"
+        },
+        "artifact_bytes": {
+          "maximum": 268435456,
+          "minimum": 1,
+          "title": "Artifact Bytes",
+          "type": "integer"
+        },
+        "config_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Sha256",
+          "type": "string"
+        },
+        "dataset_manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Dataset Manifest Sha256",
+          "type": "string"
+        },
+        "license_expression": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9 .()+-]+$",
+          "title": "License Expression",
+          "type": "string"
+        },
+        "provenance_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Provenance Sha256",
+          "type": "string"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Labels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "revision",
+        "task",
+        "format",
+        "artifact_sha256",
+        "artifact_bytes",
+        "config_sha256",
+        "dataset_manifest_sha256",
+        "license_expression",
+        "provenance_sha256",
+        "labels"
+      ],
+      "title": "ModelManifest",
+      "type": "object"
+    },
+    "NotAnalyzed": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "format": "uuid",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "attempt_id": {
+          "format": "uuid",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "recording_id": {
+          "format": "uuid",
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "task": {
+          "enum": [
+            "person_objects",
+            "face_verification",
+            "presentation_attack",
+            "pose",
+            "audio"
+          ],
+          "title": "Task",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "camera",
+            "microphone",
+            "screen_share"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "model_revision": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Revision"
+        },
+        "status": {
+          "const": "NOT_ANALYZED",
+          "default": "NOT_ANALYZED",
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "MODEL_NOT_CONFIGURED",
+            "MODEL_RUNTIME_UNAVAILABLE"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/FrameReference"
+          },
+          "title": "Frames",
+          "type": "array"
+        }
+      },
+      "required": [
+        "request_id",
+        "institution_id",
+        "attempt_id",
+        "recording_id",
+        "task",
+        "source",
+        "model_revision",
+        "reason",
+        "captured_at",
+        "frames"
+      ],
+      "title": "NotAnalyzed",
+      "type": "object"
+    },
+    "QuarantinedBundle": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "state": {
+          "const": "QUARANTINED",
+          "default": "QUARANTINED",
+          "title": "State",
+          "type": "string"
+        },
+        "format_validation": {
+          "const": "NOT_PERFORMED",
+          "default": "NOT_PERFORMED",
+          "title": "Format Validation",
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "title": "Manifest Sha256",
+          "type": "string"
+        },
+        "manifest": {
+          "$ref": "#/$defs/ModelManifest"
+        }
+      },
+      "required": [
+        "id",
+        "manifest_sha256",
+        "manifest"
+      ],
+      "title": "QuarantinedBundle",
+      "type": "object"
+    },
+    "Timebase": {
+      "additionalProperties": false,
+      "properties": {
+        "numerator": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Numerator",
+          "type": "integer"
+        },
+        "denominator": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Denominator",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "title": "Timebase",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/AnalysisRequest"
+    },
+    {
+      "$ref": "#/$defs/NotAnalyzed"
+    },
+    {
+      "$ref": "#/$defs/ModelManifest"
+    },
+    {
+      "$ref": "#/$defs/QuarantinedBundle"
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NeuroProctor private AI v1 contracts"
+}

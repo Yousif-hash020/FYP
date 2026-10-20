@@ -1,0 +1,56 @@
+{
+  "sprint": "11",
+  "status": "IN_PROGRESS_CONTRACT_AND_QUARANTINE_CORE_VERIFIED",
+  "source_commit": "b3a1b656018b33b3302bff69ece9f8db3acaf8b8",
+  "recorded_at": "2026-10-20T10:18:53.115475+00:00",
+  "sprint_acceptance": false,
+  "model_acceptance": false,
+  "model_status": "AI_CONTRACT_ONLY_NO_RUNTIME_OR_ACCEPTED_MODEL",
+  "fresh_full_regression_verifier": false,
+  "gates": {
+    "focused_tests": {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.095,
+      "scope": "Real private ASGI app and filesystem quarantine; fixture scope/catalog ports, no PostgreSQL registry or inference"
+    },
+    "typed_openapi_body": "PASS_SEPARATE_1_CASE_0.79_SECONDS_AFTER_STRONGER_ASSERTION",
+    "ruff": "PASS",
+    "mypy": "PASS_SOURCE_TESTS_AND_SCHEMA_EXPORTER",
+    "schema_drift": "PASS",
+    "bandit": {
+      "findings": 0,
+      "errors": 0,
+      "scanned_loc": 344
+    }
+  },
+  "implemented": [
+    "Strict versioned metadata-only request/result and model manifest schemas",
+    "HMAC service principals with configured tenant allowlists and owning scope/catalog ports",
+    "Transport/request replay denial, PTS/timebase/source validation, size/rate/deadline limits",
+    "Bounded concurrency/waiting capacity, timeout and capacity recovery",
+    "MODEL_NOT_CONFIGURED/NOT_ANALYZED without media retrieval or fabricated predictions",
+    "Accepted catalog revision without installed runtime returns MODEL_RUNTIME_UNAVAILABLE",
+    "TEST_MODE refused outside explicit test environment",
+    "Bounded checksum-verified import into generated quarantine paths; no model loading or automatic promotion",
+    "Deterministic separate v1 JSON schema export/check"
+  ],
+  "pending": [
+    "PostgreSQL forced-RLS registry, audit/governance and rollback",
+    "Actual owning attempt/policy/segment scope and accepted-catalog adapters",
+    "Validated safe-format loaders, accepted model runtime and process resource enforcement",
+    "Training configuration, checkpoint/resume, experiment and video evaluation commands",
+    "Approved ML environment, licensed datasets and genuine reproducible ML smoke",
+    "Independent held-out model quality/security acceptance"
+  ],
+  "limits": [
+    "Gateway is a separate app factory, not mounted or deployed",
+    "Replay/rate/queue state is process-local; no multiworker or HA claim",
+    "Quarantine checksum validity does not prove ONNX/safetensors format validity, license rights or model quality",
+    "No dataset, weights, ML framework install, training, evaluation metric or real participant data",
+    "No broad baseline or production acceptance"
+  ],
+  "archive_manifest": "artifacts/recovery/archives/sprint11-contract-core-b3a1b65/manifest.json"
+}

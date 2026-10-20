@@ -2,7 +2,7 @@
 
 ## Identification
 
-Status: IN PROGRESS, implementation and focused verification. Started 2026-10-12 after Sprint09; resumed 2026-10-20. End: NOT RECORDED. Focused acceptance is pending the extended core lifecycle check. AI acceptance is a separate track. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part4, and the later focused-testing directive.
+Status: FOCUSED LOCAL SOFTWARE ACCEPTED. Started 2026-10-12 after Sprint09; resumed and completed for this focused scope2026-10-20. AI acceptance is a separate track. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part4, and the later focused-testing directive.
 
 ## Original requirements and acceptance
 
@@ -26,13 +26,17 @@ The Evidence module, owning Attempts/Media/Authorization ports, migration0010 wi
 
 ## Technologies and implementation details
 
-SeaweedFS4.48 is pinned by digest in ADR010. The already installed cryptography50.0.2 is now an explicit locked dependency; no new Python/Node package version was acquired. The private worker is local only and refuses deployed startup. No model/data acquisition or metric is recorded.
+SeaweedFS4.48 is rebuilt from pinned source with the reviewed Go1.26.9/x-net0.60.0 security fixes; the upstream image is rejected for four HIGH Go findings. Source export and final runtime image identities are recorded in ADR010/build provenance. The already installed cryptography50.0.2 is now an explicit locked dependency; no new Python/Node package version was acquired. The private worker is local only and refuses deployed startup. No model/data acquisition or metric is recorded.
 
 ## Tests, challenges and outcome
 
 October12 working-tree results: six sealing/session-binding unit cases, two real PostgreSQL metadata cases with0010 up/down/up, actual private S3 access/encryption/role/deletion smoke, and one actual SFU/browser/recording/encrypted-storage/reviewer-replay case pass. The latter passed in34.52s (browser21.2s). Earlier failed startup/deadline/finalization attempts remain retained. A live-capture eligibility check incorrectly rejected finalized bytes during upload; separate bounded finalization admission fixes that path without extending collection. Historical raw results are preserved in artifacts/recovery/archives/sprint10-pre-continuation-20261020/manifest.json.
 
-October20 continuation adds actual reviewer UI, storage tamper denial, session/revocation/grant expiry, retention/hold deletion, worker failure and audit checks. Their execution and final focused acceptance remain pending at this implementation checkpoint. TypeScript/build/Mypy and scoped security checks are recorded separately; no fresh full baseline, real hardware, continuous recording, audio/screen recording codec, production rollout or capacity claim is made.
+October20 actual reviewer UI and core lifecycle passed on4ac2af0: one browser case (22.4s), one PostgreSQL wrapper (86.72s), tamper/session/revocation/real grant expiry, expired-retention hold/exact deletion, actual missing-source failure and audit. The metadata cases pass on547f886 in4.62s. The original storage image scan found four HIGH Go findings; final local acceptance remains pending its patched-image build/scan and affected verification. Two vulnerability-database refreshes timed out; disclose the October11 cached database date. A canceled archive exporter overwrote an old intermediate path; the source checksum guard rejected it and a new isolated verified snapshot was regenerated. All failed diagnostics remain retained. TypeScript/build/Mypy and scoped security checks are recorded separately; no fresh full baseline, real hardware, continuous recording, audio/screen recording codec, production rollout or capacity claim is made.
+
+## Final focused acceptance, October20
+
+Final runtime sourcec786588 passed the actual synthetic camera/private SFU/recorder/patched S3/reviewer UI gate:1 browser23.891s plus1 PG wrapper91.427s,0 failures/errors/skips, migrations0001-0010 up/down/up. Tamper, session/role revocation, actual30s expiry, seeded expired-retention hold/exact deletion, missing-source failure and audit pass. Private-storage smoke1case passes4.87s. Both final desktop/mobile screenshots were inspected with the drawer closed. The verified source imagef30365a21889a924d395a66953d914672d06f4136f36d2393d43c34945efcdd6 has a nonempty weed scan with0HIGH/CRITICAL against the disclosed October11 cached DB; database freshness is unverified. Raw evidence and shell-warning explanation are in [Sprint10 evidence](evidence/SPRINT_10.json), with hashed archiveartifacts/recovery/archives/sprint10-final-c786588/manifest.json. Unchanged earlier metadata/crypto/static/build results are reused explicitly. This accepts the bounded local camera scope under the later user instruction, not full regression, production, continuous recording, physical hardware or actual microphone/screen recording codecs. Sprint11 may proceed.
 
 ## Academic notes
 

@@ -1,6 +1,6 @@
 # Authoritative development roadmap
 
-Current continuation (2026-10-12): Sprint09 focused main-component acceptance is recorded; Sprint10 architecture is active. The later user instruction requires targeted checks and progression, so a repeated full gate or additional manual testing is not a prerequisite for this continuation. Sprint08 L05 remains explicitly unresolved. See [resume state](RESUME.md) and [Sprint09 evidence](evidence/SPRINT_09.json). Earlier checkpoint text below is historical.
+Current continuation (2026-10-20): Sprint 10 has focused local acceptance; Sprint 11 implementation is active. Test the affected main components and continue implementation without manual testing or repeated full baselines. Sprint 08 L05 remains unresolved. See [resume state](RESUME.md) and [Sprint 10 evidence](evidence/SPRINT_10.json). Earlier checkpoint text below is historical.
 
 ## Latest software checkpoint - 2026-10-12
 

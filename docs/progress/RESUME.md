@@ -1,6 +1,23 @@
 # Resume state
 
-## Current checkpoint - Sprint10 implementation, 2026-10-20
+## Current checkpoint - Sprint11 implementation, October20
+
+Sprint10 is accepted for the user-directed focused local synthetic-camera scope on runtime sourcec786588. Final actual browser23.891s + PG wrapper91.427s, migrations0001-0010 up/down/up, tamper/session/revocation/real expiry/hold/delete/missing-source/audit pass; patched S3 smoke1passes. Patched SeaweedFS imagef30365a21889a924d395a66953d914672d06f4136f36d2393d43c34945efcdd6 has0HIGH/CRITICAL against October11 cached vulnerability DB. Fresh DB updates timed out; no freshness/full-regression claim. Both final screenshots inspected. [Evidence](evidence/SPRINT_10.json), immutable archiveartifacts/recovery/archives/sprint10-final-c786588/manifest.json. The PowerShell shell wrapper reported status1 for redirected stderr warnings; actual test XML and cleanup pass, disclosed in evidence.
+
+Current sprint11: implement isolated typed AI gateway, owning scope/accepted-catalog ports, safe quarantine/registry and training infrastructure. No accepted model or runtime; explicitly NOT_ANALYZED/MODEL_NOT_CONFIGURED, no media fetch/fake predictions. New gateway implementation is not mounted on the ordinary API. Actual hardware: GTX1650Ti4096MiB, driver617.42,31.84GiB RAM/8 logical CPUs; PyTorch/NumPy absent. No dataset/model/framework acquisition or training authorized by the Docker approval. Complete ordinary software autonomously and keep model acceptance separate. No manual testing or broad baseline reruns. Preserve user deletion of MASTER_CODEX_PROMPT.md.
+
+Earlier entries below are historical snapshots and do not supersede this checkpoint.
+
+
+## Current checkpoint - Sprint10 functional core passed, storage security rebuild pending
+
+HEADc8f82df contains the evidence implementation/security-build recipe. The actual core on4ac2af0 passed one browser case plus PostgreSQL wrapper in86.72s: synthetic camera SFU->WebM->encrypted S3->reviewer UI/decode, tamper/session/revocation/real30s grant expiry, held expired retention/exact deletion, real missing-source failure and audit. The expired-retention timestamp was seeded only by the disposable DB operator. Two PG metadata cases/migrations pass547f886; six unchanged crypto cases passed October20. See docs/progress/evidence/SPRINT_10.json and immutable archives. These are focused mixed-revision results, not a fresh full baseline.
+
+The original SeaweedFS4.48 image has four HIGH Go findings; it is rejected as the final local image. Rebuilding source530be3e37337488ecc34d58441e0bc476e121c93 with the already reviewed local Go1.26.9 builder and x/net0.60.0. The complete source snapshot includes weed/ and telemetry/, SHA256bf85176ec7772aecb9547726e5ebd1ef9f8f46be65677898a18eab3465326fe1. Active build log: artifacts/recovery/sprint10-storage-security-complete-source-build.log, exec session86353. Source verification passes and the native binary is compiling; module downloads are cached. The earlier snapshot lacked telemetry/proto and was rejected by compilation. Wait for this bounded two-worker build, then scan only the new image and run the affected actual storage/lifecycle checks. No old image may become acceptance by relabeling. Two scanner DB refreshes timed out; disclose the cached October11 DB date. Canceled/export/checksum failures remain retained. Verified input uses a separate directory after an older canceled archive command overwrote its old output.
+
+Current sprint remains10; acceptance false until patched storage verification. ADR011 is design preparation only. Hardware audit confirms GTX1650Ti4096MiB, driver617.42,31.84GiB RAM,8 logical CPUs; API PyTorch/NumPy absent. No model/dataset acquisition, training, real participant recording, remote write or deployment. No manual test questions or broad baseline reruns. Preserve user deletion of MASTER_CODEX_PROMPT.md.
+
+## Earlier implementation checkpoint - Sprint10, 2026-10-20
 
 Current sprint: **10, implementation and focused verification**. Private browser recorder, encrypted S3, metadata/forced RLS, role/policy/CSRF authorization, reviewer replay, retention/holds/deletion and UI are implemented. Six sealing cases, two PG cases, actual private S3 smoke and one actual camera SFU-record-storage-replay case passed on the October12 working tree; preserve their distinct provenance and archived reports. No current full-baseline acceptance is claimed.
 

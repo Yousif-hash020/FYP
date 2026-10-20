@@ -18,6 +18,8 @@ from neuroproctor.common.errors import (
     validation_error_handler,
 )
 from neuroproctor.common.middleware import RequestContextMiddleware
+from neuroproctor.modules.analysis.repository import ModelRegistry
+from neuroproctor.modules.analysis.router import router as models_router
 from neuroproctor.modules.attempts.evidence_access import SQLAttemptEvidenceAccess
 from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
 from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
@@ -107,6 +109,11 @@ def create_app(
         )
     app.state.identity_service = identity_service
     app.state.authorization_repository = authorization_repository
+    app.state.model_registry = (
+        ModelRegistry(authorization_repository, resolved.model_attestation_key)
+        if authorization_repository is not None
+        else None
+    )
     app.state.media_repository = None
     app.state.media_control = None
     app.state.media_gateway = None
@@ -189,6 +196,7 @@ def create_app(
     app.include_router(attempts_router)
     app.include_router(media_router)
     app.include_router(evidence_router)
+    app.include_router(models_router)
     return app
 
 

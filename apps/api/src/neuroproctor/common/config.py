@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     cookie_secure: bool | None = None
     media_enabled: bool = False
     recording_enabled: bool = False
+    model_attestation_key: SecretStr | None = None
     evidence_key: SecretStr | None = None
     evidence_worker_url: str | None = None
     evidence_worker_secret: SecretStr | None = None
@@ -54,6 +55,13 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_deployed_identity_security(self) -> "Settings":
+        if (
+            self.model_attestation_key is not None
+            and len(self.model_attestation_key.get_secret_value().encode()) < 32
+        ):
+            raise ValueError(
+                "Model attestations require a separate operator key of at least 32 bytes"
+            )
         if self.recording_enabled:
             if (
                 not self.media_enabled

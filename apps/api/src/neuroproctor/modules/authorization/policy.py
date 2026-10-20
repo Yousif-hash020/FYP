@@ -25,6 +25,7 @@ class Action(StrEnum):
     ATTEMPT_PARTICIPATE = "attempt.participate"
     MEDIA_VIEW = "media.view"
     INCIDENT_REVIEW = "incident.review"
+    MODEL_MANAGE = "model.manage"
 
 
 class Resource(StrictModel):
@@ -41,6 +42,7 @@ ADMIN_ACTIONS = {
     Action.STATUS_MANAGE,
     Action.AUDIT_READ,
     Action.DIRECTORY_MANAGE,
+    Action.MODEL_MANAGE,
 }
 
 

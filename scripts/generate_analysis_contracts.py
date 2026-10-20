@@ -12,6 +12,17 @@ from neuroproctor.modules.analysis.contracts import (
     NotAnalyzed,
 )
 from neuroproctor.modules.analysis.quarantine import QuarantinedBundle
+from neuroproctor.modules.analysis.registry_contracts import (
+    ActiveModel,
+    DeploymentCommand,
+    EvaluationPolicy,
+    GateRecord,
+    GovernanceCommand,
+    GovernanceRecord,
+    ModelRecord,
+    RegisterModel,
+    SubmitReport,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "packages" / "contracts" / "analysis.v1.schema.json"
@@ -22,7 +33,19 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     schema = TypeAdapter(
-        AnalysisRequest | NotAnalyzed | ModelManifest | QuarantinedBundle
+        AnalysisRequest
+        | NotAnalyzed
+        | ModelManifest
+        | QuarantinedBundle
+        | RegisterModel
+        | ModelRecord
+        | EvaluationPolicy
+        | GateRecord
+        | SubmitReport
+        | GovernanceCommand
+        | GovernanceRecord
+        | DeploymentCommand
+        | ActiveModel
     ).json_schema()
     schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
     schema["title"] = "NeuroProctor private AI v1 contracts"

@@ -940,10 +940,186 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/models": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Register */
+    post: operations["register_api_v1_models_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/models/evaluation-policies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Gate */
+    post: operations["gate_api_v1_models_evaluation_policies_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/models/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Report */
+    post: operations["report_api_v1_models_reports_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/models/tasks/{task}/active": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Active */
+    get: operations["active_api_v1_models_tasks__task__active_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/models/tasks/{task}/promote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Promote */
+    post: operations["promote_api_v1_models_tasks__task__promote_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/models/tasks/{task}/rollback": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Rollback */
+    post: operations["rollback_api_v1_models_tasks__task__rollback_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/models/{model_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read */
+    get: operations["read_api_v1_models__model_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/models/{model_id}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve */
+    post: operations["approve_api_v1_models__model_id__approve_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/models/{model_id}/revoke": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Revoke */
+    post: operations["revoke_api_v1_models__model_id__revoke_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** ActiveModel */
+    ActiveModel: {
+      /**
+       * Task
+       * @enum {string}
+       */
+      task:
+        | "person_objects"
+        | "face_verification"
+        | "presentation_attack"
+        | "pose"
+        | "audio";
+      /** Model Revision */
+      model_revision: string | null;
+      /** Revision */
+      revision: number;
+      /**
+       * Analysis Status
+       * @enum {string}
+       */
+      analysis_status:
+        "AI_CONTRACT_ONLY" | "ACCEPTED_METADATA_RUNTIME_UNVERIFIED";
+    };
     /** Assignment */
     Assignment: {
       /**
@@ -1131,6 +1307,120 @@ export interface components {
       /** Csrf Token */
       csrf_token: string;
     };
+    /** DeploymentCommand */
+    DeploymentCommand: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /**
+       * Model Revision
+       * Format: uuid
+       */
+      model_revision: string;
+      /** Expected Revision */
+      expected_revision: number;
+    };
+    /** EvaluationPolicy */
+    EvaluationPolicy: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /**
+       * Task
+       * @enum {string}
+       */
+      task:
+        | "person_objects"
+        | "face_verification"
+        | "presentation_attack"
+        | "pose"
+        | "audio";
+      /** Requirements */
+      requirements: components["schemas"]["MetricGate"][];
+      /** Minimum Samples */
+      minimum_samples: number;
+      /** Rights Review Sha256 */
+      rights_review_sha256: string;
+      /** Approval Basis Sha256 */
+      approval_basis_sha256: string;
+    };
+    /** EvaluationReport */
+    EvaluationReport: {
+      /**
+       * Schema Version
+       * @constant
+       */
+      schema_version: "1";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Model Revision
+       * Format: uuid
+       */
+      model_revision: string;
+      /** Manifest Sha256 */
+      manifest_sha256: string;
+      /** Artifact Sha256 */
+      artifact_sha256: string;
+      /**
+       * Issued At
+       * Format: date-time
+       */
+      issued_at: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "INDEPENDENT_EVALUATION";
+      /**
+       * Gate Id
+       * Format: uuid
+       */
+      gate_id: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      /**
+       * Run Started At
+       * Format: date-time
+       */
+      run_started_at: string;
+      /**
+       * Run Completed At
+       * Format: date-time
+       */
+      run_completed_at: string;
+      /** Config Sha256 */
+      config_sha256: string;
+      /** Heldout Dataset Sha256 */
+      heldout_dataset_sha256: string;
+      /** Split Audit Sha256 */
+      split_audit_sha256: string;
+      /** Rights Evidence Sha256 */
+      rights_evidence_sha256: string;
+      /** Evaluation Artifact Sha256 */
+      evaluation_artifact_sha256: string;
+      /** Sample Count */
+      sample_count: number;
+      /** Metrics */
+      metrics: {
+        [key: string]: number;
+      };
+    };
     /** Event */
     Event: {
       /**
@@ -1270,6 +1560,64 @@ export interface components {
       end_at: string;
       /** Expected Revision */
       expected_revision: number;
+    };
+    /** GateRecord */
+    GateRecord: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      policy: components["schemas"]["EvaluationPolicy"];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** GovernanceCommand */
+    GovernanceCommand: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Decision Id */
+      expected_decision_id?: string | null;
+      /** Validation Report Id */
+      validation_report_id?: string | null;
+      /** Evaluation Report Id */
+      evaluation_report_id?: string | null;
+      /** Approval Basis Sha256 */
+      approval_basis_sha256: string;
+    };
+    /** GovernanceRecord */
+    GovernanceRecord: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Model Revision
+       * Format: uuid
+       */
+      model_revision: string;
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: "APPROVE" | "REVOKE";
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
     };
     /** GrantRequest */
     GrantRequest: {
@@ -1509,6 +1857,99 @@ export interface components {
       api_version: "v1";
       /** Ai Disclaimer */
       ai_disclaimer: string;
+    };
+    /** MetricGate */
+    MetricGate: {
+      /** Metric */
+      metric: string;
+      /**
+       * Comparison
+       * @enum {string}
+       */
+      comparison: "gte" | "lte";
+      /** Threshold */
+      threshold: number;
+    };
+    /**
+     * ModelManifest
+     * @description A manifest describes a quarantined artifact; it does not confer approval.
+     */
+    ModelManifest: {
+      /**
+       * Schema Version
+       * @constant
+       */
+      schema_version: "1";
+      /**
+       * Revision
+       * Format: uuid
+       */
+      revision: string;
+      /**
+       * Task
+       * @enum {string}
+       */
+      task:
+        | "person_objects"
+        | "face_verification"
+        | "presentation_attack"
+        | "pose"
+        | "audio";
+      /**
+       * Format
+       * @enum {string}
+       */
+      format: "onnx" | "safetensors";
+      /** Artifact Sha256 */
+      artifact_sha256: string;
+      /** Artifact Bytes */
+      artifact_bytes: number;
+      /** Config Sha256 */
+      config_sha256: string;
+      /** Dataset Manifest Sha256 */
+      dataset_manifest_sha256: string;
+      /** License Expression */
+      license_expression: string;
+      /** Provenance Sha256 */
+      provenance_sha256: string;
+      /** Labels */
+      labels: string[];
+    };
+    /** ModelRecord */
+    ModelRecord: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Quarantine Id
+       * Format: uuid
+       */
+      quarantine_id: string;
+      manifest: components["schemas"]["ModelManifest"];
+      /** Manifest Sha256 */
+      manifest_sha256: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "QUARANTINED" | "AI_MODEL_ACCEPTED" | "REVOKED";
     };
     /** MonitoringPolicy */
     MonitoringPolicy: {
@@ -1826,6 +2267,20 @@ export interface components {
       /** Limit */
       limit: number;
     };
+    /** RegisterModel */
+    RegisterModel: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /**
+       * Quarantine Id
+       * Format: uuid
+       */
+      quarantine_id: string;
+      manifest: components["schemas"]["ModelManifest"];
+    };
     /** ReplayGrant */
     ReplayGrant: {
       /**
@@ -1969,6 +2424,15 @@ export interface components {
       /** Path */
       path?: ("standard" | "supervised") | null;
     };
+    /** SubmitReport */
+    SubmitReport: {
+      /** Report */
+      report:
+        | components["schemas"]["ValidationReport"]
+        | components["schemas"]["EvaluationReport"];
+      /** Signature */
+      signature: string;
+    };
     /** Support */
     Support: {
       /**
@@ -2004,6 +2468,60 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /** ValidationReport */
+    ValidationReport: {
+      /**
+       * Schema Version
+       * @constant
+       */
+      schema_version: "1";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Model Revision
+       * Format: uuid
+       */
+      model_revision: string;
+      /** Manifest Sha256 */
+      manifest_sha256: string;
+      /** Artifact Sha256 */
+      artifact_sha256: string;
+      /**
+       * Issued At
+       * Format: date-time
+       */
+      issued_at: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "STRUCTURAL_VALIDATION";
+      /**
+       * Quarantine Id
+       * Format: uuid
+       */
+      quarantine_id: string;
+      /**
+       * Validator Version
+       * @constant
+       */
+      validator_version: "safe-structure.v1";
+      /**
+       * Format
+       * @constant
+       */
+      format: "safetensors";
+      /** Structural Receipt Sha256 */
+      structural_receipt_sha256: string;
     };
   };
   responses: never;
@@ -4582,6 +5100,361 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReplayGrant"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  register_api_v1_models_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RegisterModel"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelRecord"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  gate_api_v1_models_evaluation_policies_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EvaluationPolicy"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GateRecord"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  report_api_v1_models_reports_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmitReport"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": string;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  active_api_v1_models_tasks__task__active_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task:
+          | "person_objects"
+          | "face_verification"
+          | "presentation_attack"
+          | "pose"
+          | "audio";
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ActiveModel"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  promote_api_v1_models_tasks__task__promote_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        task:
+          | "person_objects"
+          | "face_verification"
+          | "presentation_attack"
+          | "pose"
+          | "audio";
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DeploymentCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ActiveModel"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  rollback_api_v1_models_tasks__task__rollback_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        task:
+          | "person_objects"
+          | "face_verification"
+          | "presentation_attack"
+          | "pose"
+          | "audio";
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DeploymentCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ActiveModel"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_api_v1_models__model_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        model_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelRecord"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  approve_api_v1_models__model_id__approve_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        model_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GovernanceCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GovernanceRecord"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  revoke_api_v1_models__model_id__revoke_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        model_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GovernanceCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GovernanceRecord"];
         };
       };
       /** @description Validation Error */

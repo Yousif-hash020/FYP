@@ -34,6 +34,17 @@ async def configure_role(engine: AsyncEngine, password: str) -> None:
 
 async def grant_runtime(engine: AsyncEngine) -> None:
     async with engine.begin() as connection:
+        await connection.execute(
+            text(
+                "GRANT SELECT, INSERT ON analysis_models, analysis_gates, analysis_reports, "
+                "analysis_decisions, analysis_bindings, analysis_deployments TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text(
+                "GRANT UPDATE(model_revision, revision) ON analysis_bindings TO neuroproctor_app"
+            )
+        )
         await connection.execute(text(
             "GRANT SELECT, INSERT ON evidence_recordings, evidence_segments, "
             "evidence_replay_grants, evidence_receipts TO neuroproctor_app"

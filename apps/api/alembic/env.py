@@ -12,13 +12,15 @@ from neuroproctor.modules.analysis import models as analysis_models
 from neuroproctor.modules.attempts import models as attempts_models
 from neuroproctor.modules.authorization import models as authorization_models
 from neuroproctor.modules.directory import models as directory_models
+from neuroproctor.modules.enrollment import models as enrollment_models
 from neuroproctor.modules.evidence import models as evidence_models
 from neuroproctor.modules.exams import models as exams_models
 from neuroproctor.modules.media import models as media_models
 
 # Explicit domain registrations for the shared infrastructure metadata.
 if not (
-    authorization_models.PrincipalRow.metadata is directory_models.PersonRow.metadata
+    enrollment_models.PolicyRow.metadata is analysis_models.ModelRow.metadata
+    and authorization_models.PrincipalRow.metadata is directory_models.PersonRow.metadata
     and directory_models.PersonRow.metadata is exams_models.ExamRow.metadata
     and exams_models.ExamRow.metadata is attempts_models.AttemptRow.metadata
     and attempts_models.AttemptRow.metadata is media_models.RoomRow.metadata

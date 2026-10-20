@@ -1093,6 +1093,143 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/enrollment/policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Policy */
+    get: operations["policy_api_v1_enrollment_policy_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enrollment/policies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Policy */
+    post: operations["create_policy_api_v1_enrollment_policies_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enrollment/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Me */
+    get: operations["me_api_v1_enrollment_me_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enrollment/choices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Choose */
+    post: operations["choose_api_v1_enrollment_choices_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enrollment/withdraw": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Withdraw */
+    post: operations["withdraw_api_v1_enrollment_withdraw_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enrollment/assistance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Queue */
+    get: operations["queue_api_v1_enrollment_assistance_get"];
+    put?: never;
+    /** Assistance */
+    post: operations["assistance_api_v1_enrollment_assistance_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enrollment/students/{student_id}/assistance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Decision */
+    post: operations["decision_api_v1_enrollment_students__student_id__assistance_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enrollment/references/{reference_id}/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Delete */
+    post: operations["delete_api_v1_enrollment_references__reference_id__delete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1149,6 +1286,55 @@ export interface components {
     AssignmentPage: {
       /** Items */
       items: components["schemas"]["Assignment"][];
+      /** Offset */
+      offset: number;
+      /** Limit */
+      limit: number;
+    };
+    /** AssistanceDecision */
+    AssistanceDecision: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Revision */
+      expected_revision: number;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: "APPROVED" | "DECLINED";
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: "IN_PERSON_CHECK" | "APPROVED_ALTERNATIVE" | "CONTACT_SUPPORT";
+    };
+    /** AssistanceItem */
+    AssistanceItem: {
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      /** Revision */
+      revision: number;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "NONE" | "REQUESTED" | "APPROVED" | "DECLINED";
+      /**
+       * Requested At
+       * Format: date-time
+       */
+      requested_at: string;
+    };
+    /** AssistancePage */
+    AssistancePage: {
+      /** Items */
+      items: components["schemas"]["AssistanceItem"][];
       /** Offset */
       offset: number;
       /** Limit */
@@ -1292,6 +1478,27 @@ export interface components {
       /** Assignments */
       assignments: components["schemas"]["Assignment"][];
     };
+    /** ChoiceCommand */
+    ChoiceCommand: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Revision */
+      expected_revision: number;
+      /**
+       * Choice
+       * @enum {string}
+       */
+      choice: "BIOMETRIC" | "ASSISTED" | "DECLINED";
+      /** Policy Version */
+      policy_version?: number | null;
+      /** Notice Version */
+      notice_version?: number | null;
+      /** Notice Sha256 */
+      notice_sha256?: string | null;
+    };
     /** Command */
     Command: {
       /**
@@ -1321,6 +1528,102 @@ export interface components {
       model_revision: string;
       /** Expected Revision */
       expected_revision: number;
+    };
+    /** EnrollmentCommand */
+    EnrollmentCommand: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Revision */
+      expected_revision: number;
+    };
+    /** EnrollmentEligibility */
+    EnrollmentEligibility: {
+      /** Biometric Capture Eligible */
+      biometric_capture_eligible: boolean;
+      /** Assisted Alternative Available */
+      assisted_alternative_available: boolean;
+      /**
+       * Quality
+       * @default NOT_ANALYZED
+       * @constant
+       */
+      quality: "NOT_ANALYZED";
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason:
+        | "OWNER_ACCESS_DENIED"
+        | "PROCESSING_BASIS_NOT_APPROVED"
+        | "CHOICE_WITHDRAWN"
+        | "ASSISTED_OR_DECLINED"
+        | "CURRENT_CHOICE_REQUIRED"
+        | "MODEL_NOT_CONFIGURED"
+        | "MODEL_RUNTIME_UNAVAILABLE"
+        | "QUALITY_CHECK_REQUIRED";
+    };
+    /** EnrollmentPolicy */
+    EnrollmentPolicy: {
+      /** Version */
+      version: number;
+      /** Notice Version */
+      notice_version: number;
+      /** Notice Text */
+      notice_text: string;
+      /** Notice Sha256 */
+      notice_sha256: string;
+      /** Enabled */
+      enabled: boolean;
+      /** Approved Until */
+      approved_until: string | null;
+      /** Choice Valid Seconds */
+      choice_valid_seconds: number;
+      /** Reference Valid Seconds */
+      reference_valid_seconds: number;
+      /** Processing Basis Recorded */
+      processing_basis_recorded: boolean;
+      /**
+       * Approval Status
+       * @default DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION
+       * @constant
+       */
+      approval_status: "DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION";
+    };
+    /** EnrollmentView */
+    EnrollmentView: {
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      /** Revision */
+      revision: number;
+      policy: components["schemas"]["EnrollmentPolicy"] | null;
+      /** Choice */
+      choice: ("BIOMETRIC" | "ASSISTED" | "DECLINED") | null;
+      /** Choice Expires At */
+      choice_expires_at: string | null;
+      /** Withdrawn At */
+      withdrawn_at: string | null;
+      /**
+       * Assistance State
+       * @enum {string}
+       */
+      assistance_state: "NONE" | "REQUESTED" | "APPROVED" | "DECLINED";
+      /** Assistance Reason */
+      assistance_reason: string | null;
+      eligibility: components["schemas"]["EnrollmentEligibility"];
+      /** References */
+      references: components["schemas"]["ReferenceMetadata"][];
+      /**
+       * Capture Available
+       * @default false
+       * @constant
+       */
+      capture_available: false;
     };
     /** EvaluationPolicy */
     EvaluationPolicy: {
@@ -2068,6 +2371,37 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /** PolicyCreate */
+    PolicyCreate: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Version */
+      expected_version: number;
+      /** Notice Text */
+      notice_text: string;
+      /**
+       * Enabled
+       * @default false
+       */
+      enabled: boolean;
+      /** Processing Basis Approval Sha256 */
+      processing_basis_approval_sha256?: string | null;
+      /** Approved Until */
+      approved_until?: string | null;
+      /**
+       * Choice Valid Seconds
+       * @default 86400
+       */
+      choice_valid_seconds: number;
+      /**
+       * Reference Valid Seconds
+       * @default 604800
+       */
+      reference_valid_seconds: number;
+    };
     /** PolicyPage */
     PolicyPage: {
       /** Items */
@@ -2266,6 +2600,33 @@ export interface components {
       offset: number;
       /** Limit */
       limit: number;
+    };
+    /** ReferenceMetadata */
+    ReferenceMetadata: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Version */
+      version: number;
+      /** Policy Version */
+      policy_version: number;
+      /**
+       * Model Revision
+       * Format: uuid
+       */
+      model_revision: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "ACTIVE" | "REVOKED" | "EXPIRED" | "DELETED";
     };
     /** RegisterModel */
     RegisterModel: {
@@ -5455,6 +5816,334 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["GovernanceRecord"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  policy_api_v1_enrollment_policy_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnrollmentPolicy"] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_policy_api_v1_enrollment_policies_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PolicyCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnrollmentPolicy"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  me_api_v1_enrollment_me_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnrollmentView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  choose_api_v1_enrollment_choices_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChoiceCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnrollmentView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  withdraw_api_v1_enrollment_withdraw_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnrollmentCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnrollmentView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  queue_api_v1_enrollment_assistance_get: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssistancePage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  assistance_api_v1_enrollment_assistance_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnrollmentCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnrollmentView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  decision_api_v1_enrollment_students__student_id__assistance_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        student_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AssistanceDecision"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnrollmentView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_api_v1_enrollment_references__reference_id__delete_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        reference_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnrollmentCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnrollmentView"];
         };
       };
       /** @description Validation Error */

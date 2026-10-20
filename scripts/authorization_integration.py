@@ -41,7 +41,7 @@ async def main(mode: str = "full") -> int:
             count = await connection.scalar(
                 text(
                     "SELECT count(*) FROM pg_tables WHERE schemaname='public' "
-                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%')"
+                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%' OR tablename LIKE 'enrollment_%')"
                 )
             )
             if count != 0 and not diagnostic:
@@ -65,12 +65,38 @@ async def main(mode: str = "full") -> int:
         if mode == "capture-manual":
             env["NP_CAPTURE_MANUAL"] = "true"
         command = ["uv", "run", "pytest", "integration_tests"]
+        if mode == "enrollment":
+            command = [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests/test_enrollment_database.py",
+                "-s",
+            ]
         if mode == "analysis":
-            command = ["uv", "run", "pytest", "integration_tests/test_analysis_database.py", "-s"]
+            command = [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests/test_analysis_database.py",
+                "-s",
+            ]
         if mode == "evidence":
-            command = ["uv", "run", "pytest", "integration_tests/test_evidence_database.py", "-s"]
+            command = [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests/test_evidence_database.py",
+                "-s",
+            ]
         if mode == "evidence-browser":
-            command = ["uv", "run", "pytest", "integration_tests/test_evidence_browser.py", "-s"]
+            command = [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests/test_evidence_browser.py",
+                "-s",
+            ]
         if mode == "media":
             command.extend(["-k", "media", "-s"])
         if mode == "media-browser":
@@ -115,6 +141,7 @@ async def main(mode: str = "full") -> int:
                 ]
             )
         report = {
+            "enrollment": "api-enrollment-integration.xml",
             "analysis": "api-analysis-integration.xml",
             "full": "api-authorization-integration.xml",
             "evidence": "api-evidence-integration.xml",
@@ -155,6 +182,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         choices=[
+            "enrollment",
             "analysis",
             "evidence",
             "evidence-browser",

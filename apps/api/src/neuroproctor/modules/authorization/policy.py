@@ -26,6 +26,8 @@ class Action(StrEnum):
     MEDIA_VIEW = "media.view"
     INCIDENT_REVIEW = "incident.review"
     MODEL_MANAGE = "model.manage"
+    ENROLLMENT_MANAGE = "enrollment.manage"
+    ENROLLMENT_SELF = "enrollment.self"
 
 
 class Resource(StrictModel):
@@ -43,6 +45,7 @@ ADMIN_ACTIONS = {
     Action.AUDIT_READ,
     Action.DIRECTORY_MANAGE,
     Action.MODEL_MANAGE,
+    Action.ENROLLMENT_MANAGE,
 }
 
 
@@ -72,6 +75,13 @@ def permits(
         return admin
     if action == Action.PRINCIPAL_READ:
         return admin or resource.owner_id == principal.id
+    if action == Action.ENROLLMENT_SELF:
+        return resource.owner_id == principal.id and any(
+            a.role == Role.STUDENT
+            and a.scope_type == ScopeType.INSTITUTION
+            and a.scope_id == principal.institution_id
+            for a in current
+        )
     if resource.state not in {"active", "ready", "published", "pending_review"}:
         return False
 

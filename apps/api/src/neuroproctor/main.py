@@ -33,6 +33,9 @@ from neuroproctor.modules.authorization.router import router as authorization_ro
 from neuroproctor.modules.directory.eligibility import SQLDirectoryEligibility
 from neuroproctor.modules.directory.repository import SQLDirectoryRepository
 from neuroproctor.modules.directory.router import router as directory_router
+from neuroproctor.modules.enrollment.access import SQLEnrollmentAccess
+from neuroproctor.modules.enrollment.repository import EnrollmentRepository
+from neuroproctor.modules.enrollment.router import router as enrollment_router
 from neuroproctor.modules.evidence.repository import RecordingRepository
 from neuroproctor.modules.evidence.router import router as evidence_router
 from neuroproctor.modules.evidence.sealing import EvidenceSealer
@@ -182,6 +185,13 @@ def create_app(
     app.state.directory_repository = (
         SQLDirectoryRepository(authorization_repository) if authorization_repository else None
     )
+    app.state.enrollment_repository = (
+        EnrollmentRepository(
+            authorization_repository, SQLEnrollmentAccess(SQLDirectoryEligibility())
+        )
+        if authorization_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -197,6 +207,7 @@ def create_app(
     app.include_router(media_router)
     app.include_router(evidence_router)
     app.include_router(models_router)
+    app.include_router(enrollment_router)
     return app
 
 

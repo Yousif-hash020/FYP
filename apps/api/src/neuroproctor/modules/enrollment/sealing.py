@@ -1,5 +1,7 @@
 """Private bounded embedding envelopes; no image input, model loader or identity claim."""
 
+import hashlib
+import hmac
 import json
 import math
 import secrets
@@ -70,6 +72,16 @@ class TemplateSealer:
                 info=b"neuroproctor/enrollment/template/key/v1",
             ).derive(key)
         )
+        self._command_key = HKDF(
+            algorithm=hashes.SHA256(),
+            length=32,
+            salt=None,
+            info=b"neuroproctor/enrollment/command/key/v1",
+        ).derive(key)
+
+    def command_fingerprint(self, value: bytes) -> str:
+        """Private keyed receipt fingerprint; never persist a raw embedding hash."""
+        return hmac.new(self._command_key, value, hashlib.sha256).hexdigest()
 
     def seal(
         self, values: tuple[float, ...], binding: TemplateBinding, *, now: datetime
@@ -98,7 +110,7 @@ class TemplateSealer:
     ) -> tuple[float, ...]:
         """Caller must resolve current authority; active=False covers withdrawal/revocation.
 
-        This cryptographic helper does not replace the future owning-port authorization check.
+        The enrollment repository supplies the separate current owning-port authorization check.
         """
         _current(expected_binding, now)
         if (

@@ -39,8 +39,8 @@ class EnrollmentWithdrawalRequest(EnrollmentContract):
 class EnrollmentAuthority(EnrollmentContract):
     """Trusted current owning-port snapshot; never accept this as a public request.
 
-    Future adapters must re-read current ownership, policy, approval and choice before
-    capture or template access. This initial core supplies no persistence or authorization API.
+    Owning adapters re-read current ownership, policy, approval and choice before
+    private template access. This snapshot never grants a browser capture capability.
     """
 
     institution_id: UUID

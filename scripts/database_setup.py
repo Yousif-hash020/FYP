@@ -36,6 +36,24 @@ async def grant_runtime(engine: AsyncEngine) -> None:
     async with engine.begin() as connection:
         await connection.execute(
             text(
+                "GRANT SELECT, INSERT ON enrollment_policies, enrollment_records, "
+                "enrollment_references, enrollment_events TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text(
+                "GRANT UPDATE(revision,policy_id,choice,choice_expires_at,withdrawn_at,assistance_state,"
+                "assistance_reason,assistance_requested_at,reference_generation) "
+                "ON enrollment_records TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text(
+                "GRANT UPDATE(state,nonce,ciphertext,ended_at) ON enrollment_references TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text(
                 "GRANT SELECT, INSERT ON analysis_models, analysis_gates, analysis_reports, "
                 "analysis_decisions, analysis_bindings, analysis_deployments TO neuroproctor_app"
             )
@@ -45,14 +63,18 @@ async def grant_runtime(engine: AsyncEngine) -> None:
                 "GRANT UPDATE(model_revision, revision) ON analysis_bindings TO neuroproctor_app"
             )
         )
-        await connection.execute(text(
-            "GRANT SELECT, INSERT ON evidence_recordings, evidence_segments, "
-            "evidence_replay_grants, evidence_receipts TO neuroproctor_app"
-        ))
-        await connection.execute(text(
-            "GRANT UPDATE(state, revision, legal_hold, started_at, ended_at, error_code, owner_session) "
-            "ON evidence_recordings TO neuroproctor_app"
-        ))
+        await connection.execute(
+            text(
+                "GRANT SELECT, INSERT ON evidence_recordings, evidence_segments, "
+                "evidence_replay_grants, evidence_receipts TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text(
+                "GRANT UPDATE(state, revision, legal_hold, started_at, ended_at, error_code, owner_session) "
+                "ON evidence_recordings TO neuroproctor_app"
+            )
+        )
         await connection.execute(
             text("GRANT USAGE ON SCHEMA public TO neuroproctor_app")
         )

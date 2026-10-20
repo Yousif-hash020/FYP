@@ -12,6 +12,7 @@ import {
   Activity,
   Bell,
   Shield,
+  HandHelping,
 } from "lucide-react";
 import clsx from "clsx";
 import { AuthContext } from "../context/AuthContext";
@@ -91,6 +92,12 @@ const Sidebar = ({ isOpen }) => {
     },
     { name: "Reports", path: "/app/reports", icon: FileText, roles: ["admin"] },
     {
+      name: "Enrollment",
+      path: "/app/enrollment",
+      icon: HandHelping,
+      roles: ["student", "university_admin"],
+    },
+    {
       name: "Recording evidence",
       path: "/app/evidence",
       icon: FileText,
@@ -118,6 +125,7 @@ const Sidebar = ({ isOpen }) => {
           "Attempts",
           "Live Monitoring",
           "Recording evidence",
+          "Enrollment",
         ].includes(item.name) &&
           hasRole(authorization, item.roles))),
   );

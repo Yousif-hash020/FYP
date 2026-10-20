@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import shutil
 import subprocess
 import tarfile
@@ -23,7 +24,19 @@ def prepare(source: Path, output: Path) -> None:
     if revision != COMMIT:
         raise RuntimeError("Storage source is not the reviewed upstream 4.48 commit")
     listing = subprocess.check_output(  # noqa: S603 -- fixed read-only command, no shell
-        [git, "-C", str(source), "ls-tree", "-rz", "HEAD", "weed", "go.mod", "go.sum", "LICENSE"]
+        [
+            git,
+            "-C",
+            str(source),
+            "ls-tree",
+            "-rz",
+            "HEAD",
+            "weed",
+            "telemetry",
+            "go.mod",
+            "go.sum",
+            "LICENSE",
+        ]
     )
     output.mkdir(parents=True, exist_ok=True)
     count = 0
@@ -56,6 +69,12 @@ def prepare(source: Path, output: Path) -> None:
                     break
             else:
                 raise RuntimeError(f"Modified or incomplete storage source: {name}")
+            if name.endswith(".go") and not name.endswith("_test.go"):
+                imports = re.findall(rb'"github.com/seaweedfs/seaweedfs/([^"\s]+)"', data)
+                if any(value.split(b"/", 1)[0] not in {b"weed", b"telemetry"} for value in imports):
+                    raise RuntimeError(
+                        "Runtime import requires an additional reviewed source directory"
+                    )
             item = tarfile.TarInfo(name)
             item.size, item.mode, item.mtime = len(data), int(mode, 8) & 0o777, 0
             archive.addfile(item, io.BytesIO(data))
@@ -70,7 +89,7 @@ def prepare(source: Path, output: Path) -> None:
         "bytes": archive_path.stat().st_size,
         "sha256": archive_hash,
         "scope": (
-            "weed runtime source plus go.mod, go.sum and LICENSE; "
+            "weed and telemetry runtime source plus go.mod, go.sum and LICENSE; "
             "unrelated root test binary excluded"
         ),
     }

@@ -6,7 +6,7 @@ ENV GOTOOLCHAIN=local CGO_ENABLED=0 GOMAXPROCS=2 GOMEMLIMIT=1536MiB
 WORKDIR /seaweedfs
 COPY --from=upstream /source.tar /tmp/source.tar
 RUN test "$(go env GOVERSION)" = "go1.26.9" \
-    && echo "ff5f381396f5c51ff6584a75ada295402edd5ab42bd54287b6b940e24f8625f4  /tmp/source.tar" | sha256sum -c - \
+    && echo "bf85176ec7772aecb9547726e5ebd1ef9f8f46be65677898a18eab3465326fe1  /tmp/source.tar" | sha256sum -c - \
     && tar -xf /tmp/source.tar -C /seaweedfs \
     && rm /tmp/source.tar
 # Matches the reviewed fixes already used for the private LiveKit build.

@@ -17,15 +17,45 @@ from pydantic import SecretStr
 
 from neuroproctor.modules.evidence.storage import PrivateObjectStore
 
-IMAGE = (
-    "chrislusf/seaweedfs@sha256:aba492e2a4e4c90bff795745e8e660affa1f09e7650f5981bd7bccd1a06cd931"
-)
+IMAGE = "neuroproctor-enterprise-seaweedfs:4.48-security1"
+
+
+async def storage_image(docker: str) -> str:
+    raw = await asyncio.to_thread(
+        subprocess.check_output,
+        [docker, "image", "inspect", IMAGE, "--format", "{{json .}}"],
+        text=True,
+    )
+    metadata = json.loads(raw)
+    labels = metadata.get("Config", {}).get("Labels", {})
+    if (
+        labels.get("org.opencontainers.image.revision")
+        != "530be3e37337488ecc34d58441e0bc476e121c93"
+        or labels.get("org.opencontainers.image.version") != "4.48-security1"
+    ):
+        raise RuntimeError("Private storage image is not the reviewed local security build")
+    identifier = metadata["Id"]
+    root = Path(__file__).resolve().parents[3]
+    (root / "artifacts/test-results/seaweedfs-runtime-image.json").write_text(
+        json.dumps(
+            {
+                "tag": IMAGE,
+                "image_id": identifier,
+                "labels": labels,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return str(identifier)
 
 
 @asynccontextmanager
 async def private_storage() -> AsyncIterator[tuple[PrivateObjectStore, PrivateObjectStore]]:
     docker = shutil.which("docker")
     assert docker is not None
+    pinned_image = await storage_image(docker)
     root = Path(__file__).resolve().parents[3]
     fixture_dir = root / "artifacts" / "recovery" / "private-storage-fixtures" / uuid4().hex
     fixture_dir.mkdir(parents=True)
@@ -98,7 +128,7 @@ async def private_storage() -> AsyncIterator[tuple[PrivateObjectStore, PrivateOb
                 "AWS_SECRET_ACCESS_KEY",
                 "--mount",
                 f"type=bind,source={config},target=/run/identities.json,readonly",
-                IMAGE,
+                pinned_image,
                 "mini",
                 "-dir=/data",
                 "-s3.config=/run/identities.json",

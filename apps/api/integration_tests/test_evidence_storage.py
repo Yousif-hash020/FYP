@@ -13,19 +13,17 @@ from uuid import uuid4
 import httpx
 from pydantic import SecretBytes, SecretStr
 
+from integration_tests.evidence_fixture import IMAGE, storage_image
 from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.evidence.sealing import EvidenceSealer
 from neuroproctor.modules.evidence.storage import PrivateObjectStore
-
-IMAGE = (
-    "chrislusf/seaweedfs@sha256:aba492e2a4e4c90bff795745e8e660affa1f09e7650f5981bd7bccd1a06cd931"
-)
 
 
 def test_actual_private_encrypted_s3_round_trip_roles_and_exact_delete() -> None:
     async def scenario() -> None:
         docker = shutil.which("docker")
         assert docker is not None
+        pinned_image = await storage_image(docker)
         root = Path(__file__).resolve().parents[3]
         fixture_dir = root / "artifacts" / "recovery" / "private-storage-fixtures" / uuid4().hex
         fixture_dir.mkdir(parents=True)
@@ -98,7 +96,7 @@ def test_actual_private_encrypted_s3_round_trip_roles_and_exact_delete() -> None
                     "AWS_SECRET_ACCESS_KEY",
                     "--mount",
                     f"type=bind,source={config},target=/run/identities.json,readonly",
-                    IMAGE,
+                    pinned_image,
                     "mini",
                     "-dir=/data",
                     "-s3.config=/run/identities.json",
@@ -214,6 +212,7 @@ def test_actual_private_encrypted_s3_round_trip_roles_and_exact_delete() -> None
                         "status": "PASS",
                         "scope": "ACTUAL_PRIVATE_S3_SYNTHETIC_ENCRYPTED_BYTES_NOT_MEDIA_RECORDING",
                         "image": IMAGE,
+                        "image_id": pinned_image,
                         "anonymous_denial": "PASS",
                         "role_isolation": "PASS",
                         "encrypted_round_trip": "PASS",

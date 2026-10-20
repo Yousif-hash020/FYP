@@ -4,6 +4,7 @@ import { ClipboardCheck } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import StudentCapturePanel from "../components/StudentCapturePanel";
 import LiveRequestsPanel from "../components/LiveRequestsPanel";
+import RecordingPanel from "../components/RecordingPanel";
 import type { AuthorizationContext } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 import { listExams, type Exam } from "../services/examService";
@@ -447,6 +448,20 @@ export default function AttemptManagement() {
           <p className="text-white/60">
             {selected.exam.policy.coverage_notice}
           </p>
+          {selected.exam.policy.recording_allowed && (
+            <aside
+              role="note"
+              className="border border-amber-300/50 p-4 text-amber-100"
+            >
+              <strong>Recording policy</strong>
+              <p>{selected.exam.policy.recording_notice}</p>
+              <p>
+                Authorized recordings are retained for{" "}
+                {selected.exam.policy.recording_retention_days} days, subject to
+                approved holds.
+              </p>
+            </aside>
+          )}
           <p>
             Camera:{" "}
             {selected.exam.policy.camera_required
@@ -629,6 +644,22 @@ export default function AttemptManagement() {
             />
           )}
           <h3 className="uppercase font-bold">Workflow history</h3>
+          <RecordingPanel
+            key={`recording-${selected.id}`}
+            attempt={selected}
+            student={student}
+            canRecord={
+              !student &&
+              !!context?.assignments.some(
+                (assignment) =>
+                  assignment.role === "invigilator" &&
+                  ((assignment.scope_type === "exam" &&
+                    assignment.scope_id === selected.exam.id) ||
+                    (assignment.scope_type === "attempt" &&
+                      assignment.scope_id === selected.id)),
+              )
+            }
+          />
           {student && (
             <LiveRequestsPanel
               key={selected.id}

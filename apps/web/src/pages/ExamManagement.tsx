@@ -89,6 +89,49 @@ function PolicyFields({
           }
         />
       </label>
+      <label className="flex gap-3 items-center">
+        <input
+          type="checkbox"
+          checked={policy.recording_allowed ?? false}
+          onChange={(e) =>
+            onChange({ ...policy, recording_allowed: e.target.checked })
+          }
+        />
+        Allow disclosed recording of required sources
+      </label>
+      {policy.recording_allowed && (
+        <>
+          <label className="block">
+            Recording notice
+            <textarea
+              className={input}
+              required
+              maxLength={500}
+              value={policy.recording_notice ?? ""}
+              onChange={(e) =>
+                onChange({ ...policy, recording_notice: e.target.value })
+              }
+            />
+          </label>
+          <label className="block">
+            Recording retention (days)
+            <input
+              className={input}
+              type="number"
+              required
+              min={1}
+              max={30}
+              value={policy.recording_retention_days ?? 7}
+              onChange={(e) =>
+                onChange({
+                  ...policy,
+                  recording_retention_days: Number(e.target.value),
+                })
+              }
+            />
+          </label>
+        </>
+      )}
       <label className="block">
         Coverage notice
         <textarea
@@ -130,6 +173,9 @@ function ScheduleForm({
       screen_required: false,
       microphone_required: false,
       live_requests_allowed: false,
+      recording_allowed: false,
+      recording_notice: null,
+      recording_retention_days: 7,
       supervised_alternative: true,
       allowed_tools: [],
       coverage_notice: notice,

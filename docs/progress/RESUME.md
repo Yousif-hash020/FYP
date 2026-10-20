@@ -1,6 +1,12 @@
 # Resume state
 
-## Current checkpoint - Sprint10 architecture, 2026-10-12
+## Current checkpoint - Sprint10 implementation, 2026-10-20
+
+Current sprint: **10, implementation and focused verification**. Private browser recorder, encrypted S3, metadata/forced RLS, role/policy/CSRF authorization, reviewer replay, retention/holds/deletion and UI are implemented. Six sealing cases, two PG cases, actual private S3 smoke and one actual camera SFU-record-storage-replay case passed on the October12 working tree; preserve their distinct provenance and archived reports. No current full-baseline acceptance is claimed.
+
+Next: run the extended main-component lifecycle once (actual reviewer UI, tamper/session/revocation/expiry denials, expired-retention hold/deletion, real missing-source failure), inspect its screenshots, capture focused evidence and then progress to Sprint11. No manual testing requests. Docker was stopped at continuation and the existing approved local test services were restarted. New worker deployment and continuous/audio/screen recording acceptance remain unverified; public container replay fails closed. No real participant capture, AI model/dataset acquisition, training or remote deployment has occurred.
+
+## Historical checkpoint - Sprint10 architecture, 2026-10-12
 
 Sprint09 main components are implemented and accepted for the user-directed focused local scope on e9aae18: assigned live grid/private viewer, camera/screen, explicit microphone listening, bounded recovery/renewal/disposal, policy-gated requests and owner receipt acknowledgement. Controller8/grid2/request-panel2/contract6/actual-request-PG2/actual-SFU-browser1/layout2 pass. TypeScript, Mypy, production build and scoped request-service Bandit pass. The SFU smoke ran on bfaaf7c; request tests ran on the working tree later committed as e9aae18. No fresh full-regression claim is made. See docs/progress/evidence/SPRINT_09.json and its immutable archive manifest.
 

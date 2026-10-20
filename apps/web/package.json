@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:recording-worker": "node build/recording-worker.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --reporter=default --reporter=junit --outputFile.junit=../../artifacts/test-results/web-vitest.xml",

@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     session_ttl_seconds: int = Field(default=3600, ge=1, le=28800)
     cookie_secure: bool | None = None
     media_enabled: bool = False
+    recording_enabled: bool = False
+    evidence_key: SecretStr | None = None
+    evidence_worker_url: str | None = None
+    evidence_worker_secret: SecretStr | None = None
     media_guard_path: str | None = None
     livekit_url: str | None = None
     livekit_api_key: str | None = None
@@ -50,6 +54,32 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_deployed_identity_security(self) -> "Settings":
+        if self.recording_enabled:
+            if (
+                not self.media_enabled
+                or self.evidence_key is None
+                or self.evidence_worker_secret is None
+                or not self.evidence_worker_url
+            ):
+                raise ValueError("Recording requires media, private worker and evidence keys")
+            key = self.evidence_key.get_secret_value()
+            if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+                raise ValueError("Evidence key must encode 32 random bytes as lowercase hex")
+            if len(self.evidence_worker_secret.get_secret_value()) < 32:
+                raise ValueError("Private worker authentication requires a strong separate key")
+            target = urlsplit(self.evidence_worker_url)
+            if (
+                target.scheme not in {"http", "https"}
+                or not target.hostname
+                or target.username
+                or target.password
+                or target.path not in {"", "/"}
+                or target.query
+                or target.fragment
+            ):
+                raise ValueError("Worker address must be a fixed private HTTP origin")
+            if self.environment in {"staging", "production"} and target.scheme != "https":
+                raise ValueError("Deployed private recording requires HTTPS")
         if self.media_enabled:
             if (
                 not self.livekit_url

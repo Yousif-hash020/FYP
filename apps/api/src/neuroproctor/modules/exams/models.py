@@ -41,11 +41,25 @@ class MonitoringPolicy(StrictModel):
     screen_required: bool = Field(default=False, strict=True)
     microphone_required: bool = Field(default=False, strict=True)
     live_requests_allowed: bool = Field(default=False, strict=True)
+    recording_allowed: bool = Field(default=False, strict=True)
+    recording_notice: str | None = Field(default=None, min_length=1, max_length=500)
+    recording_retention_days: int = Field(default=7, strict=True, ge=1, le=30)
     supervised_alternative: bool = Field(default=True, strict=True)
     allowed_tools: list[Text] = Field(default_factory=list, max_length=20)
     coverage_notice: str = Field(min_length=1, max_length=500)
 
     _notice = field_validator("coverage_notice")(safe_text)
+
+    @field_validator("recording_notice")
+    @classmethod
+    def recording_text(cls, value: str | None) -> str | None:
+        return safe_text(value) if value is not None else None
+
+    @model_validator(mode="after")
+    def recording_disclosure(self) -> MonitoringPolicy:
+        if self.recording_allowed and not self.recording_notice:
+            raise ValueError("Recording requires a conspicuous disclosed notice")
+        return self
 
     @field_validator("supervised_alternative")
     @classmethod

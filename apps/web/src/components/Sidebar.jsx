@@ -91,6 +91,12 @@ const Sidebar = ({ isOpen }) => {
     },
     { name: "Reports", path: "/app/reports", icon: FileText, roles: ["admin"] },
     {
+      name: "Recording evidence",
+      path: "/app/evidence",
+      icon: FileText,
+      roles: ["reviewer", "invigilator", "exam_admin", "university_admin"],
+    },
+    {
       name: "Settings",
       path: "/app/settings",
       icon: Settings,
@@ -110,6 +116,8 @@ const Sidebar = ({ isOpen }) => {
           "Institution & Rosters",
           "Sessions",
           "Attempts",
+          "Live Monitoring",
+          "Recording evidence",
         ].includes(item.name) &&
           hasRole(authorization, item.roles))),
   );

@@ -41,7 +41,7 @@ async def main(mode: str = "full") -> int:
             count = await connection.scalar(
                 text(
                     "SELECT count(*) FROM pg_tables WHERE schemaname='public' "
-                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%')"
+                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%')"
                 )
             )
             if count != 0 and not diagnostic:
@@ -65,6 +65,10 @@ async def main(mode: str = "full") -> int:
         if mode == "capture-manual":
             env["NP_CAPTURE_MANUAL"] = "true"
         command = ["uv", "run", "pytest", "integration_tests"]
+        if mode == "evidence":
+            command = ["uv", "run", "pytest", "integration_tests/test_evidence_database.py", "-s"]
+        if mode == "evidence-browser":
+            command = ["uv", "run", "pytest", "integration_tests/test_evidence_browser.py", "-s"]
         if mode == "media":
             command.extend(["-k", "media", "-s"])
         if mode == "media-browser":
@@ -110,6 +114,8 @@ async def main(mode: str = "full") -> int:
             )
         report = {
             "full": "api-authorization-integration.xml",
+            "evidence": "api-evidence-integration.xml",
+            "evidence-browser": "api-evidence-browser-integration.xml",
             "load": "api-load-integration.xml",
             "media": "api-media-integration.xml",
             "media-browser": "api-media-browser-integration.xml",
@@ -146,6 +152,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         choices=[
+            "evidence",
+            "evidence-browser",
             "full",
             "load",
             "media",

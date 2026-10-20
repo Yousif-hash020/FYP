@@ -18,6 +18,7 @@ from neuroproctor.common.errors import (
     validation_error_handler,
 )
 from neuroproctor.common.middleware import RequestContextMiddleware
+from neuroproctor.modules.attempts.evidence_access import SQLAttemptEvidenceAccess
 from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
 from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
 from neuroproctor.modules.attempts.router import router as attempts_router
@@ -30,6 +31,9 @@ from neuroproctor.modules.authorization.router import router as authorization_ro
 from neuroproctor.modules.directory.eligibility import SQLDirectoryEligibility
 from neuroproctor.modules.directory.repository import SQLDirectoryRepository
 from neuroproctor.modules.directory.router import router as directory_router
+from neuroproctor.modules.evidence.repository import RecordingRepository
+from neuroproctor.modules.evidence.router import router as evidence_router
+from neuroproctor.modules.evidence.sealing import EvidenceSealer
 from neuroproctor.modules.exams.attempt_access import SQLAttemptExamAccess
 from neuroproctor.modules.exams.repository import SQLExamsRepository
 from neuroproctor.modules.exams.router import router as exams_router
@@ -106,6 +110,29 @@ def create_app(
     app.state.media_repository = None
     app.state.media_control = None
     app.state.media_gateway = None
+    app.state.evidence_repository = None
+    app.state.evidence_dispatcher = None
+    if (
+        resolved.recording_enabled
+        and authorization_repository is not None
+        and identity_service is not None
+        and resolved.evidence_key is not None
+    ):
+        from pydantic import SecretBytes
+
+        from neuroproctor.modules.evidence.dispatch import EvidenceDispatcher
+
+        sealer = EvidenceSealer(
+            SecretBytes(bytes.fromhex(resolved.evidence_key.get_secret_value()))
+        )
+        app.state.evidence_repository = RecordingRepository(
+            authorization_repository,
+            SQLAttemptEvidenceAccess(SQLAttemptExamAccess(), SQLDirectoryEligibility()),
+            sealer,
+        )
+        dispatcher = EvidenceDispatcher(resolved, sealer, authorization_repository)
+        app.state.evidence_dispatcher = dispatcher
+        closers.append(dispatcher.close)
     if (
         resolved.media_enabled
         and authorization_repository is not None
@@ -161,6 +188,7 @@ def create_app(
     app.include_router(exams_router)
     app.include_router(attempts_router)
     app.include_router(media_router)
+    app.include_router(evidence_router)
     return app
 
 

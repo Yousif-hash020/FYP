@@ -316,9 +316,10 @@
     },
     "10": {
       "status": "IN_PROGRESS",
-      "stage": "ARCHITECTURE",
+      "stage": "IMPLEMENTATION_AND_FOCUSED_VERIFICATION",
       "started_local_date": "2026-10-12",
-      "acceptance": false
+      "acceptance": false,
+      "resumed_local_date": "2026-10-20"
     }
   },
   "environment": {

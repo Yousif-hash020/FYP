@@ -21,6 +21,7 @@ import AdminStudents from "./pages/admin/AdminStudents";
 import AdminInvigilators from "./pages/admin/AdminInvigilators";
 import AdminDirectory from "./pages/admin/AdminDirectory";
 import LiveMonitoring from "./pages/LiveMonitoring";
+import EvidenceReview from "./pages/EvidenceReview";
 import AlertsCenter from "./pages/AlertsCenter";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
@@ -96,6 +97,20 @@ function App() {
                   }
                 >
                   <Route path="reports" element={<Reports />} />
+                </Route>
+                <Route
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={[
+                        "reviewer",
+                        "invigilator",
+                        "exam_admin",
+                        "university_admin",
+                      ]}
+                    />
+                  }
+                >
+                  <Route path="evidence" element={<EvidenceReview />} />
                 </Route>
                 <Route
                   element={

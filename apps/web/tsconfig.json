@@ -31,6 +31,7 @@
     "playwright.capture-native.config.ts",
     "playwright.monitoring.config.ts",
     "playwright.monitoring-visual.config.ts",
+    "playwright.evidence.config.ts",
     "tests"
   ]
 }

@@ -2,7 +2,7 @@
 
 ## Identification
 
-Status: IN PROGRESS, architecture stage started 2026-10-12 after the focused Sprint09 checkpoint. End: NOT RECORDED. No recording implementation or acceptance is claimed yet. AI acceptance is a separate track. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part4.
+Status: IN PROGRESS, implementation and focused verification. Started 2026-10-12 after Sprint09; resumed 2026-10-20. End: NOT RECORDED. Focused acceptance is pending the extended core lifecycle check. AI acceptance is a separate track. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part4, and the later focused-testing directive.
 
 ## Original requirements and acceptance
 
@@ -18,19 +18,21 @@ Status: IN PROGRESS, architecture stage started 2026-10-12 after the focused Spr
 
 The initial design keeps recording media on the private SFU/recorder/storage path. The transactional API handles job/evidence metadata and audited authorization; it does not accept uploaded video/base64 frames. A default-disabled disclosed recording policy and explicit scoped job authority precede any synthetic recording start. Public student/invigilator grant purposes stay restricted; recorder capabilities require a separate private service boundary and bounded removal/deadline handling.
 
-Evaluate the installed LiveKit protocol against Egress and a compatible recorder before choosing an adapter. Evaluate private S3-compatible storage, including licensing and maintenance, before pinning its image/client. Planned metadata includes opaque tenant/attempt object keys, segment/timebase, SHA256 and authenticated manifests, partial/error status, audited short-lived retrieval, retention deadline and legal hold. Deletion must verify the exact owned object and honor holds; hashes establish post-capture integrity, not device authenticity.
+The implementation uses a separate bounded browser recorder, installed Playwright/Chromium and LiveKit client, native WebM encoding, private SeaweedFS 4.48, SigV4, AES-256-GCM and authenticated canonical manifests. MinIO and full Egress were evaluated; see [ADR010](../adr/010-private-recording-and-encrypted-evidence.md). Metadata includes opaque scope-bound UUIDs, timebase, SHA256, real lifecycle state, audited session-bound replay, retention and holds. See [the runbook](../runbooks/private-evidence.md) for configuration and operational limits.
 
-The first implementation checks will target authorized synthetic create/replay, unauthorized and foreign-tenant denial, tamper rejection, recorder failure/partial output, and deletion/hold behavior. No broad regression rerun is scheduled without a concrete reason. No object-store/recorder image has been downloaded or selected yet; earlier local-stack download authorization is preserved, and new large acquisitions are evaluated under Part12 before action. No real student recording or AI data/model acquisition is part of this stage.
+Core checks target authorized synthetic create/replay, unauthorized and foreign-tenant denial, tamper rejection, recorder failure/partial output, and deletion/hold behavior. No broad regression rerun is scheduled. The selected object-store image was acquired within the approved bounded local stack. No real participant recording or AI data/model acquisition is included.
 
-No implementation accepted for this scope in this checkout. Preserve the existing UI, modular API, forced tenant RLS, server session/CSRF and private SFU boundaries. Source/endpoints/tables/migrations for this stage: NOT IMPLEMENTED. Prior source is in [reconciliation](SPRINT_RECONCILIATION_MATRIX.md).
+The Evidence module, owning Attempts/Media/Authorization ports, migration0010 with four forced-RLS tables and immutable anchors, generated contracts, policy/participant notice, recording controls and reviewer screen are implemented. Byte ingress/replay runs separately from the ordinary API. Public student/invigilator media purposes remain unchanged. Prior source is in [reconciliation](SPRINT_RECONCILIATION_MATRIX.md).
 
 ## Technologies and implementation details
 
-No sprint-specific package installed or version chosen. Future components and version/access questions: [dependency inventory](DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md). Pin and justify actual selections when implemented. No model/data acquisition or metric is recorded.
+SeaweedFS4.48 is pinned by digest in ADR010. The already installed cryptography50.0.2 is now an explicit locked dependency; no new Python/Node package version was acquired. The private worker is local only and refuses deployed startup. No model/data acquisition or metric is recorded.
 
 ## Tests, challenges and outcome
 
-Sprint-specific tests: NONE. Acceptance: NOT ACCEPTED. Current prerequisite verification is recorded separately in [health audit](COMPLETED_SPRINTS_HEALTH_AUDIT.md). Dependency, native human or institution checks cannot be passed by mocks. This planning record does not complete a sprint.
+October12 working-tree results: six sealing/session-binding unit cases, two real PostgreSQL metadata cases with0010 up/down/up, actual private S3 access/encryption/role/deletion smoke, and one actual SFU/browser/recording/encrypted-storage/reviewer-replay case pass. The latter passed in34.52s (browser21.2s). Earlier failed startup/deadline/finalization attempts remain retained. A live-capture eligibility check incorrectly rejected finalized bytes during upload; separate bounded finalization admission fixes that path without extending collection. Historical raw results are preserved in artifacts/recovery/archives/sprint10-pre-continuation-20261020/manifest.json.
+
+October20 continuation adds actual reviewer UI, storage tamper denial, session/revocation/grant expiry, retention/hold deletion, worker failure and audit checks. Their execution and final focused acceptance remain pending at this implementation checkpoint. TypeScript/build/Mypy and scoped security checks are recorded separately; no fresh full baseline, real hardware, continuous recording, audio/screen recording codec, production rollout or capacity claim is made.
 
 ## Academic notes
 

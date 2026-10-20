@@ -11,6 +11,7 @@ from neuroproctor.common.database import Base
 from neuroproctor.modules.attempts import models as attempts_models
 from neuroproctor.modules.authorization import models as authorization_models
 from neuroproctor.modules.directory import models as directory_models
+from neuroproctor.modules.evidence import models as evidence_models
 from neuroproctor.modules.exams import models as exams_models
 from neuroproctor.modules.media import models as media_models
 
@@ -20,6 +21,7 @@ if not (
     and directory_models.PersonRow.metadata is exams_models.ExamRow.metadata
     and exams_models.ExamRow.metadata is attempts_models.AttemptRow.metadata
     and attempts_models.AttemptRow.metadata is media_models.RoomRow.metadata
+    and media_models.RoomRow.metadata is evidence_models.RecordingRow.metadata
 ):
     raise RuntimeError("Domain persistence metadata is inconsistent")
 

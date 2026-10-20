@@ -803,6 +803,143 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/evidence/attempts/{attempt_id}/recording-status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Student Status */
+    get: operations["student_status_api_v1_evidence_attempts__attempt_id__recording_status_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evidence/attempts/{attempt_id}/recordings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Listing */
+    get: operations["listing_api_v1_evidence_attempts__attempt_id__recordings_get"];
+    put?: never;
+    /** Create */
+    post: operations["create_api_v1_evidence_attempts__attempt_id__recordings_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evidence/recordings/{recording_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read */
+    get: operations["read_api_v1_evidence_recordings__recording_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evidence/recordings/{recording_id}/stop": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Stop */
+    post: operations["stop_api_v1_evidence_recordings__recording_id__stop_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evidence/recordings/{recording_id}/hold": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Hold */
+    post: operations["hold_api_v1_evidence_recordings__recording_id__hold_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evidence/recordings/{recording_id}/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Delete */
+    post: operations["delete_api_v1_evidence_recordings__recording_id__delete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evidence/recordings/{recording_id}/segments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Segments */
+    get: operations["segments_api_v1_evidence_recordings__recording_id__segments_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/evidence/recordings/{recording_id}/segments/{segment_id}/replay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Replay */
+    post: operations["replay_api_v1_evidence_recordings__recording_id__segments__segment_id__replay_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1019,6 +1156,37 @@ export interface components {
       offset: number;
       /** Limit */
       limit: number;
+    };
+    /** EvidenceSegment */
+    EvidenceSegment: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Recording Id
+       * Format: uuid
+       */
+      recording_id: string;
+      /**
+       * Media Type
+       * @enum {string}
+       */
+      media_type: "video/webm" | "audio/webm";
+      /** Start Ms */
+      start_ms: number;
+      /** End Ms */
+      end_ms: number;
+      /**
+       * Captured At
+       * Format: date-time
+       */
+      captured_at: string;
+      /** Bytes */
+      bytes: number;
+      /** Sha256 */
+      sha256: string;
     };
     /** Exam */
     Exam: {
@@ -1371,6 +1539,18 @@ export interface components {
        */
       live_requests_allowed: boolean;
       /**
+       * Recording Allowed
+       * @default false
+       */
+      recording_allowed: boolean;
+      /** Recording Notice */
+      recording_notice?: string | null;
+      /**
+       * Recording Retention Days
+       * @default 7
+       */
+      recording_retention_days: number;
+      /**
        * Supervised Alternative
        * @default true
        */
@@ -1492,6 +1672,175 @@ export interface components {
      * @enum {string}
      */
     PrincipalStatus: "active" | "disabled";
+    /** Recording */
+    Recording: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "camera" | "microphone" | "screen_share";
+      /**
+       * State
+       * @enum {string}
+       */
+      state:
+        | "REQUESTED"
+        | "RECORDING"
+        | "COMPLETE"
+        | "PARTIAL"
+        | "FAILED"
+        | "DELETING"
+        | "DELETED";
+      /** Revision */
+      revision: number;
+      /** Policy Version */
+      policy_version: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Started At */
+      started_at: string | null;
+      /** Ended At */
+      ended_at: string | null;
+      /**
+       * Deadline
+       * Format: date-time
+       */
+      deadline: string;
+      /**
+       * Retention Until
+       * Format: date-time
+       */
+      retention_until: string;
+      /** Legal Hold */
+      legal_hold: boolean;
+      /** Duration Seconds */
+      duration_seconds: number;
+      /** Error Code */
+      error_code: string | null;
+      /** Segment Count */
+      segment_count: number;
+      /**
+       * Authenticity
+       * @default NOT_ATTESTED
+       * @constant
+       */
+      authenticity: "NOT_ATTESTED";
+      /**
+       * Analysis
+       * @default NOT_ANALYZED
+       * @constant
+       */
+      analysis: "NOT_ANALYZED";
+    };
+    /** RecordingCommand */
+    RecordingCommand: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Revision */
+      expected_revision: number;
+    };
+    /** RecordingCreate */
+    RecordingCreate: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Policy Version */
+      policy_version: number;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "camera" | "microphone" | "screen_share";
+      /**
+       * Duration Seconds
+       * @default 20
+       */
+      duration_seconds: number;
+    };
+    /** RecordingHold */
+    RecordingHold: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Revision */
+      expected_revision: number;
+      /** Held */
+      held: boolean;
+    };
+    /** RecordingNotice */
+    RecordingNotice: {
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "camera" | "microphone" | "screen_share";
+      /**
+       * State
+       * @enum {string}
+       */
+      state:
+        | "REQUESTED"
+        | "RECORDING"
+        | "COMPLETE"
+        | "PARTIAL"
+        | "FAILED"
+        | "DELETING"
+        | "DELETED";
+      /**
+       * Deadline
+       * Format: date-time
+       */
+      deadline: string;
+    };
+    /** RecordingPage */
+    RecordingPage: {
+      /** Items */
+      items: components["schemas"]["Recording"][];
+      /** Offset */
+      offset: number;
+      /** Limit */
+      limit: number;
+    };
+    /** ReplayGrant */
+    ReplayGrant: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Path */
+      path: string;
+    };
     /** RevisionRequest */
     RevisionRequest: {
       /** Expected Revision */
@@ -3900,6 +4249,339 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  student_status_api_v1_evidence_attempts__attempt_id__recording_status_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecordingNotice"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listing_api_v1_evidence_attempts__attempt_id__recordings_get: {
+    parameters: {
+      query: {
+        exam_id: string;
+        offset?: number;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecordingPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_api_v1_evidence_attempts__attempt_id__recordings_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecordingCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Recording"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_api_v1_evidence_recordings__recording_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recording_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Recording"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  stop_api_v1_evidence_recordings__recording_id__stop_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        recording_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecordingCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Recording"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  hold_api_v1_evidence_recordings__recording_id__hold_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        recording_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecordingHold"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Recording"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_api_v1_evidence_recordings__recording_id__delete_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        recording_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecordingCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Recording"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  segments_api_v1_evidence_recordings__recording_id__segments_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recording_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvidenceSegment"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  replay_api_v1_evidence_recordings__recording_id__segments__segment_id__replay_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        recording_id: string;
+        segment_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReplayGrant"];
         };
       };
       /** @description Validation Error */

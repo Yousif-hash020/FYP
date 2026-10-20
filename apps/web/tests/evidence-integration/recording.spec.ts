@@ -212,6 +212,9 @@ test("actual synthetic camera recording is encrypted and replayed only by its as
       path: "../../artifacts/recovery/visuals/sprint10-evidence-review-desktop.png",
     });
     await reviewer.setViewportSize({ width: 390, height: 1500 });
+    // Resizing preserves the desktop drawer's open state. Dismiss its mobile
+    // backdrop as a user would before interacting with the evidence page.
+    await reviewer.mouse.click(375, 600);
     expect(
       await reviewer.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

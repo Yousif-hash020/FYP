@@ -104,17 +104,34 @@ function apiFailure(status: number) {
 }
 
 it("binds the acknowledged notice, refreshes the saved choice, and explicitly withdraws with removal confirmation", async () => {
+  const reference = {
+    id: "synthetic-active-reference",
+    version: 1,
+    policy_version: policy.version,
+    model_revision: "00000000-0000-4000-8000-000000000001",
+    expires_at: "2099-01-01T00:00:00Z",
+    state: "ACTIVE" as const,
+  };
   const chosen: EnrollmentView = {
     ...view,
     revision: 5,
     choice: "BIOMETRIC",
     choice_expires_at: "2099-01-01T00:00:00Z",
+    references: [reference],
   };
   const withdrawn: EnrollmentView = {
     ...chosen,
     revision: 6,
     choice: null,
     withdrawn_at: "2026-10-20T12:00:00Z",
+    references: (["REVOKED", "EXPIRED", "DELETED"] as const).map(
+      (state, index) => ({
+        ...reference,
+        id: `synthetic-reference-${state.toLowerCase()}`,
+        version: index + 1,
+        state,
+      }),
+    ),
   };
   vi.mocked(service.readEnrollment)
     .mockResolvedValueOnce(view)
@@ -145,6 +162,9 @@ it("binds the acknowledged notice, refreshes the saved choice, and explicitly wi
     await screen.findByRole("heading", { name: "Biometric option selected" }),
   ).toBeVisible();
   expect(screen.getByRole("checkbox")).not.toBeChecked();
+  expect(
+    screen.getByRole("button", { name: "Delete reference" }),
+  ).toBeVisible();
   fireEvent.click(
     screen.getByRole("button", { name: "Withdraw current choice" }),
   );
@@ -159,7 +179,20 @@ it("binds the acknowledged notice, refreshes the saved choice, and explicitly wi
   expect(
     await screen.findByRole("heading", { name: "Choice withdrawn" }),
   ).toBeVisible();
-  expect(screen.getByText(/Reference removal confirmed/)).toBeVisible();
+  expect(screen.getByText(/Reference removal confirmed/)).toHaveTextContent(
+    "encrypted payloads have been removed. Historical status metadata remains below.",
+  );
+  expect(screen.getAllByText(/Encrypted payload removed/)).toHaveLength(3);
+  for (const state of ["revoked", "expired", "deleted"]) {
+    expect(screen.getByText(state, { exact: true })).toBeVisible();
+  }
+  expect(
+    screen.queryByRole("button", {
+      name: /Delete reference|Reference deleted/,
+    }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText(/not yet confirmed/)).not.toBeInTheDocument();
+  expect(service.deleteEnrollmentReference).not.toHaveBeenCalled();
   expect(
     screen.queryByRole("button", { name: /capture|camera/i }),
   ).not.toBeInTheDocument();

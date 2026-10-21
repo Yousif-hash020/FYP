@@ -437,10 +437,12 @@ function EnrollmentWorkspace({ admin }: { admin: boolean }) {
                       <p className="mt-2 text-sm text-white/75">
                         Withdrawn {date(view.withdrawn_at)}.{" "}
                         {view.references.some(
-                          (reference) => reference.state !== "DELETED",
+                          (reference) => reference.state === "ACTIVE",
                         )
-                          ? "Reference removal is not yet confirmed for every reference; check the reference list below."
-                          : "Reference removal confirmed: no retained references are listed."}
+                          ? "Encrypted reference payload removal is not yet confirmed for every reference; check the reference list below."
+                          : view.references.length
+                            ? "Reference removal confirmed: encrypted payloads have been removed. Historical status metadata remains below."
+                            : "Reference removal confirmed: no encrypted reference payloads are retained."}
                       </p>
                     )}
                   </div>
@@ -657,26 +659,35 @@ function EnrollmentWorkspace({ admin }: { admin: boolean }) {
                             </span>
                           </p>
                           <p className="mt-1 text-sm text-white/70">
-                            Retention ends {date(reference.expires_at)}
+                            {reference.state === "ACTIVE"
+                              ? "Retention ends"
+                              : "Recorded expiry"}{" "}
+                            {date(reference.expires_at)}
                           </p>
+                          {reference.state !== "ACTIVE" && (
+                            <p className="mt-1 text-sm text-white/70">
+                              Encrypted payload removed. Historical status
+                              metadata retained.
+                            </p>
+                          )}
                         </div>
-                        <button
-                          type="button"
-                          className={button}
-                          disabled={busy || reference.state === "DELETED"}
-                          onClick={() => {
-                            const body = command();
-                            void mutate(
-                              () =>
-                                deleteEnrollmentReference(reference.id, body),
-                              "The reference removal request was processed. Review its current status below.",
-                            );
-                          }}
-                        >
-                          {reference.state === "DELETED"
-                            ? "Reference deleted"
-                            : "Delete reference"}
-                        </button>
+                        {reference.state === "ACTIVE" && (
+                          <button
+                            type="button"
+                            className={button}
+                            disabled={busy}
+                            onClick={() => {
+                              const body = command();
+                              void mutate(
+                                () =>
+                                  deleteEnrollmentReference(reference.id, body),
+                                "The reference removal request was processed. Review its current status below.",
+                              );
+                            }}
+                          >
+                            Delete reference
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ul>

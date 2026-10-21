@@ -1,5 +1,7 @@
 # Fresh AI integration plan
 
+Current software checkpoint (2026-10-21): registry/training metadata foundations, consent/reference/assisted software and the initial private verification core have focused verification. All real model/data/framework acquisition, executable training and independent biometric evaluation remain open. The work-package table below is the retained AI plan; software contracts do not satisfy its model metrics.
+
 Planning only, 2026-10-11. No old Kaggle dataset/checkpoint is available. No new data/weights were downloaded, no model trained, no model accepted. Authority: consolidated handover Parts 7–11; preserve original software sprint numbers.
 
 | Work package | Owning software sprint(s) | Dependencies and output | Acceptance evidence |

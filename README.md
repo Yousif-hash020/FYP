@@ -1,6 +1,6 @@
 # NeuroProctor Enterprise
 
-Current development checkpoint (2026-10-20): Sprint 11 model-registry/governance and training software foundations are verified for focused contract progress; Sprint 12 consent and template-protection implementation has started. See [Sprint 11 evidence](docs/progress/evidence/SPRINT_11.json) and [resume state](docs/progress/RESUME.md). Actual training, model quality and full Sprint 11 acceptance remain open. Sprint 10 retains its focused local synthetic-camera acceptance; its image scan uses the disclosed October 11 cached vulnerability database. This is not full-regression or production acceptance.
+Current development checkpoint (2026-10-21): Sprint 12 consent, assistance and encrypted-reference software is verified for the focused local scope on ca62bcc/843ffc4. Current Sprint 13 has an initial private verification core verified on f8de2ba; concrete owning integration is next. [Sprint 12 evidence](docs/progress/evidence/SPRINT_12.json) and [resume state](docs/progress/RESUME.md) preserve the test scope and remaining work. Real capture/quality models, full Sprints 11-13 acceptance and production readiness remain open; no model/data/framework download or training occurred. Sprint 10 retains its disclosed cached October 11 vulnerability-database limit.
 
 NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination monitoring platform under staged development. AI outputs are observations for human review, never proof of misconduct and never an automatic sanction.
 
@@ -84,7 +84,7 @@ flowchart LR
     Guard[Independent removal guard] --> SFU
 ```
 
-Locked frontend: React19.2.3, TypeScript5.9.3, rolldown-vite7.2.5, Tailwind4.1.18, Axios1.20.0 and LiveKit client2.22.4 for preserved UI/typed HTTP/media. Locked API: FastAPI0.143.0, Starlette1.7.0, SQLAlchemy2.1.4, asyncpg0.32.0, Alembic1.20.0, Redis8.1.0 and PyJWT2.15.1 for requests, migrations, durable authorization and sessions. PostgreSQL17, Redis8, Keycloak26.7.5 and patched LiveKit1.13.9 use constrained pinned containers; this does not claim all containers currently run. Testing: pytest9.1.1, Vitest5.0.3, Playwright1.64.0, Ruff0.14.2, mypy1.18.2, Bandit1.8.6, Trivy0.75.0. Full installed/missing inventory and lockfiles are linked above. AI/computer vision/registry, recording/evidence and operational telemetry remain planned.
+Locked frontend: React19.2.3, TypeScript5.9.3, rolldown-vite7.2.5, Tailwind4.1.18, Axios1.20.0 and LiveKit client2.22.4 for preserved UI/typed HTTP/media. Locked API: FastAPI0.143.0, Starlette1.7.0, SQLAlchemy2.1.4, asyncpg0.32.0, Alembic1.20.0, Redis8.1.0 and PyJWT2.15.1 for requests, migrations, durable authorization and sessions. PostgreSQL17, Redis8, Keycloak26.7.5 and patched LiveKit1.13.9 use constrained pinned containers; this does not claim all containers currently run. Testing: pytest9.1.1, Vitest5.0.3, Playwright1.64.0, Ruff0.14.2, mypy1.18.2, Bandit1.8.6, Trivy0.75.0. Full installed/missing inventory and lockfiles are linked above. Model registry and protected recording software are implemented for the scoped checkpoints above; evaluated computer vision and production operational telemetry remain open.
 
 ## Complete original sprint index
 
@@ -132,15 +132,15 @@ NOT STARTED here; approved requirements only. No completed implementation, sprin
 
 ### Sprint 11 - AI Serving, Model Registry and Fresh Local Training Infrastructure
 
-NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_11.md).
+Focused model-registry/governance and training software foundations verified; actual training/model acceptance remains open. [Sprint record](docs/progress/SPRINT_11.md).
 
 ### Sprint 12 - Secure Biometric Enrollment, Consent and Alternatives
 
-NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_12.md).
+Focused consent/reference/assisted software verified; actual biometric capture/models and complete acceptance remain open. [Sprint record](docs/progress/SPRINT_12.md).
 
 ### Sprint 13 - Continuous Face Verification and Re-Verification
 
-NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_13.md).
+In progress: initial unmounted private contracts, bounded scheduling and explicit unavailable outcomes verified; concrete owning integration and real identity matching remain open. [Sprint record](docs/progress/SPRINT_13.md).
 
 ### Sprint 14 - Presentation Attack Detection and Media Integrity
 

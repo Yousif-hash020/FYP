@@ -1,0 +1,56 @@
+{
+  "sprint": "13",
+  "status": "IN_PROGRESS_INITIAL_PRIVATE_CONTRACT_CORE_VERIFIED",
+  "source_commit": "f8de2babc27276907f99270bafabb94414a84013",
+  "recorded_at": "2026-10-21T01:06:34.204662+00:00",
+  "local_date": "2026-10-21",
+  "sprint_acceptance": false,
+  "model_acceptance": false,
+  "model_status": "AI_CONTRACT_ONLY",
+  "focused_initial_core_verified": true,
+  "full_regression_pass": false,
+  "gates": {
+    "focused_core": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 0.596
+    },
+    "ruff_format": "PASS",
+    "mypy": "PASS_6_PACKAGE_AND_TEST_FILES",
+    "bandit": {
+      "findings": 0,
+      "errors": 0,
+      "scanned_loc": 597
+    },
+    "independent_code_review": "PRE_REFERENCE_EXPIRY_GATE_FIXED_AND_REGRESSION_PASSED"
+  },
+  "implemented": [
+    "Frozen strict metadata contracts with exact scope/reference/model/policy/lease binding and aware UTC time",
+    "Default-disabled server-clock cadence/pre-exam/reconnect/staff trigger reducer, cooldown, maximum three attempts, duplicate suppression and maximum 64 receipts; capacity denies work without eviction",
+    "Unmounted unavailable-by-default owning-scope/reference/runtime ports; no public command outcome/vector/score ingress",
+    "Request deadline timeout, fresh clocks before reference/processor calls, pre-reference scope/basis expiry denial",
+    "Post-processing authority/policy/reference/model revalidation, withdrawal/ref-binding denial and score-free NOT_ANALYZED only",
+    "Assisted fallback with automatic_action NONE; no attempt lifecycle or academic decision mutation"
+  ],
+  "pending": [
+    "Concrete authorization/attempt/enrollment/registry owning adapters and enrollment-owned private service reference boundary",
+    "Durable transactional schedule/retry/audit persistence and approved exam biometric cadence/notice/calibration policy",
+    "Genuine trusted frame provenance, capture/quality/embedding runtime and calibrated matching",
+    "Subject-disjoint authorized evaluation, TAR/FAR/FRR/calibration/condition metrics and independently accepted models"
+  ],
+  "limits": [
+    "Synthetic private metadata fixtures establish contract behavior only",
+    "No database migration/API/UI/worker installed for13; mainAPI not mounted",
+    "Schedule state is caller-owned in-memory metadata, not a durable or distributed quota",
+    "No template decrypt, capture, inference, model download/training or MATCH/NON_MATCH/quality claim",
+    "Async timeout requires cooperative cancellation; no native model execution accepted",
+    "Existing camera/recording permission does not authorize biometric verification; no fake student sessions/frame IDs"
+  ],
+  "retained_attempts": [
+    "Initial five-case pass preceded a review finding that expired scope could reach reference metadata; final02 adds authority/basis expiry denial before reference access",
+    "A static loop-clock capture warning in the new fixture was corrected; final Ruff/Mypy pass"
+  ],
+  "archive_manifest": "artifacts/recovery/archives/sprint13-verification-f8de2ba/manifest.json"
+}

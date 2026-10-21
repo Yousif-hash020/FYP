@@ -1,7 +1,7 @@
 {
   "project": "NeuroProctor Enterprise",
   "architecture_version": "3.0",
-  "current_sprint": 12,
+  "current_sprint": 13,
   "sprints": {
     "07": {
       "status": "PASS",
@@ -346,20 +346,49 @@
       "test_checkpoint_commit": "15457ddbee84f6a582c5ab7279c628e78b1147af"
     },
     "12": {
-      "status": "IN_PROGRESS",
-      "stage": "INITIAL_CONSENT_AND_TEMPLATE_CORE_VERIFIED_PERSISTENCE_NEXT",
+      "status": "FOCUSED_ENROLLMENT_SOFTWARE_VERIFIED_AI_CONTRACT_ONLY",
+      "stage": "CONSENT_REFERENCE_ASSISTED_SOFTWARE_VERIFIED_REAL_BIOMETRIC_TRACK_OPEN",
       "started_local_date": "2026-10-20",
       "acceptance": false,
       "model_status": "AI_CONTRACT_ONLY",
       "real_biometric_capture": false,
-      "source_commit": "15457ddbee84f6a582c5ab7279c628e78b1147af",
+      "source_commit": "843ffc4",
       "evidence": "docs/progress/evidence/SPRINT_12.json",
       "focused_tests": {
-        "tests": 8,
+        "postgresql_api": 3,
+        "contract_crypto": 8,
+        "rendered_ui_service": 5,
+        "mocked_layout": 4,
         "failures": 0,
         "skipped": 0
       },
-      "full_regression_pass": false
+      "full_regression_pass": false,
+      "backend_source_commit": "ca62bcc",
+      "focused_software_acceptance": true,
+      "full_sprint_acceptance": false,
+      "verified_local_date": "2026-10-21",
+      "independent_design_review": "PASS_ROUND_2",
+      "progression": "USER_DIRECTED_FOCUSED_CONTRACT_CONTINUATION"
+    },
+    "13": {
+      "status": "IN_PROGRESS_INITIAL_PRIVATE_CONTRACT_CORE_VERIFIED",
+      "stage": "INITIAL_PRIVATE_CONTRACT_CORE_VERIFIED_OWNING_INTEGRATION_NEXT",
+      "started_local_date": "2026-10-21",
+      "acceptance": false,
+      "model_status": "AI_CONTRACT_ONLY",
+      "capture_enabled": false,
+      "mounted_api": false,
+      "full_regression_pass": false,
+      "evidence": "docs/progress/evidence/SPRINT_13.json",
+      "source_commit": "f8de2babc27276907f99270bafabb94414a84013",
+      "focused_initial_core_verified": true,
+      "focused_tests": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "junit_seconds": 0.596
+      }
     }
   },
   "environment": {

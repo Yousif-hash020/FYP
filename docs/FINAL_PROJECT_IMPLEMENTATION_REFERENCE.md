@@ -1,6 +1,6 @@
 # Final project implementation reference - work in progress
 
-Current checkpoint (2026-10-20): Sprint 11 now has a forced-RLS model registry, audited independent approval/promotion/rollback, safe structural artifact validation, and training metadata/preflight foundations on 98b0147. Focused PostgreSQL/API, contract and scoped static/security checks pass, with one host symlink test explicitly skipped. Actual framework/training/inference and real model acceptance remain pending. Sprint 12 starts consent and template-protection contracts. [Evidence](progress/evidence/SPRINT_11.json) preserves exact scope. Earlier summaries below are historical.
+Current checkpoint (2026-10-21): Sprint 12 current-role/directory consent, four forced-RLS tables, atomic audit, encrypted-reference lifecycle and assisted participant/admin page are verified for focused software progress on ca62bcc/843ffc4. Three PostgreSQL/API, eight crypto/contract, five rendered UI/service and four layout cases pass; independent round-2 withdrawn-state review passes. Sprint 13 initial private contracts, bounded scheduling and unavailable outcomes are verified on f8de2ba with five focused cases; concrete owning integration remains open. Real models/capture, unattended retention/key lifecycle, complete sprint and production acceptance remain open. [Evidence](progress/evidence/SPRINT_12.json). Earlier summaries below are historical snapshots.
 
 Current local baseline: VERIFIED COMPLETE01-07 on `fbc64eb9204be1c8a4acf90510fa78c58780085a`; 309API/40web/94PG and actual service/browser/security gates pass. See [current recovery audit](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint08 software is VERIFIED by the full `f44c500` automatic gate (309API/82web/95PG, actual services/browser/security); native acceptance remains blocked; all model and production gates remain open.
 
@@ -102,7 +102,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_10.md).
 
 ### Sprint 11 - AI Serving, Model Registry and Fresh Local Training Infrastructure
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_11.md).
+Status: Focused model-registry/governance and training software foundations verified; actual training/model acceptance remains open. [Individual record](progress/SPRINT_11.md).
 
 **Objective:** Implement secure AI inference contracts and the foundation for a new, reproducible local training program.
 
@@ -114,7 +114,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_11.md).
 
 ### Sprint 12 - Secure Biometric Enrollment, Consent and Alternatives
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_12.md).
+Status: Focused consent/reference/assisted software verified; actual biometric capture/models and complete acceptance remain open. [Individual record](progress/SPRINT_12.md).
 
 **Objective:** Establish protected quality-checked student identity reference enrollment.
 
@@ -126,7 +126,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_12.md).
 
 ### Sprint 13 - Continuous Face Verification and Re-Verification
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_13.md).
+Status: In progress: initial unmounted private contracts, bounded scheduling and explicit unavailable outcomes verified; concrete owning integration and real identity matching remain open. [Individual record](progress/SPRINT_13.md).
 
 **Objective:** Identity checks during authorized live attempts with calibrated uncertainty.
 

@@ -2,7 +2,7 @@
 
 ## Identification
 
-Status: NOT STARTED; planning record only. Start/end: NOT RECORDED. Depends on accepted prior software prerequisites. AI acceptance is a separate track. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part4.
+Status: IN PROGRESS; initial private contract core verified on f8de2ba, 2026-10-21. Full Sprint 13/model acceptance remains false. Sprint 12 consent/reference/assisted software has focused verification; actual biometric/model prerequisites remain open. Later user instructions permit focused software progression. Authority: [consolidated handover](../specifications/NEUROPROCTOR_AUTHORITATIVE_HANDOVER.md), Part4.
 
 ## Original requirements and acceptance
 
@@ -16,16 +16,24 @@ Status: NOT STARTED; planning record only. Start/end: NOT RECORDED. Depends on a
 
 ## Features and architecture
 
-No implementation accepted for this scope in this checkout. Preserve the existing UI, modular API, forced tenant RLS, server session/CSRF and private SFU boundaries. Source/endpoints/tables/migrations for this stage: NOT IMPLEMENTED. Prior source is in [reconciliation](SPRINT_RECONCILIATION_MATRIX.md).
+`modules/verification` now contains immutable metadata contracts, a deterministic scheduling reducer and an unmounted orchestration service. Scope binds tenant, student, attempt, exam policy, verification notice/policy, device lease and exact enrollment/reference/model revisions. All timestamps require aware server time and normalize to UTC. Defaults are disabled/unavailable; no public image/vector/score/outcome ingress exists.
+
+The pure reducer covers pre-exam, cadence, genuine reconnect generations and staff-request IDs. It enforces cooldown, at most three attempts per trigger, duplicate suppression and a maximum of 64 receipts. Capacity denies further scheduling without evicting old receipts. Terminal attempts stop dispatch; assisted fallback remains available. State is private in-memory metadata, not durable or cross-process enforcement. No timer, database migration, background worker or attempt-state mutation is installed.
+
+Required scope/reference/runtime ports have unavailable defaults. Missing model/runtime returns explicit score-free NOT_ANALYZED without reference work. Deadline timeouts and fresh clocks gate each sensitive stage. Exact bindings, current authority/basis expiry and post-processing scope/policy/reference/model changes deny results. The foundation processor can only return NOT_ANALYZED/VERIFICATION_NOT_IMPLEMENTED; it cannot return a synthetic MATCH or identity score. No reference bytes are decrypted or frames acquired.
+
+Current camera/recording permissions do not authorize biometric verification. Actual exam biometric cadence/calibration policy, concrete attempt/enrollment/registry owning adapters, durable scheduling/audit and genuine frame/reference processing remain open. Existing owner-session enrollment access must not be bypassed by fabricating a student session. See [ADR 013](../adr/013-private-verification-contracts-and-bounded-scheduling.md).
 
 ## Technologies and implementation details
 
-No sprint-specific package installed or version chosen. Future components and version/access questions: [dependency inventory](DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md). Pin and justify actual selections when implemented. No model/data acquisition or metric is recorded.
+Uses existing pinned Python/Pydantic and standard-library asyncio/UUID/time support. No new dependency, framework, data or model was acquired; no model metric is recorded. Future compatible runtime/data questions remain in the [dependency inventory](DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md).
 
 ## Tests, challenges and outcome
 
-Sprint-specific tests: NONE. Acceptance: NOT ACCEPTED. Current prerequisite verification is recorded separately in [health audit](COMPLETED_SPRINTS_HEALTH_AUDIT.md). Dependency, native human or institution checks cannot be passed by mocks. This planning record does not complete a sprint.
+Five focused synthetic private-core cases pass in 0.66 seconds with zero failures/errors/skips. They cover strict immutable metadata/time/bounds and inability to assert match results; missing model/runtime without reference calls; wrong tenant/student/attempt/policy/lease/reference bindings; cadence, reconnect/staff duplicate suppression, cooldown/retry/history limits, terminal state and clock reversal; reference expiry, withdrawal/revocation during work, changed model/policy, sanitized private failures and actual asynchronous timeout.
+
+Independent code review found that a scope/basis could expire during runtime admission before reference metadata lookup. The final gate rechecks fresh authority/basis immediately before that lookup; the regression verifies zero reference reads and processor calls. Earlier test reports remain archived. Ruff/format, strict Mypy for six package/test files and scoped Bandit pass with zero findings/errors. [Evidence](evidence/SPRINT_13.json) records the exact source and hashed local archive. This is initial software-core verification, not real identity verification, SQL integration, model evaluation, comprehensive accessibility or complete Sprint 13 acceptance.
 
 ## Academic notes
 
-Use this approved scope for requirements/design; implementation/results must cite future actual code, exact versions and real test/evaluation evidence. No start/end dates or results are invented.
+The initial software result is reproducible using synthetic metadata and the evidence above. Real TAR/FAR/FRR, calibration, subject-disjoint held-out identities and lighting/pose/domain robustness remain NOT EVALUATED. No automatic sanction or academic decision is implemented. Next: approved biometric policy and actual owning adapters with durable scheduling/audit, while preserving missing-model outcomes until accepted models exist.

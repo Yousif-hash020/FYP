@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { CalendarClock, Plus, Video } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
+import VerificationPolicyFields from "../components/VerificationPolicyFields";
 import type { AuthorizationContext } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 import {
@@ -144,6 +145,10 @@ function PolicyFields({
           }
         />
       </label>
+      <VerificationPolicyFields
+        value={policy.verification ?? null}
+        onChange={(verification) => onChange({ ...policy, verification })}
+      />
     </fieldset>
   );
 }
@@ -269,6 +274,8 @@ function PolicyEditor({
   save: (policy: MonitoringPolicy) => void;
 }) {
   const [policy, changePolicy] = useState(exam.policy);
+  const frozen =
+    exam.status === "closed" || Date.parse(exam.start_at) <= Date.now();
   return (
     <form
       className="space-y-3"
@@ -278,8 +285,15 @@ function PolicyEditor({
         save(policy);
       }}
     >
-      <PolicyFields policy={policy} onChange={changePolicy} />
-      <button className={button} disabled={busy || exam.status === "closed"}>
+      {frozen && (
+        <p className="text-sm leading-6 text-white/75">
+          This policy is read-only after the exam starts or closes.
+        </p>
+      )}
+      <fieldset disabled={busy || frozen} className="min-w-0 space-y-3">
+        <PolicyFields policy={policy} onChange={changePolicy} />
+      </fieldset>
+      <button className={button} disabled={busy || frozen}>
         Save new policy version
       </button>
     </form>

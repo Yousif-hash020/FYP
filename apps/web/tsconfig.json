@@ -33,6 +33,7 @@
     "playwright.monitoring-visual.config.ts",
     "playwright.evidence.config.ts",
     "playwright.enrollment-visual.config.ts",
+    "playwright.verification-visual.config.ts",
     "tests"
   ]
 }

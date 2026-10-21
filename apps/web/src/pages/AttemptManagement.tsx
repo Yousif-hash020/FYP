@@ -5,6 +5,7 @@ import { AuthContext } from "../context/AuthContext";
 import StudentCapturePanel from "../components/StudentCapturePanel";
 import LiveRequestsPanel from "../components/LiveRequestsPanel";
 import RecordingPanel from "../components/RecordingPanel";
+import VerificationPanel from "../components/VerificationPanel";
 import type { AuthorizationContext } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 import { listExams, type Exam } from "../services/examService";
@@ -634,6 +635,14 @@ export default function AttemptManagement() {
               Connection status is uncertain. Assigned supervision is needed to
               resume; this is not misconduct.
             </p>
+          )}
+          {student && owned && (
+            <VerificationPanel
+              attempt={selected}
+              deviceId={device.current}
+              ownedLease={heldLeases.current.has(selected.id)}
+              parentBusy={busy}
+            />
           )}
           {student && owned && (
             <StudentCapturePanel

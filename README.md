@@ -1,6 +1,6 @@
 # NeuroProctor Enterprise
 
-Current development checkpoint (2026-10-21): Sprint 12 consent, assistance and encrypted-reference software is verified for the focused local scope on ca62bcc/843ffc4. Current Sprint 13 has an initial private verification core verified on f8de2ba; concrete owning integration is next. [Sprint 12 evidence](docs/progress/evidence/SPRINT_12.json) and [resume state](docs/progress/RESUME.md) preserve the test scope and remaining work. Real capture/quality models, full Sprints 11-13 acceptance and production readiness remain open; no model/data/framework download or training occurred. Sprint 10 retains its disclosed cached October 11 vulnerability-database limit.
+Current development checkpoint (2026-10-21): Sprint 12 consent, assistance and encrypted-reference software is verified for the focused local scope on ca62bcc/843ffc4. Current Sprint 13 has an owning metadata API and durable scheduling verified on bcb7a52; frontend controls and real model processing remain open. [Sprint 12 evidence](docs/progress/evidence/SPRINT_12.json) and [resume state](docs/progress/RESUME.md) preserve the test scope and remaining work. Real capture/quality models, full Sprints 11-13 acceptance and production readiness remain open; no model/data/framework download or training occurred. Sprint 10 retains its disclosed cached October 11 vulnerability-database limit.
 
 NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination monitoring platform under staged development. AI outputs are observations for human review, never proof of misconduct and never an automatic sanction.
 
@@ -140,7 +140,7 @@ Focused consent/reference/assisted software verified; actual biometric capture/m
 
 ### Sprint 13 - Continuous Face Verification and Re-Verification
 
-In progress: initial unmounted private contracts, bounded scheduling and explicit unavailable outcomes verified; concrete owning integration and real identity matching remain open. [Sprint record](docs/progress/SPRINT_13.md).
+In progress: own-attempt metadata API, separate verification choice and durable scheduling verified; frontend controls and real identity matching remain open. [Sprint record](docs/progress/SPRINT_13.md).
 
 ### Sprint 14 - Presentation Attack Detection and Media Integrity
 

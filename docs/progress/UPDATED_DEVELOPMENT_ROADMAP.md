@@ -1,6 +1,6 @@
 # Authoritative development roadmap
 
-Current continuation (2026-10-21): Sprint 12 consent/reference/assisted software has focused verification on ca62bcc/843ffc4; full biometric/model acceptance remains open. Sprint 13 initial private contracts and bounded scheduling are verified on f8de2ba; owning integration is next. Main-component checks only; no manual test requests or broad baseline repetition. See [resume state](RESUME.md) and [Sprint 12 evidence](evidence/SPRINT_12.json). Earlier checkpoint text is historical.
+Current continuation (2026-10-21): Sprint 12 consent/reference/assisted software has focused verification on ca62bcc/843ffc4; full biometric/model acceptance remains open. Sprint 13 owning metadata API and durable scheduling are verified on bcb7a52; frontend controls and real model processing are next. Main-component checks only; no manual test requests or broad baseline repetition. See [resume state](RESUME.md) and [Sprint 12 evidence](evidence/SPRINT_12.json). Earlier checkpoint text is historical.
 
 ## Latest software checkpoint - 2026-10-12
 

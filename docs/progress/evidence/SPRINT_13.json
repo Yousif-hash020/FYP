@@ -1,56 +1,107 @@
 {
   "sprint": "13",
-  "status": "IN_PROGRESS_INITIAL_PRIVATE_CONTRACT_CORE_VERIFIED",
-  "source_commit": "f8de2babc27276907f99270bafabb94414a84013",
-  "recorded_at": "2026-10-21T01:06:34.204662+00:00",
+  "status": "IN_PROGRESS_OWNING_METADATA_AND_DURABLE_SCHEDULING_VERIFIED",
+  "source_commit": "bcb7a524c4bc041feb7683bd5e137eb4cdae2c58",
+  "recorded_at": "2026-10-21T10:11:20.116281+00:00",
   "local_date": "2026-10-21",
   "sprint_acceptance": false,
   "model_acceptance": false,
   "model_status": "AI_CONTRACT_ONLY",
   "focused_initial_core_verified": true,
+  "focused_durable_metadata_acceptance": true,
   "full_regression_pass": false,
+  "initial_core": {
+    "source_commit": "f8de2babc27276907f99270bafabb94414a84013",
+    "gates": {
+      "focused_core": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "junit_seconds": 0.596
+      },
+      "ruff_format": "PASS",
+      "mypy": "PASS_6_PACKAGE_AND_TEST_FILES",
+      "bandit": {
+        "findings": 0,
+        "errors": 0,
+        "scanned_loc": 597
+      },
+      "independent_code_review": "PRE_REFERENCE_EXPIRY_GATE_FIXED_AND_REGRESSION_PASSED"
+    },
+    "archive_manifest": "artifacts/recovery/archives/sprint13-verification-f8de2ba/manifest.json"
+  },
   "gates": {
-    "focused_core": {
+    "actual_postgresql_api": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 19.275,
+      "report": "artifacts/test-results/api-verification-integration.xml"
+    },
+    "affected_private_core": {
       "tests": 5,
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "junit_seconds": 0.596
+      "junit_seconds": 2.639,
+      "report": "artifacts/test-results/sprint13-durable-core.xml"
     },
-    "ruff_format": "PASS",
-    "mypy": "PASS_6_PACKAGE_AND_TEST_FILES",
+    "policy_settings": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 1.323,
+      "report": "artifacts/test-results/sprint13-verification-settings.xml"
+    },
+    "migration_round_trip": "PASS_0001_THROUGH_0013_UP_DOWN_BASE_UP_DISPOSABLE_DATABASE",
+    "ruff_format": "PASS_21_FILES",
+    "mypy": "PASS_16_SOURCE_TEST_FILES",
+    "typescript": "PASS_GENERATED_ADDITIVE_CONTRACTS",
+    "generated_contract_drift": "PASS",
+    "source_boundary": "PASS",
+    "secret_scan": "PASS",
     "bandit": {
       "findings": 0,
       "errors": 0,
-      "scanned_loc": 597
+      "scanned_loc": 1579
     },
-    "independent_code_review": "PRE_REFERENCE_EXPIRY_GATE_FIXED_AND_REGRESSION_PASSED"
+    "frontend_build_browser": "NOT_RERUN_NO_FRONTEND_RUNTIME_CHANGE",
+    "independent_code_review": "FIRST_INSERT_ORDER_EXPIRED_POLICY_READ_AND_TRIGGER_BOUNDARY_FIXED"
   },
   "implemented": [
-    "Frozen strict metadata contracts with exact scope/reference/model/policy/lease binding and aware UTC time",
-    "Default-disabled server-clock cadence/pre-exam/reconnect/staff trigger reducer, cooldown, maximum three attempts, duplicate suppression and maximum 64 receipts; capacity denies work without eviction",
-    "Unmounted unavailable-by-default owning-scope/reference/runtime ports; no public command outcome/vector/score ingress",
-    "Request deadline timeout, fresh clocks before reference/processor calls, pre-reference scope/basis expiry denial",
-    "Post-processing authority/policy/reference/model revalidation, withdrawal/ref-binding denial and score-free NOT_ANALYZED only",
-    "Assisted fallback with automatic_action NONE; no attempt lifecycle or academic decision mutation"
+    "Optional disabled-by-default exam verification notice/basis/expiry/cadence, preserving existing freeze and alternatives",
+    "Own-attempt metadata GET and cookie/origin/CSRF POST commands; exact-notice verification choice separate from enrollment",
+    "Actual current attempt/student/directory/roster/acknowledgement/session/device/server-window admission without fake sessions",
+    "Enrollment-owned consent and ciphertext-free reference projection; explicit task-scoped accepted-model catalog without fabricated frame IDs",
+    "Three forced-RLS metadata tables with composite owner/attempt/exam/tenant keys, immutable receipts/checks and atomic audit",
+    "Durable snapshot/revision/replay, total 64-dispatch cap and cooldown across context resets; 254 normal commands plus two reserved terminal-choice commands",
+    "Server-derived cadence/pre-exam, latest current staff request ID and genuine immutable reconnect source; request acknowledgement remains NOT_PERFORMED",
+    "Current consent withdrawal/session revocation/closure denies work; otherwise eligible owners can withdraw choice after closure",
+    "Registry absence or unavailable runtime stays NOT_ANALYZED, no reference lookup/decrypt/inference, automatic_action NONE"
   ],
   "pending": [
-    "Concrete authorization/attempt/enrollment/registry owning adapters and enrollment-owned private service reference boundary",
-    "Durable transactional schedule/retry/audit persistence and approved exam biometric cadence/notice/calibration policy",
-    "Genuine trusted frame provenance, capture/quality/embedding runtime and calibrated matching",
-    "Subject-disjoint authorized evaluation, TAR/FAR/FRR/calibration/condition metrics and independently accepted models"
+    "Verification policy/notice/participant controls in the frontend and associated browser verification",
+    "Unattended cadence/worker execution and genuine private trusted frame/reference processing",
+    "Accepted quality/embedding runtime, calibrated matching and independently evaluated subject-disjoint models",
+    "Institutional/participant approvals for real biometrics; TAR/FAR/FRR and condition metrics",
+    "Production key/retention/operational governance and full Sprint13 acceptance"
   ],
   "limits": [
-    "Synthetic private metadata fixtures establish contract behavior only",
-    "No database migration/API/UI/worker installed for13; mainAPI not mounted",
-    "Schedule state is caller-owned in-memory metadata, not a durable or distributed quota",
-    "No template decrypt, capture, inference, model download/training or MATCH/NON_MATCH/quality claim",
-    "Async timeout requires cooperative cancellation; no native model execution accepted",
-    "Existing camera/recording permission does not authorize biometric verification; no fake student sessions/frame IDs"
+    "Synthetic accounts and approval declarations only; no real participant images/templates, model downloads, training or successful identity verification",
+    "CHECK requests drive scheduling; no unattended timer or automatic browser polling in this slice",
+    "The metadata API is mounted; executable biometric runtime and capture remain disabled even if registry metadata is accepted",
+    "The actual registry-backed model-available path and private reference projection are not exercised by these absent-model API scenarios; the projection selects no encrypted bytes",
+    "Synthetic operator moves a future exam window only after policy configuration; public policy freeze after start remains enforced",
+    "Verification choice withdrawal does not delete the independently governed enrollment reference",
+    "No new frontend runtime/browser/build, full baseline, image scan, real Keycloak login or production claim"
   ],
   "retained_attempts": [
-    "Initial five-case pass preceded a review finding that expired scope could reach reference metadata; final02 adds authority/basis expiry denial before reference access",
-    "A static loop-clock capture warning in the new fixture was corrected; final Ruff/Mypy pass"
+    "Initial01: all3cases stopped at protected POLICY_FROZEN because fixture configured an already-started exam; source guard preserved and fixture corrected",
+    "02: three cases passed in 15.75 seconds; 03 adds real staff/reconnect/acknowledgement checks and three cases pass in 19.27 seconds",
+    "Review found premature initial row flush, time-dependent persisted-policy validation and a trigger-expiry construction boundary; corrected before final verification"
   ],
-  "archive_manifest": "artifacts/recovery/archives/sprint13-verification-f8de2ba/manifest.json"
+  "archive_manifest": "artifacts/recovery/archives/sprint13-durable-bcb7a52/manifest.json"
 }

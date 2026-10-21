@@ -371,24 +371,26 @@
       "progression": "USER_DIRECTED_FOCUSED_CONTRACT_CONTINUATION"
     },
     "13": {
-      "status": "IN_PROGRESS_INITIAL_PRIVATE_CONTRACT_CORE_VERIFIED",
-      "stage": "INITIAL_PRIVATE_CONTRACT_CORE_VERIFIED_OWNING_INTEGRATION_NEXT",
+      "status": "IN_PROGRESS_OWNING_METADATA_AND_DURABLE_SCHEDULING_VERIFIED",
+      "stage": "DURABLE_METADATA_VERIFIED_FRONTEND_AND_REAL_PROCESSING_NEXT",
       "started_local_date": "2026-10-21",
       "acceptance": false,
       "model_status": "AI_CONTRACT_ONLY",
       "capture_enabled": false,
-      "mounted_api": false,
+      "mounted_api": true,
       "full_regression_pass": false,
       "evidence": "docs/progress/evidence/SPRINT_13.json",
-      "source_commit": "f8de2babc27276907f99270bafabb94414a84013",
+      "source_commit": "bcb7a524c4bc041feb7683bd5e137eb4cdae2c58",
       "focused_initial_core_verified": true,
       "focused_tests": {
-        "tests": 5,
+        "postgresql_api": 3,
+        "private_core": 5,
+        "policy_settings": 2,
         "failures": 0,
-        "errors": 0,
-        "skipped": 0,
-        "junit_seconds": 0.596
-      }
+        "skipped": 0
+      },
+      "focused_durable_metadata_acceptance": true,
+      "verified_local_date": "2026-10-21"
     }
   },
   "environment": {

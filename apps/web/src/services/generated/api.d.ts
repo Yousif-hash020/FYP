@@ -1230,6 +1230,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/verification/attempts/{attempt_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read */
+    get: operations["read_api_v1_verification_attempts__attempt_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/verification/attempts/{attempt_id}/commands": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Command */
+    post: operations["command_api_v1_verification_attempts__attempt_id__commands_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1477,6 +1511,29 @@ export interface components {
       principal: components["schemas"]["Principal"];
       /** Assignments */
       assignments: components["schemas"]["Assignment"][];
+    };
+    /** CheckMetadata */
+    CheckMetadata: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Reason */
+      reason: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Status
+       * @default NOT_ANALYZED
+       * @constant
+       */
+      status: "NOT_ANALYZED";
     };
     /** ChoiceCommand */
     ChoiceCommand: {
@@ -2303,6 +2360,7 @@ export interface components {
       allowed_tools?: string[];
       /** Coverage Notice */
       coverage_notice: string;
+      verification?: components["schemas"]["VerificationSettings"] | null;
     };
     /** ParticipantPage */
     ParticipantPage: {
@@ -2883,6 +2941,145 @@ export interface components {
       format: "safetensors";
       /** Structural Receipt Sha256 */
       structural_receipt_sha256: string;
+    };
+    /** VerificationCommand */
+    VerificationCommand: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Revision */
+      expected_revision: number;
+      /**
+       * Action
+       * @enum {string}
+       */
+      action:
+        | "CHOOSE_BIOMETRIC"
+        | "CHOOSE_ASSISTED"
+        | "DECLINE"
+        | "WITHDRAW"
+        | "CHECK";
+      /** Policy Version */
+      policy_version?: number | null;
+      /** Notice Sha256 */
+      notice_sha256?: string | null;
+      /** Device Id */
+      device_id?: string | null;
+      /** Lease Generation */
+      lease_generation?: number | null;
+    };
+    /** VerificationDisclosure */
+    VerificationDisclosure: {
+      /** Version */
+      version: number;
+      /** Notice Text */
+      notice_text: string;
+      /** Notice Sha256 */
+      notice_sha256: string;
+      /** Enabled */
+      enabled: boolean;
+      /** Approved Until */
+      approved_until: string | null;
+      /** Processing Basis Recorded */
+      processing_basis_recorded: boolean;
+      /**
+       * Purpose
+       * @default continuous_face_verification
+       * @constant
+       */
+      purpose: "continuous_face_verification";
+      /**
+       * Approval Status
+       * @default DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION
+       * @constant
+       */
+      approval_status: "DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION";
+    };
+    /**
+     * VerificationSettings
+     * @description Owning exam policy metadata; enabling this supplies no capture/model capability.
+     */
+    VerificationSettings: {
+      /**
+       * Enabled
+       * @default false
+       */
+      enabled: boolean;
+      /** Notice Text */
+      notice_text: string;
+      /** Basis Sha256 */
+      basis_sha256?: string | null;
+      /** Approved Until */
+      approved_until?: string | null;
+      /**
+       * Cadence Seconds
+       * @default 300
+       */
+      cadence_seconds: number;
+      /**
+       * Cooldown Seconds
+       * @default 15
+       */
+      cooldown_seconds: number;
+      /**
+       * Max Attempts
+       * @default 3
+       */
+      max_attempts: number;
+      /**
+       * Request Ttl Seconds
+       * @default 30
+       */
+      request_ttl_seconds: number;
+    };
+    /** VerificationView */
+    VerificationView: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Revision */
+      revision: number;
+      /** Choice */
+      choice: ("BIOMETRIC" | "ASSISTED" | "DECLINED") | null;
+      /** Choice Policy Version */
+      choice_policy_version: number | null;
+      /** Withdrawn At */
+      withdrawn_at: string | null;
+      policy: components["schemas"]["VerificationDisclosure"] | null;
+      /** Reason */
+      reason: string;
+      /** Dispatch Count */
+      dispatch_count: number;
+      /** Recent Checks */
+      recent_checks: components["schemas"]["CheckMetadata"][];
+      /**
+       * Status
+       * @default NOT_ANALYZED
+       * @constant
+       */
+      status: "NOT_ANALYZED";
+      /**
+       * Capture Available
+       * @default false
+       * @constant
+       */
+      capture_available: false;
+      /**
+       * Assisted Alternative Available
+       * @default true
+       * @constant
+       */
+      assisted_alternative_available: true;
+      /**
+       * Automatic Action
+       * @default NONE
+       * @constant
+       */
+      automatic_action: "NONE";
     };
   };
   responses: never;
@@ -6144,6 +6341,79 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EnrollmentView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_api_v1_verification_attempts__attempt_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["VerificationView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  command_api_v1_verification_attempts__attempt_id__commands_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["VerificationCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["VerificationView"];
         };
       };
       /** @description Validation Error */

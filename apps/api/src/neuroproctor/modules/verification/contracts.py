@@ -70,6 +70,7 @@ class ScopeBinding(Contract):
     notice_sha256: Digest
     lease_generation: int = Field(strict=True, ge=1)
     enrollment_revision: int = Field(strict=True, ge=0)
+    verification_choice_revision: int = Field(default=0, strict=True, ge=0)
     enrollment_policy_version: int | None = Field(default=None, strict=True, ge=1)
     reference_id: UUID | None = None
     reference_version: int | None = Field(default=None, strict=True, ge=1)

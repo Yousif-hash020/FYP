@@ -41,7 +41,7 @@ async def main(mode: str = "full") -> int:
             count = await connection.scalar(
                 text(
                     "SELECT count(*) FROM pg_tables WHERE schemaname='public' "
-                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%' OR tablename LIKE 'enrollment_%')"
+                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%' OR tablename LIKE 'enrollment_%' OR tablename LIKE 'verification_%')"
                 )
             )
             if count != 0 and not diagnostic:
@@ -65,6 +65,14 @@ async def main(mode: str = "full") -> int:
         if mode == "capture-manual":
             env["NP_CAPTURE_MANUAL"] = "true"
         command = ["uv", "run", "pytest", "integration_tests"]
+        if mode == "verification":
+            command = [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests/test_verification_database.py",
+                "-s",
+            ]
         if mode == "enrollment":
             command = [
                 "uv",
@@ -141,6 +149,7 @@ async def main(mode: str = "full") -> int:
                 ]
             )
         report = {
+            "verification": "api-verification-integration.xml",
             "enrollment": "api-enrollment-integration.xml",
             "analysis": "api-analysis-integration.xml",
             "full": "api-authorization-integration.xml",
@@ -182,6 +191,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         choices=[
+            "verification",
             "enrollment",
             "analysis",
             "evidence",

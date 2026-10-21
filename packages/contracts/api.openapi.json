@@ -7501,6 +7501,166 @@
           }
         }
       }
+    },
+    "/api/v1/verification/attempts/{attempt_id}": {
+      "get": {
+        "tags": [
+          "verification"
+        ],
+        "summary": "Read",
+        "operationId": "read_api_v1_verification_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/verification/attempts/{attempt_id}/commands": {
+      "post": {
+        "tags": [
+          "verification"
+        ],
+        "summary": "Command",
+        "operationId": "command_api_v1_verification_attempts__attempt_id__commands_post",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8021,6 +8181,43 @@
           "assignments"
         ],
         "title": "AuthorizationContext"
+      },
+      "CheckMetadata": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "status": {
+            "type": "string",
+            "const": "NOT_ANALYZED",
+            "title": "Status",
+            "default": "NOT_ANALYZED"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "reason",
+          "created_at"
+        ],
+        "title": "CheckMetadata"
       },
       "ChoiceCommand": {
         "properties": {
@@ -9772,6 +9969,16 @@
             "maxLength": 500,
             "minLength": 1,
             "title": "Coverage Notice"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -11038,6 +11245,335 @@
           "structural_receipt_sha256"
         ],
         "title": "ValidationReport"
+      },
+      "VerificationCommand": {
+        "properties": {
+          "command_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Command Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "CHOOSE_BIOMETRIC",
+              "CHOOSE_ASSISTED",
+              "DECLINE",
+              "WITHDRAW",
+              "CHECK"
+            ],
+            "title": "Action"
+          },
+          "policy_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Version"
+          },
+          "notice_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Sha256"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "lease_generation": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Generation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "command_id",
+          "expected_revision",
+          "action"
+        ],
+        "title": "VerificationCommand"
+      },
+      "VerificationDisclosure": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "notice_text": {
+            "type": "string",
+            "title": "Notice Text"
+          },
+          "notice_sha256": {
+            "type": "string",
+            "title": "Notice Sha256"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "approved_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Until"
+          },
+          "processing_basis_recorded": {
+            "type": "boolean",
+            "title": "Processing Basis Recorded"
+          },
+          "purpose": {
+            "type": "string",
+            "const": "continuous_face_verification",
+            "title": "Purpose",
+            "default": "continuous_face_verification"
+          },
+          "approval_status": {
+            "type": "string",
+            "const": "DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION",
+            "title": "Approval Status",
+            "default": "DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "notice_text",
+          "notice_sha256",
+          "enabled",
+          "approved_until",
+          "processing_basis_recorded"
+        ],
+        "title": "VerificationDisclosure"
+      },
+      "VerificationSettings": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "notice_text": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 20,
+            "title": "Notice Text"
+          },
+          "basis_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis Sha256"
+          },
+          "approved_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Until"
+          },
+          "cadence_seconds": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 30.0,
+            "title": "Cadence Seconds",
+            "default": 300
+          },
+          "cooldown_seconds": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Cooldown Seconds",
+            "default": 15
+          },
+          "max_attempts": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Max Attempts",
+            "default": 3
+          },
+          "request_ttl_seconds": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 5.0,
+            "title": "Request Ttl Seconds",
+            "default": 30
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "notice_text"
+        ],
+        "title": "VerificationSettings",
+        "description": "Owning exam policy metadata; enabling this supplies no capture/model capability."
+      },
+      "VerificationView": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "BIOMETRIC",
+                  "ASSISTED",
+                  "DECLINED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          },
+          "choice_policy_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice Policy Version"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationDisclosure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "dispatch_count": {
+            "type": "integer",
+            "title": "Dispatch Count"
+          },
+          "recent_checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckMetadata"
+            },
+            "type": "array",
+            "title": "Recent Checks"
+          },
+          "status": {
+            "type": "string",
+            "const": "NOT_ANALYZED",
+            "title": "Status",
+            "default": "NOT_ANALYZED"
+          },
+          "capture_available": {
+            "type": "boolean",
+            "const": false,
+            "title": "Capture Available",
+            "default": false
+          },
+          "assisted_alternative_available": {
+            "type": "boolean",
+            "const": true,
+            "title": "Assisted Alternative Available",
+            "default": true
+          },
+          "automatic_action": {
+            "type": "string",
+            "const": "NONE",
+            "title": "Automatic Action",
+            "default": "NONE"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "revision",
+          "choice",
+          "choice_policy_version",
+          "withdrawn_at",
+          "policy",
+          "reason",
+          "dispatch_count",
+          "recent_checks"
+        ],
+        "title": "VerificationView"
       }
     }
   }

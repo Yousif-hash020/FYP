@@ -577,22 +577,29 @@ class SQLAcceptedModelCatalog:
         self.key = key
 
     async def accepted_revision(self, work: AnalysisRequest) -> UUID | None:
+        return await self.accepted_model_revision(
+            work.institution_id, work.task, work.model_revision
+        )
+
+    async def accepted_model_revision(
+        self, institution_id: UUID, task: Task, model_revision: UUID | None = None
+    ) -> UUID | None:
         if self.key is None:
             return None
         async with self.sessions() as session, session.begin():
             await session.execute(
                 text("SELECT set_config('np.institution_id', :tenant, true)"),
-                {"tenant": str(work.institution_id)},
+                {"tenant": str(institution_id)},
             )
-            binding = await session.get(BindingRow, (work.institution_id, work.task))
+            binding = await session.get(BindingRow, (institution_id, task))
             if binding is None or (
-                work.model_revision is not None and binding.model_revision != work.model_revision
+                model_revision is not None and binding.model_revision != model_revision
             ):
                 return None
             decision = await session.scalar(
                 select(DecisionRow)
                 .where(
-                    DecisionRow.institution_id == work.institution_id,
+                    DecisionRow.institution_id == institution_id,
                     DecisionRow.model_revision == binding.model_revision,
                 )
                 .order_by(DecisionRow.generation.desc())
@@ -612,7 +619,7 @@ class SQLAcceptedModelCatalog:
             gate = await session.get(GateRow, evaluation_data.gate_id)
             if (
                 gate is None
-                or model.task != work.task
+                or model.task != task
                 or decision.created_by
                 in {model.created_by, validation.created_by, evaluation.created_by}
                 or decision.approval_basis_sha256

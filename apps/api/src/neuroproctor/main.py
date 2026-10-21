@@ -18,13 +18,14 @@ from neuroproctor.common.errors import (
     validation_error_handler,
 )
 from neuroproctor.common.middleware import RequestContextMiddleware
-from neuroproctor.modules.analysis.repository import ModelRegistry
+from neuroproctor.modules.analysis.repository import ModelRegistry, SQLAcceptedModelCatalog
 from neuroproctor.modules.analysis.router import router as models_router
 from neuroproctor.modules.attempts.evidence_access import SQLAttemptEvidenceAccess
 from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
 from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
 from neuroproctor.modules.attempts.router import router as attempts_router
 from neuroproctor.modules.attempts.scopes import SQLAttemptScopeResolver
+from neuroproctor.modules.attempts.verification_access import SQLAttemptVerificationAccess
 from neuroproctor.modules.authorization.repository import (
     AuthorizationRepository,
     SQLAuthorizationRepository,
@@ -36,6 +37,7 @@ from neuroproctor.modules.directory.router import router as directory_router
 from neuroproctor.modules.enrollment.access import SQLEnrollmentAccess
 from neuroproctor.modules.enrollment.repository import EnrollmentRepository
 from neuroproctor.modules.enrollment.router import router as enrollment_router
+from neuroproctor.modules.enrollment.verification_access import SQLEnrollmentVerificationAccess
 from neuroproctor.modules.evidence.repository import RecordingRepository
 from neuroproctor.modules.evidence.router import router as evidence_router
 from neuroproctor.modules.evidence.sealing import EvidenceSealer
@@ -54,6 +56,8 @@ from neuroproctor.modules.media.router import router as media_router
 from neuroproctor.modules.media.signaling import SignalingGateway
 from neuroproctor.modules.media.tokens import LiveKitSigner
 from neuroproctor.modules.meta.router import router as meta_router
+from neuroproctor.modules.verification.repository import VerificationRepository
+from neuroproctor.modules.verification.router import router as verification_router
 
 
 def create_app(
@@ -84,10 +88,12 @@ def create_app(
     )
     app.state.settings = resolved
     app.dependency_overrides[get_settings] = lambda: resolved
+    model_catalog = None
     if authorization_repository is None and resolved.authorization_database_url is not None:
         database = create_database(resolved.authorization_database_url.get_secret_value())
         closers.append(database.dispose)
         authorization_repository = SQLAuthorizationRepository(database)
+        model_catalog = SQLAcceptedModelCatalog(database, resolved.model_attestation_key)
     if identity_service is None and resolved.oidc_issuer:
         store = (
             InMemoryIdentityStore()
@@ -192,6 +198,16 @@ def create_app(
         if authorization_repository
         else None
     )
+    app.state.verification_repository = (
+        VerificationRepository(
+            authorization_repository,
+            SQLAttemptVerificationAccess(SQLAttemptExamAccess(), SQLDirectoryEligibility()),
+            SQLEnrollmentVerificationAccess(app.state.enrollment_repository),
+            model_catalog,
+        )
+        if authorization_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -208,6 +224,7 @@ def create_app(
     app.include_router(evidence_router)
     app.include_router(models_router)
     app.include_router(enrollment_router)
+    app.include_router(verification_router)
     return app
 
 

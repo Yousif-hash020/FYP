@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -35,6 +35,39 @@ def safe_text(value: str) -> str:
     return value
 
 
+class VerificationSettings(StrictModel):
+    """Owning exam policy metadata; enabling this supplies no capture/model capability."""
+
+    enabled: bool = Field(default=False, strict=True)
+    notice_text: str = Field(min_length=20, max_length=4000)
+    basis_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    approved_until: AwareDatetime | None = None
+    cadence_seconds: int = Field(default=300, strict=True, ge=30, le=3600)
+    cooldown_seconds: int = Field(default=15, strict=True, ge=1, le=300)
+    max_attempts: int = Field(default=3, strict=True, ge=1, le=3)
+    request_ttl_seconds: int = Field(default=30, strict=True, ge=5, le=60)
+
+    _notice = field_validator("notice_text")(safe_text)
+
+    @field_validator("approved_until", mode="before")
+    @classmethod
+    def explicit_expiry(cls, value: object) -> object:
+        if value is not None and not isinstance(value, (str, datetime)):
+            raise ValueError("An explicit aware expiry is required")
+        return value
+
+    @field_validator("approved_until")
+    @classmethod
+    def expiry_utc(cls, value: datetime | None) -> datetime | None:
+        return value.astimezone(UTC) if value is not None else None
+
+    @model_validator(mode="after")
+    def enabled_basis(self) -> VerificationSettings:
+        if self.enabled and (self.basis_sha256 is None or self.approved_until is None):
+            raise ValueError("Verification requires a declared processing basis and expiry")
+        return self
+
+
 class MonitoringPolicy(StrictModel):
     schema_version: Literal["1.0"] = "1.0"
     camera_required: bool = Field(default=True, strict=True)
@@ -47,6 +80,7 @@ class MonitoringPolicy(StrictModel):
     supervised_alternative: bool = Field(default=True, strict=True)
     allowed_tools: list[Text] = Field(default_factory=list, max_length=20)
     coverage_notice: str = Field(min_length=1, max_length=500)
+    verification: VerificationSettings | None = None
 
     _notice = field_validator("coverage_notice")(safe_text)
 
@@ -105,8 +139,23 @@ class ExamSchedule(StrictModel):
         return self
 
 
+def require_current_verification_basis(policy: MonitoringPolicy) -> None:
+    settings = policy.verification
+    if (
+        settings
+        and settings.enabled
+        and (settings.approved_until is None or settings.approved_until <= datetime.now(UTC))
+    ):
+        raise ValueError("New enabled verification policies require a current declared basis")
+
+
 class ExamCreate(ExamSchedule):
     policy: MonitoringPolicy
+
+    @model_validator(mode="after")
+    def current_verification_basis(self) -> ExamCreate:
+        require_current_verification_basis(self.policy)
+        return self
 
 
 class ExamUpdate(ExamSchedule):
@@ -119,6 +168,11 @@ class RevisionRequest(StrictModel):
 
 class PolicyWrite(RevisionRequest):
     policy: MonitoringPolicy
+
+    @model_validator(mode="after")
+    def current_verification_basis(self) -> PolicyWrite:
+        require_current_verification_basis(self.policy)
+        return self
 
 
 class RosterEnrollment(RevisionRequest):

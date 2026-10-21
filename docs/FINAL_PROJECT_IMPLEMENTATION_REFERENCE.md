@@ -1,6 +1,6 @@
 # Final project implementation reference - work in progress
 
-Current checkpoint (2026-10-21): Sprint 12 current-role/directory consent, four forced-RLS tables, atomic audit, encrypted-reference lifecycle and assisted participant/admin page are verified for focused software progress on ca62bcc/843ffc4. Three PostgreSQL/API, eight crypto/contract, five rendered UI/service and four layout cases pass; independent round-2 withdrawn-state review passes. Sprint 13 owning metadata API and durable scheduling are verified on bcb7a52: three PostgreSQL/API, five core and two settings cases pass; frontend controls and real model processing remain open. Real models/capture, unattended retention/key lifecycle, complete sprint and production acceptance remain open. [Evidence](progress/evidence/SPRINT_12.json). Earlier summaries below are historical snapshots.
+Current checkpoint (2026-10-22): Sprint 13 metadata/API/UI software is verified for the focused scope on bcb7a52/d4057e9: three actual PostgreSQL/API, five core, two settings, five UI/service and four synthetic layout cases, plus independent six-view review. Sprint 14 initial unmounted PAD metadata contracts/orchestration are verified on c0c682d with five main private-port cases and scoped static/security checks. Real models, capture, owning PAD adapters, attack metrics, full Sprints 11-14 and production acceptance remain open. [Resume state](progress/RESUME.md) preserves limits and exact source-bound evidence. Earlier summaries below are historical snapshots.
 
 Current local baseline: VERIFIED COMPLETE01-07 on `fbc64eb9204be1c8a4acf90510fa78c58780085a`; 309API/40web/94PG and actual service/browser/security gates pass. See [current recovery audit](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint08 software is VERIFIED by the full `f44c500` automatic gate (309API/82web/95PG, actual services/browser/security); native acceptance remains blocked; all model and production gates remain open.
 
@@ -126,7 +126,7 @@ Status: Focused consent/reference/assisted software verified; actual biometric c
 
 ### Sprint 13 - Continuous Face Verification and Re-Verification
 
-Status: In progress: own-attempt metadata API, separate verification choice and durable scheduling verified; frontend controls and real identity matching remain open. [Individual record](progress/SPRINT_13.md).
+Status: Focused metadata/API/UI software verified on bcb7a52/d4057e9; real identity matching, unattended execution and full/model acceptance remain open. [Individual record](progress/SPRINT_13.md).
 
 **Objective:** Identity checks during authorized live attempts with calibrated uncertainty.
 
@@ -138,7 +138,7 @@ Status: In progress: own-attempt metadata API, separate verification choice and 
 
 ### Sprint 14 - Presentation Attack Detection and Media Integrity
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_14.md).
+Status: In progress; initial unmounted private PAD metadata foundation verified on c0c682d with five focused cases. Actual owning adapters and real attack/model evaluation remain open; no liveness/source-authenticity claim. [Individual record](progress/SPRINT_14.md).
 
 **Objective:** Evaluate face spoof/replay/photo risks without overclaiming liveness.
 

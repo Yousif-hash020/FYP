@@ -1,6 +1,6 @@
 # Authoritative development roadmap
 
-Current continuation (2026-10-21): Sprint 12 consent/reference/assisted software has focused verification on ca62bcc/843ffc4; full biometric/model acceptance remains open. Sprint 13 owning metadata API and durable scheduling are verified on bcb7a52; frontend controls and real model processing are next. Main-component checks only; no manual test requests or broad baseline repetition. See [resume state](RESUME.md) and [Sprint 12 evidence](evidence/SPRINT_12.json). Earlier checkpoint text is historical.
+Current continuation (2026-10-22): Sprint 13 focused metadata/UI software is verified on bcb7a52/d4057e9; full/model acceptance remains open. Current Sprint 14 initial private PAD metadata foundation is verified on c0c682d. Next are actual PAD policy/choice and trusted media owning adapters; real runtime/attack evaluation remains separate. Main-component checks only, no manual testing requests or broad baseline repetition. See [resume](RESUME.md) and [Sprint 14 evidence](evidence/SPRINT_14.json). Earlier checkpoint text is historical.
 
 ## Latest software checkpoint - 2026-10-12
 

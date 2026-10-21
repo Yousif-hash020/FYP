@@ -1,9 +1,9 @@
 {
   "sprint": "13",
-  "status": "IN_PROGRESS_OWNING_METADATA_AND_DURABLE_SCHEDULING_VERIFIED",
-  "source_commit": "bcb7a524c4bc041feb7683bd5e137eb4cdae2c58",
-  "recorded_at": "2026-10-21T10:11:20.116281+00:00",
-  "local_date": "2026-10-21",
+  "status": "FOCUSED_METADATA_UI_SOFTWARE_VERIFIED_AI_CONTRACT_ONLY",
+  "source_commit": "d4057e93c8827bb4ad6242f92410dc42986d28f7",
+  "recorded_at": "2026-10-21T23:19:19.467308+00:00",
+  "local_date": "2026-10-22",
   "sprint_acceptance": false,
   "model_acceptance": false,
   "model_status": "AI_CONTRACT_ONLY",
@@ -68,7 +68,42 @@
       "errors": 0,
       "scanned_loc": 1579
     },
-    "frontend_build_browser": "NOT_RERUN_NO_FRONTEND_RUNTIME_CHANGE",
+    "frontend_build_browser": {
+      "ui_service_tests": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "junit_seconds": 2.6489487,
+        "report": "artifacts/test-results/sprint13-verification-ui-vitest.xml"
+      },
+      "synthetic_layout": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "junit_seconds": 12.947012,
+        "report": "artifacts/test-results/sprint13-verification-ui-focal-visual.xml"
+      },
+      "independent_review": {
+        "verdict": "PASS",
+        "fresh_layout_cases": 6,
+        "widths": [
+          1440,
+          768,
+          375
+        ],
+        "same_provider_fallback": true,
+        "browser": "INSTALLED_PLAYWRIGHT_FALLBACK_AGENT_BROWSER_CLI_UNAVAILABLE",
+        "archive": "artifacts/test-results/sprint13-verification-evaluation-evidence"
+      },
+      "production_build": "PASS_EXISTING_CHUNK_SIZE_ADVISORY",
+      "typescript": "PASS_FINAL_AND_FIXTURE_CAPTURE_CORRECTION",
+      "prettier": "PASS_CHANGED_FRONTEND_FILES",
+      "eslint": "PASS_CONFIGURED_JS_LINT",
+      "secret_scan": "PASS",
+      "source_boundary": "PASS"
+    },
     "independent_code_review": "FIRST_INSERT_ORDER_EXPIRED_POLICY_READ_AND_TRIGGER_BOUNDARY_FIXED"
   },
   "implemented": [
@@ -80,10 +115,13 @@
     "Durable snapshot/revision/replay, total 64-dispatch cap and cooldown across context resets; 254 normal commands plus two reserved terminal-choice commands",
     "Server-derived cadence/pre-exam, latest current staff request ID and genuine immutable reconnect source; request acknowledgement remains NOT_PERFORMED",
     "Current consent withdrawal/session revocation/closure denies work; otherwise eligible owners can withdraw choice after closure",
-    "Registry absence or unavailable runtime stays NOT_ANALYZED, no reference lookup/decrypt/inference, automatic_action NONE"
+    "Registry absence or unavailable runtime stays NOT_ANALYZED, no reference lookup/decrypt/inference, automatic_action NONE",
+    "Own-participant verification notice, unchecked exact-notice choice, equal assisted/decline options and explicit closed-attempt withdrawal",
+    "Typed cookie/fresh-CSRF service with stable uncertain-command replay, conflict review and stale/private-state clearing",
+    "Explicit availability metadata request uses existing held device lease; NOT_ANALYZED stays visible, no capture or automatic CHECK polling",
+    "Optional bounded verification declaration editor integrated into exam create/policy forms; existing settings and policy freeze preserved"
   ],
   "pending": [
-    "Verification policy/notice/participant controls in the frontend and associated browser verification",
     "Unattended cadence/worker execution and genuine private trusted frame/reference processing",
     "Accepted quality/embedding runtime, calibrated matching and independently evaluated subject-disjoint models",
     "Institutional/participant approvals for real biometrics; TAR/FAR/FRR and condition metrics",
@@ -96,12 +134,23 @@
     "The actual registry-backed model-available path and private reference projection are not exercised by these absent-model API scenarios; the projection selects no encrypted bytes",
     "Synthetic operator moves a future exam window only after policy configuration; public policy freeze after start remains enforced",
     "Verification choice withdrawal does not delete the independently governed enrollment reference",
-    "No new frontend runtime/browser/build, full baseline, image scan, real Keycloak login or production claim"
+    "UI component/service tests use mocked service responses; layout/review intercept synthetic read-only metadata. Backend actual PostgreSQL/API evidence is separate on bcb7a52, not a new end-to-end browser/API claim",
+    "No fresh full baseline, image scan, real Keycloak login or production claim. Configured ESLint covers existing JS scope; TypeScript is checked separately"
   ],
   "retained_attempts": [
     "Initial01: all3cases stopped at protected POLICY_FROZEN because fixture configured an already-started exam; source guard preserved and fixture corrected",
     "02: three cases passed in 15.75 seconds; 03 adds real staff/reconnect/acknowledgement checks and three cases pass in 19.27 seconds",
-    "Review found premature initial row flush, time-dependent persisted-policy validation and a trigger-expiry construction boundary; corrected before final verification"
+    "Review found premature initial row flush, time-dependent persisted-policy validation and a trigger-expiry construction boundary; corrected before final verification",
+    "Initial visual fixture typing omitted additive default-only fields; fixture corrected and final TypeScript passes",
+    "Original stretched full-height screenshot method clipped through dashboard scrolling ancestor; corrected normal-viewport focal screenshots and four cases pass",
+    "Prior evaluator session ended without report; one independent retry completed six fresh views and PASS; same-provider fallback disclosed"
   ],
-  "archive_manifest": "artifacts/recovery/archives/sprint13-durable-bcb7a52/manifest.json"
+  "archive_manifest": "artifacts/recovery/archives/sprint13-ui-d4057e9/manifest.json",
+  "durable_metadata": {
+    "source_commit": "bcb7a524c4bc041feb7683bd5e137eb4cdae2c58",
+    "archive_manifest": "artifacts/recovery/archives/sprint13-durable-bcb7a52/manifest.json",
+    "verified_local_date": "2026-10-21"
+  },
+  "focused_metadata_ui_acceptance": true,
+  "independent_design_review": "PASS_ROUND_1_RETRY_AFTER_SESSION_STOP"
 }

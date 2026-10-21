@@ -1,6 +1,6 @@
 # NeuroProctor Enterprise
 
-Current development checkpoint (2026-10-21): Sprint 12 consent, assistance and encrypted-reference software is verified for the focused local scope on ca62bcc/843ffc4. Current Sprint 13 has an owning metadata API and durable scheduling verified on bcb7a52; frontend controls and real model processing remain open. [Sprint 12 evidence](docs/progress/evidence/SPRINT_12.json) and [resume state](docs/progress/RESUME.md) preserve the test scope and remaining work. Real capture/quality models, full Sprints 11-13 acceptance and production readiness remain open; no model/data/framework download or training occurred. Sprint 10 retains its disclosed cached October 11 vulnerability-database limit.
+Current development checkpoint (2026-10-22): Sprint 13 metadata/UI software has focused verification on backend bcb7a52 and frontend d4057e9, with independent desktop/mobile review. Current Sprint 14 has an initial private PAD metadata foundation verified on c0c682d; actual owning adapters and real PAD/model evaluation remain open. [Resume state](docs/progress/RESUME.md) and [Sprint 14 evidence](docs/progress/evidence/SPRINT_14.json) record exact scope. Real capture/models, full Sprints 11-14 and production acceptance remain open. No data/model/framework acquisition or training occurred; Sprint 10 retains its October 11 cached-scanner limit.
 
 NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination monitoring platform under staged development. AI outputs are observations for human review, never proof of misconduct and never an automatic sanction.
 
@@ -140,11 +140,11 @@ Focused consent/reference/assisted software verified; actual biometric capture/m
 
 ### Sprint 13 - Continuous Face Verification and Re-Verification
 
-In progress: own-attempt metadata API, separate verification choice and durable scheduling verified; frontend controls and real identity matching remain open. [Sprint record](docs/progress/SPRINT_13.md).
+Focused metadata/API/UI software verified on bcb7a52/d4057e9. Real identity matching and full/model acceptance remain open. [Sprint record](docs/progress/SPRINT_13.md).
 
 ### Sprint 14 - Presentation Attack Detection and Media Integrity
 
-NOT STARTED here; approved requirements only. No completed implementation, sprint-specific package installation, tests or acceptance is claimed. [Sprint record](docs/progress/SPRINT_14.md).
+In progress: unmounted private PAD metadata foundation verified on c0c682d with five focused cases; actual owning integration and independently evaluated PAD remain open. No liveness/source-authenticity claim. [Sprint record](docs/progress/SPRINT_14.md).
 
 ### Sprint 15 - Person, Mobile Phone, Objects, Tracking and Pose Observation
 

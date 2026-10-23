@@ -27,6 +27,7 @@ from neuroproctor.modules.attempts.pad_access import SQLAttemptPadAccess
 from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
 from neuroproctor.modules.attempts.router import router as attempts_router
 from neuroproctor.modules.attempts.scopes import SQLAttemptScopeResolver
+from neuroproctor.modules.attempts.temporal_access import SQLAttemptTemporalAccess
 from neuroproctor.modules.attempts.verification_access import SQLAttemptVerificationAccess
 from neuroproctor.modules.authorization.repository import (
     AuthorizationRepository,
@@ -62,6 +63,8 @@ from neuroproctor.modules.observations.repository import ObservationRepository
 from neuroproctor.modules.observations.router import router as observations_router
 from neuroproctor.modules.presentation_attack.repository import PadRepository
 from neuroproctor.modules.presentation_attack.router import router as pad_router
+from neuroproctor.modules.temporal.repository import TemporalRepository
+from neuroproctor.modules.temporal.router import router as temporal_router
 from neuroproctor.modules.verification.repository import VerificationRepository
 from neuroproctor.modules.verification.router import router as verification_router
 
@@ -232,6 +235,15 @@ def create_app(
         if authorization_repository
         else None
     )
+    app.state.temporal_repository = (
+        TemporalRepository(
+            authorization_repository,
+            SQLAttemptTemporalAccess(SQLAttemptExamAccess(), SQLDirectoryEligibility()),
+            app.state.observation_repository,
+        )
+        if authorization_repository and app.state.observation_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -251,6 +263,7 @@ def create_app(
     app.include_router(verification_router)
     app.include_router(pad_router)
     app.include_router(observations_router)
+    app.include_router(temporal_router)
     return app
 
 

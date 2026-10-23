@@ -1378,6 +1378,90 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/temporal/exams/{exam_id}/policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Exam Policy
+     * @description Retrieve active temporal monitoring policy for an exam.
+     */
+    get: operations["get_exam_policy_api_v1_temporal_exams__exam_id__policy_get"];
+    /**
+     * Put Exam Policy
+     * @description Declare or update versioned temporal monitoring rules for an exam (staff only).
+     */
+    put: operations["put_exam_policy_api_v1_temporal_exams__exam_id__policy_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/temporal/attempts/{attempt_id}/evaluate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Evaluate Attempt
+     * @description Evaluate declarative monitoring rules across recorded observation frames.
+     */
+    post: operations["evaluate_attempt_api_v1_temporal_attempts__attempt_id__evaluate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/temporal/attempts/{attempt_id}/signals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Attempt Signals
+     * @description Query explainable review signals generated for an attempt.
+     */
+    get: operations["get_attempt_signals_api_v1_temporal_attempts__attempt_id__signals_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/temporal/attempts/{attempt_id}/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Attempt Summary
+     * @description Retrieve aggregated temporal signals and stream interruption metrics.
+     */
+    get: operations["get_attempt_summary_api_v1_temporal_attempts__attempt_id__summary_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3362,6 +3446,201 @@ export interface components {
       supervised_alternative: boolean;
       /** Expected Revision */
       expected_revision: number;
+    };
+    /**
+     * TemporalEvaluationRequest
+     * @description Request to evaluate temporal rules over recorded observation frames.
+     */
+    TemporalEvaluationRequest: {
+      /** Start Pts */
+      start_pts?: number | null;
+      /** End Pts */
+      end_pts?: number | null;
+    };
+    /**
+     * TemporalEvaluationResult
+     * @description Outcome of temporal rule evaluation.
+     */
+    TemporalEvaluationResult: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Frames Evaluated */
+      frames_evaluated: number;
+      /** Signals Generated */
+      signals_generated: number;
+      /** Signals */
+      signals: components["schemas"]["TemporalSignal"][];
+    };
+    /**
+     * TemporalMonitoringPolicy
+     * @description Exam-scoped versioned monitoring rule policy.
+     */
+    TemporalMonitoringPolicy: {
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /**
+       * Version
+       * @default 1
+       */
+      version: number;
+      /**
+       * Gap Tolerance Seconds
+       * @default 2
+       */
+      gap_tolerance_seconds: number;
+      /** Rules */
+      rules?: components["schemas"]["TemporalRuleConfig"][];
+    };
+    /**
+     * TemporalRuleConfig
+     * @description Declarative specification for a single monitoring rule.
+     */
+    TemporalRuleConfig: {
+      /**
+       * Rule Type
+       * @enum {string}
+       */
+      rule_type:
+        | "MULTIPLE_PERSONS"
+        | "CANDIDATE_ABSENT"
+        | "SUSTAINED_GAZE_AWAY"
+        | "PHONE_DETECTED"
+        | "STREAM_INTERRUPTION";
+      /**
+       * Enabled
+       * @default true
+       */
+      enabled: boolean;
+      /**
+       * Min Duration Seconds
+       * @default 2
+       */
+      min_duration_seconds: number;
+      /**
+       * Min Frame Count
+       * @default 3
+       */
+      min_frame_count: number;
+      /**
+       * Min Confidence
+       * @default 0.6
+       */
+      min_confidence: number;
+      /**
+       * Cooldown Seconds
+       * @default 10
+       */
+      cooldown_seconds: number;
+      /**
+       * Severity
+       * @default MEDIUM
+       * @enum {string}
+       */
+      severity: "INFO" | "LOW" | "MEDIUM" | "HIGH";
+    };
+    /**
+     * TemporalSignal
+     * @description Explainable, multi-frame proctoring review signal generated over a time window.
+     */
+    TemporalSignal: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id?: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /**
+       * Rule Type
+       * @enum {string}
+       */
+      rule_type:
+        | "MULTIPLE_PERSONS"
+        | "CANDIDATE_ABSENT"
+        | "SUSTAINED_GAZE_AWAY"
+        | "PHONE_DETECTED"
+        | "STREAM_INTERRUPTION";
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: "INFO" | "LOW" | "MEDIUM" | "HIGH";
+      /**
+       * Status
+       * @default ACTIVE
+       * @enum {string}
+       */
+      status: "ACTIVE" | "RESOLVED" | "COOLDOWN_SUPPRESSED";
+      /** Start Pts */
+      start_pts: number;
+      /** End Pts */
+      end_pts: number;
+      /** Duration Seconds */
+      duration_seconds: number;
+      /** Frame Count */
+      frame_count: number;
+      /** Confidence */
+      confidence: number;
+      /** Explanation */
+      explanation: string;
+      /** Details */
+      details?: {
+        [key: string]: unknown;
+      };
+      /**
+       * Requires Human Review
+       * @default true
+       */
+      requires_human_review: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at?: string;
+    };
+    /**
+     * TemporalSummaryView
+     * @description Aggregated temporal metrics and signals summary for an attempt.
+     */
+    TemporalSummaryView: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Total Signals */
+      total_signals: number;
+      /** By Rule Type */
+      by_rule_type?: {
+        [key: string]: number;
+      };
+      /** By Severity */
+      by_severity?: {
+        [key: string]: number;
+      };
+      /** Stream Interruptions */
+      stream_interruptions: number;
+      /** Max Gap Seconds */
+      max_gap_seconds: number;
     };
     /** ValidationError */
     ValidationError: {
@@ -7126,6 +7405,199 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ObservationSummaryView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_exam_policy_api_v1_temporal_exams__exam_id__policy_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        exam_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TemporalMonitoringPolicy"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  put_exam_policy_api_v1_temporal_exams__exam_id__policy_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        exam_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TemporalMonitoringPolicy"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TemporalMonitoringPolicy"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  evaluate_attempt_api_v1_temporal_attempts__attempt_id__evaluate_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TemporalEvaluationRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TemporalEvaluationResult"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_attempt_signals_api_v1_temporal_attempts__attempt_id__signals_get: {
+    parameters: {
+      query?: {
+        rule_type?:
+          | (
+              | "MULTIPLE_PERSONS"
+              | "CANDIDATE_ABSENT"
+              | "SUSTAINED_GAZE_AWAY"
+              | "PHONE_DETECTED"
+              | "STREAM_INTERRUPTION"
+            )
+          | null;
+        severity?: ("INFO" | "LOW" | "MEDIUM" | "HIGH") | null;
+        status?: ("ACTIVE" | "RESOLVED" | "COOLDOWN_SUPPRESSED") | null;
+        start_pts?: number | null;
+        end_pts?: number | null;
+      };
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TemporalSignal"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_attempt_summary_api_v1_temporal_attempts__attempt_id__summary_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TemporalSummaryView"];
         };
       };
       /** @description Validation Error */

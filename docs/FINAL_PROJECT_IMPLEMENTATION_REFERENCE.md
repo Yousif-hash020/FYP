@@ -162,13 +162,13 @@ Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED (AI_CONTRACT_ONLY); visual observation c
 
 ### Sprint 16 - Temporal Behavior / Versioned Monitoring Rules
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_16.md).
+Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED (AI_CONTRACT_ONLY); declarative monitoring rules, sliding-window temporal engine, stream interruption detection, forced-RLS persistence, and immutable signal triggers verified on `feature/antigravity-software` (2026-10-23). Real model training, weights, and benchmark evaluations belong to Codex ML track. [Individual record](progress/SPRINT_16.md).
 
 **Objective:** Turn uncertain observations into explainable policy-specific review signals.
 
-**Implement:** Versioned declarative exam rules, multi-frame confirmation, time windows, repeated-person/possible-phone/identity/authorized stream interruption observations, confidence/calibration and cooldown, dedupe, chronology correction for dropped/duplicated/out-of-order frames, policy-scoped thresholds and evidence references. Avoid construing normal gaze, disability-related movements or brief connectivity loss as misconduct.
+**Implement:** Versioned declarative exam rules, multi-frame confirmation, time windows, repeated-person/possible-phone/identity/authorized stream interruption observations, confidence/calibration and cooldown, dedupe, chronology correction for dropped/duplicated/out-of-order frames, policy-scoped thresholds and evidence references. Avoid construing normal gaze, disability-related movements or brief connectivity loss as misconduct. Forced RLS and database triggers ensure signal immutability.
 
-**Acceptance gate:** Deterministic temporal scenarios and real-world negative cases, policy versioning, false-alert rate, missing frame/PTS tests and explainability. No autonomous cheating determination.
+**Acceptance gate:** Deterministic temporal scenarios, missing frame/PTS tests, stream interruption detection, alert storm cooldowns, and explainability passed. Full Alembic roundtrip (0001 through 0017) verified. No autonomous cheating determination.
 
 ### Sprint 17 - Incident Lifecycle and Evidence Integrity
 

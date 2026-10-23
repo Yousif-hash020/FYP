@@ -8222,6 +8222,492 @@
           }
         }
       }
+    },
+    "/api/v1/temporal/exams/{exam_id}/policy": {
+      "get": {
+        "tags": [
+          "temporal"
+        ],
+        "summary": "Get Exam Policy",
+        "description": "Retrieve active temporal monitoring policy for an exam.",
+        "operationId": "get_exam_policy_api_v1_temporal_exams__exam_id__policy_get",
+        "parameters": [
+          {
+            "name": "exam_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exam Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporalMonitoringPolicy"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "temporal"
+        ],
+        "summary": "Put Exam Policy",
+        "description": "Declare or update versioned temporal monitoring rules for an exam (staff only).",
+        "operationId": "put_exam_policy_api_v1_temporal_exams__exam_id__policy_put",
+        "parameters": [
+          {
+            "name": "exam_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exam Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemporalMonitoringPolicy"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporalMonitoringPolicy"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/temporal/attempts/{attempt_id}/evaluate": {
+      "post": {
+        "tags": [
+          "temporal"
+        ],
+        "summary": "Evaluate Attempt",
+        "description": "Evaluate declarative monitoring rules across recorded observation frames.",
+        "operationId": "evaluate_attempt_api_v1_temporal_attempts__attempt_id__evaluate_post",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemporalEvaluationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporalEvaluationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/temporal/attempts/{attempt_id}/signals": {
+      "get": {
+        "tags": [
+          "temporal"
+        ],
+        "summary": "Get Attempt Signals",
+        "description": "Query explainable review signals generated for an attempt.",
+        "operationId": "get_attempt_signals_api_v1_temporal_attempts__attempt_id__signals_get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "rule_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "MULTIPLE_PERSONS",
+                    "CANDIDATE_ABSENT",
+                    "SUSTAINED_GAZE_AWAY",
+                    "PHONE_DETECTED",
+                    "STREAM_INTERRUPTION"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rule Type"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "INFO",
+                    "LOW",
+                    "MEDIUM",
+                    "HIGH"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "RESOLVED",
+                    "COOLDOWN_SUPPRESSED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "start_pts",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Pts"
+            }
+          },
+          {
+            "name": "end_pts",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Pts"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TemporalSignal"
+                  },
+                  "title": "Response Get Attempt Signals Api V1 Temporal Attempts  Attempt Id  Signals Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/temporal/attempts/{attempt_id}/summary": {
+      "get": {
+        "tags": [
+          "temporal"
+        ],
+        "summary": "Get Attempt Summary",
+        "description": "Retrieve aggregated temporal signals and stream interruption metrics.",
+        "operationId": "get_attempt_summary_api_v1_temporal_attempts__attempt_id__summary_get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporalSummaryView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -12544,6 +13030,343 @@
           "expected_revision"
         ],
         "title": "SupportWrite"
+      },
+      "TemporalEvaluationRequest": {
+        "properties": {
+          "start_pts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Pts"
+          },
+          "end_pts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Pts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TemporalEvaluationRequest",
+        "description": "Request to evaluate temporal rules over recorded observation frames."
+      },
+      "TemporalEvaluationResult": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "frames_evaluated": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frames Evaluated"
+          },
+          "signals_generated": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Signals Generated"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalSignal"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "frames_evaluated",
+          "signals_generated",
+          "signals"
+        ],
+        "title": "TemporalEvaluationResult",
+        "description": "Outcome of temporal rule evaluation."
+      },
+      "TemporalMonitoringPolicy": {
+        "properties": {
+          "exam_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exam Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "default": 1
+          },
+          "gap_tolerance_seconds": {
+            "type": "number",
+            "maximum": 30.0,
+            "minimum": 0.5,
+            "title": "Gap Tolerance Seconds",
+            "default": 2.0
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalRuleConfig"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exam_id"
+        ],
+        "title": "TemporalMonitoringPolicy",
+        "description": "Exam-scoped versioned monitoring rule policy."
+      },
+      "TemporalRuleConfig": {
+        "properties": {
+          "rule_type": {
+            "type": "string",
+            "enum": [
+              "MULTIPLE_PERSONS",
+              "CANDIDATE_ABSENT",
+              "SUSTAINED_GAZE_AWAY",
+              "PHONE_DETECTED",
+              "STREAM_INTERRUPTION"
+            ],
+            "title": "Rule Type"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": true
+          },
+          "min_duration_seconds": {
+            "type": "number",
+            "maximum": 60.0,
+            "minimum": 0.1,
+            "title": "Min Duration Seconds",
+            "default": 2.0
+          },
+          "min_frame_count": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Min Frame Count",
+            "default": 3
+          },
+          "min_confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Min Confidence",
+            "default": 0.6
+          },
+          "cooldown_seconds": {
+            "type": "number",
+            "maximum": 300.0,
+            "minimum": 0.0,
+            "title": "Cooldown Seconds",
+            "default": 10.0
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "INFO",
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Severity",
+            "default": "MEDIUM"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule_type"
+        ],
+        "title": "TemporalRuleConfig",
+        "description": "Declarative specification for a single monitoring rule."
+      },
+      "TemporalSignal": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "exam_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exam Id"
+          },
+          "rule_type": {
+            "type": "string",
+            "enum": [
+              "MULTIPLE_PERSONS",
+              "CANDIDATE_ABSENT",
+              "SUSTAINED_GAZE_AWAY",
+              "PHONE_DETECTED",
+              "STREAM_INTERRUPTION"
+            ],
+            "title": "Rule Type"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "INFO",
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Severity"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "RESOLVED",
+              "COOLDOWN_SUPPRESSED"
+            ],
+            "title": "Status",
+            "default": "ACTIVE"
+          },
+          "start_pts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Pts"
+          },
+          "end_pts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "End Pts"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Duration Seconds"
+          },
+          "frame_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Frame Count"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "explanation": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Explanation"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          },
+          "requires_human_review": {
+            "type": "boolean",
+            "title": "Requires Human Review",
+            "default": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "institution_id",
+          "attempt_id",
+          "exam_id",
+          "rule_type",
+          "severity",
+          "start_pts",
+          "end_pts",
+          "duration_seconds",
+          "frame_count",
+          "confidence",
+          "explanation"
+        ],
+        "title": "TemporalSignal",
+        "description": "Explainable, multi-frame proctoring review signal generated over a time window."
+      },
+      "TemporalSummaryView": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "total_signals": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Signals"
+          },
+          "by_rule_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Rule Type"
+          },
+          "by_severity": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Severity"
+          },
+          "stream_interruptions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stream Interruptions"
+          },
+          "max_gap_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Max Gap Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "total_signals",
+          "stream_interruptions",
+          "max_gap_seconds"
+        ],
+        "title": "TemporalSummaryView",
+        "description": "Aggregated temporal metrics and signals summary for an attempt."
       },
       "ValidationError": {
         "properties": {

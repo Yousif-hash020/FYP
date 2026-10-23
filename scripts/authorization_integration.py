@@ -44,7 +44,7 @@ async def main(mode: str = "full") -> int:
             count = await connection.scalar(
                 text(
                     "SELECT count(*) FROM pg_tables WHERE schemaname='public' "
-                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%' OR tablename LIKE 'enrollment_%' OR tablename LIKE 'verification_%' OR tablename LIKE 'pad_%' OR tablename LIKE 'observation_%')"
+                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%' OR tablename LIKE 'enrollment_%' OR tablename LIKE 'verification_%' OR tablename LIKE 'pad_%' OR tablename LIKE 'observation_%' OR tablename LIKE 'temporal_%')"
                 )
             )
             if count != 0 and not diagnostic:
@@ -68,6 +68,14 @@ async def main(mode: str = "full") -> int:
         if mode == "capture-manual":
             env["NP_CAPTURE_MANUAL"] = "true"
         command = [uv_bin, "run", "pytest", "integration_tests"]
+        if mode == "temporal":
+            command = [
+                uv_bin,
+                "run",
+                "pytest",
+                "integration_tests/test_temporal_database.py",
+                "-s",
+            ]
         if mode == "observation":
             command = [
                 uv_bin,
@@ -170,6 +178,7 @@ async def main(mode: str = "full") -> int:
                 ]
             )
         report = {
+            "temporal": "api-temporal-integration.xml",
             "observation": "api-observation-integration.xml",
             "pad": "api-pad-integration.xml",
             "video-only": "api-video-only-integration.xml",
@@ -215,6 +224,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         choices=[
+            "temporal",
             "observation",
             "pad",
             "video-only",

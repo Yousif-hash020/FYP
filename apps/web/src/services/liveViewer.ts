@@ -2,7 +2,7 @@ import { isAxiosError } from "axios";
 import type { RemoteTrack } from "livekit-client";
 import type { MediaGrant } from "./mediaTransport";
 
-export type ViewerSource = "camera" | "microphone" | "screen_share";
+export type ViewerSource = "camera" | "screen_share";
 export type ViewerTrack = {
   id: string;
   source: ViewerSource;
@@ -47,15 +47,29 @@ export function browserViewerDependencies(): ViewerDependencies {
     async connect(grant) {
       const sdk = await import("./mediaTransport");
       const { VideoQuality } = await import("livekit-client");
-      const room = await sdk.connectMedia(grant);
+      const room = await sdk.connectMedia(grant, false, false, false);
+      const videoSource = (source: string, kind: string) =>
+        kind === sdk.Track.Kind.Video &&
+        (source === sdk.Track.Source.Camera ||
+          source === sdk.Track.Source.ScreenShare);
+      const synchronizeSubscriptions = () => {
+        for (const participant of room.remoteParticipants.values()) {
+          for (const publication of participant.trackPublications.values()) {
+            const permitted = videoSource(publication.source, publication.kind);
+            if (publication.isSubscribed !== permitted)
+              publication.setSubscribed(permitted);
+            if (!permitted) {
+              publication.track?.detach();
+              publication.track?.mediaStreamTrack.stop();
+            }
+          }
+        }
+      };
+      synchronizeSubscriptions();
       const publications = () =>
         [...room.remoteParticipants.values()].flatMap((p) =>
           [...p.trackPublications.values()].filter((pub) =>
-            [
-              sdk.Track.Source.Camera,
-              sdk.Track.Source.Microphone,
-              sdk.Track.Source.ScreenShare,
-            ].includes(pub.source),
+            videoSource(pub.source, pub.kind),
           ),
         );
       return {
@@ -90,10 +104,14 @@ export function browserViewerDependencies(): ViewerDependencies {
             sdk.RoomEvent.ConnectionQualityChanged,
             sdk.RoomEvent.TrackSubscriptionFailed,
           ];
-          for (const event of events) room.on(event, change);
+          const changed = () => {
+            synchronizeSubscriptions();
+            change();
+          };
+          for (const event of events) room.on(event, changed);
           room.on(sdk.RoomEvent.Disconnected, loss);
           return () => {
-            for (const event of events) room.off(event, change);
+            for (const event of events) room.off(event, changed);
             room.off(sdk.RoomEvent.Disconnected, loss);
           };
         },

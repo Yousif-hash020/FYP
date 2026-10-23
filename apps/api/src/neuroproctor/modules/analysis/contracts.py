@@ -7,8 +7,8 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
-Task = Literal["person_objects", "face_verification", "presentation_attack", "pose", "audio"]
-Source = Literal["camera", "microphone", "screen_share"]
+Task = Literal["person_objects", "face_verification", "presentation_attack", "pose"]
+Source = Literal["camera", "screen_share"]
 
 
 class Contract(BaseModel):
@@ -49,8 +49,6 @@ class AnalysisRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_frames(self) -> Self:
-        if (self.task == "audio") != (self.source == "microphone"):
-            raise ValueError("Task and media source do not match")
         first = self.frames[0]
         if any(
             frame.segment_id != first.segment_id or frame.timebase != first.timebase

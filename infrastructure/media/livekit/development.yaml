@@ -9,7 +9,6 @@ rtc:
   enable_loopback_candidate: true
   stun_servers: []
   packet_buffer_size_video: 100
-  packet_buffer_size_audio: 100
 room:
   auto_create: false
   empty_timeout: 30

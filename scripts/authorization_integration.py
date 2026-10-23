@@ -41,7 +41,7 @@ async def main(mode: str = "full") -> int:
             count = await connection.scalar(
                 text(
                     "SELECT count(*) FROM pg_tables WHERE schemaname='public' "
-                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%' OR tablename LIKE 'enrollment_%' OR tablename LIKE 'verification_%')"
+                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%' OR tablename LIKE 'enrollment_%' OR tablename LIKE 'verification_%' OR tablename LIKE 'pad_%')"
                 )
             )
             if count != 0 and not diagnostic:
@@ -65,6 +65,16 @@ async def main(mode: str = "full") -> int:
         if mode == "capture-manual":
             env["NP_CAPTURE_MANUAL"] = "true"
         command = ["uv", "run", "pytest", "integration_tests"]
+        if mode == "pad":
+            command = ["uv", "run", "pytest", "integration_tests/test_pad_database.py", "-s"]
+        if mode == "video-only":
+            command = [
+                "uv",
+                "run",
+                "pytest",
+                "integration_tests/test_video_only_database.py",
+                "-s",
+            ]
         if mode == "verification":
             command = [
                 "uv",
@@ -149,6 +159,8 @@ async def main(mode: str = "full") -> int:
                 ]
             )
         report = {
+            "pad": "api-pad-integration.xml",
+            "video-only": "api-video-only-integration.xml",
             "verification": "api-verification-integration.xml",
             "enrollment": "api-enrollment-integration.xml",
             "analysis": "api-analysis-integration.xml",
@@ -191,6 +203,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         choices=[
+            "pad",
+            "video-only",
             "verification",
             "enrollment",
             "analysis",

@@ -53,7 +53,7 @@ class Recording(StrictModel):
     id: UUID
     attempt_id: UUID
     exam_id: UUID
-    source: RecordingSource
+    source: Literal["camera", "screen_share", "retired"]
     state: RecordingState
     revision: int
     policy_version: int
@@ -85,7 +85,7 @@ class RecordingNotice(StrictModel):
 class EvidenceSegment(StrictModel):
     id: UUID
     recording_id: UUID
-    media_type: Literal["video/webm", "audio/webm"]
+    media_type: Literal["video/webm"]
     start_ms: int
     end_ms: int
     captured_at: datetime

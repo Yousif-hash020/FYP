@@ -1,4 +1,4 @@
-"""Unmounted, bounded metadata orchestration; never capture, decode or execute a model."""
+"""Bounded private metadata orchestration; never capture, decode or execute a model."""
 
 import asyncio
 import math
@@ -115,8 +115,9 @@ def _model(model: ModelAvailability, at: datetime) -> None:
         model.accepted
         and model.model_revision is not None
         and model.approval_sha256 is not None
-        and model.approved_until is not None
-        and model.approved_until > at
+        and model.valid_until is not None
+        and model.valid_until > at
+        and (model.approved_until is None or model.approved_until > at)
     ):
         raise _Denied("MODEL_NOT_CONFIGURED")
     if not model.runtime_available:

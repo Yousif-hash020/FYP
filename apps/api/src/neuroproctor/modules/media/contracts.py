@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from neuroproctor.modules.attempts.media_access import MediaPurpose
 
-MediaSource = Literal["camera", "microphone", "screen_share"]
+MediaSource = Literal["camera", "screen_share"]
 
 
 class StrictModel(BaseModel):

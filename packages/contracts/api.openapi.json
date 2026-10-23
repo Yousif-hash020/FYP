@@ -6236,8 +6236,7 @@
                 "person_objects",
                 "face_verification",
                 "presentation_attack",
-                "pose",
-                "audio"
+                "pose"
               ],
               "type": "string",
               "title": "Task"
@@ -6301,8 +6300,7 @@
                 "person_objects",
                 "face_verification",
                 "presentation_attack",
-                "pose",
-                "audio"
+                "pose"
               ],
               "type": "string",
               "title": "Task"
@@ -6408,8 +6406,7 @@
                 "person_objects",
                 "face_verification",
                 "presentation_attack",
-                "pose",
-                "audio"
+                "pose"
               ],
               "type": "string",
               "title": "Task"
@@ -7661,6 +7658,166 @@
           }
         }
       }
+    },
+    "/api/v1/presentation-attack/attempts/{attempt_id}": {
+      "get": {
+        "tags": [
+          "presentation-attack"
+        ],
+        "summary": "Read",
+        "operationId": "read_api_v1_presentation_attack_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PadView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/presentation-attack/attempts/{attempt_id}/commands": {
+      "post": {
+        "tags": [
+          "presentation-attack"
+        ],
+        "summary": "Command",
+        "operationId": "command_api_v1_presentation_attack_attempts__attempt_id__commands_post",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PadCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PadView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7673,8 +7830,7 @@
               "person_objects",
               "face_verification",
               "presentation_attack",
-              "pose",
-              "audio"
+              "pose"
             ],
             "title": "Task"
           },
@@ -8605,8 +8761,7 @@
               "person_objects",
               "face_verification",
               "presentation_attack",
-              "pose",
-              "audio"
+              "pose"
             ],
             "title": "Task"
           },
@@ -8851,10 +9006,7 @@
           },
           "media_type": {
             "type": "string",
-            "enum": [
-              "video/webm",
-              "audio/webm"
-            ],
+            "const": "video/webm",
             "title": "Media Type"
           },
           "start_ms": {
@@ -9568,7 +9720,6 @@
               "type": "string",
               "enum": [
                 "camera",
-                "microphone",
                 "screen_share"
               ]
             },
@@ -9763,8 +9914,7 @@
               "person_objects",
               "face_verification",
               "presentation_attack",
-              "pose",
-              "audio"
+              "pose"
             ],
             "title": "Task"
           },
@@ -9914,11 +10064,6 @@
             "title": "Screen Required",
             "default": false
           },
-          "microphone_required": {
-            "type": "boolean",
-            "title": "Microphone Required",
-            "default": false
-          },
           "live_requests_allowed": {
             "type": "boolean",
             "title": "Live Requests Allowed",
@@ -9979,6 +10124,16 @@
                 "type": "null"
               }
             ]
+          },
+          "presentation_attack": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PadSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -9987,6 +10142,360 @@
           "coverage_notice"
         ],
         "title": "MonitoringPolicy"
+      },
+      "PadCheckMetadata": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "status": {
+            "type": "string",
+            "const": "NOT_ANALYZED",
+            "title": "Status",
+            "default": "NOT_ANALYZED"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "reason",
+          "created_at"
+        ],
+        "title": "PadCheckMetadata"
+      },
+      "PadCommand": {
+        "properties": {
+          "command_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Command Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "ALLOW_PAD",
+              "CHOOSE_ASSISTED",
+              "DECLINE",
+              "WITHDRAW",
+              "CHECK"
+            ],
+            "title": "Action"
+          },
+          "policy_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Version"
+          },
+          "notice_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Sha256"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "lease_generation": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Generation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "command_id",
+          "expected_revision",
+          "action"
+        ],
+        "title": "PadCommand"
+      },
+      "PadDisclosure": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "notice_text": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 20,
+            "title": "Notice Text"
+          },
+          "notice_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Notice Sha256"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "approved_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Until"
+          },
+          "processing_basis_recorded": {
+            "type": "boolean",
+            "title": "Processing Basis Recorded"
+          },
+          "purpose": {
+            "type": "string",
+            "const": "presentation_attack_metadata",
+            "title": "Purpose",
+            "default": "presentation_attack_metadata"
+          },
+          "approval_status": {
+            "type": "string",
+            "const": "DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION",
+            "title": "Approval Status",
+            "default": "DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "notice_text",
+          "notice_sha256",
+          "enabled",
+          "approved_until",
+          "processing_basis_recorded"
+        ],
+        "title": "PadDisclosure"
+      },
+      "PadSettings": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "notice_text": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 20,
+            "title": "Notice Text"
+          },
+          "basis_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis Sha256"
+          },
+          "approved_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "notice_text"
+        ],
+        "title": "PadSettings",
+        "description": "Separate PAD metadata declaration; it supplies no media or model capability."
+      },
+      "PadView": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ALLOW_PAD",
+                  "ASSISTED",
+                  "DECLINED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          },
+          "choice_policy_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice Policy Version"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PadDisclosure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "dispatch_count": {
+            "type": "integer",
+            "maximum": 64.0,
+            "minimum": 0.0,
+            "title": "Dispatch Count"
+          },
+          "recent_checks": {
+            "items": {
+              "$ref": "#/components/schemas/PadCheckMetadata"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Recent Checks"
+          },
+          "status": {
+            "type": "string",
+            "const": "NOT_ANALYZED",
+            "title": "Status",
+            "default": "NOT_ANALYZED"
+          },
+          "source_authenticity": {
+            "type": "string",
+            "const": "NOT_ATTESTED",
+            "title": "Source Authenticity",
+            "default": "NOT_ATTESTED"
+          },
+          "liveness": {
+            "type": "string",
+            "const": "NOT_ASSESSED",
+            "title": "Liveness",
+            "default": "NOT_ASSESSED"
+          },
+          "capture_available": {
+            "type": "boolean",
+            "const": false,
+            "title": "Capture Available",
+            "default": false
+          },
+          "assisted_alternative_available": {
+            "type": "boolean",
+            "const": true,
+            "title": "Assisted Alternative Available",
+            "default": true
+          },
+          "automatic_action": {
+            "type": "string",
+            "const": "NONE",
+            "title": "Automatic Action",
+            "default": "NONE"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "revision",
+          "choice",
+          "choice_policy_version",
+          "withdrawn_at",
+          "policy",
+          "reason",
+          "dispatch_count",
+          "recent_checks"
+        ],
+        "title": "PadView"
       },
       "ParticipantPage": {
         "properties": {
@@ -10361,8 +10870,8 @@
             "type": "string",
             "enum": [
               "camera",
-              "microphone",
-              "screen_share"
+              "screen_share",
+              "retired"
             ],
             "title": "Source"
           },
@@ -10521,7 +11030,6 @@
             "type": "string",
             "enum": [
               "camera",
-              "microphone",
               "screen_share"
             ],
             "title": "Source"
@@ -10575,7 +11083,6 @@
             "type": "string",
             "enum": [
               "camera",
-              "microphone",
               "screen_share"
             ],
             "title": "Source"

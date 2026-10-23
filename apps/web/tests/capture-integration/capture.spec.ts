@@ -1,6 +1,5 @@
 import { expect, test, type WebSocketRoute } from "@playwright/test";
 import path from "node:path";
-import { mkdir, writeFile } from "node:fs/promises";
 import type { Room } from "livekit-client";
 type Fixture = { session: string; attemptId: string };
 declare global {
@@ -8,7 +7,6 @@ declare global {
     npSyntheticCapture: {
       streams: MediaStream[];
       intervals: number[];
-      audio: AudioContext[];
       requests: string[];
     };
     npCaptureViewer?: {
@@ -41,7 +39,6 @@ test("student capture against real API/SFU: native observations or synthetic aut
       const fixtures = {
         streams: [] as MediaStream[],
         intervals: [] as number[],
-        audio: [] as AudioContext[],
         requests: [] as string[],
       };
       window.npSyntheticCapture = fixtures;
@@ -66,18 +63,10 @@ test("student capture against real API/SFU: native observations or synthetic aut
       }
       navigator.mediaDevices.getUserMedia = async (constraints) => {
         if (constraints?.video) return video("camera");
-        fixtures.requests.push("microphone");
-        const audio = new AudioContext();
-        const destination = audio.createMediaStreamDestination();
-        const oscillator = audio.createOscillator();
-        const gain = audio.createGain();
-        gain.gain.value = 0;
-        oscillator.connect(gain);
-        gain.connect(destination);
-        oscillator.start();
-        fixtures.audio.push(audio);
-        fixtures.streams.push(destination.stream);
-        return destination.stream;
+        throw new DOMException(
+          "Only video capture is allowed",
+          "NotAllowedError",
+        );
       };
       navigator.mediaDevices.getDisplayMedia = async () => video("screen");
       navigator.mediaDevices.enumerateDevices = async () => [];
@@ -130,6 +119,10 @@ test("student capture against real API/SFU: native observations or synthetic aut
   );
   const panel = page.getByRole("region", { name: "Student media capture" });
   await expect(
+    panel.getByRole("button", { name: /microphone|mute/i }),
+  ).toHaveCount(0);
+  await expect(panel.getByLabel(/microphone/i)).toHaveCount(0);
+  await expect(
     panel.getByRole("button", { name: "Start camera", exact: true }),
   ).toBeEnabled();
   if (manual) {
@@ -161,16 +154,6 @@ test("student capture against real API/SFU: native observations or synthetic aut
   await expect(panel).toContainText("Camera: PUBLISHING", { timeout: 30000 });
   console.log("Capture fixture: camera published.");
   await panel
-    .getByRole("button", { name: "Start microphone", exact: true })
-    .click();
-  await expect(panel).toContainText("Microphone: PUBLISHING", {
-    timeout: 12000,
-  });
-  await panel
-    .getByRole("button", { name: "Mute microphone", exact: true })
-    .click();
-  await expect(panel).toContainText("Microphone: MUTED");
-  await panel
     .getByRole("button", { name: "Share screen", exact: true })
     .click();
   await expect(panel).toContainText("Screen: PUBLISHING", { timeout: 12000 });
@@ -185,7 +168,6 @@ test("student capture against real API/SFU: native observations or synthetic aut
     .poll(() => grantIds.size, { timeout: 12000 })
     .toBeGreaterThan(beforeRecovery);
   await expect(panel).toContainText("Connection: LIVE", { timeout: 12000 });
-  await expect(panel).toContainText("Microphone: MUTED");
   console.log(
     "Capture fixture: temporary signaling loss recovered with a fresh grant.",
   );
@@ -247,17 +229,7 @@ test("student capture against real API/SFU: native observations or synthetic aut
     .toBeGreaterThan(0);
   await expect
     .poll(() => viewer.evaluate(() => window.npCaptureViewer!.sources))
-    .toEqual(expect.arrayContaining(["camera", "microphone", "screen_share"]));
-  const remoteMicrophoneMuted = () =>
-    viewer.evaluate(
-      () =>
-        Array.from(window.npCaptureViewer!.room.remoteParticipants.values())
-          .flatMap((participant) =>
-            Array.from(participant.audioTrackPublications.values()),
-          )
-          .find((publication) => publication.source === "microphone")?.isMuted,
-    );
-  await expect.poll(remoteMicrophoneMuted).toBe(true);
+    .toEqual(expect.arrayContaining(["camera", "screen_share"]));
   await expect
     .poll(() =>
       page
@@ -269,15 +241,8 @@ test("student capture against real API/SFU: native observations or synthetic aut
     .poll(() => grantIds.size, { timeout: 28000 })
     .toBeGreaterThan(beforeRenewal);
   await expect(panel).toContainText("Connection: LIVE");
-  await expect(panel).toContainText("Microphone: MUTED");
-  await expect.poll(remoteMicrophoneMuted).toBe(true);
-  expect(
-    await page.evaluate(
-      () => window.npSyntheticCapture.streams[1].getAudioTracks()[0].enabled,
-    ),
-  ).toBe(false);
   expect(await page.evaluate(() => window.npSyntheticCapture.requests)).toEqual(
-    ["camera", "microphone", "screen"],
+    ["camera", "screen"],
   );
   expect(
     await page.locator("main").evaluate((e) => e.scrollWidth <= e.clientWidth),
@@ -286,58 +251,11 @@ test("student capture against real API/SFU: native observations or synthetic aut
   await page.screenshot({
     animations: "disabled",
     path: path.resolve(
-      `../../docs/visual-current/sprint-08-capture-${info.project.name.includes("mobile") ? "mobile" : "desktop"}.png`,
-    ),
-  });
-  await panel
-    .getByRole("button", { name: "Unmute microphone", exact: true })
-    .scrollIntoViewIfNeeded();
-  // Scrolling glass/backdrop layers can leave text pending in the compositor.
-  // Observe the actual control styles and allow two paint frames before the
-  // synthetic figure; this never runs in the human native-session branch.
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      ),
-  );
-  const microphoneControls = await panel
-    .getByRole("button")
-    .evaluateAll((buttons) =>
-      buttons
-        .filter((button) => button.textContent?.includes("microphone"))
-        .map((button) => {
-          const style = getComputedStyle(button);
-          return {
-            label: button.textContent?.trim(),
-            color: style.color,
-            opacity: style.opacity,
-            visibility: style.visibility,
-            display: style.display,
-          };
-        }),
-    );
-  const diagnosticDirectory = path.resolve("../../artifacts/recovery");
-  await mkdir(diagnosticDirectory, { recursive: true });
-  await writeFile(
-    path.join(
-      diagnosticDirectory,
-      `sprint08-microphone-render-${info.project.name}.json`,
-    ),
-    JSON.stringify(
-      { scope: "SYNTHETIC_UI_RENDER_DIAGNOSTIC", microphoneControls },
-      null,
-      2,
-    ) + "\n",
-  );
-  await page.screenshot({
-    animations: "disabled",
-    path: path.resolve(
-      `../../docs/visual-current/sprint-08-capture-${info.project.name.includes("mobile") ? "mobile" : "desktop"}-microphone.png`,
+      `../../artifacts/test-results/no-audio-capture-${info.project.name.includes("mobile") ? "mobile" : "desktop"}.png`,
     ),
   });
   await page.evaluate(() => {
-    const screen = window.npSyntheticCapture.streams[2].getVideoTracks()[0];
+    const screen = window.npSyntheticCapture.streams[1].getVideoTracks()[0];
     screen.stop();
     screen.dispatchEvent(new Event("ended"));
   });
@@ -377,7 +295,6 @@ test("student capture against real API/SFU: native observations or synthetic aut
   ).toBe(true);
   await page.evaluate(async () => {
     window.npSyntheticCapture.intervals.forEach(clearInterval);
-    await Promise.all(window.npSyntheticCapture.audio.map((a) => a.close()));
   });
   await expect
     .poll(() => viewer.evaluate(() => window.npCaptureViewer!.room.state), {

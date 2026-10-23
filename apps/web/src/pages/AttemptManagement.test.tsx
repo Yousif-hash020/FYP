@@ -59,7 +59,7 @@ it("keeps the accepted ACTIVE state when an older list refresh resumes during St
       policy: {
         coverage_notice: "Synthetic only",
         camera_required: true,
-        microphone_required: true,
+
         screen_required: true,
         allowed_tools: [],
       },

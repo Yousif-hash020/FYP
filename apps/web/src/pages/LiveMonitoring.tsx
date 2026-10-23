@@ -29,7 +29,6 @@ export default function LiveMonitoring() {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("all");
   const [selected, setSelected] = useState<string[]>([]);
-  const [listenId, setListenId] = useState<string | null>(null);
   const [lowBandwidth, setLowBandwidth] = useState(true);
   const [visible, setVisible] = useState(!document.hidden);
   const [error, setError] = useState("");
@@ -59,7 +58,7 @@ export default function LiveMonitoring() {
       setError(apiErrorMessage(err));
       // Stale UI data never keeps streams alive after the authority read fails.
       setSelected([]);
-      setListenId(null);
+
       setAttempts([]);
     } finally {
       busy.current = false;
@@ -71,7 +70,7 @@ export default function LiveMonitoring() {
     busy.current = false;
     setAttempts([]);
     setSelected([]);
-    setListenId(null);
+
     if (!visible) return;
     void refresh();
     const timer = setInterval(() => {
@@ -99,12 +98,10 @@ export default function LiveMonitoring() {
     attempt.effective_state === "ACTIVE" && attempt.acknowledgement_current;
   const close = (id: string) => {
     setSelected((ids) => ids.filter((item) => item !== id));
-    setListenId((current) => (current === id ? null : current));
   };
   const resetView = () => {
     setPage(0);
     setSelected([]);
-    setListenId(null);
   };
 
   return (
@@ -247,10 +244,6 @@ export default function LiveMonitoring() {
               key={attempt.id}
               attempt={attempt}
               lowBandwidth={lowBandwidth}
-              listening={listenId === attempt.id}
-              onListen={() =>
-                setListenId((id) => (id === attempt.id ? null : attempt.id))
-              }
               onClose={() => close(attempt.id)}
             />
           ) : (

@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 
 from neuroproctor.common.errors import ApiError
-from neuroproctor.modules.analysis.repository import SQLAcceptedModelCatalog
+from neuroproctor.modules.analysis.registry_contracts import AcceptedModelCatalog
 from neuroproctor.modules.attempts.verification_access import (
     AttemptVerificationAccess,
     VerificationAdmission,
@@ -101,7 +101,7 @@ def choice_reason(row: ScheduleRow | None, admission: VerificationAdmission) -> 
 class CatalogRuntime(UnavailableRuntime):
     """Registry metadata alone never supplies an executable biometric runtime."""
 
-    def __init__(self, catalog: SQLAcceptedModelCatalog | None):
+    def __init__(self, catalog: AcceptedModelCatalog | None):
         self.catalog = catalog
 
     async def current(self, authority: CurrentAuthority) -> RuntimeAvailability:
@@ -123,7 +123,7 @@ class VerificationRepository:
         access: AuthorizationRepository,
         attempts: AttemptVerificationAccess,
         enrollment: EnrollmentVerificationAccess,
-        catalog: SQLAcceptedModelCatalog | None = None,
+        catalog: AcceptedModelCatalog | None = None,
     ):
         self.access, self.attempts, self.enrollment, self.catalog = (
             access,

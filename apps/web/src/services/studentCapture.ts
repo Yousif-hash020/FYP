@@ -5,15 +5,9 @@ import type {
   MediaGrant,
 } from "./mediaTransport";
 
-export type CaptureSource = "camera" | "microphone" | "screen_share";
+export type CaptureSource = "camera" | "screen_share";
 export type SourceState =
-  | "OFF"
-  | "REQUESTING"
-  | "PREVIEW"
-  | "PUBLISHING"
-  | "MUTED"
-  | "DENIED"
-  | "UNAVAILABLE";
+  "OFF" | "REQUESTING" | "PREVIEW" | "PUBLISHING" | "DENIED" | "UNAVAILABLE";
 export type CaptureSnapshot = {
   sources: Record<CaptureSource, SourceState>;
   streams: Partial<Record<CaptureSource, MediaStream>>;
@@ -22,7 +16,6 @@ export type CaptureSnapshot = {
 };
 export interface CaptureRoom {
   publish(source: CaptureSource, track: MediaStreamTrack): Promise<void>;
-  muteMicrophone(track: MediaStreamTrack, muted: boolean): Promise<void>;
   unpublish(track: MediaStreamTrack): Promise<void>;
   disconnect(): Promise<void>;
   watchLoss(callback: () => void): () => void;
@@ -42,9 +35,9 @@ export type CaptureContext = {
   deviceId: string;
   ownedLease: boolean;
 };
-const sources: CaptureSource[] = ["camera", "microphone", "screen_share"];
+const sources: CaptureSource[] = ["camera", "screen_share"];
 const off = (): CaptureSnapshot => ({
-  sources: { camera: "OFF", microphone: "OFF", screen_share: "OFF" },
+  sources: { camera: "OFF", screen_share: "OFF" },
   streams: {},
   transport: "OFF",
   message: "Capture starts only when you choose a source.",
@@ -53,15 +46,14 @@ const off = (): CaptureSnapshot => ({
 export function captureAllowed(context: CaptureContext, source: CaptureSource) {
   const a = context.attempt;
   return (
+    ["camera", "screen_share"].includes(source) &&
     context.ownedLease &&
     a.effective_state === "ACTIVE" &&
     a.acknowledgement_current &&
     a.path === "standard" &&
     (source === "camera"
       ? a.exam.policy.camera_required
-      : source === "microphone"
-        ? a.exam.policy.microphone_required
-        : a.exam.policy.screen_required)
+      : a.exam.policy.screen_required)
   );
 }
 
@@ -80,47 +72,30 @@ export function browserCaptureDependencies(): CaptureDependencies {
     },
     now: Date.now,
     async connect(grant) {
-      const { connectMedia, Track, RoomEvent, LocalAudioTrack } =
+      const { connectMedia, Track, RoomEvent } =
         await import("./mediaTransport");
       const room = await connectMedia(grant, false, true);
-      const microphones = new Map<
-        MediaStreamTrack,
-        InstanceType<typeof LocalAudioTrack>
-      >();
       return {
         async publish(source, track) {
-          const kind =
-            source === "camera"
-              ? Track.Source.Camera
-              : source === "microphone"
-                ? Track.Source.Microphone
-                : Track.Source.ScreenShare;
-          if (source === "microphone") {
-            // SDK wrapping resets raw track.enabled. Capture the user's intent
-            // first and mute the user-owned SDK track before any publication.
-            const muted = !track.enabled;
-            const audio = new LocalAudioTrack(track, undefined, true);
-            microphones.set(track, audio);
-            if (muted) await audio.mute();
-            await room.localParticipant.publishTrack(audio, { source: kind });
-          } else {
-            await room.localParticipant.publishTrack(track, { source: kind });
+          if (
+            track.kind !== "video" ||
+            !["camera", "screen_share"].includes(source)
+          ) {
+            track.stop();
+            throw new Error("Only video capture is allowed");
           }
-        },
-        async muteMicrophone(track, muted) {
-          const audio = microphones.get(track);
-          if (audio) await (muted ? audio.mute() : audio.unmute());
+          await room.localParticipant.publishTrack(track, {
+            source:
+              source === "camera"
+                ? Track.Source.Camera
+                : Track.Source.ScreenShare,
+          });
         },
         async unpublish(track) {
-          await room.localParticipant.unpublishTrack(
-            microphones.get(track) ?? track,
-            false,
-          );
-          microphones.delete(track);
+          await room.localParticipant.unpublishTrack(track, false);
         },
         async disconnect() {
           await room.disconnect(false);
-          microphones.clear();
         },
         watchLoss(callback) {
           // Take ownership of recovery before the SDK's automatic reconnect loop.
@@ -154,7 +129,6 @@ export class StudentCapture {
   private epoch = 0;
   private requests: Record<CaptureSource, number> = {
     camera: 0,
-    microphone: 0,
     screen_share: 0,
   };
   private room?: CaptureRoom;
@@ -170,7 +144,6 @@ export class StudentCapture {
   private serverOffset = 0;
   private losses: number[] = [];
   private lossDuringJob = false;
-  private microphoneMuted = false;
 
   constructor(
     private deps: CaptureDependencies,
@@ -206,7 +179,6 @@ export class StudentCapture {
       a.path,
       a.exam.end_at,
       a.exam.policy.camera_required,
-      a.exam.policy.microphone_required,
       a.exam.policy.screen_required,
     ].join("|");
   }
@@ -238,8 +210,8 @@ export class StudentCapture {
 
   async devices() {
     if (!this.deps.devices?.enumerateDevices) return [];
-    return (await this.deps.devices.enumerateDevices()).filter((d) =>
-      ["videoinput", "audioinput"].includes(d.kind),
+    return (await this.deps.devices.enumerateDevices()).filter(
+      (d) => d.kind === "videoinput",
     );
   }
 
@@ -279,35 +251,20 @@ export class StudentCapture {
               video: { frameRate: { ideal: 5, max: 10 } },
               audio: false,
             })
-          : await devices.getUserMedia(
-              source === "camera"
-                ? {
-                    video: {
-                      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-                      width: { ideal: 640 },
-                      height: { ideal: 480 },
-                      frameRate: { ideal: 10, max: 15 },
-                    },
-                    audio: false,
-                  }
-                : {
-                    video: false,
-                    audio: {
-                      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-                      echoCancellation: true,
-                      noiseSuppression: true,
-                      channelCount: 1,
-                    },
-                  },
-            );
+          : await devices.getUserMedia({
+              video: {
+                ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                frameRate: { ideal: 10, max: 15 },
+              },
+              audio: false,
+            });
       if (epoch !== this.epoch || request !== this.requests[source]) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
-      const track =
-        source === "microphone"
-          ? stream.getAudioTracks()[0]
-          : stream.getVideoTracks()[0];
+      const track = stream.getVideoTracks()[0];
       if (!track || track.readyState === "ended")
         throw new DOMException("No usable track", "NotFoundError");
       // Never retain incidental screen audio or another unapproved track.
@@ -347,24 +304,7 @@ export class StudentCapture {
     }
   }
 
-  muteMicrophone(muted: boolean) {
-    const stream = this.state.streams.microphone;
-    if (!stream) return;
-    this.microphoneMuted = muted;
-    stream.getAudioTracks().forEach((t) => {
-      t.enabled = !muted;
-      void this.room?.muteMicrophone(t, muted).catch(() => void this.recover());
-    });
-    this.state.sources.microphone = muted
-      ? "MUTED"
-      : this.published.has(stream.getAudioTracks()[0])
-        ? "PUBLISHING"
-        : "PREVIEW";
-    this.emit();
-  }
-
   async stop(source: CaptureSource) {
-    if (source === "microphone") this.microphoneMuted = false;
     ++this.requests[source];
     const stream = this.state.streams[source];
     delete this.state.streams[source];
@@ -412,7 +352,6 @@ export class StudentCapture {
   }
 
   async stopAll(message = "Capture stopped.") {
-    this.microphoneMuted = false;
     ++this.epoch;
     this.lossDuringJob = false;
     sources.forEach((s) => ++this.requests[s]);
@@ -506,6 +445,9 @@ export class StudentCapture {
             !incomingGrant.can_publish ||
             incomingGrant.can_subscribe ||
             incomingGrant.status !== "ISSUED" ||
+            incomingGrant.allowed_sources.some(
+              (source) => !sources.includes(source),
+            ) ||
             !Number.isFinite(remaining) ||
             remaining < 10000 ||
             remaining > 31000 ||
@@ -546,13 +488,17 @@ export class StudentCapture {
         for (const source of sources) {
           const stream = this.state.streams[source];
           if (!stream) continue;
-          const track = stream.getTracks()[0];
+          stream.getAudioTracks().forEach((track) => {
+            track.stop();
+            stream.removeTrack(track);
+          });
+          const track = stream.getVideoTracks()[0];
+          if (!track) throw new IneligibleGrant();
           if (track.readyState === "ended") {
             await this.stop(source);
             if (epoch !== this.epoch) return;
             continue;
           }
-          if (source === "microphone") track.enabled = !this.microphoneMuted;
           if (!this.published.has(track)) await room.publish(source, track);
           if (epoch !== this.epoch) return;
           if (
@@ -562,23 +508,8 @@ export class StudentCapture {
             await room.unpublish(track);
             continue;
           }
-          if (source === "microphone") {
-            await room.muteMicrophone(track, this.microphoneMuted);
-            if (epoch !== this.epoch) return;
-            if (
-              stream !== this.state.streams[source] ||
-              this.state.streams[source]?.getTracks()[0]?.readyState === "ended"
-            ) {
-              await room.unpublish(track);
-              continue;
-            }
-            track.enabled = !this.microphoneMuted;
-          }
           this.published.add(track);
-          this.state.sources[source] =
-            source === "microphone" && this.microphoneMuted
-              ? "MUTED"
-              : "PUBLISHING";
+          this.state.sources[source] = "PUBLISHING";
         }
         this.state.transport = "LIVE";
         this.state.message =

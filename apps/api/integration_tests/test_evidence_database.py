@@ -51,7 +51,6 @@ async def recordable(s: Stack) -> tuple[dict[str, object], dict[str, object], UU
         "coverage_notice": "Synthetic source test",
         "camera_required": True,
         "screen_required": True,
-        "microphone_required": True,
         "recording_allowed": True,
         "recording_notice": "Synthetic recording only; retained for 1 day, subject to legal hold.",
         "recording_retention_days": 1,

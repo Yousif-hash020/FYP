@@ -44,9 +44,7 @@ function PolicyFields({
   return (
     <fieldset className="space-y-3 border border-white/10 p-4">
       <legend>Disclosed monitoring policy</legend>
-      {(
-        ["camera_required", "screen_required", "microphone_required"] as const
-      ).map((key) => (
+      {(["camera_required", "screen_required"] as const).map((key) => (
         <label key={key} className="flex gap-3 items-center">
           <input
             type="checkbox"
@@ -55,9 +53,7 @@ function PolicyFields({
           />
           {key === "camera_required"
             ? "Camera required"
-            : key === "screen_required"
-              ? "Screen sharing required"
-              : "Microphone required (approval needed before real use)"}
+            : "Screen sharing required"}
         </label>
       ))}
       <p className="text-white/50 text-sm">
@@ -176,7 +172,6 @@ function ScheduleForm({
       schema_version: "1.0",
       camera_required: true,
       screen_required: false,
-      microphone_required: false,
       live_requests_allowed: false,
       recording_allowed: false,
       recording_notice: null,
@@ -569,9 +564,7 @@ export default function ExamManagement() {
             Camera:{" "}
             {selected.policy.camera_required ? "required" : "not required"};
             screen:{" "}
-            {selected.policy.screen_required ? "required" : "not required"};
-            microphone:{" "}
-            {selected.policy.microphone_required ? "required" : "disabled"}.
+            {selected.policy.screen_required ? "required" : "not required"}.
             Supervised alternative available.
           </p>
           {canManage && (

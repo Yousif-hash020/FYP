@@ -1264,6 +1264,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/presentation-attack/attempts/{attempt_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read */
+    get: operations["read_api_v1_presentation_attack_attempts__attempt_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/presentation-attack/attempts/{attempt_id}/commands": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Command */
+    post: operations["command_api_v1_presentation_attack_attempts__attempt_id__commands_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1275,11 +1309,7 @@ export interface components {
        * @enum {string}
        */
       task:
-        | "person_objects"
-        | "face_verification"
-        | "presentation_attack"
-        | "pose"
-        | "audio";
+        "person_objects" | "face_verification" | "presentation_attack" | "pose";
       /** Model Revision */
       model_revision: string | null;
       /** Revision */
@@ -1694,11 +1724,7 @@ export interface components {
        * @enum {string}
        */
       task:
-        | "person_objects"
-        | "face_verification"
-        | "presentation_attack"
-        | "pose"
-        | "audio";
+        "person_objects" | "face_verification" | "presentation_attack" | "pose";
       /** Requirements */
       requirements: components["schemas"]["MetricGate"][];
       /** Minimum Samples */
@@ -1821,9 +1847,9 @@ export interface components {
       recording_id: string;
       /**
        * Media Type
-       * @enum {string}
+       * @constant
        */
-      media_type: "video/webm" | "audio/webm";
+      media_type: "video/webm";
       /** Start Ms */
       start_ms: number;
       /** End Ms */
@@ -2161,7 +2187,7 @@ export interface components {
       /** Can Subscribe */
       can_subscribe: boolean;
       /** Allowed Sources */
-      allowed_sources: ("camera" | "microphone" | "screen_share")[];
+      allowed_sources: ("camera" | "screen_share")[];
       /**
        * Coverage
        * @default NOT_ANALYZED
@@ -2250,11 +2276,7 @@ export interface components {
        * @enum {string}
        */
       task:
-        | "person_objects"
-        | "face_verification"
-        | "presentation_attack"
-        | "pose"
-        | "audio";
+        "person_objects" | "face_verification" | "presentation_attack" | "pose";
       /**
        * Format
        * @enum {string}
@@ -2330,11 +2352,6 @@ export interface components {
        */
       screen_required: boolean;
       /**
-       * Microphone Required
-       * @default false
-       */
-      microphone_required: boolean;
-      /**
        * Live Requests Allowed
        * @default false
        */
@@ -2361,6 +2378,155 @@ export interface components {
       /** Coverage Notice */
       coverage_notice: string;
       verification?: components["schemas"]["VerificationSettings"] | null;
+      presentation_attack?: components["schemas"]["PadSettings"] | null;
+    };
+    /** PadCheckMetadata */
+    PadCheckMetadata: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Reason */
+      reason: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Status
+       * @default NOT_ANALYZED
+       * @constant
+       */
+      status: "NOT_ANALYZED";
+    };
+    /** PadCommand */
+    PadCommand: {
+      /**
+       * Command Id
+       * Format: uuid
+       */
+      command_id: string;
+      /** Expected Revision */
+      expected_revision: number;
+      /**
+       * Action
+       * @enum {string}
+       */
+      action:
+        "ALLOW_PAD" | "CHOOSE_ASSISTED" | "DECLINE" | "WITHDRAW" | "CHECK";
+      /** Policy Version */
+      policy_version?: number | null;
+      /** Notice Sha256 */
+      notice_sha256?: string | null;
+      /** Device Id */
+      device_id?: string | null;
+      /** Lease Generation */
+      lease_generation?: number | null;
+    };
+    /** PadDisclosure */
+    PadDisclosure: {
+      /** Version */
+      version: number;
+      /** Notice Text */
+      notice_text: string;
+      /** Notice Sha256 */
+      notice_sha256: string;
+      /** Enabled */
+      enabled: boolean;
+      /** Approved Until */
+      approved_until: string | null;
+      /** Processing Basis Recorded */
+      processing_basis_recorded: boolean;
+      /**
+       * Purpose
+       * @default presentation_attack_metadata
+       * @constant
+       */
+      purpose: "presentation_attack_metadata";
+      /**
+       * Approval Status
+       * @default DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION
+       * @constant
+       */
+      approval_status: "DECLARED_BY_INSTITUTION_NOT_LEGAL_VERIFICATION";
+    };
+    /**
+     * PadSettings
+     * @description Separate PAD metadata declaration; it supplies no media or model capability.
+     */
+    PadSettings: {
+      /**
+       * Enabled
+       * @default false
+       */
+      enabled: boolean;
+      /** Notice Text */
+      notice_text: string;
+      /** Basis Sha256 */
+      basis_sha256?: string | null;
+      /** Approved Until */
+      approved_until?: string | null;
+    };
+    /** PadView */
+    PadView: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Revision */
+      revision: number;
+      /** Choice */
+      choice: ("ALLOW_PAD" | "ASSISTED" | "DECLINED") | null;
+      /** Choice Policy Version */
+      choice_policy_version: number | null;
+      /** Withdrawn At */
+      withdrawn_at: string | null;
+      policy: components["schemas"]["PadDisclosure"] | null;
+      /** Reason */
+      reason: string;
+      /** Dispatch Count */
+      dispatch_count: number;
+      /** Recent Checks */
+      recent_checks: components["schemas"]["PadCheckMetadata"][];
+      /**
+       * Status
+       * @default NOT_ANALYZED
+       * @constant
+       */
+      status: "NOT_ANALYZED";
+      /**
+       * Source Authenticity
+       * @default NOT_ATTESTED
+       * @constant
+       */
+      source_authenticity: "NOT_ATTESTED";
+      /**
+       * Liveness
+       * @default NOT_ASSESSED
+       * @constant
+       */
+      liveness: "NOT_ASSESSED";
+      /**
+       * Capture Available
+       * @default false
+       * @constant
+       */
+      capture_available: false;
+      /**
+       * Assisted Alternative Available
+       * @default true
+       * @constant
+       */
+      assisted_alternative_available: true;
+      /**
+       * Automatic Action
+       * @default NONE
+       * @constant
+       */
+      automatic_action: "NONE";
     };
     /** ParticipantPage */
     ParticipantPage: {
@@ -2526,7 +2692,7 @@ export interface components {
        * Source
        * @enum {string}
        */
-      source: "camera" | "microphone" | "screen_share";
+      source: "camera" | "screen_share" | "retired";
       /**
        * State
        * @enum {string}
@@ -2606,7 +2772,7 @@ export interface components {
        * Source
        * @enum {string}
        */
-      source: "camera" | "microphone" | "screen_share";
+      source: "camera" | "screen_share";
       /**
        * Duration Seconds
        * @default 20
@@ -2631,7 +2797,7 @@ export interface components {
        * Source
        * @enum {string}
        */
-      source: "camera" | "microphone" | "screen_share";
+      source: "camera" | "screen_share";
       /**
        * State
        * @enum {string}
@@ -5794,8 +5960,7 @@ export interface operations {
           | "person_objects"
           | "face_verification"
           | "presentation_attack"
-          | "pose"
-          | "audio";
+          | "pose";
       };
       cookie?: {
         np_session?: string | null;
@@ -5835,8 +6000,7 @@ export interface operations {
           | "person_objects"
           | "face_verification"
           | "presentation_attack"
-          | "pose"
-          | "audio";
+          | "pose";
       };
       cookie?: {
         np_session?: string | null;
@@ -5880,8 +6044,7 @@ export interface operations {
           | "person_objects"
           | "face_verification"
           | "presentation_attack"
-          | "pose"
-          | "audio";
+          | "pose";
       };
       cookie?: {
         np_session?: string | null;
@@ -6414,6 +6577,79 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["VerificationView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_api_v1_presentation_attack_attempts__attempt_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PadView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  command_api_v1_presentation_attack_attempts__attempt_id__commands_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PadCommand"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PadView"];
         };
       };
       /** @description Validation Error */

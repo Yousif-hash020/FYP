@@ -27,8 +27,8 @@ class SegmentManifest(BaseModel):
     institution_id: UUID
     recording_id: UUID
     segment_id: UUID
-    source: Literal["camera", "microphone", "screen_share"]
-    media_type: Literal["video/webm", "audio/webm"]
+    source: Literal["camera", "screen_share"]
+    media_type: Literal["video/webm"]
     timebase: Literal["milliseconds"] = "milliseconds"
     start_ms: int = Field(ge=0, strict=True)
     end_ms: int = Field(ge=0, strict=True)
@@ -99,8 +99,8 @@ class EvidenceSealer:
         institution_id: UUID,
         recording_id: UUID,
         segment_id: UUID,
-        source: Literal["camera", "microphone", "screen_share"],
-        media_type: Literal["video/webm", "audio/webm"],
+        source: Literal["camera", "screen_share"],
+        media_type: Literal["video/webm"],
         start_ms: int,
         end_ms: int,
         captured_at: datetime,

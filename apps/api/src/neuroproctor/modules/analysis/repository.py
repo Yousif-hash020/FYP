@@ -3,8 +3,9 @@
 import hashlib
 import hmac
 import json
+from dataclasses import dataclass
 from datetime import timedelta
-from typing import Literal, cast
+from typing import Literal, cast, get_args
 from uuid import UUID
 
 from pydantic import SecretStr, ValidationError
@@ -35,6 +36,7 @@ from neuroproctor.modules.analysis.registry_contracts import (
     RegisterModel,
     SubmitReport,
     ValidationReport,
+    AcceptedModelSelection,
 )
 from neuroproctor.modules.authorization.analysis_audit import record_analysis_audit
 from neuroproctor.modules.authorization.policy import Action, Resource, require
@@ -158,6 +160,8 @@ class ModelRegistry:
         )
         if row is None:
             raise ApiError("RESOURCE_NOT_FOUND", "Model revision is unavailable", 404)
+        if row.task not in get_args(Task):
+            raise ApiError("MODEL_TASK_UNSUPPORTED", "This model task is no longer supported", 409)
         return row
 
     async def dto(self, tx: AuthorizationTransaction, row: ModelRow) -> ModelRecord:
@@ -584,6 +588,12 @@ class SQLAcceptedModelCatalog:
     async def accepted_model_revision(
         self, institution_id: UUID, task: Task, model_revision: UUID | None = None
     ) -> UUID | None:
+        selected = await self.accepted_model_selection(institution_id, task, model_revision)
+        return selected.model_revision if selected else None
+
+    async def accepted_model_selection(
+        self, institution_id: UUID, task: Task, model_revision: UUID | None = None
+    ) -> AcceptedModelSelection | None:
         if self.key is None:
             return None
         async with self.sessions() as session, session.begin():
@@ -627,4 +637,7 @@ class SQLAcceptedModelCatalog:
                 or not qualified_reports(model, validation, evaluation, gate, self.key)
             ):
                 return None
-            return binding.model_revision
+            return AcceptedModelSelection(
+                model_revision=binding.model_revision,
+                approval_basis_sha256=decision.approval_basis_sha256,
+            )

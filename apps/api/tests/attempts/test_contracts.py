@@ -118,7 +118,11 @@ def test_full_workflow_duplicate_start_and_rejoin() -> None:
 
 def test_openapi_contract_attempt_actions_and_no_fabricated_analysis() -> None:
     schema = create_app(Settings(environment="test")).openapi()
-    paths = {p: v for p, v in schema["paths"].items() if p.startswith("/api/v1/attempts")}
+    paths = {
+        p: v
+        for p, v in schema["paths"].items()
+        if p.startswith("/api/v1/attempts") and "/live-requests" not in p
+    }
     assert len(paths) == 7 and sum(len(v) for v in paths.values()) == 7
     for name in ("JoinRequest", "Command", "StudentCommand", "Attempt"):
         assert schema["components"]["schemas"][name]["additionalProperties"] is False

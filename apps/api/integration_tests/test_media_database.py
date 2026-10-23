@@ -647,7 +647,6 @@ def test_media_policy_without_capture_disables_student_and_viewer() -> None:
                     "policy": {
                         "camera_required": False,
                         "screen_required": False,
-                        "microphone_required": False,
                         "coverage_notice": "Synthetic no-capture policy",
                     },
                 },

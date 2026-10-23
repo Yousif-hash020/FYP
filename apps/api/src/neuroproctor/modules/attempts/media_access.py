@@ -26,7 +26,6 @@ class MediaEligibility(StrictModel):
     deadline: datetime
     camera: bool
     screen: bool
-    microphone: bool
 
 
 class AttemptMediaAccess(Protocol):
@@ -85,7 +84,6 @@ class SQLAttemptMediaAccess:
             (
                 exam.policy.camera_required,
                 exam.policy.screen_required,
-                exam.policy.microphone_required,
             )
         ):
             raise ApiError("MEDIA_DISABLED_BY_POLICY", "Live media is disabled by exam policy", 409)
@@ -100,5 +98,4 @@ class SQLAttemptMediaAccess:
             deadline=exam.end_at,
             camera=exam.policy.camera_required,
             screen=exam.policy.screen_required,
-            microphone=exam.policy.microphone_required,
         )

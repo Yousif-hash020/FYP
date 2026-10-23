@@ -20,7 +20,7 @@ test("mocked monitoring layout has labelled controls and fits desktop/mobile", a
     policy: {
       camera_required: true,
       screen_required: true,
-      microphone_required: true,
+
       supervised_alternative: true,
       allowed_tools: [],
       coverage_notice: "Synthetic layout only",

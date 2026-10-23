@@ -16,12 +16,13 @@ async function record() {
   const planResponse = await fetch(`${path}/plan`);
   if (!planResponse.ok) throw new Error("Recording authority unavailable");
   const plan = (await planResponse.json()) as {
-    source: "camera" | "microphone" | "screen_share";
+    source: "camera" | "screen_share";
     deadline: string;
   };
+  if (!["camera", "screen_share"].includes(plan.source))
+    throw new Error("Video source required");
   const source = {
     camera: Track.Source.Camera,
-    microphone: Track.Source.Microphone,
     screen_share: Track.Source.ScreenShare,
   }[plan.source];
   const deadline = Date.parse(plan.deadline) - 600;
@@ -37,19 +38,38 @@ async function record() {
   try {
     const track = new Promise<RemoteTrack>((resolve, reject) => {
       room.on(RoomEvent.TrackSubscribed, (remote, publication) => {
-        if (publication.source === source) resolve(remote);
+        if (publication.source === source && remote.kind === Track.Kind.Video)
+          resolve(remote);
+        else {
+          publication.setSubscribed(false);
+          remote.detach();
+          remote.mediaStreamTrack.stop();
+        }
       });
       timer = setTimeout(() => reject(new Error("Source unavailable")), 8000);
     });
     const signal = new URL(path, window.location.origin);
     signal.protocol = signal.protocol === "https:" ? "wss:" : "ws:";
+    const subscribeVideo = () => {
+      for (const participant of room.remoteParticipants.values()) {
+        for (const publication of participant.trackPublications.values()) {
+          const allowed =
+            publication.kind === Track.Kind.Video &&
+            publication.source === source;
+          if (publication.isSubscribed !== allowed)
+            publication.setSubscribed(allowed);
+        }
+      }
+    };
+    room.on(RoomEvent.TrackPublished, subscribeVideo);
     window.recordingPhase = "CONNECT";
     await room.connect(signal.toString(), "cookie-authenticated", {
-      autoSubscribe: true,
+      autoSubscribe: false,
       maxRetries: 0,
       websocketTimeout: 5000,
       peerConnectionTimeout: 5000,
     });
+    subscribeVideo();
     window.recordingPhase = "TRACK";
     const remote = await track;
     if (timer) clearTimeout(timer);
@@ -64,16 +84,17 @@ async function record() {
       await video.play();
     }
     window.recordingPhase = "CODEC";
-    const mimeType =
-      plan.source === "microphone"
-        ? "audio/webm;codecs=opus"
-        : "video/webm;codecs=vp8";
+    const mimeType = "video/webm;codecs=vp8";
+    if (
+      remote.kind !== Track.Kind.Video ||
+      remote.mediaStreamTrack.kind !== "video"
+    )
+      throw new Error("Recording requires a video track");
     if (!MediaRecorder.isTypeSupported(mimeType))
       throw new Error("Codec unavailable");
     media = new MediaRecorder(new MediaStream([remote.mediaStreamTrack]), {
       mimeType,
       videoBitsPerSecond: 512000,
-      audioBitsPerSecond: 32000,
     });
     const chunks: Blob[] = [];
     const capturedAt = new Date().toISOString();

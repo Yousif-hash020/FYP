@@ -173,7 +173,11 @@ export default function EvidenceReview() {
           {canReview && (
             <button
               className={button}
-              disabled={busy || !["COMPLETE", "PARTIAL"].includes(row.state)}
+              disabled={
+                busy ||
+                row.source === "retired" ||
+                !["COMPLETE", "PARTIAL"].includes(row.state)
+              }
               onClick={async () => {
                 setBusy(true);
                 setReplay(null);

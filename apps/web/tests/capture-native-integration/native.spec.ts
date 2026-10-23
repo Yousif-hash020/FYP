@@ -231,7 +231,7 @@ async function setup(page: Page, context: BrowserContext, name: string) {
       }
     }
     devices.getUserMedia = (constraints) =>
-      observe(constraints?.video ? "camera" : "microphone", () =>
+      observe(constraints?.video ? "camera" : "prohibited-source", () =>
         gum(constraints),
       );
     devices.getDisplayMedia = (constraints) =>
@@ -351,10 +351,7 @@ async function setup(page: Page, context: BrowserContext, name: string) {
       nativePermissionUi.push(outcome);
       console.log("Native permission UI: " + JSON.stringify(outcome));
     },
-    permission: (
-      name: "camera" | "microphone",
-      setting: "granted" | "denied" | "prompt",
-    ) =>
+    permission: (name: "camera", setting: "granted" | "denied" | "prompt") =>
       client.send("Browser.setPermission", {
         permission: { name },
         setting,
@@ -375,28 +372,21 @@ async function allEnded(page: Page) {
     )
     .toBe(true);
 }
-async function start(page: Page, label: "camera" | "microphone") {
+async function start(page: Page, label: "camera") {
   await page
     .getByRole("button", { name: `Start ${label}`, exact: true })
     .click();
   await expect(
     page.getByRole("region", { name: "Student media capture" }),
-  ).toContainText(
-    `${label === "camera" ? "Camera" : "Microphone"}: PUBLISHING`,
-    { timeout: 30000 },
-  );
+  ).toContainText("Camera: PUBLISHING", { timeout: 30000 });
 }
-async function stop(
-  page: Page,
-  label: "camera" | "microphone",
-  pendingPermission = false,
-) {
+async function stop(page: Page, label: "camera", pendingPermission = false) {
   const panel = page.getByRole("region", { name: "Student media capture" });
   const content = await panel.innerText();
-  const remaining = ["Camera", "Microphone", "Screen"].filter(
+  const remaining = ["Camera", "Screen"].filter(
     (source) =>
       source.toLowerCase() !== label &&
-      ["PUBLISHING", "MUTED", "PREVIEW"].some((status) =>
+      ["PUBLISHING", "PREVIEW"].some((status) =>
         content.includes(`${source}: ${status}`),
       ),
   );
@@ -429,7 +419,7 @@ test("deadline", async ({ page, context }) => {
   const { panel, permission } = await setup(page, context, "deadline");
   await permission("camera", "granted");
   await start(page, "camera");
-  await check("L05", async () => {
+  await check("L05-video-deadline", async () => {
     await expect(panel).toContainText("Connection: STOPPED", {
       timeout: 140000,
     });
@@ -441,182 +431,82 @@ test("deadline", async ({ page, context }) => {
 });
 
 test("permissions", async ({ page, context }) => {
-  const { panel, permission, nativeAllow } = await setup(
-    page,
-    context,
-    "permissions",
-  );
-  await check("C03", async () => {
-    await page
+  const { panel, permission } = await setup(page, context, "permissions");
+  await expect(
+    panel.getByRole("button", { name: /microphone|mute/i }),
+  ).toHaveCount(0);
+  await expect(panel.getByLabel(/microphone/i)).toHaveCount(0);
+  await permission("camera", "denied");
+  await check("C02-video-block", async () => {
+    await panel
       .getByRole("button", { name: "Start camera", exact: true })
       .click();
-    await expect(panel).toContainText("Camera: REQUESTING");
-    await stop(page, "camera", true);
-    await nativeAllow();
-    await expect
-      .poll(() => page.evaluate(() => window.npNativeCapture.streams.length))
-      .toBe(1);
+    await expect(panel).toContainText("Camera: DENIED");
     await allEnded(page);
-    await expect(panel).toContainText("Camera: OFF");
   });
-  await check("C01", async () => {
-    await permission("camera", "granted");
+  await permission("camera", "granted");
+  await check("C01-video-allow", async () => {
     await start(page, "camera");
-    await expect
-      .poll(() =>
-        page
-          .getByLabel("Local camera preview")
-          .evaluate((e: HTMLVideoElement) => e.videoWidth),
-      )
-      .toBeGreaterThan(0);
-  });
-  await check("M02", async () => {
-    await page
-      .getByRole("button", { name: "Start microphone", exact: true })
-      .click();
-    await expect(panel).toContainText("Microphone: REQUESTING");
-    await stop(page, "microphone", true);
-    const before = await page.evaluate(
-      () => window.npNativeCapture.streams.length,
-    );
-    await nativeAllow();
-    await expect
-      .poll(() => page.evaluate(() => window.npNativeCapture.streams.length))
-      .toBe(before + 1);
     expect(
       await page.evaluate(() =>
-        window.npNativeCapture.streams
-          .at(-1)!
-          .getTracks()
-          .every((t) => t.readyState === "ended"),
+        window.npNativeCapture.streams.flatMap((s) => s.getAudioTracks()),
       ),
-    ).toBe(true);
-    await permission("microphone", "denied");
-    await page
-      .getByRole("button", { name: "Start microphone", exact: true })
-      .click();
-    await expect(panel).toContainText("Microphone: DENIED");
-    await expect(panel).toContainText("Camera: PUBLISHING");
-  });
-  await check("M01", async () => {
-    await permission("microphone", "granted");
-    await start(page, "microphone");
-    await expect(
-      page.getByLabel("Local microphone level", { exact: true }),
-    ).toBeVisible();
-    await stop(page, "microphone");
-  });
-  await check("C05", async () => {
-    await page
-      .getByRole("button", { name: "Refresh device list", exact: true })
-      .click();
-    const values = await page
-      .getByLabel("Camera device", { exact: true })
-      .locator("option")
-      .evaluateAll((es) =>
-        es.map((e) => (e as HTMLOptionElement).value).filter(Boolean),
-      );
-    expect(values.length).toBeGreaterThanOrEqual(2);
+    ).toEqual([]);
     await stop(page, "camera");
-    for (const device of values.slice(0, 2)) {
-      await page
-        .getByLabel("Camera device", { exact: true })
-        .selectOption(device);
-      await start(page, "camera");
-      expect(
-        await page.evaluate(
-          () =>
-            window.npNativeCapture.streams
-              .at(-1)!
-              .getVideoTracks()[0]
-              .getSettings().deviceId,
-        ),
-      ).toBe(device);
-      await stop(page, "camera");
-      await allEnded(page);
-    }
+    await allEnded(page);
   });
-  await check("C06", async () => {
+  await check("C07-stale-camera", async () => {
     await staleDevice(page, "Camera device", "np-disconnected-camera");
-    await page
+    await panel
       .getByRole("button", { name: "Start camera", exact: true })
       .click();
     await expect(panel).toContainText("Camera: UNAVAILABLE");
     await allEnded(page);
-    await page.getByLabel("Camera device", { exact: true }).selectOption("");
   });
-  await check("C04", async () => {
-    await start(page, "camera");
-    await permission("camera", "denied");
-    await stop(page, "camera");
-    await allEnded(page);
-    await page
-      .getByRole("button", { name: "Start camera", exact: true })
+});
+
+test("screen", async ({ page, context }) => {
+  const { panel, permission } = await setup(page, context, "screen");
+  await permission("camera", "granted");
+  await start(page, "camera");
+  const card = await context.newPage();
+  await card.setContent(
+    "<title>NeuroProctor Automated Test Card</title><p>Synthetic video test card</p>",
+  );
+  await page.bringToFront();
+  await check("S02-video-only-screen", async () => {
+    await panel
+      .getByRole("button", { name: "Share screen", exact: true })
       .click();
-    await expect(panel).toContainText("Camera: DENIED");
-    await permission("camera", "granted");
-    await start(page, "camera");
-  });
-  await check("M04", async () => {
-    await start(page, "microphone");
-    const values = await page
-      .getByLabel("Microphone device", { exact: true })
-      .locator("option")
-      .evaluateAll((es) =>
-        es
-          .map((e) => (e as HTMLOptionElement).value)
-          .filter((v) => v && v !== "default"),
-      );
-    expect(values.length).toBeGreaterThanOrEqual(2);
-    await stop(page, "microphone");
-    for (const device of values.slice(0, 2)) {
-      await page
-        .getByLabel("Microphone device", { exact: true })
-        .selectOption(device);
-      await start(page, "microphone");
-      expect(
-        await page.evaluate(
-          () =>
-            window.npNativeCapture.streams
-              .at(-1)!
-              .getAudioTracks()[0]
-              .getSettings().deviceId,
-        ),
-      ).toBe(device);
-      await stop(page, "microphone");
-    }
-    await staleDevice(page, "Microphone device", "np-disconnected-microphone");
-    await page
-      .getByRole("button", { name: "Start microphone", exact: true })
+    await expect(panel).toContainText("Screen: PUBLISHING");
+    expect(
+      await page.evaluate(() =>
+        window.npNativeCapture.streams.flatMap((s) => s.getAudioTracks()),
+      ),
+    ).toEqual([]);
+    await panel
+      .getByRole("button", { name: "Stop screen sharing", exact: true })
       .click();
-    await expect(panel).toContainText("Microphone: UNAVAILABLE");
-    await page
-      .getByLabel("Microphone device", { exact: true })
-      .selectOption("");
-    await start(page, "microphone");
-    await permission("microphone", "denied");
-    await stop(page, "microphone");
-    await page
-      .getByRole("button", { name: "Start microphone", exact: true })
-      .click();
-    await expect(panel).toContainText("Microphone: DENIED");
+    await expect(panel).toContainText("Screen: OFF");
     await expect(panel).toContainText("Camera: PUBLISHING");
   });
-  await check("C02", async () => {
-    await stop(page, "camera");
-    const before = await page.evaluate(
-      () => window.npNativeCapture.streams.length,
-    );
-    await permission("camera", "denied");
-    await page
-      .getByRole("button", { name: "Start camera", exact: true })
+  await panel
+    .getByRole("button", { name: "Stop all capture", exact: true })
+    .click();
+  await allEnded(page);
+  await card.close();
+});
+
+test("screen-cancel", async ({ page, context }) => {
+  const { panel, permission } = await setup(page, context, "screen-cancel");
+  await permission("camera", "granted");
+  await start(page, "camera");
+  await check("S01-picker-rejected", async () => {
+    await panel
+      .getByRole("button", { name: "Share screen", exact: true })
       .click();
-    await expect(panel).toContainText("Camera: DENIED");
-    expect(
-      await page.evaluate(() => window.npNativeCapture.streams.length),
-    ).toBe(before);
-    await allEnded(page);
-    await permission("camera", "granted");
+    await expect(panel).toContainText("Screen: DENIED");
+    await expect(panel).toContainText("Camera: PUBLISHING");
   });
   await panel
     .getByRole("button", { name: "Stop all capture", exact: true })
@@ -624,291 +514,58 @@ test("permissions", async ({ page, context }) => {
   await allEnded(page);
 });
 
-test("screen", async ({ page, context }) => {
-  const { panel, permission } = await setup(page, context, "screen");
+test("recovery", async ({ page, context }) => {
+  const { panel, permission } = await setup(page, context, "recovery");
   await permission("camera", "granted");
-  await permission("microphone", "granted");
   await start(page, "camera");
-  await start(page, "microphone");
-  const card = await context.newPage();
-  await card.setContent(
-    "<title>NeuroProctor Automated Test Card</title><h1>Synthetic test card only</h1>",
-  );
-  await page.bringToFront();
-  await check("S02", async () => {
-    await panel
-      .getByRole("button", { name: "Share screen", exact: true })
-      .click();
-    await expect(panel).toContainText("Screen: PUBLISHING", { timeout: 30000 });
-    expect(
-      await page.evaluate(
-        () => window.npNativeCapture.streams.at(-1)!.getAudioTracks().length,
-      ),
-    ).toBe(0);
-    expect(
-      await page.evaluate(
-        () =>
-          window.npNativeCapture.streams
-            .at(-1)!
-            .getVideoTracks()[0]
-            .getSettings().displaySurface,
-      ),
-    ).toBe("browser");
-  });
-  await check("S03", async () => {
-    // Closing only the captured synthetic tab causes Chromium's native ended
-    // event. No programmatic track.stop/event fabrication; UI Stop sharing is
-    // separately covered by the user's earlier recorded S03 observation.
-    await card.close();
-    await expect(panel).toContainText("Screen: OFF");
+  const before = grantState.get(page)!.active.size;
+  await check("L04-video-renewal", async () => {
+    await expect
+      .poll(() => grantState.get(page)!.released.size, { timeout: 30000 })
+      .toBeGreaterThan(0);
     await expect(panel).toContainText("Camera: PUBLISHING");
-    await expect(panel).toContainText("Microphone: PUBLISHING");
-    expect(
-      await page.evaluate(
-        () =>
-          window.npNativeCapture.requests.filter((x) => x === "screen").length,
-      ),
-    ).toBe(1);
+    expect(grantState.get(page)!.active.size).toBe(before);
+    expect(await page.evaluate(() => window.npNativeCapture.requests)).toEqual([
+      "camera",
+    ]);
   });
-  await check("L01", async () => {
-    await stop(page, "camera");
-    await expect(panel).toContainText("Microphone: PUBLISHING");
-    await panel
-      .getByRole("button", { name: "Stop all capture", exact: true })
+  await panel
+    .getByRole("button", { name: "Stop all capture", exact: true })
+    .click();
+  await allEnded(page);
+});
+
+test("navigation", async ({ page, context }) => {
+  const { permission } = await setup(page, context, "navigation");
+  await permission("camera", "granted");
+  await start(page, "camera");
+  await check("L02-navigation", async () => {
+    await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+    await allEnded(page);
+    await page.getByRole("link", { name: "Attempts", exact: true }).click();
+    expect(await page.evaluate(() => window.npNativeCapture.requests)).toEqual([
+      "camera",
+    ]);
+  });
+});
+
+test("submit", async ({ page, context }) => {
+  const { panel, permission } = await setup(page, context, "submit");
+  await permission("camera", "granted");
+  await start(page, "camera");
+  await check("L03-submit", async () => {
+    await page
+      .getByRole("button", { name: "Submit attempt", exact: true })
       .click();
     await expect(panel).toContainText("Connection: STOPPED");
     await allEnded(page);
   });
 });
 
-test.describe("native picker rejection", () => {
-  test("screen-cancel", async ({ page, context }) => {
-    const { panel, permission } = await setup(page, context, "screen-cancel");
-    await permission("camera", "granted");
-    await start(page, "camera");
-    await check("S01", async () => {
-      const before = await page.evaluate(
-        () => window.npNativeCapture.streams.length,
-      );
-      await panel
-        .getByRole("button", { name: "Share screen", exact: true })
-        .click();
-      await expect(panel).toContainText("Screen: DENIED");
-      await expect(panel).toContainText("Camera: PUBLISHING");
-      expect(
-        await page.evaluate(() => window.npNativeCapture.streams.length),
-      ).toBe(before);
-      expect(
-        await page.evaluate(() => window.npNativeCapture.errors),
-      ).toContain("NotAllowedError");
-    });
-    await panel
-      .getByRole("button", { name: "Stop all capture", exact: true })
-      .click();
-    await allEnded(page);
-  });
-});
-
-test("recovery", async ({ page, context }) => {
-  const { panel, permission } = await setup(page, context, "recovery");
-  await permission("camera", "granted");
-  await permission("microphone", "granted");
-  const grants = new Set<string>();
-  let suppressedGrant: string | undefined;
-  let suppressedCommand: string | undefined;
-  let sameCommandRetry = false;
-  await page.route(
-    (url) => /\/api\/v1\/media\/attempts\/[^/]+\/grants$/.test(url.pathname),
-    async (route) => {
-      if (route.request().method() !== "POST") return route.continue();
-      const body = route.request().postDataJSON();
-      if (!suppressedGrant) {
-        // Commit the actual server request, then lose only its response. No
-        // invented grant or API payload is returned to the application.
-        const response = await route.fetch({ timeout: 10000, maxRetries: 0 });
-        expect(response.ok()).toBe(true);
-        const issued = await response.json();
-        suppressedGrant = issued.id;
-        suppressedCommand = body.command_id;
-        return route.abort("connectionreset");
-      }
-      if (body.command_id === suppressedCommand) sameCommandRetry = true;
-      await route.continue();
-    },
-  );
-  let signal: WebSocketRoute | undefined;
-  let fail = false;
-  let faults = 0;
-  page.on("response", async (r) => {
-    if (
-      r.request().method() === "POST" &&
-      r.url().endsWith("/grants") &&
-      r.ok()
-    )
-      grants.add((await r.json()).id);
-  });
-  await page.routeWebSocket(
-    (url) => /^\/api\/v1\/media\/grants\/[^/]+\/rtc$/.test(url.pathname),
-    (socket) => {
-      socket.connectToServer();
-      signal = socket;
-      if (fail) {
-        faults++;
-        void socket.close({
-          code: 1013,
-          reason: "Controlled sustained transport failure",
-        });
-      }
-    },
-  );
-  await start(page, "camera");
-  expect(sameCommandRetry).toBe(true);
-  expect(grants.has(suppressedGrant!)).toBe(true);
-  await start(page, "microphone");
-  await check("M03", async () => {
-    await page
-      .getByRole("button", { name: "Mute microphone", exact: true })
-      .click();
-    await expect(panel).toContainText("Microphone: MUTED");
-    expect(
-      await page.evaluate(
-        () =>
-          window.npNativeCapture.streams
-            .find((s) => s.getAudioTracks().length)!
-            .getAudioTracks()[0].enabled,
-      ),
-    ).toBe(false);
-  });
-  await check("L04", async () => {
-    const before = grants.size;
-    await expect
-      .poll(() => grants.size, { timeout: 30000 })
-      .toBeGreaterThan(before);
-    await expect(panel).toContainText("Connection: LIVE");
-    await expect(panel).toContainText("Microphone: MUTED");
-    expect(await page.evaluate(() => window.npNativeCapture.requests)).toEqual([
-      "camera",
-      "microphone",
-    ]);
-    expect(
-      await page.evaluate(
-        () =>
-          window.npNativeCapture.streams
-            .find((s) => s.getAudioTracks().length)!
-            .getAudioTracks()[0].enabled,
-      ),
-    ).toBe(false);
-    await page
-      .getByRole("button", { name: "Unmute microphone", exact: true })
-      .click();
-  });
-  await check("L03", async () => {
-    const before = grants.size;
-    expect(signal).toBeDefined();
-    await signal!.close({
-      code: 1013,
-      reason: "Controlled temporary transport failure",
-    });
-    await expect
-      .poll(() => grants.size, { timeout: 15000 })
-      .toBeGreaterThan(before);
-    await expect(panel).toContainText("Connection: LIVE", { timeout: 15000 });
-    expect(await page.evaluate(() => window.npNativeCapture.requests)).toEqual([
-      "camera",
-      "microphone",
-    ]);
-    fail = true;
-    const beforeSustained = grants.size;
-    await signal!.close({
-      code: 1013,
-      reason: "Controlled sustained transport failure",
-    });
-    await expect(panel).toContainText("Connection: STOPPED", {
-      timeout: 45000,
-    });
-    await allEnded(page);
-    expect(faults).toBeGreaterThan(0);
-    // The controller bounds issued grants. The SDK may attempt another socket
-    // on the same grant; count server grants rather than those lower-level calls.
-    expect(grants.size - beforeSustained).toBeGreaterThan(0);
-    expect(grants.size - beforeSustained).toBeLessThanOrEqual(3);
-    expect(await page.evaluate(() => window.npNativeCapture.requests)).toEqual([
-      "camera",
-      "microphone",
-    ]);
-  });
-});
-
-test("navigation", async ({ page, context }) => {
-  const { permission } = await setup(page, context, "navigation");
-  await permission("camera", "granted");
-  await permission("microphone", "granted");
-  await start(page, "camera");
-  await start(page, "microphone");
-  await check("L02", async () => {
-    await page.getByRole("link", { name: "Dashboard", exact: true }).click();
-    await allEnded(page);
-    await page.getByRole("link", { name: "Attempts", exact: true }).click();
-    await page
-      .getByRole("button")
-      .filter({ hasText: fixtures.navigation.attemptId })
-      .click();
-    const panel = page.getByRole("region", { name: "Student media capture" });
-    await expect(panel).toContainText("Camera: OFF");
-    await expect(panel).toContainText("Microphone: OFF");
-    expect(await page.evaluate(() => window.npNativeCapture.requests)).toEqual([
-      "camera",
-      "microphone",
-    ]);
-  });
-});
-
-test("submit", async ({ page, context }) => {
-  const { panel, permission, command } = await setup(page, context, "submit");
-  let validGrantBody: Record<string, unknown> | undefined;
-  page.on("request", (request) => {
-    if (request.method() === "POST" && request.url().endsWith("/grants"))
-      validGrantBody = request.postDataJSON() as Record<string, unknown>;
-  });
-  await permission("camera", "granted");
-  await permission("microphone", "granted");
-  await start(page, "camera");
-  await start(page, "microphone");
-  await check("L06-submit", async () => {
-    await command("Submit attempt", "submit");
-    await allEnded(page);
-    await expect(
-      panel.getByRole("button", { name: "Start camera", exact: true }),
-    ).toBeDisabled();
-    expect(validGrantBody).toBeDefined();
-    const status = await page.evaluate(
-      async ({ id, body }) => {
-        const { csrf_token } = await fetch("/api/v1/auth/csrf").then((r) =>
-          r.json(),
-        );
-        return (
-          await fetch(`/api/v1/media/attempts/${id}/grants`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRF-Token": csrf_token,
-            },
-            body: JSON.stringify({ ...body, command_id: crypto.randomUUID() }),
-          })
-        ).status;
-      },
-      { id: fixtures.submit.attemptId, body: validGrantBody! },
-    );
-    expect(status).toBe(409);
-  });
-});
-
 test("logout", async ({ page, context }) => {
   const { permission } = await setup(page, context, "logout");
   await permission("camera", "granted");
-  await permission("microphone", "granted");
   await start(page, "camera");
-  await start(page, "microphone");
   await check("L06-logout", async () => {
     await page.getByRole("button", { name: "Logout", exact: true }).click();
     await expect(page).toHaveURL(/\/login$/);

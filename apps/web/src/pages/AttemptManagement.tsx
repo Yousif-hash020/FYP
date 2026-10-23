@@ -472,10 +472,6 @@ export default function AttemptManagement() {
             {selected.exam.policy.screen_required
               ? "required by policy"
               : "not required"}
-            ; microphone:{" "}
-            {selected.exam.policy.microphone_required
-              ? "required by policy; approval needed"
-              : "disabled"}
             . Capture is controlled by your explicit choices below.
           </p>
           <p>
@@ -646,7 +642,7 @@ export default function AttemptManagement() {
           )}
           {student && owned && (
             <StudentCapturePanel
-              key={selected.id}
+              key={`capture-${selected.id}`}
               attempt={selected}
               deviceId={device.current}
               ownedLease={heldLeases.current.has(selected.id)}
@@ -671,7 +667,7 @@ export default function AttemptManagement() {
           />
           {student && (
             <LiveRequestsPanel
-              key={selected.id}
+              key={`requests-${selected.id}`}
               attempt={selected}
               staff={false}
             />

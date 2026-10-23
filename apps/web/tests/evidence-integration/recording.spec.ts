@@ -255,7 +255,6 @@ test("actual synthetic camera recording is encrypted and replayed only by its as
           hold_denial: "PASS",
           actual_reviewer_ui_desktop_mobile: "PASS",
           real_participants: false,
-          microphone_recording: "UNVERIFIED",
           screen_recording: "UNVERIFIED",
         },
         null,

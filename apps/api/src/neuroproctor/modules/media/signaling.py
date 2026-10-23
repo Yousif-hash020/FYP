@@ -5,14 +5,15 @@ import json
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import overload
 from urllib.parse import urlencode
 from uuid import UUID, uuid4
 
 from fastapi import WebSocket
 from google.protobuf.json_format import MessageToDict, ParseDict, ParseError
 from google.protobuf.message import DecodeError
-from livekit.protocol.models import PARTICIPANT_REMOVED
-from livekit.protocol.rtc import LeaveRequest, SignalResponse
+from livekit.protocol.models import CAMERA, PARTICIPANT_REMOVED, SCREEN_SHARE, VIDEO, TrackInfo
+from livekit.protocol.rtc import LeaveRequest, SignalRequest, SignalResponse
 from starlette.websockets import WebSocketDisconnect
 from websockets.asyncio.client import connect
 from websockets.exceptions import WebSocketException
@@ -25,6 +26,67 @@ from neuroproctor.modules.media.repository import SQLMediaRepository
 
 SIGNAL_LIMIT = 65536
 COOKIE_AUTH_MARKER = "cookie-authenticated"  # Protocol placeholder, never a credential.
+
+
+def require_video_source(kind: int, source: int) -> None:
+    # Source grants alone cannot distinguish an audio track mislabeled camera.
+    if kind != VIDEO or source not in {CAMERA, SCREEN_SHARE}:
+        raise ApiError("MEDIA_SOURCE_PROHIBITED", "Only camera and screen video are permitted", 403)
+
+
+@overload
+def sanitize_request(message: str) -> str: ...
+
+
+@overload
+def sanitize_request(message: bytes) -> bytes: ...
+
+
+def sanitize_request(message: str | bytes) -> str | bytes:
+    if len(message.encode() if isinstance(message, str) else message) > SIGNAL_LIMIT:
+        raise ApiError("MEDIA_SIGNAL_LIMIT", "Signaling message exceeds its limit", 413)
+    payload = SignalRequest()
+    try:
+        if isinstance(message, str):
+            parsed = json.loads(message)
+            if not isinstance(parsed, dict):
+                raise ValueError("Invalid signal shape")
+            ParseDict(parsed, payload, max_recursion_depth=32)
+        else:
+            payload.ParseFromString(message)
+    except (ValueError, ParseError, DecodeError):
+        raise ApiError("MEDIA_SIGNAL_INVALID", "Signaling message is invalid", 400) from None
+    payload.DiscardUnknownFields()
+    kind = payload.WhichOneof("message")
+    if kind is None or kind == "update_audio_track":
+        raise ApiError("MEDIA_SOURCE_PROHIBITED", "Signaling capability is not permitted", 403)
+    if kind == "add_track":
+        require_video_source(payload.add_track.type, payload.add_track.source)
+    elif kind == "sync_state":
+        for published in payload.sync_state.publish_tracks:
+            require_video_source(published.track.type, published.track.source)
+    return (
+        json.dumps(MessageToDict(payload))
+        if isinstance(message, str)
+        else payload.SerializeToString()
+    )
+
+
+def response_tracks(payload: SignalResponse) -> list[TrackInfo]:
+    kind = payload.WhichOneof("message")
+    if kind == "join":
+        return [
+            track
+            for participant in [payload.join.participant, *payload.join.other_participants]
+            for track in participant.tracks
+        ]
+    if kind == "update":
+        return [
+            track for participant in payload.update.participants for track in participant.tracks
+        ]
+    if kind == "track_published":
+        return [payload.track_published.track]
+    return []
 
 
 def sanitize_response(message: str, room_id: UUID, participant_id: UUID) -> str:
@@ -58,6 +120,8 @@ def sanitize_binary_response(message: bytes, room_id: UUID, participant_id: UUID
         raise ApiError("MEDIA_ROOM_CHANGED", "Media room changed unexpectedly", 503)
     if kind == "refresh_token":
         payload.refresh_token = COOKIE_AUTH_MARKER
+    for track in response_tracks(payload):
+        require_video_source(track.type, track.source)
     if kind == "join" and (
         payload.join.room.name != str(room_id)
         or payload.join.participant.identity != str(participant_id)
@@ -198,7 +262,7 @@ class SignalingGateway:
                                 raise ApiError(
                                     "MEDIA_SIGNAL_LIMIT", "Signaling message exceeds its limit", 413
                                 )
-                            await sfu.send(value)
+                            await sfu.send(sanitize_request(value))
 
                     async def sfu_to_browser() -> None:
                         first = True

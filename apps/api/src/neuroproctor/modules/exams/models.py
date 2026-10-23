@@ -68,11 +68,39 @@ class VerificationSettings(StrictModel):
         return self
 
 
+class PadSettings(StrictModel):
+    """Separate PAD metadata declaration; it supplies no media or model capability."""
+
+    enabled: bool = Field(default=False, strict=True)
+    notice_text: str = Field(min_length=20, max_length=4000)
+    basis_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    approved_until: AwareDatetime | None = None
+
+    _notice = field_validator("notice_text")(safe_text)
+
+    @field_validator("approved_until", mode="before")
+    @classmethod
+    def explicit_expiry(cls, value: object) -> object:
+        if value is not None and not isinstance(value, (str, datetime)):
+            raise ValueError("An explicit aware expiry is required")
+        return value
+
+    @field_validator("approved_until")
+    @classmethod
+    def expiry_utc(cls, value: datetime | None) -> datetime | None:
+        return value.astimezone(UTC) if value is not None else None
+
+    @model_validator(mode="after")
+    def enabled_basis(self) -> PadSettings:
+        if self.enabled and (self.basis_sha256 is None or self.approved_until is None):
+            raise ValueError("PAD metadata requires a declared processing basis and expiry")
+        return self
+
+
 class MonitoringPolicy(StrictModel):
     schema_version: Literal["1.0"] = "1.0"
     camera_required: bool = Field(default=True, strict=True)
     screen_required: bool = Field(default=False, strict=True)
-    microphone_required: bool = Field(default=False, strict=True)
     live_requests_allowed: bool = Field(default=False, strict=True)
     recording_allowed: bool = Field(default=False, strict=True)
     recording_notice: str | None = Field(default=None, min_length=1, max_length=500)
@@ -81,6 +109,7 @@ class MonitoringPolicy(StrictModel):
     allowed_tools: list[Text] = Field(default_factory=list, max_length=20)
     coverage_notice: str = Field(min_length=1, max_length=500)
     verification: VerificationSettings | None = None
+    presentation_attack: PadSettings | None = None
 
     _notice = field_validator("coverage_notice")(safe_text)
 
@@ -108,6 +137,17 @@ class MonitoringPolicy(StrictModel):
         if len({v.casefold() for v in values}) != len(values):
             raise ValueError("Duplicate tools are not permitted")
         return [safe_text(v) for v in values]
+
+
+def stored_monitoring_policy(value: dict[str, Any]) -> MonitoringPolicy:
+    """Read immutable pre-removal policy history without reviving audio authority.
+
+    New request contracts remain extra-forbid. Only the owning persistence read
+    boundary discards the retired field; rows and accepted evidence stay intact.
+    """
+    return MonitoringPolicy.model_validate(
+        {key: item for key, item in value.items() if key != "microphone_required"}
+    )
 
 
 class ExamSchedule(StrictModel):
@@ -149,12 +189,23 @@ def require_current_verification_basis(policy: MonitoringPolicy) -> None:
         raise ValueError("New enabled verification policies require a current declared basis")
 
 
+def require_current_pad_basis(policy: MonitoringPolicy) -> None:
+    settings = policy.presentation_attack
+    if (
+        settings
+        and settings.enabled
+        and (settings.approved_until is None or settings.approved_until <= datetime.now(UTC))
+    ):
+        raise ValueError("New enabled PAD policies require a current declared basis")
+
+
 class ExamCreate(ExamSchedule):
     policy: MonitoringPolicy
 
     @model_validator(mode="after")
     def current_verification_basis(self) -> ExamCreate:
         require_current_verification_basis(self.policy)
+        require_current_pad_basis(self.policy)
         return self
 
 
@@ -172,6 +223,7 @@ class PolicyWrite(RevisionRequest):
     @model_validator(mode="after")
     def current_verification_basis(self) -> PolicyWrite:
         require_current_verification_basis(self.policy)
+        require_current_pad_basis(self.policy)
         return self
 
 

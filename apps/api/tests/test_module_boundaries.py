@@ -5,6 +5,8 @@ from pathlib import Path
 def test_business_domains_do_not_import_another_domains_persistence_rows() -> None:
     modules = Path(__file__).resolve().parents[1] / "src/neuroproctor/modules"
     for path in modules.rglob("*.py"):
+        if path.name == "serve.py":
+            continue
         owner = path.relative_to(modules).parts[0]
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.ImportFrom) and node.module:

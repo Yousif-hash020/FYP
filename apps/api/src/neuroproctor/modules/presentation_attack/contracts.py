@@ -95,7 +95,11 @@ class CurrentAuthority(Contract):
 
 
 class ModelAvailability(Contract):
-    """Only an owning accepted-PAD-model catalog can declare these metadata fields."""
+    """Accepted registry anchors with snapshot validity distinct from actual model expiry.
+
+    approved_until stays None when the registry has no genuine approval expiry.
+    valid_until bounds this private snapshot; it is never a new approval grant.
+    """
 
     task: Literal["presentation_attack"] = "presentation_attack"
     model_revision: UUID | None = None
@@ -103,15 +107,16 @@ class ModelAvailability(Contract):
     runtime_available: bool = False
     approval_sha256: Digest | None = None
     approved_until: AwareDatetime | None = None
+    valid_until: AwareDatetime | None = None
 
     @model_validator(mode="after")
     def accepted_anchor(self) -> Self:
         if self.accepted and (
-            self.model_revision is None
-            or self.approval_sha256 is None
-            or self.approved_until is None
+            self.model_revision is None or self.approval_sha256 is None or self.valid_until is None
         ):
-            raise ValueError("Acceptance requires an exact revision and bounded approval")
+            raise ValueError(
+                "Acceptance requires exact registry anchors and bounded snapshot validity"
+            )
         if self.runtime_available and not self.accepted:
             raise ValueError("Runtime availability cannot substitute for accepted PAD approval")
         return self

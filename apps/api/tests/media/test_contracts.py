@@ -33,7 +33,6 @@ def eligibility(**flags: bool) -> MediaEligibility:
         deadline=datetime.now(UTC) + timedelta(hours=1),
         camera=flags.get("camera", True),
         screen=flags.get("screen", False),
-        microphone=flags.get("microphone", False),
     )
 
 
@@ -111,7 +110,7 @@ def test_viewer_grant_cannot_publish_data_sources_or_administer() -> None:
     claims = decoded(
         signer,
         signer.participant(
-            eligibility(camera=True, screen=True, microphone=True),
+            eligibility(camera=True, screen=True),
             "invigilator",
             uuid4(),
             uuid4(),
@@ -138,7 +137,7 @@ def test_token_deadline_is_bounded(seconds: int) -> None:
 
 
 def test_policy_cannot_enable_unspecified_sources() -> None:
-    assert sources(eligibility(camera=False, screen=False, microphone=False)) == []
+    assert sources(eligibility(camera=False, screen=False)) == []
     signer = LiveKitSigner("synthetic-key", SecretStr(secrets.token_urlsafe(32)))
     with pytest.raises(ValueError):
         signer.participant(
@@ -148,7 +147,9 @@ def test_policy_cannot_enable_unspecified_sources() -> None:
             uuid4(),
             datetime.now(UTC) + timedelta(seconds=30),
         )
-    assert sources(eligibility(microphone=True)) == ["camera", "microphone"]
+    assert sources(eligibility(screen=True)) == ["camera", "screen_share"]
+    with pytest.raises(ValidationError):
+        MediaEligibility.model_validate({**eligibility().model_dump(), "microphone": True})
 
 
 def test_invalid_signature_issuer_and_expiry_rejected() -> None:

@@ -49,7 +49,6 @@ def test_two_student_actual_sfu_isolation_revocation_and_turn(
                         "policy": {
                             "camera_required": True,
                             "screen_required": True,
-                            "microphone_required": True,
                             "coverage_notice": "Synthetic only. No recording or analysis.",
                         },
                         **revision(exam),

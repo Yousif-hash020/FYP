@@ -34,77 +34,6 @@ function Preview({ stream, label }: { stream?: MediaStream; label: string }) {
   );
 }
 
-function MicrophonePreview({ stream }: { stream?: MediaStream }) {
-  const [level, setLevel] = useState(0);
-  const [unavailable, setUnavailable] = useState(false);
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    if (!stream) {
-      setLevel(0);
-      setUnavailable(false);
-      return;
-    }
-    if (typeof AudioContext === "undefined") {
-      setUnavailable(true);
-      return;
-    }
-    const context = new AudioContext();
-    const input = context.createMediaStreamSource(stream);
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 256;
-    input.connect(analyser); // No connection to speakers; never echo live microphone.
-    const data = new Uint8Array(analyser.fftSize);
-    let live = true;
-    void context
-      .resume()
-      .then(() => {
-        if (live) setUnavailable(context.state !== "running");
-      })
-      .catch(() => {
-        if (live) setUnavailable(true);
-      });
-    const timer = setInterval(() => {
-      if (!live) return;
-      analyser.getByteTimeDomainData(data);
-      const rms = Math.sqrt(
-        data.reduce((sum, value) => sum + ((value - 128) / 128) ** 2, 0) /
-          data.length,
-      );
-      setLevel(Math.min(100, Math.round(rms * 200)));
-    }, 100);
-    return () => {
-      live = false;
-      clearInterval(timer);
-      input.disconnect();
-      analyser.disconnect();
-      void context.close().catch(() => undefined);
-    };
-  }, [stream, revision]);
-  return (
-    <div className="space-y-2">
-      <label className="block">
-        Local microphone level{" "}
-        <meter
-          aria-label="Local microphone level"
-          min={0}
-          max={100}
-          value={level}
-          className="w-full"
-        />
-      </label>
-      <p className="text-sm text-white/60">
-        Silent level preview; microphone audio is never played through your
-        speakers.
-      </p>
-      {unavailable && (
-        <button className={button} onClick={() => setRevision((v) => v + 1)}>
-          Enable audio level preview
-        </button>
-      )}
-    </div>
-  );
-}
-
 export default function StudentCapturePanel({
   attempt,
   deviceId,
@@ -117,7 +46,6 @@ export default function StudentCapturePanel({
   const [snapshot, setSnapshot] = useState<CaptureSnapshot>();
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [camera, setCamera] = useState("");
-  const [microphone, setMicrophone] = useState("");
   const [deviceError, setDeviceError] = useState("");
   const [controller] = useState(
     () => new StudentCapture(browserCaptureDependencies(), setSnapshot),
@@ -145,18 +73,11 @@ export default function StudentCapturePanel({
     }
   }
   async function start(source: CaptureSource) {
-    await controller.start(
-      source,
-      source === "camera"
-        ? camera
-        : source === "microphone"
-          ? microphone
-          : undefined,
-    );
+    await controller.start(source, source === "camera" ? camera : undefined);
     await refreshDevices();
   }
   function selector(
-    kind: "videoinput" | "audioinput",
+    kind: "videoinput",
     label: string,
     value: string,
     change: (value: string) => void,
@@ -191,9 +112,7 @@ export default function StudentCapturePanel({
       aria-label="Student media capture"
       className="border border-white/20 p-4 space-y-4"
     >
-      <h3 className="uppercase font-bold">
-        Your camera, microphone and screen
-      </h3>
+      <h3 className="uppercase font-bold">Your camera and screen</h3>
       <p className="text-sm text-white/60">
         Only sources disclosed by the current policy are available during your
         active attempt on this device. Choose each source explicitly. Stop
@@ -267,47 +186,6 @@ export default function StudentCapturePanel({
             label="Local screen preview"
           />
         </div>
-      </div>
-      <div className="space-y-3">
-        {selector(
-          "audioinput",
-          "Microphone device",
-          microphone,
-          setMicrophone,
-          "microphone",
-        )}
-        <p>Microphone: {state.sources.microphone}</p>
-        <div className="flex flex-wrap gap-3">
-          <button
-            className={button}
-            disabled={
-              !captureAllowed(context, "microphone") ||
-              !!state.streams.microphone ||
-              state.sources.microphone === "REQUESTING"
-            }
-            onClick={() => void start("microphone")}
-          >
-            Start microphone
-          </button>
-          <button
-            className={button}
-            disabled={!state.streams.microphone}
-            onClick={() =>
-              controller.muteMicrophone(state.sources.microphone !== "MUTED")
-            }
-          >
-            {state.sources.microphone === "MUTED"
-              ? "Unmute microphone"
-              : "Mute microphone"}
-          </button>
-          <button
-            className={button}
-            onClick={() => void controller.stop("microphone")}
-          >
-            Stop microphone
-          </button>
-        </div>
-        <MicrophonePreview stream={state.streams.microphone} />
       </div>
       {attempt.path === "supervised" && (
         <p>

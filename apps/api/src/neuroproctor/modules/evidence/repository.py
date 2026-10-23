@@ -47,6 +47,7 @@ class RecordingRepository:
                 .where(
                     RecordingRow.institution_id == tx.principal.institution_id,
                     RecordingRow.attempt_id == attempt_id,
+                    RecordingRow.source.in_(["camera", "screen_share"]),
                     RecordingRow.state.in_(["REQUESTED", "RECORDING"]),
                     RecordingRow.deadline > now(),
                 )
@@ -93,7 +94,9 @@ class RecordingRepository:
             id=row.id,
             attempt_id=row.attempt_id,
             exam_id=row.exam_id,
-            source=cast(RecordingSource, row.source),
+            source=cast(Literal["camera", "screen_share", "retired"], row.source)
+            if row.source in {"camera", "screen_share"}
+            else "retired",
             state=cast(RecordingState, row.state),
             revision=row.revision,
             policy_version=row.policy_version,
@@ -325,6 +328,7 @@ class RecordingRepository:
             return await self.dto(tx, row)
 
     def playable(self, row: RecordingRow) -> None:
+        self.current_source(row)
         if row.state not in {"COMPLETE", "PARTIAL"} or (
             now() >= row.retention_until and not row.legal_hold
         ):
@@ -332,13 +336,20 @@ class RecordingRepository:
                 "EVIDENCE_UNAVAILABLE", "Recording evidence is not available for replay", 409
             )
 
+    def current_source(self, row: RecordingRow) -> None:
+        if row.source not in {"camera", "screen_share"}:
+            raise ApiError(
+                "RECORDING_SOURCE_RETIRED", "This historical source is no longer available", 409
+            )
+
     def manifest(self, row: RecordingRow, segment: SegmentRow) -> SegmentManifest:
+        self.current_source(row)
         value = SegmentManifest.model_validate(segment.manifest)
         self.sealer.verify_manifest(value, segment.signature, row.institution_id, row.id)
         if (
             value.segment_id != segment.id
             or value.source != row.source
-            or (value.media_type == "audio/webm") != (row.source == "microphone")
+            or value.media_type != "video/webm"
         ):
             raise EvidenceIntegrityError("Evidence segment binding is invalid")
         return value
@@ -429,6 +440,7 @@ class RecordingRepository:
     ) -> tuple[UUID, Recording]:
         async with self.access.transaction(current, write=claim) as tx:
             row = await self.row(tx, recording_id)
+            self.current_source(row)
             if (
                 row.actor_id != tx.principal.id
                 or row.state not in {"REQUESTED", "RECORDING"}
@@ -475,6 +487,7 @@ class RecordingRepository:
         signature: str,
     ) -> RecordingRow:
         row = await self.row(tx, recording_id)
+        self.current_source(row)
         if (
             row.actor_id != tx.principal.id
             or row.state != "RECORDING"
@@ -493,7 +506,7 @@ class RecordingRepository:
             or manifest.captured_at + timedelta(milliseconds=manifest.end_ms) > row.deadline
             or manifest.start_ms != 0
             or manifest.end_ms > row.duration_seconds * 1000
-            or (manifest.media_type == "audio/webm") != (row.source == "microphone")
+            or manifest.media_type != "video/webm"
         ):
             raise ApiError(
                 "EVIDENCE_SEGMENT_INVALID",

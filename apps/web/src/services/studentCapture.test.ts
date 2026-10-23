@@ -67,7 +67,6 @@ function context(): CaptureContext {
         end_at: new Date(Date.now() + 3600000).toISOString(),
         policy: {
           camera_required: true,
-          microphone_required: true,
           screen_required: true,
         },
       },
@@ -85,7 +84,7 @@ function grant(): MediaGrant {
     signaling_path: `/api/v1/media/grants/${id}/rtc`,
     can_publish: true,
     can_subscribe: false,
-    allowed_sources: ["camera", "microphone", "screen_share"],
+    allowed_sources: ["camera", "screen_share"],
     coverage: "NOT_ANALYZED",
     recording: "NOT_IMPLEMENTED",
   };
@@ -121,9 +120,6 @@ beforeEach(() => {
       let loss: (() => void) | undefined;
       const room: TestRoom = {
         publish: vi.fn(async () => undefined),
-        muteMicrophone: vi.fn(async (track, muted) => {
-          track.enabled = !muted;
-        }),
         unpublish: vi.fn(async () => undefined),
         disconnect: vi.fn(async () => undefined),
         watchLoss: (fn) => {
@@ -185,18 +181,11 @@ it("acquires only selected camera and sends the existing device/lease in its gra
   );
   expect(controller.snapshot().sources.camera).toBe("PUBLISHING");
 });
-it("acquires selected microphone without a camera and publishes its microphone source", async () => {
-  await controller.start("microphone", "selected-mic");
-  expect(deps.devices.getUserMedia).toHaveBeenCalledWith(
-    expect.objectContaining({
-      video: false,
-      audio: expect.objectContaining({ deviceId: { exact: "selected-mic" } }),
-    }),
-  );
-  expect(rooms[0].publish).toHaveBeenCalledWith(
-    "microphone",
-    expect.anything(),
-  );
+it("rejects an unrecognized capture source before asking for any permission", async () => {
+  await controller.start("microphone" as never);
+  expect(deps.devices.getUserMedia).not.toHaveBeenCalled();
+  expect(deps.devices.getDisplayMedia).not.toHaveBeenCalled();
+  expect(deps.grant).not.toHaveBeenCalled();
 });
 it("opens screen picker synchronously with no audio before awaiting any grant", async () => {
   const pending = controller.start("screen_share");
@@ -224,19 +213,24 @@ it.each([
       : "UNAVAILABLE",
   );
 });
-it("drops incidental screen audio before publication or preview", async () => {
-  const audio = new TestTrack("audio"),
-    video = new TestTrack("video");
-  vi.mocked(deps.devices.getDisplayMedia).mockResolvedValue(
-    new TestStream([video, audio]) as unknown as MediaStream,
-  );
-  await controller.start("screen_share");
-  expect(audio.stop).toHaveBeenCalledOnce();
-  expect(rooms[0].publish).toHaveBeenCalledTimes(1);
-  expect(controller.snapshot().streams.screen_share?.getTracks()).toEqual([
-    video,
-  ]);
-});
+it.each(["camera", "screen_share"] as const)(
+  "drops incidental %s audio before publication or preview",
+  async (source) => {
+    const audio = new TestTrack("audio"),
+      video = new TestTrack("video");
+    vi.mocked(
+      source === "camera"
+        ? deps.devices.getUserMedia
+        : deps.devices.getDisplayMedia,
+    ).mockResolvedValue(
+      new TestStream([video, audio]) as unknown as MediaStream,
+    );
+    await controller.start(source);
+    expect(audio.stop).toHaveBeenCalledOnce();
+    expect(rooms[0].publish).toHaveBeenCalledTimes(1);
+    expect(controller.snapshot().streams[source]?.getTracks()).toEqual([video]);
+  },
+);
 it("cleans a stream without the requested usable video track", async () => {
   const s = stream("audio");
   vi.mocked(deps.devices.getUserMedia).mockResolvedValue(s);
@@ -289,7 +283,6 @@ it("disconnects and releases a room arriving after page cleanup", async () => {
   await controller.stopAll();
   const late = {
     publish: vi.fn(),
-    muteMicrophone: vi.fn(async () => undefined),
     unpublish: vi.fn(),
     watchLoss: vi.fn(),
     disconnect: vi.fn(async () => undefined),
@@ -299,48 +292,26 @@ it("disconnects and releases a room arriving after page cleanup", async () => {
   expect(late.disconnect).toHaveBeenCalledOnce();
   expect(deps.release).toHaveBeenCalledOnce();
 });
-it("stops camera immediately while retaining a separately selected microphone", async () => {
+it("stops camera immediately while retaining a separately selected screen", async () => {
   await controller.start("camera");
-  await controller.start("microphone");
+  await controller.start("screen_share");
   const state = controller.snapshot();
   await controller.stop("camera");
   expect(track(state.streams.camera!).stop).toHaveBeenCalled();
-  expect(track(state.streams.microphone!).stop).not.toHaveBeenCalled();
+  expect(track(state.streams.screen_share!).stop).not.toHaveBeenCalled();
   expect(rooms[0].disconnect).not.toHaveBeenCalled();
 });
-it("renewal fetches a new capability and preserves intentional microphone mute", async () => {
-  await controller.start("microphone");
-  const mic = controller.snapshot().streams.microphone!;
-  controller.muteMicrophone(true);
+it("renews a camera capability without re-opening native permission or retaining audio", async () => {
+  await controller.start("camera");
+  const camera = controller.snapshot().streams.camera!;
   await vi.advanceTimersByTimeAsync(20000);
   expect(deps.grant).toHaveBeenCalledTimes(2);
   expect(deps.release).toHaveBeenCalledTimes(1);
   expect(rooms[0].disconnect).toHaveBeenCalledOnce();
-  expect(track(mic).stop).not.toHaveBeenCalled();
-  expect(track(mic).enabled).toBe(false);
-  expect(controller.snapshot().sources.microphone).toBe("MUTED");
-});
-it("preserves mute intent when an SDK publication re-enables a native microphone", async () => {
-  const connect = vi.mocked(deps.connect).getMockImplementation()!;
-  vi.mocked(deps.connect).mockImplementation(async (g) => {
-    const room = await connect(g);
-    vi.mocked(room.publish).mockImplementation(async (source, native) => {
-      if (source === "microphone") native.enabled = true;
-    });
-    return room;
-  });
-  await controller.start("microphone");
-  const microphone = controller.snapshot().streams.microphone!;
-  controller.muteMicrophone(true);
-  await vi.advanceTimersByTimeAsync(20000);
-  expect(track(microphone).enabled).toBe(false);
-  expect(controller.snapshot().sources.microphone).toBe("MUTED");
-  expect(rooms[1].muteMicrophone).toHaveBeenCalledWith(
-    microphone.getAudioTracks()[0],
-    true,
-  );
+  expect(track(camera).stop).not.toHaveBeenCalled();
   expect(deps.devices.getUserMedia).toHaveBeenCalledOnce();
-  expect(track(microphone).stop).not.toHaveBeenCalled();
+  expect(controller.snapshot().sources.camera).toBe("PUBLISHING");
+  expect(camera.getAudioTracks()).toEqual([]);
 });
 it("browser Stop sharing ends screen capture and never silently opens another picker", async () => {
   await controller.start("camera");
@@ -498,21 +469,36 @@ it("ignores heartbeat revision changes while preserving current capture", async 
   controller.configure(c);
   expect(track(camera).stop).not.toHaveBeenCalled();
 });
-it("stopping camera does not cancel an independently pending microphone choice", async () => {
+it("stopping camera does not cancel an independently pending screen choice", async () => {
   const camera = deferred<MediaStream>(),
-    microphone = deferred<MediaStream>();
-  vi.mocked(deps.devices.getUserMedia).mockImplementation((c) =>
-    c?.video ? camera.promise : microphone.promise,
-  );
+    screen = deferred<MediaStream>();
+  vi.mocked(deps.devices.getUserMedia).mockReturnValue(camera.promise);
+  vi.mocked(deps.devices.getDisplayMedia).mockReturnValue(screen.promise);
   const first = controller.start("camera"),
-    second = controller.start("microphone");
+    second = controller.start("screen_share");
   await controller.stop("camera");
-  const video = stream(),
-    audio = stream("audio");
-  camera.resolve(video);
-  microphone.resolve(audio);
+  const cameraStream = stream(),
+    screenStream = stream();
+  camera.resolve(cameraStream);
+  screen.resolve(screenStream);
   await Promise.all([first, second]);
-  expect(track(video).stop).toHaveBeenCalled();
-  expect(track(audio).stop).not.toHaveBeenCalled();
-  expect(controller.snapshot().sources.microphone).toBe("PUBLISHING");
+  expect(track(cameraStream).stop).toHaveBeenCalled();
+  expect(track(screenStream).stop).not.toHaveBeenCalled();
+  expect(controller.snapshot().sources.screen_share).toBe("PUBLISHING");
+});
+it("exposes only camera devices and rejects an audio-capable grant", async () => {
+  vi.mocked(deps.devices.enumerateDevices).mockResolvedValue([
+    { kind: "videoinput", deviceId: "camera" },
+    { kind: "audioinput", deviceId: "not-exposed" },
+  ] as MediaDeviceInfo[]);
+  expect(await controller.devices()).toEqual([
+    { kind: "videoinput", deviceId: "camera" },
+  ]);
+  vi.mocked(deps.grant).mockResolvedValue({
+    ...grant(),
+    allowed_sources: ["camera", "microphone"] as never,
+  });
+  await controller.start("camera");
+  expect(deps.connect).not.toHaveBeenCalled();
+  expect(controller.snapshot().transport).toBe("STOPPED");
 });

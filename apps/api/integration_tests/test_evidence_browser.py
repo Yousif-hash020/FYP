@@ -285,8 +285,8 @@ def test_actual_synthetic_recording_encrypted_storage_review_replay_and_denials(
                     )
                     assert missing.status_code == 404
                     assert (await client.get(fresh.path, headers=headers)).status_code == 409
-                # A genuine worker run with no microphone publication must fail
-                # without a segment or physical microphone permission request.
+                # A genuine worker run with no screen publication must fail
+                # without a segment or physical display permission request.
                 absent = await evidence_request(
                     s,
                     "invigilator",
@@ -295,7 +295,7 @@ def test_actual_synthetic_recording_encrypted_storage_review_replay_and_denials(
                     {
                         "command_id": str(uuid4()),
                         "policy_version": 1,
-                        "source": "microphone",
+                        "source": "screen_share",
                         "duration_seconds": 12,
                     },
                 )

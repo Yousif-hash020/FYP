@@ -90,16 +90,48 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/attempts/exams/{exam_id}/join",
         "/api/v1/attempts/{attempt_id}",
         "/api/v1/attempts/{attempt_id}/history",
+        "/api/v1/attempts/{attempt_id}/live-requests",
+        "/api/v1/attempts/{attempt_id}/live-requests/{notice_id}/acknowledge",
         "/api/v1/attempts/{attempt_id}/student-actions/{action}",
         "/api/v1/attempts/{attempt_id}/staff-actions/{action}",
         "/api/v1/media/attempts/{attempt_id}/grants",
         "/api/v1/media/grants/{grant_id}",
         "/api/v1/media/grants/{grant_id}/rtc/validate",
+        "/api/v1/evidence/attempts/{attempt_id}/recording-status",
+        "/api/v1/evidence/attempts/{attempt_id}/recordings",
+        "/api/v1/evidence/recordings/{recording_id}",
+        "/api/v1/evidence/recordings/{recording_id}/delete",
+        "/api/v1/evidence/recordings/{recording_id}/hold",
+        "/api/v1/evidence/recordings/{recording_id}/segments",
+        "/api/v1/evidence/recordings/{recording_id}/segments/{segment_id}/replay",
+        "/api/v1/evidence/recordings/{recording_id}/stop",
+        "/api/v1/models",
+        "/api/v1/models/evaluation-policies",
+        "/api/v1/models/reports",
+        "/api/v1/models/tasks/{task}/active",
+        "/api/v1/models/tasks/{task}/promote",
+        "/api/v1/models/tasks/{task}/rollback",
+        "/api/v1/models/{model_id}",
+        "/api/v1/models/{model_id}/approve",
+        "/api/v1/models/{model_id}/revoke",
+        "/api/v1/enrollment/assistance",
+        "/api/v1/enrollment/choices",
+        "/api/v1/enrollment/me",
+        "/api/v1/enrollment/policies",
+        "/api/v1/enrollment/policy",
+        "/api/v1/enrollment/references/{reference_id}/delete",
+        "/api/v1/enrollment/students/{student_id}/assistance",
+        "/api/v1/enrollment/withdraw",
+        "/api/v1/verification/attempts/{attempt_id}",
+        "/api/v1/verification/attempts/{attempt_id}/commands",
+        "/api/v1/presentation-attack/attempts/{attempt_id}",
+        "/api/v1/presentation-attack/attempts/{attempt_id}/commands",
     }
 
 
 def test_missing_identity_configuration_fails_closed() -> None:
-    response = client().get("/api/v1/auth/login")
+    app = create_app(Settings(_env_file=None, environment="test"))
+    response = TestClient(app, raise_server_exceptions=False).get("/api/v1/auth/login")
     assert response.status_code == 503
     assert response.json()["code"] == "OIDC_NOT_CONFIGURED"
 

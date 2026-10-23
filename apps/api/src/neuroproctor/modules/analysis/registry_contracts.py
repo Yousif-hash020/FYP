@@ -1,7 +1,8 @@
 """Registry metadata and operator attestations. Model bytes never enter this API."""
 
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Protocol, Self
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field, FiniteFloat, model_validator
@@ -13,7 +14,6 @@ REQUIRED_METRICS: dict[str, set[str]] = {
     "face_verification": {"far", "frr"},
     "presentation_attack": {"apcer", "bpcer"},
     "pose": {"pck"},
-    "audio": {"f1"},
 }
 
 
@@ -138,3 +138,20 @@ class ActiveModel(Contract):
     model_revision: UUID | None
     revision: int
     analysis_status: Literal["AI_CONTRACT_ONLY", "ACCEPTED_METADATA_RUNTIME_UNVERIFIED"]
+
+
+@dataclass(frozen=True)
+class AcceptedModelSelection:
+    model_revision: UUID
+    approval_basis_sha256: str
+
+
+class AcceptedModelCatalog(Protocol):
+    async def accepted_model_revision(
+        self, institution_id: UUID, task: Task, model_revision: UUID | None = None
+    ) -> UUID | None: ...
+
+    async def accepted_model_selection(
+        self, institution_id: UUID, task: Task, model_revision: UUID | None = None
+    ) -> AcceptedModelSelection | None: ...
+

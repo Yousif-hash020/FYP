@@ -35,55 +35,13 @@ function RemoteVideo({ track, label }: { track?: RemoteTrack; label: string }) {
   );
 }
 
-function RemoteAudio({ track }: { track?: RemoteTrack }) {
-  const element = useRef<HTMLAudioElement>(null);
-  const [blocked, setBlocked] = useState(false);
-  useEffect(() => {
-    const audio = element.current;
-    if (!track || !audio) return;
-    let active = true;
-    track.attach(audio);
-    void audio.play().catch(() => {
-      if (active) setBlocked(true);
-    });
-    return () => {
-      active = false;
-      audio.pause();
-      track.detach(audio);
-      audio.srcObject = null;
-    };
-  }, [track]);
-  return (
-    <>
-      <audio ref={element} aria-label="Selected student microphone" />
-      {blocked && (
-        <button
-          className={button}
-          onClick={() => {
-            void element.current
-              ?.play()
-              .then(() => setBlocked(false))
-              .catch(() => setBlocked(true));
-          }}
-        >
-          Enable audio playback
-        </button>
-      )}
-    </>
-  );
-}
-
 export default function LiveViewerTile({
   attempt,
   lowBandwidth,
-  listening,
-  onListen,
   onClose,
 }: {
   attempt: Attempt;
   lowBandwidth: boolean;
-  listening: boolean;
-  onListen(): void;
   onClose(): void;
 }) {
   const container = useRef<HTMLElement>(null);
@@ -111,9 +69,6 @@ export default function LiveViewerTile({
     viewer.current?.setLowBandwidth(lowBandwidth);
   }, [lowBandwidth]);
   const video = snapshot.tracks.find((track) => track.source === source);
-  const microphone = snapshot.tracks.find(
-    (track) => track.source === "microphone",
-  );
   const sourceState = (kind: string) => {
     const publication = snapshot.tracks.find((track) => track.source === kind);
     if (!publication) return "Not published";
@@ -158,16 +113,6 @@ export default function LiveViewerTile({
         </button>
         <button
           className={button}
-          disabled={
-            !microphone || microphone.muted || snapshot.state !== "LIVE"
-          }
-          aria-pressed={listening}
-          onClick={onListen}
-        >
-          {listening ? "Stop listening" : "Listen"}
-        </button>
-        <button
-          className={button}
           onClick={async () => {
             try {
               if (document.fullscreenElement === container.current)
@@ -196,14 +141,10 @@ export default function LiveViewerTile({
           </p>
         )}
       </div>
-      {listening && snapshot.state === "LIVE" && !microphone?.muted && (
-        <RemoteAudio track={microphone?.track} />
-      )}
       <div className="p-4 text-sm text-white/75 space-y-2">
         <p>
           Camera: {sourceState("camera")} · Screen:{" "}
-          {sourceState("screen_share")} · Microphone:{" "}
-          {sourceState("microphone")}
+          {sourceState("screen_share")}
         </p>
         <p>Connection quality: {snapshot.quality}</p>
         <p>{snapshot.message}</p>

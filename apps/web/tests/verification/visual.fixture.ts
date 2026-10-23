@@ -30,7 +30,7 @@ for (const role of ["student", "university_admin"] as const) {
       policy: {
         schema_version: "1.0",
         camera_required: false,
-        microphone_required: false,
+
         screen_required: false,
         supervised_alternative: true,
         live_requests_allowed: false,

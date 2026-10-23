@@ -79,7 +79,8 @@ def accepted() -> ModelAvailability:
         accepted=True,
         runtime_available=True,
         approval_sha256="c" * 64,
-        approved_until=AT + timedelta(minutes=5),
+        approved_until=None,
+        valid_until=AT + timedelta(minutes=5),
     )
 
 
@@ -225,6 +226,8 @@ def test_unavailable_and_missing_accepted_model_or_runtime_never_read_provenance
         model.value = accepted().model_copy(update={"runtime_available": False})
         assert (await service.execute(work)).reason == "MODEL_RUNTIME_UNAVAILABLE"
         model.value = accepted().model_copy(update={"approved_until": READ_AT})
+        assert (await service.execute(work)).reason == "MODEL_NOT_CONFIGURED"
+        model.value = accepted().model_copy(update={"valid_until": READ_AT})
         assert (await service.execute(work)).reason == "MODEL_NOT_CONFIGURED"
         assert values.calls == 0
         assert absent.status == "NOT_ANALYZED" and absent.source_authenticity == "NOT_ATTESTED"

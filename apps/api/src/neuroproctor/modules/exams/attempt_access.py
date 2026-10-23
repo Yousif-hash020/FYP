@@ -14,8 +14,8 @@ from neuroproctor.modules.exams.models import (
     Exam,
     ExamRow,
     InvigilatorRow,
-    MonitoringPolicy,
     PolicyRow,
+    stored_monitoring_policy,
 )
 
 
@@ -123,7 +123,7 @@ class SQLAttemptExamAccess:
             status=row.status,
             revision=row.revision,
             policy_version=row.policy_version,
-            policy=MonitoringPolicy.model_validate(policy.policy),
+            policy=stored_monitoring_policy(policy.policy),
         )
 
     async def eligible(

@@ -97,39 +97,35 @@ export default function RecordingPanel({
             Missing or interrupted media is reported.
           </p>
           {canRecord &&
-            (["camera", "microphone", "screen_share"] as const).map(
-              (source) => {
-                const allowed =
-                  source === "camera"
-                    ? attempt.exam.policy.camera_required
-                    : source === "microphone"
-                      ? attempt.exam.policy.microphone_required
-                      : attempt.exam.policy.screen_required;
-                return (
-                  allowed && (
-                    <button
-                      key={source}
-                      className="glass-button px-3 py-2 border border-white/20"
-                      disabled={
-                        busy ||
-                        attempt.effective_state !== "ACTIVE" ||
-                        !attempt.acknowledgement_current ||
-                        rows.some(
-                          (row) =>
-                            row.source === source &&
-                            ["REQUESTED", "RECORDING"].includes(row.state),
-                        )
-                      }
-                      onClick={() => {
-                        void start(source);
-                      }}
-                    >
-                      Record {source.replace("_share", "")}
-                    </button>
-                  )
-                );
-              },
-            )}
+            (["camera", "screen_share"] as const).map((source) => {
+              const allowed =
+                source === "camera"
+                  ? attempt.exam.policy.camera_required
+                  : attempt.exam.policy.screen_required;
+              return (
+                allowed && (
+                  <button
+                    key={source}
+                    className="glass-button px-3 py-2 border border-white/20"
+                    disabled={
+                      busy ||
+                      attempt.effective_state !== "ACTIVE" ||
+                      !attempt.acknowledgement_current ||
+                      rows.some(
+                        (row) =>
+                          row.source === source &&
+                          ["REQUESTED", "RECORDING"].includes(row.state),
+                      )
+                    }
+                    onClick={() => {
+                      void start(source);
+                    }}
+                  >
+                    Record {source.replace("_share", "")}
+                  </button>
+                )
+              );
+            })}
           <ul className="space-y-2">
             {rows.map((row) => (
               <li key={row.id}>

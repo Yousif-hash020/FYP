@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, cast
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Request, Response, WebSocket
@@ -22,21 +22,24 @@ from websockets.exceptions import WebSocketException
 
 from neuroproctor.common.body_limit import RequestBodyLimitMiddleware
 from neuroproctor.common.errors import ApiError, api_error_handler
+from neuroproctor.modules.attempts.evidence_access import RecordingSource
 from neuroproctor.modules.evidence.browser import RecordingBrowser
 from neuroproctor.modules.evidence.dispatch import authenticate
 from neuroproctor.modules.evidence.models import Recording
 from neuroproctor.modules.evidence.repository import RecordingRepository
 from neuroproctor.modules.evidence.sealing import MAX_SEGMENT_BYTES, EvidenceIntegrityError
 from neuroproctor.modules.evidence.storage import PrivateObjectStore
+from neuroproctor.modules.evidence.video_container import require_video_webm
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.identity.service import IdentityService
 from neuroproctor.modules.media.control import LiveKitControl
 from neuroproctor.modules.media.guard import MediaLeaseStore
-from neuroproctor.modules.media.recording_access import SQLRecordingRoomAccess
+from neuroproctor.modules.media.recording_access import RecordingRoomAccess
 from neuroproctor.modules.media.signaling import (
     SIGNAL_LIMIT,
     parameters,
     sanitize_binary_response,
+    sanitize_request,
     sanitize_response,
 )
 
@@ -62,7 +65,7 @@ class Job:
 def create_worker_app(
     repo: RecordingRepository,
     identity: IdentityService,
-    rooms: SQLRecordingRoomAccess,
+    rooms: RecordingRoomAccess,
     control: LiveKitControl,
     leases: MediaLeaseStore,
     writer: PrivateObjectStore,
@@ -246,18 +249,16 @@ def create_worker_app(
             raise ApiError("AUTHORIZATION_DENIED", "Private segment cannot be admitted", 403)
         payload = await request.body()
         try:
+            require_video_webm(payload)
             captured_at = datetime.fromisoformat(request.headers.get("X-Captured-At", ""))
             elapsed = int(request.headers.get("X-Elapsed-Ms", ""))
-            mime: Literal["audio/webm", "video/webm"] = (
-                "audio/webm" if job.recording.source == "microphone" else "video/webm"
-            )
             encrypted, manifest, signature = repo.sealer.seal(
                 payload,
                 institution_id=job.tenant,
                 recording_id=recording_id,
                 segment_id=recording_id,
-                source=job.recording.source,
-                media_type=mime,
+                source=cast(RecordingSource, job.recording.source),
+                media_type="video/webm",
                 start_ms=0,
                 end_ms=elapsed,
                 captured_at=captured_at,
@@ -335,7 +336,7 @@ def create_worker_app(
                             raise ApiError(
                                 "MEDIA_SIGNAL_INVALID", "Invalid recorder signaling", 400
                             )
-                        await upstream.send(data)
+                        await upstream.send(sanitize_request(data))
 
                 async def receive() -> None:
                     async for data in upstream:

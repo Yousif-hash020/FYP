@@ -7,7 +7,12 @@ from pydantic import ValidationError
 
 from neuroproctor.common.config import Settings
 from neuroproctor.main import create_app
-from neuroproctor.modules.exams.models import ExamCreate, MonitoringPolicy, RevisionRequest
+from neuroproctor.modules.exams.models import (
+    ExamCreate,
+    MonitoringPolicy,
+    RevisionRequest,
+    stored_monitoring_policy,
+)
 
 
 def payload() -> dict[str, object]:
@@ -30,7 +35,8 @@ def test_schedule_utc_normalization_and_policy_safe_defaults() -> None:
         }
     )
     assert result.start_at.hour == 10 and result.start_at.tzinfo == UTC
-    assert not result.policy.microphone_required and result.policy.supervised_alternative
+    assert "microphone_required" not in result.policy.model_dump()
+    assert result.policy.supervised_alternative
     assert result.policy.allowed_tools == []
 
 
@@ -72,6 +78,8 @@ def test_duration_bounds(seconds: int) -> None:
         {"supervised_alternative": False},
         {"screen_required": 1},
         {"microphone_required": "false"},
+        {"microphone_required": False},
+        {"microphone_required": True},
         {"approved_by_university": True},
         {"allowed_tools": ["Calculator", "calculator"]},
         {"allowed_tools": ["tool"] * 21},
@@ -93,6 +101,16 @@ def test_revision_not_coerced_and_state_not_client_authority() -> None:
     ):
         with pytest.raises(ValidationError):
             RevisionRequest.model_validate(body)
+
+
+def test_retired_audio_field_is_normalized_only_at_legacy_policy_read_boundary() -> None:
+    legacy = {"coverage_notice": "Synthetic legacy notice", "microphone_required": True}
+    assert "microphone_required" not in stored_monitoring_policy(legacy).model_dump()
+    assert legacy["microphone_required"] is True
+    with pytest.raises(ValidationError):
+        MonitoringPolicy.model_validate(legacy)
+    with pytest.raises(ValidationError):
+        stored_monitoring_policy({**legacy, "unreviewed_field": True})
 
 
 def test_openapi_contract_has_all_strict_exam_actions() -> None:

@@ -1,7 +1,6 @@
-"""Owning media adapter: an opaque attempt room and constrained recorder capability."""
-
 import logging
 from datetime import UTC, datetime
+from typing import Protocol
 from uuid import UUID
 
 from pydantic import SecretStr
@@ -13,6 +12,17 @@ from neuroproctor.modules.authorization.repository import AuthorizationTransacti
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.media.models import RoomRow
 from neuroproctor.modules.media.tokens import LiveKitSigner
+
+
+class RecordingRoomAccess(Protocol):
+    async def issue(
+        self,
+        tx: AuthorizationTransaction,
+        current: UserSession,
+        attempt_id: UUID,
+        participant_id: UUID,
+        deadline: datetime,
+    ) -> tuple[UUID, SecretStr]: ...
 
 
 class SQLRecordingRoomAccess:

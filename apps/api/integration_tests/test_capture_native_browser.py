@@ -86,7 +86,6 @@ def test_native_capture_browser_matrix() -> None:
                     {
                         "policy": {
                             "camera_required": True,
-                            "microphone_required": True,
                             "screen_required": True,
                             "coverage_notice": "Controlled test only. No recording or analysis.",
                         },

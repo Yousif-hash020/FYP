@@ -16,7 +16,7 @@ from neuroproctor.modules.directory.eligibility import DirectoryEligibility
 from neuroproctor.modules.exams.attempt_access import AttemptExamAccess
 from neuroproctor.modules.identity.models import UserSession
 
-RecordingSource = Literal["camera", "microphone", "screen_share"]
+RecordingSource = Literal["camera", "screen_share"]
 
 
 class RecordingEligibility(BaseModel):
@@ -89,13 +89,12 @@ class SQLAttemptEvidenceAccess:
             )
         allowed = {
             "camera": exam.policy.camera_required,
-            "microphone": exam.policy.microphone_required,
             "screen_share": exam.policy.screen_required,
         }
         if (
             not exam.policy.recording_allowed
             or not exam.policy.recording_notice
-            or not allowed[source]
+            or not allowed.get(source, False)
         ):
             raise ApiError(
                 "RECORDING_DISABLED_BY_POLICY", "Recording is disabled by exam policy", 409

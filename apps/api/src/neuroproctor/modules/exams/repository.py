@@ -27,6 +27,7 @@ from neuroproctor.modules.exams.models import (
     PolicyRow,
     PolicyVersion,
     now,
+    stored_monitoring_policy,
 )
 from neuroproctor.modules.identity.models import UserSession
 
@@ -96,7 +97,7 @@ class ExamsTransaction:
             status=cast(Literal["draft", "published", "closed"], row.status),
             revision=row.revision,
             policy_version=row.policy_version,
-            policy=MonitoringPolicy.model_validate(policy.policy),
+            policy=stored_monitoring_policy(policy.policy),
         )
 
     async def read(self, exam_id: UUID, request_id: UUID) -> Exam:
@@ -280,7 +281,7 @@ class ExamsTransaction:
         return [
             PolicyVersion(
                 version=r.version,
-                policy=MonitoringPolicy.model_validate(r.policy),
+                policy=stored_monitoring_policy(r.policy),
                 created_at=r.created_at,
             )
             for r in rows

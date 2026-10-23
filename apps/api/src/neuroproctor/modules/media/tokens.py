@@ -19,8 +19,6 @@ def sources(eligible: MediaEligibility) -> list[MediaSource]:
     allowed: list[MediaSource] = []
     if eligible.camera:
         allowed.append("camera")
-    if eligible.microphone:
-        allowed.append("microphone")
     if eligible.screen:
         allowed.append("screen_share")
     return allowed

@@ -34,6 +34,7 @@
     "playwright.evidence.config.ts",
     "playwright.enrollment-visual.config.ts",
     "playwright.verification-visual.config.ts",
+    "playwright.no-audio.config.ts",
     "tests"
   ]
 }

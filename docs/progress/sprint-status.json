@@ -1,7 +1,7 @@
 {
   "project": "NeuroProctor Enterprise",
   "architecture_version": "3.0",
-  "current_sprint": 14,
+  "current_sprint": 15,
   "sprints": {
     "07": {
       "status": "PASS",
@@ -401,27 +401,32 @@
       "progression": "USER_DIRECTED_FOCUSED_CONTRACT_CONTINUATION"
     },
     "14": {
-      "status": "IN_PROGRESS_PRIVATE_PAD_METADATA_FOUNDATION_VERIFIED",
-      "stage": "UNMOUNTED_PRIVATE_CORE_VERIFIED_OWNING_ADAPTERS_AND_REAL_PAD_OPEN",
+      "status": "FOCUSED_LOCAL_SOFTWARE_ACCEPTED",
+      "stage": "METADATA_AND_VIDEO_ONLY_ACCEPTED_REAL_MODEL_TRACK_OPEN",
       "started_local_date": "2026-10-21",
-      "verified_local_date": "2026-10-22",
-      "acceptance": false,
+      "verified_local_date": "2026-10-23",
+      "acceptance": true,
       "full_sprint_acceptance": false,
       "focused_private_core_verified": true,
       "model_status": "AI_CONTRACT_ONLY",
       "model_acceptance": false,
       "capture_enabled": false,
-      "mounted_api": false,
+      "mounted_api": true,
       "full_regression_pass": false,
-      "source_commit": "c0c682d86bed14d19229445b266aa43e0f211f6d",
+      "source_branch": "feature/antigravity-software",
       "evidence": "docs/progress/evidence/SPRINT_14.json",
       "focused_tests": {
         "private_core": 5,
+        "postgresql_api": 3,
+        "video_only_api": 2,
+        "pad_settings": 2,
+        "video_container": 2,
+        "module_boundaries": 1,
         "failures": 0,
         "errors": 0,
         "skipped": 0
       },
-      "next": "Actual current PAD policy/choice and trusted media owning adapters, audited integration; real model/attack evaluation remains separate"
+      "next": "Sprint 15 Person, Mobile Phone, Objects, Tracking and Pose Observation Infrastructure"
     }
   },
   "environment": {

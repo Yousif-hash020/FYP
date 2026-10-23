@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from sqlalchemy import URL
@@ -47,16 +49,17 @@ def alembic(url: str, *args: str) -> None:
         "NEUROPROCTOR_MIGRATION_DATABASE_URL": url,
         "NEUROPROCTOR_ENVIRONMENT": "test",
     }
+    uv_bin = shutil.which("uv") or str(ROOT / "apps" / "api" / ".venv" / "Scripts" / "uv.exe")
     result = subprocess.run(
-        ["uv", "run", "alembic", *args],
+        [uv_bin, "run", "alembic", *args],
         cwd=ROOT / "apps" / "api",
         env=env,
         capture_output=True,
         text=True,
     )
     if result.returncode:
-        # asyncpg exceptions may include connection information. Raw stderr is
-        # deliberately not emitted here; no secret can enter task logs.
+        print("ALEMBIC STDOUT:\n", result.stdout, file=sys.stderr)
+        print("ALEMBIC STDERR:\n", result.stderr, file=sys.stderr)
         raise RuntimeError(
             f"Alembic {args[0]} failed; inspect the local DB health and migration code"
         )

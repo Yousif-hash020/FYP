@@ -1298,6 +1298,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/observations/attempts/{attempt_id}/sessions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create Session
+     * @description Initialize or retrieve active observation session for an attempt.
+     */
+    post: operations["create_session_api_v1_observations_attempts__attempt_id__sessions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/observations/attempts/{attempt_id}/sessions/{stream_id}/frames": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ingest Frames
+     * @description Ingest a batch of frame observations for an active session.
+     */
+    post: operations["ingest_frames_api_v1_observations_attempts__attempt_id__sessions__stream_id__frames_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/observations/attempts/{attempt_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Frames
+     * @description Retrieve frame observations within specified time/uncertainty window.
+     */
+    get: operations["list_frames_api_v1_observations_attempts__attempt_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/observations/attempts/{attempt_id}/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Summary
+     * @description Retrieve aggregate observation metrics for downstream temporal confirmation.
+     */
+    get: operations["get_summary_api_v1_observations_attempts__attempt_id__summary_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1542,6 +1622,33 @@ export interface components {
       /** Assignments */
       assignments: components["schemas"]["Assignment"][];
     };
+    /**
+     * BatchIngestRequest
+     * @description Batched submission of consecutive frame observations.
+     */
+    BatchIngestRequest: {
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string;
+      /** Frames */
+      frames: components["schemas"]["FrameObservation"][];
+    };
+    /**
+     * BoundingBox
+     * @description Normalized spatial coordinates bounded within [0.0, 1.0].
+     */
+    BoundingBox: {
+      /** Ymin */
+      ymin: number;
+      /** Xmin */
+      xmin: number;
+      /** Ymax */
+      ymax: number;
+      /** Xmax */
+      xmax: number;
+    };
     /** CheckMetadata */
     CheckMetadata: {
       /**
@@ -1595,6 +1702,23 @@ export interface components {
       command_id: string;
       /** Expected Revision */
       expected_revision: number;
+    };
+    /**
+     * CreateSessionRequest
+     * @description Request to initialize an observation ingestion stream.
+     */
+    CreateSessionRequest: {
+      /**
+       * Recording Id
+       * Format: uuid
+       */
+      recording_id: string;
+      /**
+       * Source
+       * @default camera
+       * @enum {string}
+       */
+      source: "camera" | "screen_share";
     };
     /** CsrfResponse */
     CsrfResponse: {
@@ -1947,6 +2071,48 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /**
+     * FrameObservation
+     * @description Per-frame proctoring observation with precise timestamp and tracking metadata.
+     */
+    FrameObservation: {
+      /** Pts */
+      pts: number;
+      /** Timebase Num */
+      timebase_num: number;
+      /** Timebase Den */
+      timebase_den: number;
+      /** Frame Sha256 */
+      frame_sha256: string;
+      /**
+       * Segment Id
+       * Format: uuid
+       */
+      segment_id: string;
+      /** Person Count */
+      person_count: number;
+      /**
+       * Persons
+       * @default []
+       */
+      persons: components["schemas"]["PersonObservation"][];
+      /**
+       * Objects
+       * @default []
+       */
+      objects: components["schemas"]["ObjectObservation"][];
+      pose?: components["schemas"]["HeadPoseObservation"] | null;
+      /** Uncertainty */
+      uncertainty: number;
+      /**
+       * Status
+       * @default OBSERVED
+       * @enum {string}
+       */
+      status: "OBSERVED" | "UNCERTAIN" | "NOT_ANALYZED";
+      /** Model Revision */
+      model_revision?: string | null;
+    };
     /** GateRecord */
     GateRecord: {
       /**
@@ -2024,6 +2190,33 @@ export interface components {
     HTTPValidationError: {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
+    };
+    /**
+     * HeadPoseObservation
+     * @description Estimated head orientation angles and coarse gaze direction.
+     */
+    HeadPoseObservation: {
+      /** Yaw */
+      yaw: number;
+      /** Pitch */
+      pitch: number;
+      /** Roll */
+      roll: number;
+      /**
+       * Gaze
+       * @default FORWARD
+       * @enum {string}
+       */
+      gaze:
+        | "FORWARD"
+        | "LOOKING_LEFT"
+        | "LOOKING_RIGHT"
+        | "LOOKING_UP"
+        | "LOOKING_DOWN"
+        | "AWAY"
+        | "UNKNOWN";
+      /** Confidence */
+      confidence: number;
     };
     /** HealthResponse */
     HealthResponse: {
@@ -2380,6 +2573,101 @@ export interface components {
       verification?: components["schemas"]["VerificationSettings"] | null;
       presentation_attack?: components["schemas"]["PadSettings"] | null;
     };
+    /**
+     * ObjectObservation
+     * @description Detected object with bounded confidence and candidate association.
+     */
+    ObjectObservation: {
+      /**
+       * Label
+       * @enum {string}
+       */
+      label: "phone" | "book" | "calculator" | "screen" | "notes" | "device";
+      bbox: components["schemas"]["BoundingBox"];
+      /** Confidence */
+      confidence: number;
+      association?: components["schemas"]["PhoneAssociation"];
+    };
+    /**
+     * ObservationSessionView
+     * @description Summary of an active or finalized observation stream session.
+     */
+    ObservationSessionView: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /**
+       * Recording Id
+       * Format: uuid
+       */
+      recording_id: string;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "camera" | "screen_share";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "ACTIVE" | "COMPLETED";
+      /** Last Pts */
+      last_pts: number;
+      /** Frame Count */
+      frame_count: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Completed At */
+      completed_at?: string | null;
+    };
+    /**
+     * ObservationSummaryView
+     * @description Aggregated observation metrics for downstream temporal and incident analysis.
+     */
+    ObservationSummaryView: {
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string;
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Total Frames */
+      total_frames: number;
+      /** Multiple Person Frames */
+      multiple_person_frames: number;
+      /** Phone Detected Frames */
+      phone_detected_frames: number;
+      /** Looking Away Frames */
+      looking_away_frames: number;
+      /** Uncertain Frames */
+      uncertain_frames: number;
+      /** Duration Seconds */
+      duration_seconds: number;
+    };
     /** PadCheckMetadata */
     PadCheckMetadata: {
       /**
@@ -2577,6 +2865,22 @@ export interface components {
      * @enum {string}
      */
     PersonKind: "student" | "staff";
+    /**
+     * PersonObservation
+     * @description Detected candidate person with persistent tracking ID.
+     */
+    PersonObservation: {
+      /** Track Id */
+      track_id: number;
+      bbox: components["schemas"]["BoundingBox"];
+      /** Confidence */
+      confidence: number;
+      /**
+       * Is Primary
+       * @default true
+       */
+      is_primary: boolean;
+    };
     /** PersonPage */
     PersonPage: {
       /** Items */
@@ -2594,6 +2898,24 @@ export interface components {
       reference: string;
       /** Expected Revision */
       expected_revision: number;
+    };
+    /**
+     * PhoneAssociation
+     * @description Association of detected mobile device to candidate.
+     *
+     *     Report uncertainty/unknown ownership and never imply phone ownership without evidence.
+     */
+    PhoneAssociation: {
+      /**
+       * Status
+       * @default UNKNOWN_OWNERSHIP
+       * @enum {string}
+       */
+      status: "NONE" | "UNASSOCIATED" | "NEAR_HAND" | "UNKNOWN_OWNERSHIP";
+      /** Associated Track Id */
+      associated_track_id?: number | null;
+      /** Distance Metric */
+      distance_metric?: number | null;
     };
     /** PolicyCreate */
     PolicyCreate: {
@@ -6650,6 +6972,160 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PadView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_session_api_v1_observations_attempts__attempt_id__sessions_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateSessionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObservationSessionView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ingest_frames_api_v1_observations_attempts__attempt_id__sessions__stream_id__frames_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+        stream_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BatchIngestRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_frames_api_v1_observations_attempts__attempt_id__get: {
+    parameters: {
+      query?: {
+        start_pts?: number | null;
+        end_pts?: number | null;
+        limit?: number;
+        min_uncertainty?: number | null;
+      };
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FrameObservation"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_summary_api_v1_observations_attempts__attempt_id__summary_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObservationSummaryView"];
         };
       };
       /** @description Validation Error */

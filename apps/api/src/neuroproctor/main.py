@@ -22,6 +22,7 @@ from neuroproctor.modules.analysis.repository import ModelRegistry, SQLAcceptedM
 from neuroproctor.modules.analysis.router import router as models_router
 from neuroproctor.modules.attempts.evidence_access import SQLAttemptEvidenceAccess
 from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
+from neuroproctor.modules.attempts.observation_access import SQLAttemptObservationAccess
 from neuroproctor.modules.attempts.pad_access import SQLAttemptPadAccess
 from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
 from neuroproctor.modules.attempts.router import router as attempts_router
@@ -57,6 +58,8 @@ from neuroproctor.modules.media.router import router as media_router
 from neuroproctor.modules.media.signaling import SignalingGateway
 from neuroproctor.modules.media.tokens import LiveKitSigner
 from neuroproctor.modules.meta.router import router as meta_router
+from neuroproctor.modules.observations.repository import ObservationRepository
+from neuroproctor.modules.observations.router import router as observations_router
 from neuroproctor.modules.presentation_attack.repository import PadRepository
 from neuroproctor.modules.presentation_attack.router import router as pad_router
 from neuroproctor.modules.verification.repository import VerificationRepository
@@ -220,6 +223,15 @@ def create_app(
         if authorization_repository
         else None
     )
+    app.state.observation_repository = (
+        ObservationRepository(
+            authorization_repository,
+            SQLAttemptObservationAccess(SQLAttemptExamAccess(), SQLDirectoryEligibility()),
+            model_catalog,
+        )
+        if authorization_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -238,6 +250,7 @@ def create_app(
     app.include_router(enrollment_router)
     app.include_router(verification_router)
     app.include_router(pad_router)
+    app.include_router(observations_router)
     return app
 
 

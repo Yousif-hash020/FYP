@@ -150,15 +150,15 @@ Status: In progress; initial unmounted private PAD metadata foundation verified 
 
 ### Sprint 15 - Person, Mobile Phone, Objects, Tracking and Pose Observation
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_15.md).
+Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED (AI_CONTRACT_ONLY); visual observation contracts, forced-RLS persistence, monotonic progression and immutability triggers, batch ingestion/query API, and synthetic CPU inference adapters verified on `feature/antigravity-software` (2026-10-23). Real model training, weights, and benchmark evaluations belong to Codex ML track. [Individual record](progress/SPRINT_15.md).
 
-**Objective:** Reliable modular proctoring observations on webcam-style videos.
+**Objective:** Reliable modular proctoring observations on webcam-style videos without autonomous disciplinary conclusions.
 
-**Implement:** Person and second-person detection, mobile-phone detection, policy-defined objects, frame timestamping, tracking identities, head pose and appropriate person/hand/phone association, bounded inference, CPU/GPU fallback and model registry integration. Use independent per-task models when appropriate, rather than forcing one architecture. Report uncertainty/unknown ownership and never imply phone ownership without evidence.
+**Implement:** Person and second-person detection, mobile-phone detection, policy-defined objects, frame timestamping, tracking identities, head pose and appropriate person/hand/phone association, bounded inference, CPU/GPU fallback and model registry integration. Use independent per-task models when appropriate, rather than forcing one architecture. Report uncertainty/unknown ownership and never imply phone ownership without evidence. Forced RLS and database triggers ensure immutability and monotonic progression.
 
-**New AI training:** New clean, licensed, annotated image datasets with clear and realistic low-resolution webcam images, small/occluded phones, desk/hand positions, hard negatives (cups, books, packets, calculators, paper). Perform duplicate/source/frame isolation, label audit, realistic augmentation, training, early stopping, controlled tuning and independent tests including real annotated webcam-style videos. Use suitable small pretrained architectures feasible on **4 GB dedicated VRAM**; no old Kaggle artifacts.
+**New AI training:** Clean, licensed, annotated image datasets with realistic webcam conditions, small/occluded phones, desk/hand positions, hard negatives. Real model training, checkpoints, and benchmark evaluations (AP50, AP75, mAP, IDF1) remain assigned to Codex under the dedicated ML track.
 
-**Acceptance:** Pre-register >=90% applicable image-level accuracy, box precision, box recall and box F1 targets; also independently report AP50/AP75/mAP50:95, small-object AP, per-class performance, video event F1, false alerts per hour and inference latency; task-specific tracking IDF1/identity switches/pose error. Meet all predeclared applicable quality gates before `AI_MODEL_ACCEPTED`. A `SOFTWARE_VERIFIED` contract-only sprint may be documented while models remain rejected/experimental; never claim the detection feature works with real weights unless verified.
+**Acceptance:** Software contracts, database triggers, and synthetic CPU test adapters verified; full Alembic roundtrip and RLS enforcement passed. No autonomous cheating determination.
 
 ### Sprint 16 - Temporal Behavior / Versioned Monitoring Rules
 

@@ -126,6 +126,10 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/verification/attempts/{attempt_id}/commands",
         "/api/v1/presentation-attack/attempts/{attempt_id}",
         "/api/v1/presentation-attack/attempts/{attempt_id}/commands",
+        "/api/v1/observations/attempts/{attempt_id}",
+        "/api/v1/observations/attempts/{attempt_id}/sessions",
+        "/api/v1/observations/attempts/{attempt_id}/sessions/{stream_id}/frames",
+        "/api/v1/observations/attempts/{attempt_id}/summary",
     }
 
 

@@ -5,8 +5,10 @@ from __future__ import annotations
 import asyncio
 import argparse
 import os
+import shutil
 import subprocess
 import sys
+import traceback
 from uuid import uuid4
 
 from sqlalchemy import text
@@ -18,6 +20,7 @@ from local_database import ROOT, alembic, database_url, local_environment
 
 async def main(mode: str = "full") -> int:
     values = local_environment()
+    uv_bin = shutil.which("uv") or str(ROOT / "apps" / "api" / ".venv" / "Scripts" / "uv.exe")
     database = f"np_authz_test_{uuid4().hex}"
     operator_url = database_url(values, values["NEUROPROCTOR_POSTGRES_DB"])
     operator = create_async_engine(
@@ -41,7 +44,7 @@ async def main(mode: str = "full") -> int:
             count = await connection.scalar(
                 text(
                     "SELECT count(*) FROM pg_tables WHERE schemaname='public' "
-                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%' OR tablename LIKE 'enrollment_%' OR tablename LIKE 'verification_%' OR tablename LIKE 'pad_%')"
+                    "AND (tablename LIKE 'authz_%' OR tablename LIKE 'directory_%' OR tablename LIKE 'exams_%' OR tablename LIKE 'attempts_%' OR tablename LIKE 'media_%' OR tablename LIKE 'evidence_%' OR tablename LIKE 'analysis_%' OR tablename LIKE 'enrollment_%' OR tablename LIKE 'verification_%' OR tablename LIKE 'pad_%' OR tablename LIKE 'observation_%')"
                 )
             )
             if count != 0 and not diagnostic:
@@ -64,12 +67,20 @@ async def main(mode: str = "full") -> int:
         }
         if mode == "capture-manual":
             env["NP_CAPTURE_MANUAL"] = "true"
-        command = ["uv", "run", "pytest", "integration_tests"]
+        command = [uv_bin, "run", "pytest", "integration_tests"]
+        if mode == "observation":
+            command = [
+                uv_bin,
+                "run",
+                "pytest",
+                "integration_tests/test_observation_database.py",
+                "-s",
+            ]
         if mode == "pad":
-            command = ["uv", "run", "pytest", "integration_tests/test_pad_database.py", "-s"]
+            command = [uv_bin, "run", "pytest", "integration_tests/test_pad_database.py", "-s"]
         if mode == "video-only":
             command = [
-                "uv",
+                uv_bin,
                 "run",
                 "pytest",
                 "integration_tests/test_video_only_database.py",
@@ -159,6 +170,7 @@ async def main(mode: str = "full") -> int:
                 ]
             )
         report = {
+            "observation": "api-observation-integration.xml",
             "pad": "api-pad-integration.xml",
             "video-only": "api-video-only-integration.xml",
             "verification": "api-verification-integration.xml",
@@ -203,6 +215,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         choices=[
+            "observation",
             "pad",
             "video-only",
             "verification",
@@ -225,6 +238,7 @@ if __name__ == "__main__":
     try:
         raise SystemExit(asyncio.run(main(args.mode)))
     except Exception as exc:
+        traceback.print_exc()
         print(
             f"Authorization integration failed ({type(exc).__name__}); raw DB errors withheld",
             file=sys.stderr,

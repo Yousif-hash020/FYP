@@ -7818,6 +7818,410 @@
           }
         }
       }
+    },
+    "/api/v1/observations/attempts/{attempt_id}/sessions": {
+      "post": {
+        "tags": [
+          "observations"
+        ],
+        "summary": "Create Session",
+        "description": "Initialize or retrieve active observation session for an attempt.",
+        "operationId": "create_session_api_v1_observations_attempts__attempt_id__sessions_post",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationSessionView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/attempts/{attempt_id}/sessions/{stream_id}/frames": {
+      "post": {
+        "tags": [
+          "observations"
+        ],
+        "summary": "Ingest Frames",
+        "description": "Ingest a batch of frame observations for an active session.",
+        "operationId": "ingest_frames_api_v1_observations_attempts__attempt_id__sessions__stream_id__frames_post",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "stream_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stream Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchIngestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Ingest Frames Api V1 Observations Attempts  Attempt Id  Sessions  Stream Id  Frames Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/attempts/{attempt_id}": {
+      "get": {
+        "tags": [
+          "observations"
+        ],
+        "summary": "List Frames",
+        "description": "Retrieve frame observations within specified time/uncertainty window.",
+        "operationId": "list_frames_api_v1_observations_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "start_pts",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Pts"
+            }
+          },
+          {
+            "name": "end_pts",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Pts"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "min_uncertainty",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Uncertainty"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FrameObservation"
+                  },
+                  "title": "Response List Frames Api V1 Observations Attempts  Attempt Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/attempts/{attempt_id}/summary": {
+      "get": {
+        "tags": [
+          "observations"
+        ],
+        "summary": "Get Summary",
+        "description": "Retrieve aggregate observation metrics for downstream temporal confirmation.",
+        "operationId": "get_summary_api_v1_observations_attempts__attempt_id__summary_get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationSummaryView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8338,6 +8742,70 @@
         ],
         "title": "AuthorizationContext"
       },
+      "BatchIngestRequest": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/FrameObservation"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Frames"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "frames"
+        ],
+        "title": "BatchIngestRequest",
+        "description": "Batched submission of consecutive frame observations."
+      },
+      "BoundingBox": {
+        "properties": {
+          "ymin": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ymin"
+          },
+          "xmin": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Xmin"
+          },
+          "ymax": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ymax"
+          },
+          "xmax": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Xmax"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ymin",
+          "xmin",
+          "ymax",
+          "xmax"
+        ],
+        "title": "BoundingBox",
+        "description": "Normalized spatial coordinates bounded within [0.0, 1.0]."
+      },
       "CheckMetadata": {
         "properties": {
           "id": {
@@ -8462,6 +8930,31 @@
           "expected_revision"
         ],
         "title": "Command"
+      },
+      "CreateSessionRequest": {
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recording Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "camera",
+              "screen_share"
+            ],
+            "title": "Source",
+            "default": "camera"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "recording_id"
+        ],
+        "title": "CreateSessionRequest",
+        "description": "Request to initialize an observation ingestion stream."
       },
       "CsrfResponse": {
         "properties": {
@@ -9223,6 +9716,113 @@
         ],
         "title": "ExamUpdate"
       },
+      "FrameObservation": {
+        "properties": {
+          "pts": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Pts"
+          },
+          "timebase_num": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Timebase Num"
+          },
+          "timebase_den": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Timebase Den"
+          },
+          "frame_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Frame Sha256"
+          },
+          "segment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Segment Id"
+          },
+          "person_count": {
+            "type": "integer",
+            "maximum": 32.0,
+            "minimum": 0.0,
+            "title": "Person Count"
+          },
+          "persons": {
+            "items": {
+              "$ref": "#/components/schemas/PersonObservation"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Persons",
+            "default": []
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectObservation"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Objects",
+            "default": []
+          },
+          "pose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeadPoseObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uncertainty": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Uncertainty"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OBSERVED",
+              "UNCERTAIN",
+              "NOT_ANALYZED"
+            ],
+            "title": "Status",
+            "default": "OBSERVED"
+          },
+          "model_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pts",
+          "timebase_num",
+          "timebase_den",
+          "frame_sha256",
+          "segment_id",
+          "person_count",
+          "uncertainty"
+        ],
+        "title": "FrameObservation",
+        "description": "Per-frame proctoring observation with precise timestamp and tracking metadata."
+      },
       "GateRecord": {
         "properties": {
           "id": {
@@ -9388,6 +9988,58 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HeadPoseObservation": {
+        "properties": {
+          "yaw": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Yaw"
+          },
+          "pitch": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Pitch"
+          },
+          "roll": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Roll"
+          },
+          "gaze": {
+            "type": "string",
+            "enum": [
+              "FORWARD",
+              "LOOKING_LEFT",
+              "LOOKING_RIGHT",
+              "LOOKING_UP",
+              "LOOKING_DOWN",
+              "AWAY",
+              "UNKNOWN"
+            ],
+            "title": "Gaze",
+            "default": "FORWARD"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "yaw",
+          "pitch",
+          "roll",
+          "confidence"
+        ],
+        "title": "HeadPoseObservation",
+        "description": "Estimated head orientation angles and coarse gaze direction."
       },
       "HealthResponse": {
         "properties": {
@@ -10143,6 +10795,189 @@
         ],
         "title": "MonitoringPolicy"
       },
+      "ObjectObservation": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "book",
+              "calculator",
+              "screen",
+              "notes",
+              "device"
+            ],
+            "title": "Label"
+          },
+          "bbox": {
+            "$ref": "#/components/schemas/BoundingBox"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "association": {
+            "$ref": "#/components/schemas/PhoneAssociation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "bbox",
+          "confidence"
+        ],
+        "title": "ObjectObservation",
+        "description": "Detected object with bounded confidence and candidate association."
+      },
+      "ObservationSessionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "exam_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exam Id"
+          },
+          "recording_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recording Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "camera",
+              "screen_share"
+            ],
+            "title": "Source"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "COMPLETED"
+            ],
+            "title": "Status"
+          },
+          "last_pts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Last Pts"
+          },
+          "frame_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frame Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "institution_id",
+          "attempt_id",
+          "exam_id",
+          "recording_id",
+          "source",
+          "status",
+          "last_pts",
+          "frame_count",
+          "created_at"
+        ],
+        "title": "ObservationSessionView",
+        "description": "Summary of an active or finalized observation stream session."
+      },
+      "ObservationSummaryView": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "total_frames": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Frames"
+          },
+          "multiple_person_frames": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Multiple Person Frames"
+          },
+          "phone_detected_frames": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Phone Detected Frames"
+          },
+          "looking_away_frames": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Looking Away Frames"
+          },
+          "uncertain_frames": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Uncertain Frames"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Duration Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "attempt_id",
+          "total_frames",
+          "multiple_person_frames",
+          "phone_detected_frames",
+          "looking_away_frames",
+          "uncertain_frames",
+          "duration_seconds"
+        ],
+        "title": "ObservationSummaryView",
+        "description": "Aggregated observation metrics for downstream temporal and incident analysis."
+      },
       "PadCheckMetadata": {
         "properties": {
           "id": {
@@ -10618,6 +11453,39 @@
         ],
         "title": "PersonKind"
       },
+      "PersonObservation": {
+        "properties": {
+          "track_id": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Track Id"
+          },
+          "bbox": {
+            "$ref": "#/components/schemas/BoundingBox"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "is_primary": {
+            "type": "boolean",
+            "title": "Is Primary",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "track_id",
+          "bbox",
+          "confidence"
+        ],
+        "title": "PersonObservation",
+        "description": "Detected candidate person with persistent tracking ID."
+      },
       "PersonPage": {
         "properties": {
           "items": {
@@ -10674,6 +11542,51 @@
           "expected_revision"
         ],
         "title": "PersonUpdate"
+      },
+      "PhoneAssociation": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "UNASSOCIATED",
+              "NEAR_HAND",
+              "UNKNOWN_OWNERSHIP"
+            ],
+            "title": "Status",
+            "default": "UNKNOWN_OWNERSHIP"
+          },
+          "associated_track_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Associated Track Id"
+          },
+          "distance_metric": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 2.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Metric"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PhoneAssociation",
+        "description": "Association of detected mobile device to candidate.\n\nReport uncertainty/unknown ownership and never imply phone ownership without evidence."
       },
       "PolicyCreate": {
         "properties": {

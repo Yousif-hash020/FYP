@@ -1,7 +1,7 @@
 {
   "project": "NeuroProctor Enterprise",
   "architecture_version": "3.0",
-  "current_sprint": 17,
+  "current_sprint": 18,
   "sprints": {
     "07": {
       "status": "PASS",
@@ -483,6 +483,34 @@
         "skipped": 0
       },
       "next": "Sprint 17 Incident Lifecycle and Evidence Integrity"
+    },
+    "17": {
+      "status": "FOCUSED_LOCAL_SOFTWARE_ACCEPTED",
+      "stage": "INCIDENT_LIFECYCLE_AND_CHAIN_OF_CUSTODY_VERIFIED",
+      "started_local_date": "2026-10-23",
+      "verified_local_date": "2026-10-23",
+      "acceptance": true,
+      "full_sprint_acceptance": false,
+      "focused_software_acceptance": true,
+      "model_status": "NOT_APPLICABLE",
+      "model_acceptance": true,
+      "video_only": true,
+      "mounted_api": true,
+      "source_branch": "feature/antigravity-software",
+      "evidence": "docs/progress/evidence/SPRINT_17.json",
+      "focused_tests": {
+        "incident_contracts": 5,
+        "chain_verification": 5,
+        "incident_repository": 4,
+        "postgresql_api_integration": 1,
+        "module_boundaries": 1,
+        "api_health": 7,
+        "web_vitest": 109,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "next": "Sprint 18 Invigilator Intervention and Student Communications"
     }
   },
   "environment": {

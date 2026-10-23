@@ -21,6 +21,7 @@ from neuroproctor.common.middleware import RequestContextMiddleware
 from neuroproctor.modules.analysis.repository import ModelRegistry, SQLAcceptedModelCatalog
 from neuroproctor.modules.analysis.router import router as models_router
 from neuroproctor.modules.attempts.evidence_access import SQLAttemptEvidenceAccess
+from neuroproctor.modules.attempts.incident_access import SQLAttemptIncidentAccess
 from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
 from neuroproctor.modules.attempts.observation_access import SQLAttemptObservationAccess
 from neuroproctor.modules.attempts.pad_access import SQLAttemptPadAccess
@@ -52,6 +53,8 @@ from neuroproctor.modules.identity.oidc import OIDCProviderClient
 from neuroproctor.modules.identity.router import router as identity_router
 from neuroproctor.modules.identity.service import IdentityService
 from neuroproctor.modules.identity.store import InMemoryIdentityStore, RedisIdentityStore
+from neuroproctor.modules.incidents.repository import IncidentRepository
+from neuroproctor.modules.incidents.router import router as incident_router
 from neuroproctor.modules.media.control import LiveKitControl
 from neuroproctor.modules.media.guard import MediaLeaseStore
 from neuroproctor.modules.media.repository import SQLMediaRepository
@@ -244,6 +247,14 @@ def create_app(
         if authorization_repository and app.state.observation_repository
         else None
     )
+    app.state.incident_repository = (
+        IncidentRepository(
+            authorization_repository,
+            SQLAttemptIncidentAccess(SQLAttemptExamAccess(), SQLDirectoryEligibility()),
+        )
+        if authorization_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -264,6 +275,7 @@ def create_app(
     app.include_router(pad_router)
     app.include_router(observations_router)
     app.include_router(temporal_router)
+    app.include_router(incident_router)
     return app
 
 

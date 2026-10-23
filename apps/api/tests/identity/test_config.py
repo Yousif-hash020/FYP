@@ -18,11 +18,13 @@ def test_deployed_identity_configuration_fails_closed(
     override: dict[str, object], message: str
 ) -> None:
     values: dict[str, object] = {
+        "_env_file": None,
         "environment": "production",
         "oidc_issuer": "https://idp.example",
         "oidc_redirect_uri": "https://app.example/api/v1/auth/callback",
         "oidc_client_secret": "test-only-secret",
+        "oidc_backchannel_base_url": None,
     }
     values.update(override)
     with pytest.raises(ValidationError, match=message):
-        Settings.model_validate(values)
+        Settings(**values)

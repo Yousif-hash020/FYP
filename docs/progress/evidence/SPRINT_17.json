@@ -1,0 +1,60 @@
+{
+  "sprint": "17",
+  "title": "Incident Lifecycle, Cryptographic Chain of Custody, and Legal Hold Enforcement",
+  "branch": "feature/antigravity-software",
+  "environment": "Windows 10 / PowerShell / Python 3.12.14 / PostgreSQL 16 (neuroproctor-enterprise-postgres-1:5432)",
+  "verified_at": "2026-10-23T14:02:00+05:00",
+  "status": "PASS",
+  "quality_gates": {
+    "module_boundary_check": "PASS (0 illegal cross-domain internal SQL imports)",
+    "incidents_contracts_validation": "PASS (5/5 unit tests)",
+    "cryptographic_chain_and_tamper_detection": "PASS (5/5 unit tests)",
+    "incidents_repository_lifecycle": "PASS (4/4 unit tests)",
+    "api_unit_tests": "PASS (513/514 passed, 1 skipped symlink test on Windows)",
+    "contract_drift_check": "PASS (OpenAPI 3.1.0 & TypeScript definitions strictly synchronized)",
+    "frontend_vitest_suite": "PASS (109/109 passed)",
+    "frontend_typescript_compiler": "PASS (tsc --noEmit clean, 0 errors)",
+    "disposable_database_integration": "PASS (RLS forced, immutability trigger enforced, chain verified, multi-tenant isolation)"
+  },
+  "database": {
+    "migration": "0018_incidents_lifecycle.py",
+    "tables": [
+      {
+        "name": "incidents",
+        "rls_enabled": true,
+        "rls_forced": true,
+        "constraints": [
+          "incidents_pkey",
+          "incidents_institution_id_attempt_id_fkey",
+          "incidents_institution_id_exam_id_fkey",
+          "CHECK incident_type",
+          "CHECK severity",
+          "CHECK status",
+          "CHECK evidence_data"
+        ]
+      },
+      {
+        "name": "incident_actions",
+        "rls_enabled": true,
+        "rls_forced": true,
+        "constraints": [
+          "incident_actions_pkey",
+          "incident_actions_incident_id_fkey",
+          "CHECK action_type",
+          "CHECK prev_hash format",
+          "CHECK event_sha256 format"
+        ],
+        "triggers": [
+          "incident_action_immutable"
+        ]
+      }
+    ]
+  },
+  "endpoints": [
+    "POST /api/v1/incidents/attempts/{attempt_id}",
+    "GET /api/v1/incidents/attempts/{attempt_id}",
+    "GET /api/v1/incidents/{incident_id}",
+    "POST /api/v1/incidents/{incident_id}/actions",
+    "GET /api/v1/incidents/{incident_id}/chain"
+  ]
+}

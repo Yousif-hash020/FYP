@@ -15,6 +15,7 @@ from neuroproctor.modules.directory import models as directory_models
 from neuroproctor.modules.enrollment import models as enrollment_models
 from neuroproctor.modules.evidence import models as evidence_models
 from neuroproctor.modules.exams import models as exams_models
+from neuroproctor.modules.incidents import models as incidents_models
 from neuroproctor.modules.media import models as media_models
 from neuroproctor.modules.observations import models as observation_models
 from neuroproctor.modules.presentation_attack import models as pad_models
@@ -23,7 +24,8 @@ from neuroproctor.modules.verification import models as verification_models
 
 # Explicit domain registrations for the shared infrastructure metadata.
 if not (
-    temporal_models.TemporalPolicyRow.metadata is observation_models.ObservationSessionRow.metadata
+    incidents_models.IncidentRow.metadata is temporal_models.TemporalPolicyRow.metadata
+    and temporal_models.TemporalPolicyRow.metadata is observation_models.ObservationSessionRow.metadata
     and observation_models.ObservationSessionRow.metadata is pad_models.ChoiceRow.metadata
     and pad_models.ChoiceRow.metadata is verification_models.ScheduleRow.metadata
     and verification_models.ScheduleRow.metadata is enrollment_models.PolicyRow.metadata

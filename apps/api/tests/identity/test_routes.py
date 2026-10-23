@@ -40,6 +40,8 @@ class RouteProvider:
 def route_client(*, secure: bool = False) -> TestClient:
     environment: Literal["production", "test"] = "production" if secure else "test"
     settings = Settings(
+        _env_file=None,
+        oidc_backchannel_base_url=None,
         environment=environment,
         allowed_origins=["https://app.example"] if secure else ["http://localhost:5173"],
         oidc_issuer="https://idp.example",

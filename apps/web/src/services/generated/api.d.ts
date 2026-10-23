@@ -1462,6 +1462,90 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/incidents/attempts/{attempt_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Incidents
+     * @description List reviewable incidents for an attempt.
+     */
+    get: operations["list_incidents_api_v1_incidents_attempts__attempt_id__get"];
+    put?: never;
+    /**
+     * Create Incident
+     * @description Create a new reviewable incident for an attempt (staff only).
+     */
+    post: operations["create_incident_api_v1_incidents_attempts__attempt_id__post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/incidents/{incident_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Incident
+     * @description Retrieve full incident details including all audit actions in chain of custody.
+     */
+    get: operations["get_incident_api_v1_incidents__incident_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/incidents/{incident_id}/actions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Append Action
+     * @description Append a human reviewer action, status transition, or note to the chain of custody.
+     */
+    post: operations["append_action_api_v1_incidents__incident_id__actions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/incidents/{incident_id}/chain": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Verify Chain
+     * @description Verify the cryptographic SHA-256 hash chain of the incident actions.
+     */
+    get: operations["verify_chain_api_v1_incidents__incident_id__chain_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1484,6 +1568,38 @@ export interface components {
        */
       analysis_status:
         "AI_CONTRACT_ONLY" | "ACCEPTED_METADATA_RUNTIME_UNVERIFIED";
+    };
+    /**
+     * AppendActionRequest
+     * @description Request to append an action to the incident chain of custody.
+     */
+    AppendActionRequest: {
+      /**
+       * Action Type
+       * @enum {string}
+       */
+      action_type:
+        | "CREATE"
+        | "ASSIGN"
+        | "STATUS_CHANGE"
+        | "ADD_NOTE"
+        | "APPLY_HOLD"
+        | "RELEASE_HOLD"
+        | "ESCALATE";
+      /** To Status */
+      to_status?:
+        | (
+            | "DETECTED"
+            | "UNDER_REVIEW"
+            | "VERIFIED_ANOMALY"
+            | "DISMISSED"
+            | "ESCALATED"
+          )
+        | null;
+      /** Notes */
+      notes: string;
+      /** Assigned Reviewer Id */
+      assigned_reviewer_id?: string | null;
     };
     /** Assignment */
     Assignment: {
@@ -1733,6 +1849,29 @@ export interface components {
       /** Xmax */
       xmax: number;
     };
+    /**
+     * ChainVerificationResult
+     * @description Result of cryptographic verification of the incident chain-of-custody hash chain.
+     */
+    ChainVerificationResult: {
+      /**
+       * Incident Id
+       * Format: uuid
+       */
+      incident_id: string;
+      /** Total Actions */
+      total_actions: number;
+      /** Is Valid */
+      is_valid: boolean;
+      /** Genesis Hash */
+      genesis_hash: string;
+      /** Head Hash */
+      head_hash: string;
+      /** Broken At Action Id */
+      broken_at_action_id?: string | null;
+      /** Details */
+      details: string;
+    };
     /** CheckMetadata */
     CheckMetadata: {
       /**
@@ -1786,6 +1925,43 @@ export interface components {
       command_id: string;
       /** Expected Revision */
       expected_revision: number;
+    };
+    /**
+     * CreateIncidentRequest
+     * @description Request to create an incident record from a temporal signal or manual proctor observation.
+     */
+    CreateIncidentRequest: {
+      /**
+       * Incident Type
+       * @enum {string}
+       */
+      incident_type:
+        | "MULTIPLE_PERSONS"
+        | "PHONE_DETECTED"
+        | "PERSISTENT_ABSENCE"
+        | "SUSTAINED_GAZE_AWAY"
+        | "STREAM_INTERRUPTION"
+        | "MANUAL_PROCTOR_FLAG";
+      /**
+       * Severity
+       * @default MEDIUM
+       * @enum {string}
+       */
+      severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+      /** Title */
+      title: string;
+      /** Summary */
+      summary: string;
+      /** Start Pts */
+      start_pts?: number | null;
+      /** End Pts */
+      end_pts?: number | null;
+      /** Temporal Signal Id */
+      temporal_signal_id?: string | null;
+      /** Evidence Data */
+      evidence_data?: {
+        [key: string]: unknown;
+      };
     };
     /**
      * CreateSessionRequest
@@ -2340,6 +2516,171 @@ export interface components {
       created_count: number;
       /** Replayed */
       replayed: boolean;
+    };
+    /**
+     * IncidentActionView
+     * @description Immutable, cryptographically chained audit event in the incident chain of custody.
+     */
+    IncidentActionView: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id?: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Incident Id
+       * Format: uuid
+       */
+      incident_id: string;
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /**
+       * Action Type
+       * @enum {string}
+       */
+      action_type:
+        | "CREATE"
+        | "ASSIGN"
+        | "STATUS_CHANGE"
+        | "ADD_NOTE"
+        | "APPLY_HOLD"
+        | "RELEASE_HOLD"
+        | "ESCALATE";
+      /** From Status */
+      from_status?:
+        | (
+            | "DETECTED"
+            | "UNDER_REVIEW"
+            | "VERIFIED_ANOMALY"
+            | "DISMISSED"
+            | "ESCALATED"
+          )
+        | null;
+      /** To Status */
+      to_status?:
+        | (
+            | "DETECTED"
+            | "UNDER_REVIEW"
+            | "VERIFIED_ANOMALY"
+            | "DISMISSED"
+            | "ESCALATED"
+          )
+        | null;
+      /**
+       * Notes
+       * @default
+       */
+      notes: string;
+      /** Prev Hash */
+      prev_hash: string;
+      /** Event Sha256 */
+      event_sha256: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at?: string;
+    };
+    /**
+     * IncidentView
+     * @description Authoritative incident record with current review state and evidence bindings.
+     */
+    IncidentView: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      /**
+       * Incident Type
+       * @enum {string}
+       */
+      incident_type:
+        | "MULTIPLE_PERSONS"
+        | "PHONE_DETECTED"
+        | "PERSISTENT_ABSENCE"
+        | "SUSTAINED_GAZE_AWAY"
+        | "STREAM_INTERRUPTION"
+        | "MANUAL_PROCTOR_FLAG";
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "DETECTED"
+        | "UNDER_REVIEW"
+        | "VERIFIED_ANOMALY"
+        | "DISMISSED"
+        | "ESCALATED";
+      /** Legal Hold */
+      legal_hold: boolean;
+      /** Title */
+      title: string;
+      /** Summary */
+      summary: string;
+      /** Start Pts */
+      start_pts: number | null;
+      /** End Pts */
+      end_pts: number | null;
+      /** Evidence Data */
+      evidence_data: {
+        [key: string]: unknown;
+      };
+      /** Assigned Reviewer Id */
+      assigned_reviewer_id: string | null;
+      /**
+       * Requires Human Review
+       * @default true
+       */
+      requires_human_review: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /**
+       * Actions
+       * @default []
+       */
+      actions: components["schemas"]["IncidentActionView"][];
     };
     /** Institution */
     Institution: {
@@ -7598,6 +7939,207 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TemporalSummaryView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_incidents_api_v1_incidents_attempts__attempt_id__get: {
+    parameters: {
+      query?: {
+        status?:
+          | (
+              | "DETECTED"
+              | "UNDER_REVIEW"
+              | "VERIFIED_ANOMALY"
+              | "DISMISSED"
+              | "ESCALATED"
+            )
+          | null;
+        severity?: ("LOW" | "MEDIUM" | "HIGH" | "CRITICAL") | null;
+        incident_type?:
+          | (
+              | "MULTIPLE_PERSONS"
+              | "PHONE_DETECTED"
+              | "PERSISTENT_ABSENCE"
+              | "SUSTAINED_GAZE_AWAY"
+              | "STREAM_INTERRUPTION"
+              | "MANUAL_PROCTOR_FLAG"
+            )
+          | null;
+        legal_hold?: boolean | null;
+      };
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncidentView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_incident_api_v1_incidents_attempts__attempt_id__post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateIncidentRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncidentView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_incident_api_v1_incidents__incident_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncidentView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  append_action_api_v1_incidents__incident_id__actions_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AppendActionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncidentView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  verify_chain_api_v1_incidents__incident_id__chain_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChainVerificationResult"];
         };
       };
       /** @description Validation Error */

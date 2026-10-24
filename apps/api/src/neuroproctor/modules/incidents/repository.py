@@ -3,24 +3,21 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import UTC, datetime
-from typing import Any
+from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 
 from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.attempts.incident_access import AttemptIncidentAccess
 from neuroproctor.modules.authorization.repository import AuthorizationRepository
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.incidents.contracts import (
-    ActionType,
     AppendActionRequest,
     ChainVerificationResult,
     CreateIncidentRequest,
     IncidentActionView,
     IncidentQuery,
-    IncidentStatus,
     IncidentView,
 )
 from neuroproctor.modules.incidents.models import (
@@ -139,9 +136,9 @@ class IncidentRepository:
                 attempt_id=row.attempt_id,
                 exam_id=row.exam_id,
                 student_id=row.student_id,
-                incident_type=row.incident_type,  # type: ignore[arg-type]
-                severity=row.severity,  # type: ignore[arg-type]
-                status=row.status,  # type: ignore[arg-type]
+                incident_type=row.incident_type,
+                severity=row.severity,
+                status=row.status,
                 legal_hold=row.legal_hold,
                 title=row.title,
                 summary=row.summary,
@@ -242,9 +239,9 @@ class IncidentRepository:
                     institution_id=a.institution_id,
                     incident_id=a.incident_id,
                     actor_id=a.actor_id,
-                    action_type=a.action_type,  # type: ignore[arg-type]
-                    from_status=a.from_status,  # type: ignore[arg-type]
-                    to_status=a.to_status,  # type: ignore[arg-type]
+                    action_type=a.action_type,
+                    from_status=a.from_status,
+                    to_status=a.to_status,
                     notes=a.notes,
                     prev_hash=a.prev_hash,
                     event_sha256=a.event_sha256,
@@ -259,9 +256,9 @@ class IncidentRepository:
                 attempt_id=row.attempt_id,
                 exam_id=row.exam_id,
                 student_id=row.student_id,
-                incident_type=row.incident_type,  # type: ignore[arg-type]
-                severity=row.severity,  # type: ignore[arg-type]
-                status=row.status,  # type: ignore[arg-type]
+                incident_type=row.incident_type,
+                severity=row.severity,
+                status=row.status,
                 legal_hold=row.legal_hold,
                 title=row.title,
                 summary=row.summary,
@@ -304,9 +301,9 @@ class IncidentRepository:
                     institution_id=a.institution_id,
                     incident_id=a.incident_id,
                     actor_id=a.actor_id,
-                    action_type=a.action_type,  # type: ignore[arg-type]
-                    from_status=a.from_status,  # type: ignore[arg-type]
-                    to_status=a.to_status,  # type: ignore[arg-type]
+                    action_type=a.action_type,
+                    from_status=a.from_status,
+                    to_status=a.to_status,
                     notes=a.notes,
                     prev_hash=a.prev_hash,
                     event_sha256=a.event_sha256,
@@ -321,9 +318,9 @@ class IncidentRepository:
                 attempt_id=row.attempt_id,
                 exam_id=row.exam_id,
                 student_id=row.student_id,
-                incident_type=row.incident_type,  # type: ignore[arg-type]
-                severity=row.severity,  # type: ignore[arg-type]
-                status=row.status,  # type: ignore[arg-type]
+                incident_type=row.incident_type,
+                severity=row.severity,
+                status=row.status,
                 legal_hold=row.legal_hold,
                 title=row.title,
                 summary=row.summary,
@@ -369,9 +366,9 @@ class IncidentRepository:
                     attempt_id=r.attempt_id,
                     exam_id=r.exam_id,
                     student_id=r.student_id,
-                    incident_type=r.incident_type,  # type: ignore[arg-type]
-                    severity=r.severity,  # type: ignore[arg-type]
-                    status=r.status,  # type: ignore[arg-type]
+                    incident_type=r.incident_type,
+                    severity=r.severity,
+                    status=r.status,
                     legal_hold=r.legal_hold,
                     title=r.title,
                     summary=r.summary,

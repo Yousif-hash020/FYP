@@ -3,7 +3,6 @@
 import hashlib
 import hmac
 import json
-from dataclasses import dataclass
 from datetime import timedelta
 from typing import Literal, cast, get_args
 from uuid import UUID
@@ -25,6 +24,7 @@ from neuroproctor.modules.analysis.models import (
     now,
 )
 from neuroproctor.modules.analysis.registry_contracts import (
+    AcceptedModelSelection,
     ActiveModel,
     DeploymentCommand,
     EvaluationPolicy,
@@ -36,7 +36,6 @@ from neuroproctor.modules.analysis.registry_contracts import (
     RegisterModel,
     SubmitReport,
     ValidationReport,
-    AcceptedModelSelection,
 )
 from neuroproctor.modules.authorization.analysis_audit import record_analysis_audit
 from neuroproctor.modules.authorization.policy import Action, Resource, require

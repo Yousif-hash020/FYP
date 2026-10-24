@@ -11,7 +11,6 @@ from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.incidents.contracts import (
     AppendActionRequest,
     CreateIncidentRequest,
-    IncidentQuery,
 )
 from neuroproctor.modules.incidents.models import IncidentActionRow, IncidentRow
 from neuroproctor.modules.incidents.ports import AttemptIncidentAdmission

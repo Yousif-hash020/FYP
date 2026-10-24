@@ -13,7 +13,8 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from integration_tests.test_authorization_database import Stack, stack
-from integration_tests.test_evidence_database import recordable, repository as evidence_repo
+from integration_tests.test_evidence_database import recordable
+from integration_tests.test_evidence_database import repository as evidence_repo
 from neuroproctor.modules.evidence.models import RecordingCreate
 
 DIGEST = "a" * 64

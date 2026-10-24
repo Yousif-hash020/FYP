@@ -182,7 +182,7 @@ Status: NOT STARTED here. [Individual record](progress/SPRINT_17.md).
 
 ### Sprint 18 - Real-Time Assigned-Invigilator Alerts
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_18.md).
+Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED on branch feature/antigravity-software. [Individual record](progress/SPRINT_18.md).
 
 **Objective:** Secure, durable and recoverable alert delivery.
 

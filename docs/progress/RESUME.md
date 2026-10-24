@@ -1,5 +1,13 @@
 # Resume state
 
+## Current checkpoint - Sprint 18 Assigned Invigilator Alerts verified, Sprint 19 active, October 24
+
+Sprint 18 assigned invigilator real-time alerts, recovery streams, and queue bounds software is verified on branch `feature/antigravity-software`. The decoupled `alerts` domain module, Server-Sent Events (SSE) streaming with reconnect catch-up replay (`since` parameter), in-memory pub/sub `AlertBroadcaster` with bounded FIFO queues and drop-oldest backpressure, alert storm cooldown suppression, durable PostgreSQL persistence with forced Row Level Security (`invigilator_alerts` table, migration 0019), and staff acknowledgement/dismissal audits are implemented. Fourteen alerts unit tests pass in 1.10s, all 526 API unit tests pass (1 skipped Windows symlink check), strict Mypy passes on 148 source files, Bandit reports zero findings, module boundaries report zero illegal imports, and all 109 frontend Vitest tests and TypeScript compiler pass cleanly. Full model training/benchmarking remains decoupled under the Codex ML track. [Sprint 18 evidence](evidence/SPRINT_18.json), [Sprint 18 record](SPRINT_18.md).
+
+Current sprint is 19. Next: Sprint 19 Student Intervention and Human Review Console.
+
+Earlier entries below are historical snapshots.
+
 ## Current checkpoint - Sprint 13 metadata/UI verified, Sprint 14 private core, October 22
 
 Current sprint is 14. Sprint 13 focused metadata/UI software is verified on backend bcb7a52 and frontend d4057e9. The separate verification notice/choice, assistance/decline, explicit closed-attempt withdrawal, bounded exam editor and existing-lease availability request are implemented. Five UI/service and four synthetic layout cases pass; independent fresh review passes six views at 1440/768/375 using the disclosed same-provider/Playwright fallback. Types/build/format/configured JS lint and scoped scans pass. Initial typing/capture artifacts and one interrupted evaluator session are disclosed. Archive: artifacts/recovery/archives/sprint13-ui-d4057e9/manifest.json (50 hashed files). Actual PostgreSQL/API proof remains separately bound to bcb7a52; no new browser/API end-to-end or full baseline claim. [Sprint 13 evidence](evidence/SPRINT_13.json).

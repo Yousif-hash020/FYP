@@ -1,13 +1,11 @@
 """Inference adapters and bounded test synthetics for proctoring observations."""
 
-from datetime import UTC, datetime
 from typing import Literal, Protocol
 from uuid import UUID
 
 from neuroproctor.modules.observations.contracts import (
     BoundingBox,
     FrameObservation,
-    GazeDirection,
     HeadPoseObservation,
     ObjectObservation,
     PersonObservation,

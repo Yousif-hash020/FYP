@@ -1,6 +1,5 @@
 """Unit tests for observation repository logic and session validation."""
 
-from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
@@ -14,7 +13,6 @@ from neuroproctor.modules.observations.contracts import (
     CreateSessionRequest,
     FrameObservation,
     HeadPoseObservation,
-    ObservationQuery,
     PersonObservation,
 )
 from neuroproctor.modules.observations.ports import AttemptObservationAdmission

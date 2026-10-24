@@ -2,22 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
-from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 
-from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.attempts.temporal_access import AttemptTemporalAccess
 from neuroproctor.modules.authorization.repository import AuthorizationRepository
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.observations.contracts import ObservationQuery
 from neuroproctor.modules.observations.repository import ObservationRepository
 from neuroproctor.modules.temporal.contracts import (
-    RuleType,
-    SignalSeverity,
-    SignalStatus,
     TemporalEvaluationRequest,
     TemporalEvaluationResult,
     TemporalMonitoringPolicy,

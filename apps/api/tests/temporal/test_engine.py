@@ -2,8 +2,6 @@
 
 from uuid import uuid4
 
-import pytest
-
 from neuroproctor.modules.observations.contracts import (
     BoundingBox,
     FrameObservation,

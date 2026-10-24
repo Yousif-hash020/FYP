@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -13,11 +12,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from integration_tests.test_attempts_database import act, join, published
 from integration_tests.test_authorization_database import Stack, stack
-from integration_tests.test_evidence_database import recordable, repository as evidence_repo
+from integration_tests.test_evidence_database import recordable
+from integration_tests.test_evidence_database import repository as evidence_repo
 from neuroproctor.modules.evidence.models import RecordingCreate
-from neuroproctor.modules.observations.models import ObservationFrameRow, ObservationSessionRow
 
 DIGEST = "d" * 64
 

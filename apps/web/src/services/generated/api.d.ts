@@ -1546,10 +1546,87 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/alerts/exams/{exam_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Alerts
+     * @description Retrieve durable alert history or catch up on missed alerts.
+     */
+    get: operations["list_alerts_api_v1_alerts_exams__exam_id__get"];
+    put?: never;
+    /**
+     * Create Alert
+     * @description Generate and dispatch a real-time alert for an exam attempt.
+     */
+    post: operations["create_alert_api_v1_alerts_exams__exam_id__post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/alerts/{alert_id}/acknowledge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Acknowledge Alert
+     * @description Acknowledge or dismiss an alert; records invigilator identity and timestamp.
+     */
+    post: operations["acknowledge_alert_api_v1_alerts__alert_id__acknowledge_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/alerts/exams/{exam_id}/stream": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Stream Alerts
+     * @description Authenticated Server-Sent Events (SSE) feed for assigned invigilators.
+     */
+    get: operations["stream_alerts_api_v1_alerts_exams__exam_id__stream_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * AcknowledgeAlertRequest
+     * @description Request by an assigned invigilator to acknowledge or dismiss an active alert.
+     */
+    AcknowledgeAlertRequest: {
+      /**
+       * Dismiss
+       * @default false
+       */
+      dismiss: boolean;
+      /** Notes */
+      notes?: string | null;
+    };
     /** ActiveModel */
     ActiveModel: {
       /**
@@ -1925,6 +2002,47 @@ export interface components {
       command_id: string;
       /** Expected Revision */
       expected_revision: number;
+    };
+    /**
+     * CreateAlertRequest
+     * @description Request to generate and broadcast a new real-time alert for an attempt.
+     */
+    CreateAlertRequest: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Alert Type
+       * @enum {string}
+       */
+      alert_type:
+        | "TEMPORAL_SIGNAL"
+        | "INCIDENT_FLAG"
+        | "CONTINUITY_GAP"
+        | "MANUAL_PROCTOR_DISPATCH";
+      /**
+       * Severity
+       * @default MEDIUM
+       * @enum {string}
+       */
+      severity: "INFO" | "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+      /** Title */
+      title: string;
+      /** Message */
+      message: string;
+      /** Source Id */
+      source_id?: string | null;
+      /** Payload */
+      payload?: {
+        [key: string]: unknown;
+      };
+      /**
+       * Requires Action
+       * @default true
+       */
+      requires_action: boolean;
     };
     /**
      * CreateIncidentRequest
@@ -2704,6 +2822,81 @@ export interface components {
       display_name: string;
       /** Expected Revision */
       expected_revision: number;
+    };
+    /**
+     * InvigilatorAlert
+     * @description Durable, recoverable proctoring alert dispatched to assigned invigilators.
+     */
+    InvigilatorAlert: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id?: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: "INFO" | "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+      /**
+       * Alert Type
+       * @enum {string}
+       */
+      alert_type:
+        | "TEMPORAL_SIGNAL"
+        | "INCIDENT_FLAG"
+        | "CONTINUITY_GAP"
+        | "MANUAL_PROCTOR_DISPATCH";
+      /** Title */
+      title: string;
+      /** Message */
+      message: string;
+      /** Source Id */
+      source_id?: string | null;
+      /** Payload */
+      payload?: {
+        [key: string]: unknown;
+      };
+      /**
+       * Status
+       * @default UNACKNOWLEDGED
+       * @enum {string}
+       */
+      status: "UNACKNOWLEDGED" | "ACKNOWLEDGED" | "DISMISSED";
+      /**
+       * Requires Action
+       * @default true
+       */
+      requires_action: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at?: string;
+      /** Acknowledged At */
+      acknowledged_at?: string | null;
+      /** Acknowledged By */
+      acknowledged_by?: string | null;
     };
     /** JoinRequest */
     JoinRequest: Record<string, never>;
@@ -8140,6 +8333,169 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ChainVerificationResult"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_alerts_api_v1_alerts_exams__exam_id__get: {
+    parameters: {
+      query?: {
+        status?: ("UNACKNOWLEDGED" | "ACKNOWLEDGED" | "DISMISSED") | null;
+        severity?: ("INFO" | "LOW" | "MEDIUM" | "HIGH" | "CRITICAL") | null;
+        alert_type?:
+          | (
+              | "TEMPORAL_SIGNAL"
+              | "INCIDENT_FLAG"
+              | "CONTINUITY_GAP"
+              | "MANUAL_PROCTOR_DISPATCH"
+            )
+          | null;
+        since?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        exam_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvigilatorAlert"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_alert_api_v1_alerts_exams__exam_id__post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        exam_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateAlertRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvigilatorAlert"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  acknowledge_alert_api_v1_alerts__alert_id__acknowledge_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        alert_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AcknowledgeAlertRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvigilatorAlert"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  stream_alerts_api_v1_alerts_exams__exam_id__stream_get: {
+    parameters: {
+      query?: {
+        since?: string | null;
+      };
+      header?: {
+        "Last-Event-ID"?: string | null;
+      };
+      path: {
+        exam_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */

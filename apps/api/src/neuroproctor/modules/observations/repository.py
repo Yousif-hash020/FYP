@@ -1,16 +1,14 @@
 """Atomic repository for observation sessions and immutable frame receipts."""
 
-from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select
 
 from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.analysis.registry_contracts import AcceptedModelCatalog
 from neuroproctor.modules.attempts.observation_access import AttemptObservationAccess
 from neuroproctor.modules.authorization.repository import (
     AuthorizationRepository,
-    AuthorizationTransaction,
 )
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.observations.adapters import (

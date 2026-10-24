@@ -1,6 +1,7 @@
 """Unit tests for typed visual observation contracts."""
 
 import uuid
+
 import pytest
 from pydantic import ValidationError
 
@@ -11,7 +12,6 @@ from neuroproctor.modules.observations.contracts import (
     HeadPoseObservation,
     ObjectObservation,
     ObservationQuery,
-    ObservationSummaryView,
     PersonObservation,
     PhoneAssociation,
 )

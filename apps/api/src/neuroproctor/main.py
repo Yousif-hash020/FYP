@@ -18,8 +18,11 @@ from neuroproctor.common.errors import (
     validation_error_handler,
 )
 from neuroproctor.common.middleware import RequestContextMiddleware
+from neuroproctor.modules.alerts.repository import AlertRepository
+from neuroproctor.modules.alerts.router import router as alert_router
 from neuroproctor.modules.analysis.repository import ModelRegistry, SQLAcceptedModelCatalog
 from neuroproctor.modules.analysis.router import router as models_router
+from neuroproctor.modules.attempts.alert_access import SQLAttemptAlertAccess
 from neuroproctor.modules.attempts.evidence_access import SQLAttemptEvidenceAccess
 from neuroproctor.modules.attempts.incident_access import SQLAttemptIncidentAccess
 from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
@@ -45,6 +48,7 @@ from neuroproctor.modules.enrollment.verification_access import SQLEnrollmentVer
 from neuroproctor.modules.evidence.repository import RecordingRepository
 from neuroproctor.modules.evidence.router import router as evidence_router
 from neuroproctor.modules.evidence.sealing import EvidenceSealer
+from neuroproctor.modules.exams.alert_access import SQLExamAlertAccess
 from neuroproctor.modules.exams.attempt_access import SQLAttemptExamAccess
 from neuroproctor.modules.exams.repository import SQLExamsRepository
 from neuroproctor.modules.exams.router import router as exams_router
@@ -255,6 +259,15 @@ def create_app(
         if authorization_repository
         else None
     )
+    app.state.alert_repository = (
+        AlertRepository(
+            authorization_repository,
+            SQLExamAlertAccess(),
+            SQLAttemptAlertAccess(),
+        )
+        if authorization_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -276,6 +289,7 @@ def create_app(
     app.include_router(observations_router)
     app.include_router(temporal_router)
     app.include_router(incident_router)
+    app.include_router(alert_router)
     return app
 
 

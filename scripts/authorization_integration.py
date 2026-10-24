@@ -68,6 +68,14 @@ async def main(mode: str = "full") -> int:
         if mode == "capture-manual":
             env["NP_CAPTURE_MANUAL"] = "true"
         command = [uv_bin, "run", "pytest", "integration_tests"]
+        if mode == "alerts":
+            command = [
+                uv_bin,
+                "run",
+                "pytest",
+                "integration_tests/test_alerts_database.py",
+                "-s",
+            ]
         if mode == "incidents":
             command = [
                 uv_bin,
@@ -186,6 +194,7 @@ async def main(mode: str = "full") -> int:
                 ]
             )
         report = {
+            "alerts": "api-alerts-integration.xml",
             "incidents": "api-incidents-integration.xml",
             "temporal": "api-temporal-integration.xml",
             "observation": "api-observation-integration.xml",
@@ -233,6 +242,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         choices=[
+            "alerts",
             "incidents",
             "temporal",
             "observation",

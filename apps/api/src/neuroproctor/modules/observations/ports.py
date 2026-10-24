@@ -1,7 +1,6 @@
 """Decoupled ports for observations domain; no direct SQL or domain-internal cross-imports."""
 
 from dataclasses import dataclass
-from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 

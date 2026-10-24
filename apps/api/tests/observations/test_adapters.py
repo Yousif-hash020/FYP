@@ -1,6 +1,7 @@
 """Unit tests for visual inference adapters and synthetic generation."""
 
 import uuid
+
 import pytest
 
 from neuroproctor.modules.observations.adapters import SyntheticObservationAdapter

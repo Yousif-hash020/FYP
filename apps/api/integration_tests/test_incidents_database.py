@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 from typing import Any
-from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -13,8 +12,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from integration_tests.test_authorization_database import Stack, stack
-from integration_tests.test_evidence_database import recordable, repository as evidence_repo
-from neuroproctor.modules.evidence.models import RecordingCreate
+from integration_tests.test_evidence_database import recordable
 
 
 async def api_request(

@@ -10949,6 +10949,610 @@
           }
         }
       }
+    },
+    "/api/v1/integrations/configs": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Create Config",
+        "operationId": "create_config_api_v1_integrations_configs_post",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationConfigCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfigView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "List Configs",
+        "operationId": "list_configs_api_v1_integrations_configs_get",
+        "parameters": [
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationConfigView"
+                  },
+                  "title": "Response List Configs Api V1 Integrations Configs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/configs/{config_id}": {
+      "get": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Get Config",
+        "operationId": "get_config_api_v1_integrations_configs__config_id__get",
+        "parameters": [
+          {
+            "name": "config_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Config Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfigView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Update Config",
+        "operationId": "update_config_api_v1_integrations_configs__config_id__put",
+        "parameters": [
+          {
+            "name": "config_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Config Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationConfigUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfigView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/configs/{config_id}/sync": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Trigger Sync",
+        "operationId": "trigger_sync_api_v1_integrations_configs__config_id__sync_post",
+        "parameters": [
+          {
+            "name": "config_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Config Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriggerSyncRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncJobView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/syncs": {
+      "get": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "List Syncs",
+        "operationId": "list_syncs_api_v1_integrations_syncs_get",
+        "parameters": [
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SyncJobView"
+                  },
+                  "title": "Response List Syncs Api V1 Integrations Syncs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/syncs/{sync_id}": {
+      "get": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Get Sync",
+        "operationId": "get_sync_api_v1_integrations_syncs__sync_id__get",
+        "parameters": [
+          {
+            "name": "sync_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Sync Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncJobView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/grade-passback/preview": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Preview Grade Passback",
+        "operationId": "preview_grade_passback_api_v1_integrations_grade_passback_preview_post",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GradePassbackPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradePassbackPreviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -12081,6 +12685,16 @@
           "expected_revision"
         ],
         "title": "Command"
+      },
+      "ConflictResolutionStrategy": {
+        "type": "string",
+        "enum": [
+          "REJECT",
+          "OVERWRITE",
+          "MANUAL_OVERRIDE",
+          "SKIP"
+        ],
+        "title": "ConflictResolutionStrategy"
       },
       "ContinuityEventSummary": {
         "properties": {
@@ -13645,6 +14259,120 @@
         ],
         "title": "GovernanceRecord"
       },
+      "GradePassbackCandidate": {
+        "properties": {
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "student_name": {
+            "type": "string",
+            "title": "Student Name"
+          },
+          "student_reference": {
+            "type": "string",
+            "title": "Student Reference"
+          },
+          "attempt_status": {
+            "type": "string",
+            "title": "Attempt Status"
+          },
+          "proctoring_verdict": {
+            "type": "string",
+            "title": "Proctoring Verdict"
+          },
+          "eligible_for_passback": {
+            "type": "boolean",
+            "title": "Eligible For Passback"
+          },
+          "disqualification_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disqualification Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_id",
+          "student_name",
+          "student_reference",
+          "attempt_status",
+          "proctoring_verdict",
+          "eligible_for_passback"
+        ],
+        "title": "GradePassbackCandidate"
+      },
+      "GradePassbackPreviewRequest": {
+        "properties": {
+          "exam_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exam Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exam_id"
+        ],
+        "title": "GradePassbackPreviewRequest"
+      },
+      "GradePassbackPreviewResponse": {
+        "properties": {
+          "exam_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exam Id"
+          },
+          "total_candidates": {
+            "type": "integer",
+            "title": "Total Candidates"
+          },
+          "eligible_count": {
+            "type": "integer",
+            "title": "Eligible Count"
+          },
+          "ineligible_count": {
+            "type": "integer",
+            "title": "Ineligible Count"
+          },
+          "passback_allowed_by_policy": {
+            "type": "boolean",
+            "title": "Passback Allowed By Policy"
+          },
+          "policy_notice": {
+            "type": "string",
+            "title": "Policy Notice"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/GradePassbackCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exam_id",
+          "total_candidates",
+          "eligible_count",
+          "ineligible_count",
+          "passback_allowed_by_policy",
+          "policy_notice",
+          "candidates"
+        ],
+        "title": "GradePassbackPreviewResponse"
+      },
       "GrantRequest": {
         "properties": {
           "principal_id": {
@@ -14315,6 +15043,236 @@
           "expected_revision"
         ],
         "title": "InstitutionWrite"
+      },
+      "IntegrationConfigCreate": {
+        "properties": {
+          "provider_type": {
+            "$ref": "#/components/schemas/ProviderType"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "base_url": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 8,
+            "title": "Base Url"
+          },
+          "client_id": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 8,
+            "title": "Client Secret"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          },
+          "grade_passback_enabled": {
+            "type": "boolean",
+            "title": "Grade Passback Enabled",
+            "default": false
+          },
+          "sync_schedule_cron": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sync Schedule Cron"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provider_type",
+          "name",
+          "base_url",
+          "client_id",
+          "client_secret"
+        ],
+        "title": "IntegrationConfigCreate"
+      },
+      "IntegrationConfigUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "base_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Url"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Secret"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "grade_passback_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Passback Enabled"
+          },
+          "sync_schedule_cron": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sync Schedule Cron"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "IntegrationConfigUpdate"
+      },
+      "IntegrationConfigView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "provider_type": {
+            "$ref": "#/components/schemas/ProviderType"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "base_url": {
+            "type": "string",
+            "title": "Base Url"
+          },
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "grade_passback_enabled": {
+            "type": "boolean",
+            "title": "Grade Passback Enabled"
+          },
+          "sync_schedule_cron": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sync Schedule Cron"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "institution_id",
+          "provider_type",
+          "name",
+          "base_url",
+          "client_id",
+          "is_active",
+          "grade_passback_enabled",
+          "sync_schedule_cron",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "IntegrationConfigView"
       },
       "InvigilatorAlert": {
         "properties": {
@@ -16119,6 +17077,17 @@
         ],
         "title": "PrincipalStatus"
       },
+      "ProviderType": {
+        "type": "string",
+        "enum": [
+          "SANDBOX",
+          "CANVAS",
+          "MOODLE",
+          "LTI_1_3",
+          "GENERIC_REST"
+        ],
+        "title": "ProviderType"
+      },
       "QuestionAnsweringRequest": {
         "properties": {
           "question": {
@@ -17422,6 +18391,188 @@
         ],
         "title": "SupportWrite"
       },
+      "SyncConflict": {
+        "properties": {
+          "conflict_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Conflict Id"
+          },
+          "entity_type": {
+            "$ref": "#/components/schemas/SyncEntityType"
+          },
+          "external_id": {
+            "type": "string",
+            "title": "External Id"
+          },
+          "conflict_type": {
+            "type": "string",
+            "title": "Conflict Type"
+          },
+          "existing_value": {
+            "type": "string",
+            "title": "Existing Value"
+          },
+          "incoming_value": {
+            "type": "string",
+            "title": "Incoming Value"
+          },
+          "resolved": {
+            "type": "boolean",
+            "title": "Resolved",
+            "default": false
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConflictResolutionStrategy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conflict_id",
+          "entity_type",
+          "external_id",
+          "conflict_type",
+          "existing_value",
+          "incoming_value"
+        ],
+        "title": "SyncConflict"
+      },
+      "SyncEntityType": {
+        "type": "string",
+        "enum": [
+          "ROSTERS",
+          "STUDENTS",
+          "EXAMS",
+          "ENROLLMENTS"
+        ],
+        "title": "SyncEntityType"
+      },
+      "SyncJobView": {
+        "properties": {
+          "sync_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sync Id"
+          },
+          "config_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Config Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "provider_type": {
+            "$ref": "#/components/schemas/ProviderType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SyncStatus"
+          },
+          "entity_types": {
+            "items": {
+              "$ref": "#/components/schemas/SyncEntityType"
+            },
+            "type": "array",
+            "title": "Entity Types"
+          },
+          "records_processed": {
+            "type": "integer",
+            "title": "Records Processed",
+            "default": 0
+          },
+          "records_succeeded": {
+            "type": "integer",
+            "title": "Records Succeeded",
+            "default": 0
+          },
+          "records_failed": {
+            "type": "integer",
+            "title": "Records Failed",
+            "default": 0
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/SyncConflict"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "error_details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Details"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": false
+          },
+          "initiated_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Initiated By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sync_id",
+          "config_id",
+          "institution_id",
+          "provider_type",
+          "status",
+          "entity_types",
+          "initiated_by",
+          "created_at"
+        ],
+        "title": "SyncJobView"
+      },
+      "SyncStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "IN_PROGRESS",
+          "COMPLETED",
+          "PARTIAL_SUCCESS",
+          "FAILED",
+          "ROLLED_BACK"
+        ],
+        "title": "SyncStatus"
+      },
       "TemporalEvaluationRequest": {
         "properties": {
           "start_pts": {
@@ -17758,6 +18909,37 @@
         ],
         "title": "TemporalSummaryView",
         "description": "Aggregated temporal metrics and signals summary for an attempt."
+      },
+      "TriggerSyncRequest": {
+        "properties": {
+          "entity_types": {
+            "items": {
+              "$ref": "#/components/schemas/SyncEntityType"
+            },
+            "type": "array",
+            "title": "Entity Types"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Idempotency Key"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": false
+          },
+          "conflict_strategy": {
+            "$ref": "#/components/schemas/ConflictResolutionStrategy",
+            "default": "SKIP"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "idempotency_key"
+        ],
+        "title": "TriggerSyncRequest"
       },
       "ValidationError": {
         "properties": {

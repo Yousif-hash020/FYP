@@ -154,6 +154,12 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/reports/exports/{export_id}/download",
         "/api/v1/intelligence/attempts/{attempt_id}/summary",
         "/api/v1/intelligence/attempts/{attempt_id}/qa",
+        "/api/v1/integrations/configs",
+        "/api/v1/integrations/configs/{config_id}",
+        "/api/v1/integrations/configs/{config_id}/sync",
+        "/api/v1/integrations/syncs",
+        "/api/v1/integrations/syncs/{sync_id}",
+        "/api/v1/integrations/grade-passback/preview",
     }
 
 

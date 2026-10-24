@@ -222,7 +222,7 @@ Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED. [Individual record](progress/SPRINT_21.
 
 ### Sprint 22 - University SIS/LMS Adapters and Integration
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_22.md).
+Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED. [Individual record](progress/SPRINT_22.md).
 
 **Objective:** Controlled external university integration with minimal privilege.
 

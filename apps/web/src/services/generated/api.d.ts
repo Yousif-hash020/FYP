@@ -1882,6 +1882,110 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/integrations/configs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Configs */
+    get: operations["list_configs_api_v1_integrations_configs_get"];
+    put?: never;
+    /** Create Config */
+    post: operations["create_config_api_v1_integrations_configs_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/integrations/configs/{config_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Config */
+    get: operations["get_config_api_v1_integrations_configs__config_id__get"];
+    /** Update Config */
+    put: operations["update_config_api_v1_integrations_configs__config_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/integrations/configs/{config_id}/sync": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Trigger Sync */
+    post: operations["trigger_sync_api_v1_integrations_configs__config_id__sync_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/integrations/syncs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Syncs */
+    get: operations["list_syncs_api_v1_integrations_syncs_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/integrations/syncs/{sync_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Sync */
+    get: operations["get_sync_api_v1_integrations_syncs__sync_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/integrations/grade-passback/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Preview Grade Passback */
+    post: operations["preview_grade_passback_api_v1_integrations_grade_passback_preview_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2387,6 +2491,12 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /**
+     * ConflictResolutionStrategy
+     * @enum {string}
+     */
+    ConflictResolutionStrategy:
+      "REJECT" | "OVERWRITE" | "MANUAL_OVERRIDE" | "SKIP";
     /** ContinuityEventSummary */
     ContinuityEventSummary: {
       /** Stream Id */
@@ -3096,6 +3206,54 @@ export interface components {
        */
       created_at: string;
     };
+    /** GradePassbackCandidate */
+    GradePassbackCandidate: {
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      /** Student Name */
+      student_name: string;
+      /** Student Reference */
+      student_reference: string;
+      /** Attempt Status */
+      attempt_status: string;
+      /** Proctoring Verdict */
+      proctoring_verdict: string;
+      /** Eligible For Passback */
+      eligible_for_passback: boolean;
+      /** Disqualification Reason */
+      disqualification_reason?: string | null;
+    };
+    /** GradePassbackPreviewRequest */
+    GradePassbackPreviewRequest: {
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+    };
+    /** GradePassbackPreviewResponse */
+    GradePassbackPreviewResponse: {
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /** Total Candidates */
+      total_candidates: number;
+      /** Eligible Count */
+      eligible_count: number;
+      /** Ineligible Count */
+      ineligible_count: number;
+      /** Passback Allowed By Policy */
+      passback_allowed_by_policy: boolean;
+      /** Policy Notice */
+      policy_notice: string;
+      /** Candidates */
+      candidates: components["schemas"]["GradePassbackCandidate"][];
+    };
     /** GrantRequest */
     GrantRequest: {
       /**
@@ -3448,6 +3606,83 @@ export interface components {
       display_name: string;
       /** Expected Revision */
       expected_revision: number;
+    };
+    /** IntegrationConfigCreate */
+    IntegrationConfigCreate: {
+      provider_type: components["schemas"]["ProviderType"];
+      /** Name */
+      name: string;
+      /** Base Url */
+      base_url: string;
+      /** Client Id */
+      client_id: string;
+      /** Client Secret */
+      client_secret: string;
+      /**
+       * Is Active
+       * @default true
+       */
+      is_active: boolean;
+      /**
+       * Grade Passback Enabled
+       * @default false
+       */
+      grade_passback_enabled: boolean;
+      /** Sync Schedule Cron */
+      sync_schedule_cron?: string | null;
+    };
+    /** IntegrationConfigUpdate */
+    IntegrationConfigUpdate: {
+      /** Name */
+      name?: string | null;
+      /** Base Url */
+      base_url?: string | null;
+      /** Client Id */
+      client_id?: string | null;
+      /** Client Secret */
+      client_secret?: string | null;
+      /** Is Active */
+      is_active?: boolean | null;
+      /** Grade Passback Enabled */
+      grade_passback_enabled?: boolean | null;
+      /** Sync Schedule Cron */
+      sync_schedule_cron?: string | null;
+    };
+    /** IntegrationConfigView */
+    IntegrationConfigView: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      provider_type: components["schemas"]["ProviderType"];
+      /** Name */
+      name: string;
+      /** Base Url */
+      base_url: string;
+      /** Client Id */
+      client_id: string;
+      /** Is Active */
+      is_active: boolean;
+      /** Grade Passback Enabled */
+      grade_passback_enabled: boolean;
+      /** Sync Schedule Cron */
+      sync_schedule_cron: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
     };
     /**
      * InvigilatorAlert
@@ -4279,6 +4514,11 @@ export interface components {
      * @enum {string}
      */
     PrincipalStatus: "active" | "disabled";
+    /**
+     * ProviderType
+     * @enum {string}
+     */
+    ProviderType: "SANDBOX" | "CANVAS" | "MOODLE" | "LTI_1_3" | "GENERIC_REST";
     /** QuestionAnsweringRequest */
     QuestionAnsweringRequest: {
       /** Question */
@@ -4915,6 +5155,105 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /** SyncConflict */
+    SyncConflict: {
+      /**
+       * Conflict Id
+       * Format: uuid
+       */
+      conflict_id: string;
+      entity_type: components["schemas"]["SyncEntityType"];
+      /** External Id */
+      external_id: string;
+      /** Conflict Type */
+      conflict_type: string;
+      /** Existing Value */
+      existing_value: string;
+      /** Incoming Value */
+      incoming_value: string;
+      /**
+       * Resolved
+       * @default false
+       */
+      resolved: boolean;
+      resolution?: components["schemas"]["ConflictResolutionStrategy"] | null;
+    };
+    /**
+     * SyncEntityType
+     * @enum {string}
+     */
+    SyncEntityType: "ROSTERS" | "STUDENTS" | "EXAMS" | "ENROLLMENTS";
+    /** SyncJobView */
+    SyncJobView: {
+      /**
+       * Sync Id
+       * Format: uuid
+       */
+      sync_id: string;
+      /**
+       * Config Id
+       * Format: uuid
+       */
+      config_id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      provider_type: components["schemas"]["ProviderType"];
+      status: components["schemas"]["SyncStatus"];
+      /** Entity Types */
+      entity_types: components["schemas"]["SyncEntityType"][];
+      /**
+       * Records Processed
+       * @default 0
+       */
+      records_processed: number;
+      /**
+       * Records Succeeded
+       * @default 0
+       */
+      records_succeeded: number;
+      /**
+       * Records Failed
+       * @default 0
+       */
+      records_failed: number;
+      /** Conflicts */
+      conflicts?: components["schemas"]["SyncConflict"][];
+      /** Error Details */
+      error_details?: {
+        [key: string]: unknown;
+      } | null;
+      /**
+       * Dry Run
+       * @default false
+       */
+      dry_run: boolean;
+      /**
+       * Initiated By
+       * Format: uuid
+       */
+      initiated_by: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Completed At */
+      completed_at?: string | null;
+    };
+    /**
+     * SyncStatus
+     * @enum {string}
+     */
+    SyncStatus:
+      | "PENDING"
+      | "IN_PROGRESS"
+      | "COMPLETED"
+      | "PARTIAL_SUCCESS"
+      | "FAILED"
+      | "ROLLED_BACK";
     /**
      * TemporalEvaluationRequest
      * @description Request to evaluate temporal rules over recorded observation frames.
@@ -5109,6 +5448,23 @@ export interface components {
       stream_interruptions: number;
       /** Max Gap Seconds */
       max_gap_seconds: number;
+    };
+    /** TriggerSyncRequest */
+    TriggerSyncRequest: {
+      /** Entity Types */
+      entity_types?: components["schemas"]["SyncEntityType"][];
+      /**
+       * Idempotency Key
+       * Format: uuid
+       */
+      idempotency_key: string;
+      /**
+       * Dry Run
+       * @default false
+       */
+      dry_run: boolean;
+      /** @default SKIP */
+      conflict_strategy: components["schemas"]["ConflictResolutionStrategy"];
     };
     /** ValidationError */
     ValidationError: {
@@ -10015,6 +10371,290 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["QuestionAnsweringResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_configs_api_v1_integrations_configs_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IntegrationConfigView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_config_api_v1_integrations_configs_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IntegrationConfigCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IntegrationConfigView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_config_api_v1_integrations_configs__config_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        config_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IntegrationConfigView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_config_api_v1_integrations_configs__config_id__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        config_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IntegrationConfigUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IntegrationConfigView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  trigger_sync_api_v1_integrations_configs__config_id__sync_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        config_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TriggerSyncRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SyncJobView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_syncs_api_v1_integrations_syncs_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SyncJobView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_sync_api_v1_integrations_syncs__sync_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sync_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SyncJobView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  preview_grade_passback_api_v1_integrations_grade_passback_preview_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GradePassbackPreviewRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GradePassbackPreviewResponse"];
         };
       };
       /** @description Validation Error */

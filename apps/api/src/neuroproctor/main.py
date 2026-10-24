@@ -47,6 +47,7 @@ from neuroproctor.modules.authorization.repository import (
 from neuroproctor.modules.authorization.router import router as authorization_router
 from neuroproctor.modules.directory.eligibility import SQLDirectoryEligibility
 from neuroproctor.modules.directory.repository import SQLDirectoryRepository
+from neuroproctor.modules.directory.integration_access import SQLDirectoryIntegrationAccess
 from neuroproctor.modules.directory.router import router as directory_router
 from neuroproctor.modules.enrollment.access import SQLEnrollmentAccess
 from neuroproctor.modules.enrollment.repository import EnrollmentRepository
@@ -58,6 +59,7 @@ from neuroproctor.modules.evidence.sealing import EvidenceSealer
 from neuroproctor.modules.exams.alert_access import SQLExamAlertAccess
 from neuroproctor.modules.exams.appeals_access import SQLExamAppealsAccess
 from neuroproctor.modules.exams.attempt_access import SQLAttemptExamAccess
+from neuroproctor.modules.exams.integration_access import SQLExamIntegrationAccess
 from neuroproctor.modules.exams.reports_access import SQLExamReportsAccess
 from neuroproctor.modules.exams.repository import SQLExamsRepository
 from neuroproctor.modules.exams.router import router as exams_router
@@ -71,6 +73,8 @@ from neuroproctor.modules.incidents.intelligence_access import SQLIncidentIntell
 from neuroproctor.modules.incidents.reports_access import SQLIncidentReportsAccess
 from neuroproctor.modules.incidents.repository import IncidentRepository
 from neuroproctor.modules.incidents.router import router as incident_router
+from neuroproctor.modules.integrations.repository import IntegrationRepository
+from neuroproctor.modules.integrations.router import router as integrations_router
 from neuroproctor.modules.intelligence.repository import IntelligenceRepository
 from neuroproctor.modules.intelligence.router import router as intelligence_router
 from neuroproctor.modules.media.control import LiveKitControl
@@ -315,6 +319,15 @@ def create_app(
         if authorization_repository
         else None
     )
+    app.state.integration_repository = (
+        IntegrationRepository(
+            authorization_repository,
+            SQLDirectoryIntegrationAccess(),
+            SQLExamIntegrationAccess(),
+        )
+        if authorization_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -340,6 +353,7 @@ def create_app(
     app.include_router(appeals_router)
     app.include_router(reports_router)
     app.include_router(intelligence_router)
+    app.include_router(integrations_router)
     return app
 
 

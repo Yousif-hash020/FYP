@@ -212,7 +212,7 @@ Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED. [Individual record](progress/SPRINT_20.
 
 ### Sprint 21 - Evidence-Grounded AI Session Intelligence and Q&A
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_21.md).
+Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED. [Individual record](progress/SPRINT_21.md).
 
 **Objective:** Provide individual per-attempt session overviews grounded only in actual authorized records.
 

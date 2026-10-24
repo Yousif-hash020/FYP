@@ -10745,6 +10745,210 @@
           }
         }
       }
+    },
+    "/api/v1/intelligence/attempts/{attempt_id}/summary": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Generate Or Get Summary",
+        "description": "Generate or retrieve a cached evidence-grounded summary for an examination attempt.",
+        "operationId": "generate_or_get_summary_api_v1_intelligence_attempts__attempt_id__summary_post",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSummaryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionSummaryView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/attempts/{attempt_id}/qa": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Answer Question",
+        "description": "Answer a factual question about the attempt citing authenticated system logs.",
+        "operationId": "answer_question_api_v1_intelligence_attempts__attempt_id__qa_post",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionAnsweringRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionAnsweringResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -12791,6 +12995,48 @@
         ],
         "title": "EventPage"
       },
+      "EvidenceCitation": {
+        "properties": {
+          "source_domain": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Source Domain"
+          },
+          "record_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Record Id"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "fact": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Fact"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_domain",
+          "record_id",
+          "fact"
+        ],
+        "title": "EvidenceCitation"
+      },
       "EvidenceSegment": {
         "properties": {
           "id": {
@@ -13283,6 +13529,22 @@
           "created_at"
         ],
         "title": "GateRecord"
+      },
+      "GenerateSummaryRequest": {
+        "properties": {
+          "force_regenerate": {
+            "type": "boolean",
+            "title": "Force Regenerate",
+            "default": false
+          },
+          "preferred_mode": {
+            "$ref": "#/components/schemas/SummaryGenerationMode",
+            "default": "DETERMINISTIC_TEMPLATE"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GenerateSummaryRequest"
       },
       "GovernanceCommand": {
         "properties": {
@@ -15857,6 +16119,88 @@
         ],
         "title": "PrincipalStatus"
       },
+      "QuestionAnsweringRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "QuestionAnsweringRequest"
+      },
+      "QuestionAnsweringResponse": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Answer"
+          },
+          "is_supported": {
+            "type": "boolean",
+            "title": "Is Supported"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceCitation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "unsupported_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1024
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unsupported Reason"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "answered_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Answered At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "question",
+          "answer",
+          "is_supported",
+          "confidence",
+          "answered_at"
+        ],
+        "title": "QuestionAnsweringResponse"
+      },
       "Recording": {
         "properties": {
           "id": {
@@ -16598,6 +16942,161 @@
         ],
         "title": "SessionResponse"
       },
+      "SessionSummarySection": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Content"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceCitation"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "content"
+        ],
+        "title": "SessionSummarySection"
+      },
+      "SessionSummaryView": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "exam_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exam Id"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "generation_mode": {
+            "$ref": "#/components/schemas/SummaryGenerationMode"
+          },
+          "cache_valid": {
+            "type": "boolean",
+            "title": "Cache Valid"
+          },
+          "cache_hash": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Cache Hash"
+          },
+          "time_in_exam_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Time In Exam Seconds"
+          },
+          "connectivity_status": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Connectivity Status"
+          },
+          "continuity_gap_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Continuity Gap Count"
+          },
+          "verification_status": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Verification Status"
+          },
+          "observed_incident_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Observed Incident Count"
+          },
+          "human_reviewed_incident_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Human Reviewed Incident Count"
+          },
+          "confirmed_anomaly_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Confirmed Anomaly Count"
+          },
+          "overturned_appeals_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Overturned Appeals Count"
+          },
+          "executive_summary": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Executive Summary"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SessionSummarySection"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "unsupported_claims_rejected": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Unsupported Claims Rejected",
+            "default": 0
+          },
+          "distinction_disclaimer": {
+            "type": "string",
+            "maxLength": 512,
+            "title": "Distinction Disclaimer",
+            "default": "Session overview is generated strictly from authenticated system logs and events. AI observations represent unconfirmed candidate signals until reviewed by human invigilators."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "student_id",
+          "exam_id",
+          "generated_at",
+          "generation_mode",
+          "cache_valid",
+          "cache_hash",
+          "time_in_exam_seconds",
+          "connectivity_status",
+          "continuity_gap_count",
+          "verification_status",
+          "observed_incident_count",
+          "human_reviewed_incident_count",
+          "confirmed_anomaly_count",
+          "overturned_appeals_count",
+          "executive_summary"
+        ],
+        "title": "SessionSummaryView"
+      },
       "SessionUserResponse": {
         "properties": {
           "subject": {
@@ -16859,6 +17358,14 @@
           "signature"
         ],
         "title": "SubmitReport"
+      },
+      "SummaryGenerationMode": {
+        "type": "string",
+        "enum": [
+          "DETERMINISTIC_TEMPLATE",
+          "MODEL_ASSISTED"
+        ],
+        "title": "SummaryGenerationMode"
       },
       "Support": {
         "properties": {

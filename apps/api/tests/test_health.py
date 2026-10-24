@@ -152,6 +152,8 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/reports/exports",
         "/api/v1/reports/exports/{export_id}",
         "/api/v1/reports/exports/{export_id}/download",
+        "/api/v1/intelligence/attempts/{attempt_id}/summary",
+        "/api/v1/intelligence/attempts/{attempt_id}/qa",
     }
 
 

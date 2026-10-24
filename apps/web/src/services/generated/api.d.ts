@@ -1842,6 +1842,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/intelligence/attempts/{attempt_id}/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Generate Or Get Summary
+     * @description Generate or retrieve a cached evidence-grounded summary for an examination attempt.
+     */
+    post: operations["generate_or_get_summary_api_v1_intelligence_attempts__attempt_id__summary_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/intelligence/attempts/{attempt_id}/qa": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Answer Question
+     * @description Answer a factual question about the attempt citing authenticated system logs.
+     */
+    post: operations["answer_question_api_v1_intelligence_attempts__attempt_id__qa_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2759,6 +2799,17 @@ export interface components {
       /** Limit */
       limit: number;
     };
+    /** EvidenceCitation */
+    EvidenceCitation: {
+      /** Source Domain */
+      source_domain: string;
+      /** Record Id */
+      record_id: string;
+      /** Timestamp */
+      timestamp?: string | null;
+      /** Fact */
+      fact: string;
+    };
     /** EvidenceSegment */
     EvidenceSegment: {
       /**
@@ -2990,6 +3041,16 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+    };
+    /** GenerateSummaryRequest */
+    GenerateSummaryRequest: {
+      /**
+       * Force Regenerate
+       * @default false
+       */
+      force_regenerate: boolean;
+      /** @default DETERMINISTIC_TEMPLATE */
+      preferred_mode: components["schemas"]["SummaryGenerationMode"];
     };
     /** GovernanceCommand */
     GovernanceCommand: {
@@ -4218,6 +4279,36 @@ export interface components {
      * @enum {string}
      */
     PrincipalStatus: "active" | "disabled";
+    /** QuestionAnsweringRequest */
+    QuestionAnsweringRequest: {
+      /** Question */
+      question: string;
+    };
+    /** QuestionAnsweringResponse */
+    QuestionAnsweringResponse: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Question */
+      question: string;
+      /** Answer */
+      answer: string;
+      /** Is Supported */
+      is_supported: boolean;
+      /** Citations */
+      citations?: components["schemas"]["EvidenceCitation"][];
+      /** Unsupported Reason */
+      unsupported_reason?: string | null;
+      /** Confidence */
+      confidence: number;
+      /**
+       * Answered At
+       * Format: date-time
+       */
+      answered_at: string;
+    };
     /** Recording */
     Recording: {
       /**
@@ -4608,6 +4699,73 @@ export interface components {
       /** Expires At */
       expires_at: number;
     };
+    /** SessionSummarySection */
+    SessionSummarySection: {
+      /** Title */
+      title: string;
+      /** Content */
+      content: string;
+      /** Citations */
+      citations?: components["schemas"]["EvidenceCitation"][];
+    };
+    /** SessionSummaryView */
+    SessionSummaryView: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /**
+       * Generated At
+       * Format: date-time
+       */
+      generated_at: string;
+      generation_mode: components["schemas"]["SummaryGenerationMode"];
+      /** Cache Valid */
+      cache_valid: boolean;
+      /** Cache Hash */
+      cache_hash: string;
+      /** Time In Exam Seconds */
+      time_in_exam_seconds: number;
+      /** Connectivity Status */
+      connectivity_status: string;
+      /** Continuity Gap Count */
+      continuity_gap_count: number;
+      /** Verification Status */
+      verification_status: string;
+      /** Observed Incident Count */
+      observed_incident_count: number;
+      /** Human Reviewed Incident Count */
+      human_reviewed_incident_count: number;
+      /** Confirmed Anomaly Count */
+      confirmed_anomaly_count: number;
+      /** Overturned Appeals Count */
+      overturned_appeals_count: number;
+      /** Executive Summary */
+      executive_summary: string;
+      /** Sections */
+      sections?: components["schemas"]["SessionSummarySection"][];
+      /**
+       * Unsupported Claims Rejected
+       * @default 0
+       */
+      unsupported_claims_rejected: number;
+      /**
+       * Distinction Disclaimer
+       * @default Session overview is generated strictly from authenticated system logs and events. AI observations represent unconfirmed candidate signals until reviewed by human invigilators.
+       */
+      distinction_disclaimer: string;
+    };
     /** SessionUserResponse */
     SessionUserResponse: {
       /** Subject */
@@ -4729,6 +4887,11 @@ export interface components {
       /** Signature */
       signature: string;
     };
+    /**
+     * SummaryGenerationMode
+     * @enum {string}
+     */
+    SummaryGenerationMode: "DETERMINISTIC_TEMPLATE" | "MODEL_ASSISTED";
     /** Support */
     Support: {
       /**
@@ -9772,6 +9935,86 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  generate_or_get_summary_api_v1_intelligence_attempts__attempt_id__summary_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GenerateSummaryRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SessionSummaryView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  answer_question_api_v1_intelligence_attempts__attempt_id__qa_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["QuestionAnsweringRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuestionAnsweringResponse"];
         };
       };
       /** @description Validation Error */

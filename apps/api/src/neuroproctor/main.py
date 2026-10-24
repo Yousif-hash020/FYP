@@ -22,6 +22,7 @@ from neuroproctor.modules.alerts.repository import AlertRepository
 from neuroproctor.modules.alerts.router import router as alert_router
 from neuroproctor.modules.analysis.repository import ModelRegistry, SQLAcceptedModelCatalog
 from neuroproctor.modules.analysis.router import router as models_router
+from neuroproctor.modules.appeals.intelligence_access import SQLAppealsIntelligenceAccess
 from neuroproctor.modules.appeals.repository import AppealsRepository
 from neuroproctor.modules.appeals.reports_access import SQLAppealsReportsAccess
 from neuroproctor.modules.appeals.router import router as appeals_router
@@ -29,6 +30,7 @@ from neuroproctor.modules.attempts.alert_access import SQLAttemptAlertAccess
 from neuroproctor.modules.attempts.appeals_access import SQLAttemptAppealsAccess
 from neuroproctor.modules.attempts.evidence_access import SQLAttemptEvidenceAccess
 from neuroproctor.modules.attempts.incident_access import SQLAttemptIncidentAccess
+from neuroproctor.modules.attempts.intelligence_access import SQLAttemptIntelligenceAccess
 from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
 from neuroproctor.modules.attempts.observation_access import SQLAttemptObservationAccess
 from neuroproctor.modules.attempts.pad_access import SQLAttemptPadAccess
@@ -65,9 +67,12 @@ from neuroproctor.modules.identity.router import router as identity_router
 from neuroproctor.modules.identity.service import IdentityService
 from neuroproctor.modules.identity.store import InMemoryIdentityStore, RedisIdentityStore
 from neuroproctor.modules.incidents.appeals_access import SQLIncidentAppealsAccess
+from neuroproctor.modules.incidents.intelligence_access import SQLIncidentIntelligenceAccess
 from neuroproctor.modules.incidents.reports_access import SQLIncidentReportsAccess
 from neuroproctor.modules.incidents.repository import IncidentRepository
 from neuroproctor.modules.incidents.router import router as incident_router
+from neuroproctor.modules.intelligence.repository import IntelligenceRepository
+from neuroproctor.modules.intelligence.router import router as intelligence_router
 from neuroproctor.modules.media.control import LiveKitControl
 from neuroproctor.modules.media.guard import MediaLeaseStore
 from neuroproctor.modules.media.repository import SQLMediaRepository
@@ -300,6 +305,16 @@ def create_app(
         if authorization_repository
         else None
     )
+    app.state.intelligence_repository = (
+        IntelligenceRepository(
+            authorization_repository,
+            SQLAttemptIntelligenceAccess(),
+            SQLIncidentIntelligenceAccess(),
+            SQLAppealsIntelligenceAccess(),
+        )
+        if authorization_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -324,6 +339,7 @@ def create_app(
     app.include_router(alert_router)
     app.include_router(appeals_router)
     app.include_router(reports_router)
+    app.include_router(intelligence_router)
     return app
 
 

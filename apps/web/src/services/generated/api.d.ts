@@ -1610,6 +1610,118 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/appeals/incidents/{incident_id}/claim": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Claim Incident
+     * @description Claim an unassigned incident in the queue with race protection.
+     */
+    post: operations["claim_incident_api_v1_appeals_incidents__incident_id__claim_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/appeals/incidents/{incident_id}/decisions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Decisions
+     * @description List historical human review decisions for an incident.
+     */
+    get: operations["list_decisions_api_v1_appeals_incidents__incident_id__decisions_get"];
+    put?: never;
+    /**
+     * Submit Decision
+     * @description Submit a formal human review adjudication with mandatory rationale and audit trail.
+     */
+    post: operations["submit_decision_api_v1_appeals_incidents__incident_id__decisions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/appeals/incidents/{incident_id}/counterevidence": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Counterevidence
+     * @description List submitted counterevidence statements for an incident.
+     */
+    get: operations["list_counterevidence_api_v1_appeals_incidents__incident_id__counterevidence_get"];
+    put?: never;
+    /**
+     * Submit Counterevidence
+     * @description Submit student explanation and supporting counterevidence for an incident.
+     */
+    post: operations["submit_counterevidence_api_v1_appeals_incidents__incident_id__counterevidence_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/appeals/incidents/{incident_id}/appeals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Appeals
+     * @description List appeals filed for an incident.
+     */
+    get: operations["list_appeals_api_v1_appeals_incidents__incident_id__appeals_get"];
+    put?: never;
+    /**
+     * Submit Appeal
+     * @description File a formal appeal against a confirmed infraction or escalation.
+     */
+    post: operations["submit_appeal_api_v1_appeals_incidents__incident_id__appeals_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/appeals/{appeal_id}/adjudicate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Adjudicate Appeal
+     * @description Adjudicate an appeal with independent supervisory review guarantee.
+     */
+    post: operations["adjudicate_appeal_api_v1_appeals__appeal_id__adjudicate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1645,6 +1757,19 @@ export interface components {
        */
       analysis_status:
         "AI_CONTRACT_ONLY" | "ACCEPTED_METADATA_RUNTIME_UNVERIFIED";
+    };
+    /**
+     * AdjudicateAppealRequest
+     * @description Independent supervisory adjudication of an existing appeal.
+     */
+    AdjudicateAppealRequest: {
+      /**
+       * Verdict
+       * @enum {string}
+       */
+      verdict: "UPHELD" | "OVERTURNED" | "MODIFIED";
+      /** Rationale */
+      rationale: string;
     };
     /**
      * AppendActionRequest
@@ -1993,6 +2118,14 @@ export interface components {
       /** Notice Sha256 */
       notice_sha256?: string | null;
     };
+    /**
+     * ClaimIncidentRequest
+     * @description Request by a reviewer to claim an unassigned incident in the review queue.
+     */
+    ClaimIncidentRequest: {
+      /** Reviewer Notes */
+      reviewer_notes?: string | null;
+    };
     /** Command */
     Command: {
       /**
@@ -2043,6 +2176,40 @@ export interface components {
        * @default true
        */
       requires_action: boolean;
+    };
+    /**
+     * CreateDecisionRequest
+     * @description Request by an assigned reviewer to adjudicate an incident.
+     */
+    CreateDecisionRequest: {
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision:
+        "DISMISS" | "FOLLOW_UP_REQUIRED" | "CONFIRM_ANOMALY" | "ESCALATE";
+      /** Rationale */
+      rationale: string;
+      /** Benign Category */
+      benign_category?:
+        | (
+            | "LIGHTING_ARTIFACT"
+            | "PERMITTED_MOVEMENT"
+            | "TECHNICAL_GLITCH"
+            | "EXTERNAL_NOISE"
+            | "EQUIPMENT_RECALIBRATION"
+            | "OTHER_BENIGN"
+          )
+        | null;
+      /**
+       * Policy Version
+       * @default 1
+       */
+      policy_version: number;
+      /** Findings */
+      findings?: {
+        [key: string]: unknown;
+      };
     };
     /**
      * CreateIncidentRequest
@@ -2706,6 +2873,63 @@ export interface components {
        * Format: date-time
        */
       created_at?: string;
+    };
+    /**
+     * IncidentAppealView
+     * @description Formal appeal against a confirmed infraction or escalation.
+     */
+    IncidentAppealView: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id?: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Incident Id
+       * Format: uuid
+       */
+      incident_id: string;
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      /** Reason */
+      reason: string;
+      /**
+       * Requested Relief
+       * @enum {string}
+       */
+      requested_relief: "DISMISSAL" | "RETEST" | "PENALTY_WAIVER";
+      /**
+       * Status
+       * @default SUBMITTED
+       * @enum {string}
+       */
+      status: "SUBMITTED" | "IN_REVIEW" | "UPHELD" | "OVERTURNED" | "MODIFIED";
+      /** Supervisory Reviewer Id */
+      supervisory_reviewer_id?: string | null;
+      /** Supervisory Verdict */
+      supervisory_verdict?: ("UPHELD" | "OVERTURNED" | "MODIFIED") | null;
+      /** Supervisory Rationale */
+      supervisory_rationale?: string | null;
+      /** Supervisory Decided At */
+      supervisory_decided_at?: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at?: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at?: string;
     };
     /**
      * IncidentView
@@ -3821,6 +4045,65 @@ export interface components {
       /** Path */
       path: string;
     };
+    /**
+     * ReviewDecisionView
+     * @description Authoritative review decision issued by an assigned human reviewer.
+     */
+    ReviewDecisionView: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id?: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Incident Id
+       * Format: uuid
+       */
+      incident_id: string;
+      /**
+       * Reviewer Id
+       * Format: uuid
+       */
+      reviewer_id: string;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision:
+        "DISMISS" | "FOLLOW_UP_REQUIRED" | "CONFIRM_ANOMALY" | "ESCALATE";
+      /** Rationale */
+      rationale: string;
+      /** Benign Category */
+      benign_category?:
+        | (
+            | "LIGHTING_ARTIFACT"
+            | "PERMITTED_MOVEMENT"
+            | "TECHNICAL_GLITCH"
+            | "EXTERNAL_NOISE"
+            | "EQUIPMENT_RECALIBRATION"
+            | "OTHER_BENIGN"
+          )
+        | null;
+      /**
+       * Policy Version
+       * @default 1
+       */
+      policy_version: number;
+      /** Findings */
+      findings?: {
+        [key: string]: unknown;
+      };
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at?: string;
+    };
     /** RevisionRequest */
     RevisionRequest: {
       /** Expected Revision */
@@ -3948,6 +4231,69 @@ export interface components {
       policy_version?: number | null;
       /** Path */
       path?: ("standard" | "supervised") | null;
+    };
+    /**
+     * StudentCounterevidenceView
+     * @description Student-submitted explanation and counterevidence attachments.
+     */
+    StudentCounterevidenceView: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id?: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Incident Id
+       * Format: uuid
+       */
+      incident_id: string;
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      /** Statement */
+      statement: string;
+      /** Attachments */
+      attachments?: {
+        [key: string]: unknown;
+      }[];
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at?: string;
+    };
+    /**
+     * SubmitAppealRequest
+     * @description Request by a student to file a formal appeal.
+     */
+    SubmitAppealRequest: {
+      /** Reason */
+      reason: string;
+      /**
+       * Requested Relief
+       * @default DISMISSAL
+       * @enum {string}
+       */
+      requested_relief: "DISMISSAL" | "RETEST" | "PENALTY_WAIVER";
+    };
+    /**
+     * SubmitCounterevidenceRequest
+     * @description Request by a student to submit a clarifying statement or counterevidence.
+     */
+    SubmitCounterevidenceRequest: {
+      /** Statement */
+      statement: string;
+      /** Attachments */
+      attachments?: {
+        [key: string]: unknown;
+      }[];
     };
     /** SubmitReport */
     SubmitReport: {
@@ -8496,6 +8842,307 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  claim_incident_api_v1_appeals_incidents__incident_id__claim_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ClaimIncidentRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: string;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_decisions_api_v1_appeals_incidents__incident_id__decisions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReviewDecisionView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_decision_api_v1_appeals_incidents__incident_id__decisions_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateDecisionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReviewDecisionView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_counterevidence_api_v1_appeals_incidents__incident_id__counterevidence_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StudentCounterevidenceView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_counterevidence_api_v1_appeals_incidents__incident_id__counterevidence_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmitCounterevidenceRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StudentCounterevidenceView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_appeals_api_v1_appeals_incidents__incident_id__appeals_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncidentAppealView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_appeal_api_v1_appeals_incidents__incident_id__appeals_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        incident_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmitAppealRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncidentAppealView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  adjudicate_appeal_api_v1_appeals__appeal_id__adjudicate_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        appeal_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdjudicateAppealRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncidentAppealView"];
         };
       };
       /** @description Validation Error */

@@ -10,6 +10,7 @@ from alembic import context
 from neuroproctor.common.database import Base
 from neuroproctor.modules.alerts import models as alerts_models
 from neuroproctor.modules.analysis import models as analysis_models
+from neuroproctor.modules.appeals import models as appeals_models
 from neuroproctor.modules.attempts import models as attempts_models
 from neuroproctor.modules.authorization import models as authorization_models
 from neuroproctor.modules.directory import models as directory_models
@@ -25,7 +26,8 @@ from neuroproctor.modules.verification import models as verification_models
 
 # Explicit domain registrations for the shared infrastructure metadata.
 if not (
-    alerts_models.InvigilatorAlertRow.metadata is incidents_models.IncidentRow.metadata
+    appeals_models.ReviewDecisionRow.metadata is alerts_models.InvigilatorAlertRow.metadata
+    and alerts_models.InvigilatorAlertRow.metadata is incidents_models.IncidentRow.metadata
     and incidents_models.IncidentRow.metadata is temporal_models.TemporalPolicyRow.metadata
     and temporal_models.TemporalPolicyRow.metadata is observation_models.ObservationSessionRow.metadata
     and observation_models.ObservationSessionRow.metadata is pad_models.ChoiceRow.metadata

@@ -141,6 +141,11 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/alerts/exams/{exam_id}",
         "/api/v1/alerts/{alert_id}/acknowledge",
         "/api/v1/alerts/exams/{exam_id}/stream",
+        "/api/v1/appeals/incidents/{incident_id}/claim",
+        "/api/v1/appeals/incidents/{incident_id}/decisions",
+        "/api/v1/appeals/incidents/{incident_id}/counterevidence",
+        "/api/v1/appeals/incidents/{incident_id}/appeals",
+        "/api/v1/appeals/{appeal_id}/adjudicate",
     }
 
 

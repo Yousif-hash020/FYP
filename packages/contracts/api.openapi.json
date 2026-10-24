@@ -9631,6 +9631,706 @@
           }
         }
       }
+    },
+    "/api/v1/appeals/incidents/{incident_id}/claim": {
+      "post": {
+        "tags": [
+          "appeals"
+        ],
+        "summary": "Claim Incident",
+        "description": "Claim an unassigned incident in the queue with race protection.",
+        "operationId": "claim_incident_api_v1_appeals_incidents__incident_id__claim_post",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimIncidentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Claim Incident Api V1 Appeals Incidents  Incident Id  Claim Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appeals/incidents/{incident_id}/decisions": {
+      "post": {
+        "tags": [
+          "appeals"
+        ],
+        "summary": "Submit Decision",
+        "description": "Submit a formal human review adjudication with mandatory rationale and audit trail.",
+        "operationId": "submit_decision_api_v1_appeals_incidents__incident_id__decisions_post",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDecisionView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "appeals"
+        ],
+        "summary": "List Decisions",
+        "description": "List historical human review decisions for an incident.",
+        "operationId": "list_decisions_api_v1_appeals_incidents__incident_id__decisions_get",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewDecisionView"
+                  },
+                  "title": "Response List Decisions Api V1 Appeals Incidents  Incident Id  Decisions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appeals/incidents/{incident_id}/counterevidence": {
+      "post": {
+        "tags": [
+          "appeals"
+        ],
+        "summary": "Submit Counterevidence",
+        "description": "Submit student explanation and supporting counterevidence for an incident.",
+        "operationId": "submit_counterevidence_api_v1_appeals_incidents__incident_id__counterevidence_post",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitCounterevidenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentCounterevidenceView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "appeals"
+        ],
+        "summary": "List Counterevidence",
+        "description": "List submitted counterevidence statements for an incident.",
+        "operationId": "list_counterevidence_api_v1_appeals_incidents__incident_id__counterevidence_get",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudentCounterevidenceView"
+                  },
+                  "title": "Response List Counterevidence Api V1 Appeals Incidents  Incident Id  Counterevidence Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appeals/incidents/{incident_id}/appeals": {
+      "post": {
+        "tags": [
+          "appeals"
+        ],
+        "summary": "Submit Appeal",
+        "description": "File a formal appeal against a confirmed infraction or escalation.",
+        "operationId": "submit_appeal_api_v1_appeals_incidents__incident_id__appeals_post",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitAppealRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentAppealView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "appeals"
+        ],
+        "summary": "List Appeals",
+        "description": "List appeals filed for an incident.",
+        "operationId": "list_appeals_api_v1_appeals_incidents__incident_id__appeals_get",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IncidentAppealView"
+                  },
+                  "title": "Response List Appeals Api V1 Appeals Incidents  Incident Id  Appeals Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appeals/{appeal_id}/adjudicate": {
+      "post": {
+        "tags": [
+          "appeals"
+        ],
+        "summary": "Adjudicate Appeal",
+        "description": "Adjudicate an appeal with independent supervisory review guarantee.",
+        "operationId": "adjudicate_appeal_api_v1_appeals__appeal_id__adjudicate_post",
+        "parameters": [
+          {
+            "name": "appeal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appeal Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjudicateAppealRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentAppealView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9706,6 +10406,33 @@
           "analysis_status"
         ],
         "title": "ActiveModel"
+      },
+      "AdjudicateAppealRequest": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "UPHELD",
+              "OVERTURNED",
+              "MODIFIED"
+            ],
+            "title": "Verdict"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verdict",
+          "rationale"
+        ],
+        "title": "AdjudicateAppealRequest",
+        "description": "Independent supervisory adjudication of an existing appeal."
       },
       "AppendActionRequest": {
         "properties": {
@@ -10458,6 +11185,26 @@
         ],
         "title": "ChoiceCommand"
       },
+      "ClaimIncidentRequest": {
+        "properties": {
+          "reviewer_notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ClaimIncidentRequest",
+        "description": "Request by a reviewer to claim an unassigned incident in the review queue."
+      },
       "Command": {
         "properties": {
           "command_id": {
@@ -10553,6 +11300,63 @@
         ],
         "title": "CreateAlertRequest",
         "description": "Request to generate and broadcast a new real-time alert for an attempt."
+      },
+      "CreateDecisionRequest": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "DISMISS",
+              "FOLLOW_UP_REQUIRED",
+              "CONFIRM_ANOMALY",
+              "ESCALATE"
+            ],
+            "title": "Decision"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Rationale"
+          },
+          "benign_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LIGHTING_ARTIFACT",
+                  "PERMITTED_MOVEMENT",
+                  "TECHNICAL_GLITCH",
+                  "EXTERNAL_NOISE",
+                  "EQUIPMENT_RECALIBRATION",
+                  "OTHER_BENIGN"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benign Category"
+          },
+          "policy_version": {
+            "type": "integer",
+            "title": "Policy Version",
+            "default": 1
+          },
+          "findings": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Findings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision",
+          "rationale"
+        ],
+        "title": "CreateDecisionRequest",
+        "description": "Request by an assigned reviewer to adjudicate an incident."
       },
       "CreateIncidentRequest": {
         "properties": {
@@ -11947,6 +12751,129 @@
         ],
         "title": "IncidentActionView",
         "description": "Immutable, cryptographically chained audit event in the incident chain of custody."
+      },
+      "IncidentAppealView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 10,
+            "title": "Reason"
+          },
+          "requested_relief": {
+            "type": "string",
+            "enum": [
+              "DISMISSAL",
+              "RETEST",
+              "PENALTY_WAIVER"
+            ],
+            "title": "Requested Relief"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUBMITTED",
+              "IN_REVIEW",
+              "UPHELD",
+              "OVERTURNED",
+              "MODIFIED"
+            ],
+            "title": "Status",
+            "default": "SUBMITTED"
+          },
+          "supervisory_reviewer_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supervisory Reviewer Id"
+          },
+          "supervisory_verdict": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "UPHELD",
+                  "OVERTURNED",
+                  "MODIFIED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supervisory Verdict"
+          },
+          "supervisory_rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supervisory Rationale"
+          },
+          "supervisory_decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supervisory Decided At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "institution_id",
+          "incident_id",
+          "student_id",
+          "reason",
+          "requested_relief"
+        ],
+        "title": "IncidentAppealView",
+        "description": "Formal appeal against a confirmed infraction or escalation."
       },
       "IncidentView": {
         "properties": {
@@ -14272,6 +15199,91 @@
         ],
         "title": "ReplayGrant"
       },
+      "ReviewDecisionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reviewer Id"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "DISMISS",
+              "FOLLOW_UP_REQUIRED",
+              "CONFIRM_ANOMALY",
+              "ESCALATE"
+            ],
+            "title": "Decision"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Rationale"
+          },
+          "benign_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LIGHTING_ARTIFACT",
+                  "PERMITTED_MOVEMENT",
+                  "TECHNICAL_GLITCH",
+                  "EXTERNAL_NOISE",
+                  "EQUIPMENT_RECALIBRATION",
+                  "OTHER_BENIGN"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benign Category"
+          },
+          "policy_version": {
+            "type": "integer",
+            "title": "Policy Version",
+            "default": 1
+          },
+          "findings": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Findings"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "institution_id",
+          "incident_id",
+          "reviewer_id",
+          "decision",
+          "rationale"
+        ],
+        "title": "ReviewDecisionView",
+        "description": "Authoritative review decision issued by an assigned human reviewer."
+      },
       "RevisionRequest": {
         "properties": {
           "expected_revision": {
@@ -14573,6 +15585,111 @@
           "lease_generation"
         ],
         "title": "StudentCommand"
+      },
+      "StudentCounterevidenceView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 10,
+            "title": "Statement"
+          },
+          "attachments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Attachments"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "institution_id",
+          "incident_id",
+          "student_id",
+          "statement"
+        ],
+        "title": "StudentCounterevidenceView",
+        "description": "Student-submitted explanation and counterevidence attachments."
+      },
+      "SubmitAppealRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 10,
+            "title": "Reason"
+          },
+          "requested_relief": {
+            "type": "string",
+            "enum": [
+              "DISMISSAL",
+              "RETEST",
+              "PENALTY_WAIVER"
+            ],
+            "title": "Requested Relief",
+            "default": "DISMISSAL"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "SubmitAppealRequest",
+        "description": "Request by a student to file a formal appeal."
+      },
+      "SubmitCounterevidenceRequest": {
+        "properties": {
+          "statement": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 10,
+            "title": "Statement"
+          },
+          "attachments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Attachments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statement"
+        ],
+        "title": "SubmitCounterevidenceRequest",
+        "description": "Request by a student to submit a clarifying statement or counterevidence."
       },
       "SubmitReport": {
         "properties": {

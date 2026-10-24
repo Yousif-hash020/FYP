@@ -10331,10 +10331,478 @@
           }
         }
       }
+    },
+    "/api/v1/reports/exams/{exam_id}": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get Exam Summary Report",
+        "description": "Retrieve an aggregated institutional report for an examination.",
+        "operationId": "get_exam_summary_report_api_v1_reports_exams__exam_id__get",
+        "parameters": [
+          {
+            "name": "exam_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exam Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamSummaryReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/attempts/{attempt_id}": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get Attempt Activity Timeline Report",
+        "description": "Retrieve an attempt activity timeline reconciling AI observations and human outcomes.",
+        "operationId": "get_attempt_activity_timeline_report_api_v1_reports_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptActivityTimelineReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/analytics": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get Operational Analytics Report",
+        "description": "Retrieve institutional operational analytics on review latency and AI false-alarm rates.",
+        "operationId": "get_operational_analytics_report_api_v1_reports_analytics_get",
+        "parameters": [
+          {
+            "name": "start_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Time"
+            }
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Time"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationalAnalyticsReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/exports": {
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Create Export",
+        "description": "Request a verifiable CSV or JSON report export job.",
+        "operationId": "create_export_api_v1_reports_exports_post",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportExportManifest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/exports/{export_id}": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get Export Manifest",
+        "description": "Get the cryptographic manifest and status for a report export artifact.",
+        "operationId": "get_export_manifest_api_v1_reports_exports__export_id__get",
+        "parameters": [
+          {
+            "name": "export_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Export Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportExportManifest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/exports/{export_id}/download": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Download Export",
+        "description": "Download an exported report artifact with audit logging and integrity headers.",
+        "operationId": "download_export_api_v1_reports_exports__export_id__download_get",
+        "parameters": [
+          {
+            "name": "export_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Export Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AISignalSummary": {
+        "properties": {
+          "signal_type": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Signal Type"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "uncertainty": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Uncertainty"
+          },
+          "model_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Model Version"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Label",
+            "default": "AI_CANDIDATE_OBSERVATION"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "signal_type",
+          "timestamp",
+          "confidence",
+          "uncertainty",
+          "model_version"
+        ],
+        "title": "AISignalSummary"
+      },
       "AcknowledgeAlertRequest": {
         "properties": {
           "dismiss": {
@@ -10433,6 +10901,59 @@
         ],
         "title": "AdjudicateAppealRequest",
         "description": "Independent supervisory adjudication of an existing appeal."
+      },
+      "AppealSummary": {
+        "properties": {
+          "appeal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Appeal Id"
+          },
+          "grounds": {
+            "type": "string",
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Grounds"
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Status"
+          },
+          "supervisory_rationale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8192
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supervisory Rationale"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "appeal_id",
+          "grounds",
+          "status"
+        ],
+        "title": "AppealSummary"
       },
       "AppendActionRequest": {
         "properties": {
@@ -10826,6 +11347,137 @@
           "exam"
         ],
         "title": "Attempt"
+      },
+      "AttemptActivityTimelineReport": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "exam_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exam Id"
+          },
+          "student_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Student Id"
+          },
+          "student_name": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Student Name"
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Status"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "continuity_events": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuityEventSummary"
+            },
+            "type": "array",
+            "title": "Continuity Events"
+          },
+          "ai_signals": {
+            "items": {
+              "$ref": "#/components/schemas/AISignalSummary"
+            },
+            "type": "array",
+            "title": "Ai Signals"
+          },
+          "human_reviews": {
+            "items": {
+              "$ref": "#/components/schemas/HumanReviewSummary"
+            },
+            "type": "array",
+            "title": "Human Reviews"
+          },
+          "counterevidence": {
+            "items": {
+              "$ref": "#/components/schemas/CounterevidenceSummary"
+            },
+            "type": "array",
+            "title": "Counterevidence"
+          },
+          "appeals": {
+            "items": {
+              "$ref": "#/components/schemas/AppealSummary"
+            },
+            "type": "array",
+            "title": "Appeals"
+          },
+          "verdict_summary": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Verdict Summary"
+          },
+          "distinction_notice": {
+            "type": "string",
+            "maxLength": 512,
+            "title": "Distinction Notice",
+            "default": "AI observations reflect unadjudicated candidate flags and must never be interpreted as confirmed misconduct without human review."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "exam_id",
+          "student_id",
+          "student_name",
+          "status",
+          "verdict_summary",
+          "generated_at"
+        ],
+        "title": "AttemptActivityTimelineReport"
       },
       "AttemptPage": {
         "properties": {
@@ -11226,6 +11878,103 @@
         ],
         "title": "Command"
       },
+      "ContinuityEventSummary": {
+        "properties": {
+          "stream_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Stream Id"
+          },
+          "event_type": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Event Type"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stream_id",
+          "event_type",
+          "timestamp"
+        ],
+        "title": "ContinuityEventSummary"
+      },
+      "CounterevidenceSummary": {
+        "properties": {
+          "statement": {
+            "type": "string",
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "has_attachment": {
+            "type": "boolean",
+            "title": "Has Attachment",
+            "default": false
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "file_size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Size Bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statement",
+          "submitted_at"
+        ],
+        "title": "CounterevidenceSummary"
+      },
       "CreateAlertRequest": {
         "properties": {
           "attempt_id": {
@@ -11357,6 +12106,47 @@
         ],
         "title": "CreateDecisionRequest",
         "description": "Request by an assigned reviewer to adjudicate an incident."
+      },
+      "CreateExportRequest": {
+        "properties": {
+          "report_type": {
+            "$ref": "#/components/schemas/ReportScopeType"
+          },
+          "format": {
+            "$ref": "#/components/schemas/ExportFormat"
+          },
+          "exam_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Id"
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_type",
+          "format"
+        ],
+        "title": "CreateExportRequest"
       },
       "CreateIncidentRequest": {
         "properties": {
@@ -12191,6 +12981,118 @@
         ],
         "title": "ExamPage"
       },
+      "ExamSummaryReport": {
+        "properties": {
+          "exam_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exam Id"
+          },
+          "exam_title": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Exam Title"
+          },
+          "time_window_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time Window Start"
+          },
+          "time_window_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time Window End"
+          },
+          "total_enrolled": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Enrolled"
+          },
+          "total_attempts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Attempts"
+          },
+          "active_attempts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Active Attempts"
+          },
+          "completed_attempts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completed Attempts"
+          },
+          "ai_flags_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ai Flags Count"
+          },
+          "verified_anomalies_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Verified Anomalies Count"
+          },
+          "dismissed_flags_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Dismissed Flags Count"
+          },
+          "pending_review_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pending Review Count"
+          },
+          "appeals_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Appeals Count"
+          },
+          "upheld_appeals_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Upheld Appeals Count"
+          },
+          "overturned_appeals_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Overturned Appeals Count"
+          },
+          "distinction_notice": {
+            "type": "string",
+            "maxLength": 512,
+            "title": "Distinction Notice",
+            "default": "AI observations reflect unadjudicated statistical anomalies and must never be interpreted as confirmed misconduct without human review."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exam_id",
+          "exam_title",
+          "time_window_start",
+          "time_window_end",
+          "total_enrolled",
+          "total_attempts",
+          "active_attempts",
+          "completed_attempts",
+          "ai_flags_count",
+          "verified_anomalies_count",
+          "dismissed_flags_count",
+          "pending_review_count",
+          "appeals_count",
+          "upheld_appeals_count",
+          "overturned_appeals_count",
+          "generated_at"
+        ],
+        "title": "ExamSummaryReport"
+      },
       "ExamUpdate": {
         "properties": {
           "title": {
@@ -12231,6 +13133,24 @@
           "expected_revision"
         ],
         "title": "ExamUpdate"
+      },
+      "ExportFormat": {
+        "type": "string",
+        "enum": [
+          "JSON",
+          "CSV"
+        ],
+        "title": "ExportFormat"
+      },
+      "ExportJobStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "COMPLETED",
+          "EXPIRED",
+          "FAILED"
+        ],
+        "title": "ExportJobStatus"
       },
       "FrameObservation": {
         "properties": {
@@ -12585,6 +13505,46 @@
           "timestamp"
         ],
         "title": "HealthResponse"
+      },
+      "HumanReviewSummary": {
+        "properties": {
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reviewer Id"
+          },
+          "decision": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Decision"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decided At"
+          },
+          "legal_hold": {
+            "type": "boolean",
+            "title": "Legal Hold",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reviewer_id",
+          "decision",
+          "rationale",
+          "decided_at"
+        ],
+        "title": "HumanReviewSummary"
       },
       "ImportRequest": {
         "properties": {
@@ -14023,6 +14983,96 @@
         "title": "ObservationSummaryView",
         "description": "Aggregated observation metrics for downstream temporal and incident analysis."
       },
+      "OperationalAnalyticsReport": {
+        "properties": {
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "time_window_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time Window Start"
+          },
+          "time_window_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time Window End"
+          },
+          "total_ai_flags_generated": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Ai Flags Generated"
+          },
+          "total_human_reviews_completed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Human Reviews Completed"
+          },
+          "false_alarm_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "False Alarm Rate"
+          },
+          "anomaly_confirmation_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Anomaly Confirmation Rate"
+          },
+          "mean_review_latency_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Review Latency Seconds"
+          },
+          "total_appeals": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Appeals"
+          },
+          "appeal_overturn_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Appeal Overturn Rate"
+          },
+          "distinction_notice": {
+            "type": "string",
+            "maxLength": 512,
+            "title": "Distinction Notice",
+            "default": "Operational metrics calculate human review adjudication rates against statistical AI flags to monitor algorithmic calibration and fairness."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "institution_id",
+          "time_window_start",
+          "time_window_end",
+          "total_ai_flags_generated",
+          "total_human_reviews_completed",
+          "false_alarm_rate",
+          "anomaly_confirmation_rate",
+          "total_appeals",
+          "appeal_overturn_rate",
+          "generated_at"
+        ],
+        "title": "OperationalAnalyticsReport"
+      },
       "PadCheckMetadata": {
         "properties": {
           "id": {
@@ -15198,6 +16248,91 @@
           "path"
         ],
         "title": "ReplayGrant"
+      },
+      "ReportExportManifest": {
+        "properties": {
+          "export_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Export Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "requested_by_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requested By Id"
+          },
+          "report_type": {
+            "$ref": "#/components/schemas/ReportScopeType"
+          },
+          "format": {
+            "$ref": "#/components/schemas/ExportFormat"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExportJobStatus"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Manifest Sha256"
+          },
+          "file_size_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "File Size Bytes"
+          },
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Url"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "export_id",
+          "institution_id",
+          "requested_by_id",
+          "report_type",
+          "format",
+          "status",
+          "manifest_sha256",
+          "file_size_bytes",
+          "expires_at",
+          "created_at"
+        ],
+        "title": "ReportExportManifest"
+      },
+      "ReportScopeType": {
+        "type": "string",
+        "enum": [
+          "EXAM",
+          "ATTEMPT",
+          "INSTITUTION_ANALYTICS"
+        ],
+        "title": "ReportScopeType"
       },
       "ReviewDecisionView": {
         "properties": {

@@ -23,6 +23,7 @@ from neuroproctor.modules.alerts.router import router as alert_router
 from neuroproctor.modules.analysis.repository import ModelRegistry, SQLAcceptedModelCatalog
 from neuroproctor.modules.analysis.router import router as models_router
 from neuroproctor.modules.appeals.repository import AppealsRepository
+from neuroproctor.modules.appeals.reports_access import SQLAppealsReportsAccess
 from neuroproctor.modules.appeals.router import router as appeals_router
 from neuroproctor.modules.attempts.alert_access import SQLAttemptAlertAccess
 from neuroproctor.modules.attempts.appeals_access import SQLAttemptAppealsAccess
@@ -31,6 +32,7 @@ from neuroproctor.modules.attempts.incident_access import SQLAttemptIncidentAcce
 from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
 from neuroproctor.modules.attempts.observation_access import SQLAttemptObservationAccess
 from neuroproctor.modules.attempts.pad_access import SQLAttemptPadAccess
+from neuroproctor.modules.attempts.reports_access import SQLAttemptReportsAccess
 from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
 from neuroproctor.modules.attempts.router import router as attempts_router
 from neuroproctor.modules.attempts.scopes import SQLAttemptScopeResolver
@@ -54,6 +56,7 @@ from neuroproctor.modules.evidence.sealing import EvidenceSealer
 from neuroproctor.modules.exams.alert_access import SQLExamAlertAccess
 from neuroproctor.modules.exams.appeals_access import SQLExamAppealsAccess
 from neuroproctor.modules.exams.attempt_access import SQLAttemptExamAccess
+from neuroproctor.modules.exams.reports_access import SQLExamReportsAccess
 from neuroproctor.modules.exams.repository import SQLExamsRepository
 from neuroproctor.modules.exams.router import router as exams_router
 from neuroproctor.modules.exams.scopes import SQLExamScopeResolver
@@ -62,6 +65,7 @@ from neuroproctor.modules.identity.router import router as identity_router
 from neuroproctor.modules.identity.service import IdentityService
 from neuroproctor.modules.identity.store import InMemoryIdentityStore, RedisIdentityStore
 from neuroproctor.modules.incidents.appeals_access import SQLIncidentAppealsAccess
+from neuroproctor.modules.incidents.reports_access import SQLIncidentReportsAccess
 from neuroproctor.modules.incidents.repository import IncidentRepository
 from neuroproctor.modules.incidents.router import router as incident_router
 from neuroproctor.modules.media.control import LiveKitControl
@@ -75,6 +79,8 @@ from neuroproctor.modules.observations.repository import ObservationRepository
 from neuroproctor.modules.observations.router import router as observations_router
 from neuroproctor.modules.presentation_attack.repository import PadRepository
 from neuroproctor.modules.presentation_attack.router import router as pad_router
+from neuroproctor.modules.reports.repository import ReportRepository
+from neuroproctor.modules.reports.router import router as reports_router
 from neuroproctor.modules.temporal.repository import TemporalRepository
 from neuroproctor.modules.temporal.router import router as temporal_router
 from neuroproctor.modules.verification.repository import VerificationRepository
@@ -283,6 +289,17 @@ def create_app(
         if authorization_repository
         else None
     )
+    app.state.reports_repository = (
+        ReportRepository(
+            authorization_repository,
+            SQLExamReportsAccess(),
+            SQLAttemptReportsAccess(),
+            SQLIncidentReportsAccess(),
+            SQLAppealsReportsAccess(),
+        )
+        if authorization_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -306,6 +323,7 @@ def create_app(
     app.include_router(incident_router)
     app.include_router(alert_router)
     app.include_router(appeals_router)
+    app.include_router(reports_router)
     return app
 
 

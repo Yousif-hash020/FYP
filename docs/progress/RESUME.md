@@ -1,12 +1,16 @@
 # Resume state
 
+## Current checkpoint - Sprint 20 Access-Controlled Reports and Operational Analytics verified, Sprint 21 active, October 24
+
+Sprint 20 access-controlled examination reports, attempt activity timeline reports reconciling AI signals with human adjudications, operational analytics (AI false-alarm rates, confirmation rates, reviewer latency, appeal overturn rates), verifiable CSV/JSON exports with SHA-256 manifests, 24-hour TTL expiry, and immutable download logging (`report_download_audits`) are verified on branch `feature/antigravity-software`. The decoupled `reports` domain module (`contracts.py`, `models.py`, `ports.py`, `repository.py`, `router.py`), durable PostgreSQL persistence with forced Row Level Security (`report_exports`, `report_download_audits` tables, migration 0021), and role-based scoping (Admin, Proctor, Student) are implemented. Twenty reports unit tests pass in 1.01s, all 565 API unit tests pass (1 skipped Windows symlink check), strict Mypy passes, Bandit reports zero findings, module boundaries report zero illegal imports, OpenAPI/TypeScript definitions are strictly synchronized, and all 109 frontend Vitest tests pass cleanly. Full model training/benchmarking remains decoupled under the Codex ML track. [Sprint 20 evidence](evidence/SPRINT_20.json), [Sprint 20 record](SPRINT_20.md).
+
+Current sprint is 21. Next: Sprint 21 Evidence-Grounded AI Session Intelligence and Q&A.
+
+Earlier entries below are historical snapshots.
+
 ## Current checkpoint - Sprint 19 Human Review, Decisions, Counterevidence, and Appeals verified, Sprint 20 active, October 24
 
 Sprint 19 human review decisions, reviewer race prevention, candidate conflict-of-interest checks, student counterevidence submission, and independent supervisory appeals software is verified on branch `feature/antigravity-software`. The decoupled `appeals` domain module (`contracts.py`, `models.py`, `ports.py`, `repository.py`, `router.py`), durable PostgreSQL persistence with forced Row Level Security (`review_decisions`, `student_counterevidence`, `incident_appeals` tables, migration 0020), independent supervisory adjudication preventing self-review conflicts (`403 CONFLICT_OF_INTEREST`), incident legal hold release upon appeal overturn, and SHA-256 event hash chaining are implemented. Eighteen appeals unit tests pass in 1.00s, all 545 API unit tests pass (1 skipped Windows symlink check), strict Mypy passes on 153 source files (0 errors), Bandit reports zero findings, module boundaries report zero illegal imports, OpenAPI/TypeScript definitions are strictly synchronized, and all 109 frontend Vitest tests pass cleanly. Full model training/benchmarking remains decoupled under the Codex ML track. [Sprint 19 evidence](evidence/SPRINT_19.json), [Sprint 19 record](SPRINT_19.md).
-
-Current sprint is 20. Next: Sprint 20 Access-Controlled Reports and Operational Analytics.
-
-Earlier entries below are historical snapshots.
 
 ## Current checkpoint - Sprint 18 Assigned Invigilator Alerts verified, Sprint 19 active, October 24
 

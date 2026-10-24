@@ -1722,10 +1722,155 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/reports/exams/{exam_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Exam Summary Report
+     * @description Retrieve an aggregated institutional report for an examination.
+     */
+    get: operations["get_exam_summary_report_api_v1_reports_exams__exam_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/reports/attempts/{attempt_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Attempt Activity Timeline Report
+     * @description Retrieve an attempt activity timeline reconciling AI observations and human outcomes.
+     */
+    get: operations["get_attempt_activity_timeline_report_api_v1_reports_attempts__attempt_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/reports/analytics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Operational Analytics Report
+     * @description Retrieve institutional operational analytics on review latency and AI false-alarm rates.
+     */
+    get: operations["get_operational_analytics_report_api_v1_reports_analytics_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/reports/exports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create Export
+     * @description Request a verifiable CSV or JSON report export job.
+     */
+    post: operations["create_export_api_v1_reports_exports_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/reports/exports/{export_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Export Manifest
+     * @description Get the cryptographic manifest and status for a report export artifact.
+     */
+    get: operations["get_export_manifest_api_v1_reports_exports__export_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/reports/exports/{export_id}/download": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Download Export
+     * @description Download an exported report artifact with audit logging and integrity headers.
+     */
+    get: operations["download_export_api_v1_reports_exports__export_id__download_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AISignalSummary */
+    AISignalSummary: {
+      /** Signal Type */
+      signal_type: string;
+      /**
+       * Timestamp
+       * Format: date-time
+       */
+      timestamp: string;
+      /** Confidence */
+      confidence: number;
+      /** Uncertainty */
+      uncertainty: number;
+      /** Model Version */
+      model_version: string;
+      /**
+       * Label
+       * @default AI_CANDIDATE_OBSERVATION
+       */
+      label: string;
+      /** Details */
+      details?: {
+        [key: string]: unknown;
+      };
+    };
     /**
      * AcknowledgeAlertRequest
      * @description Request by an assigned invigilator to acknowledge or dismiss an active alert.
@@ -1770,6 +1915,22 @@ export interface components {
       verdict: "UPHELD" | "OVERTURNED" | "MODIFIED";
       /** Rationale */
       rationale: string;
+    };
+    /** AppealSummary */
+    AppealSummary: {
+      /**
+       * Appeal Id
+       * Format: uuid
+       */
+      appeal_id: string;
+      /** Grounds */
+      grounds: string;
+      /** Status */
+      status: string;
+      /** Supervisory Rationale */
+      supervisory_rationale?: string | null;
+      /** Decided At */
+      decided_at?: string | null;
     };
     /**
      * AppendActionRequest
@@ -1963,6 +2124,56 @@ export interface components {
        */
       media_capture: "NOT_IMPLEMENTED";
     };
+    /** AttemptActivityTimelineReport */
+    AttemptActivityTimelineReport: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /**
+       * Student Id
+       * Format: uuid
+       */
+      student_id: string;
+      /** Student Name */
+      student_name: string;
+      /** Status */
+      status: string;
+      /** Started At */
+      started_at?: string | null;
+      /** Ended At */
+      ended_at?: string | null;
+      /** Duration Seconds */
+      duration_seconds?: number | null;
+      /** Continuity Events */
+      continuity_events?: components["schemas"]["ContinuityEventSummary"][];
+      /** Ai Signals */
+      ai_signals?: components["schemas"]["AISignalSummary"][];
+      /** Human Reviews */
+      human_reviews?: components["schemas"]["HumanReviewSummary"][];
+      /** Counterevidence */
+      counterevidence?: components["schemas"]["CounterevidenceSummary"][];
+      /** Appeals */
+      appeals?: components["schemas"]["AppealSummary"][];
+      /** Verdict Summary */
+      verdict_summary: string;
+      /**
+       * Distinction Notice
+       * @default AI observations reflect unadjudicated candidate flags and must never be interpreted as confirmed misconduct without human review.
+       */
+      distinction_notice: string;
+      /**
+       * Generated At
+       * Format: date-time
+       */
+      generated_at: string;
+    };
     /** AttemptPage */
     AttemptPage: {
       /** Items */
@@ -2136,6 +2347,43 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /** ContinuityEventSummary */
+    ContinuityEventSummary: {
+      /** Stream Id */
+      stream_id: string;
+      /** Event Type */
+      event_type: string;
+      /**
+       * Timestamp
+       * Format: date-time
+       */
+      timestamp: string;
+      /** Duration Seconds */
+      duration_seconds?: number | null;
+      /** Details */
+      details?: {
+        [key: string]: unknown;
+      };
+    };
+    /** CounterevidenceSummary */
+    CounterevidenceSummary: {
+      /** Statement */
+      statement: string;
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string;
+      /**
+       * Has Attachment
+       * @default false
+       */
+      has_attachment: boolean;
+      /** File Name */
+      file_name?: string | null;
+      /** File Size Bytes */
+      file_size_bytes?: number | null;
+    };
     /**
      * CreateAlertRequest
      * @description Request to generate and broadcast a new real-time alert for an attempt.
@@ -2210,6 +2458,15 @@ export interface components {
       findings?: {
         [key: string]: unknown;
       };
+    };
+    /** CreateExportRequest */
+    CreateExportRequest: {
+      report_type: components["schemas"]["ReportScopeType"];
+      format: components["schemas"]["ExportFormat"];
+      /** Exam Id */
+      exam_id?: string | null;
+      /** Attempt Id */
+      attempt_id?: string | null;
     };
     /**
      * CreateIncidentRequest
@@ -2597,6 +2854,58 @@ export interface components {
       /** Limit */
       limit: number;
     };
+    /** ExamSummaryReport */
+    ExamSummaryReport: {
+      /**
+       * Exam Id
+       * Format: uuid
+       */
+      exam_id: string;
+      /** Exam Title */
+      exam_title: string;
+      /**
+       * Time Window Start
+       * Format: date-time
+       */
+      time_window_start: string;
+      /**
+       * Time Window End
+       * Format: date-time
+       */
+      time_window_end: string;
+      /** Total Enrolled */
+      total_enrolled: number;
+      /** Total Attempts */
+      total_attempts: number;
+      /** Active Attempts */
+      active_attempts: number;
+      /** Completed Attempts */
+      completed_attempts: number;
+      /** Ai Flags Count */
+      ai_flags_count: number;
+      /** Verified Anomalies Count */
+      verified_anomalies_count: number;
+      /** Dismissed Flags Count */
+      dismissed_flags_count: number;
+      /** Pending Review Count */
+      pending_review_count: number;
+      /** Appeals Count */
+      appeals_count: number;
+      /** Upheld Appeals Count */
+      upheld_appeals_count: number;
+      /** Overturned Appeals Count */
+      overturned_appeals_count: number;
+      /**
+       * Distinction Notice
+       * @default AI observations reflect unadjudicated statistical anomalies and must never be interpreted as confirmed misconduct without human review.
+       */
+      distinction_notice: string;
+      /**
+       * Generated At
+       * Format: date-time
+       */
+      generated_at: string;
+    };
     /** ExamUpdate */
     ExamUpdate: {
       /** Title */
@@ -2616,6 +2925,16 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /**
+     * ExportFormat
+     * @enum {string}
+     */
+    ExportFormat: "JSON" | "CSV";
+    /**
+     * ExportJobStatus
+     * @enum {string}
+     */
+    ExportJobStatus: "PENDING" | "COMPLETED" | "EXPIRED" | "FAILED";
     /**
      * FrameObservation
      * @description Per-frame proctoring observation with precise timestamp and tracking metadata.
@@ -2777,6 +3096,28 @@ export interface components {
        * Format: date-time
        */
       timestamp: string;
+    };
+    /** HumanReviewSummary */
+    HumanReviewSummary: {
+      /**
+       * Reviewer Id
+       * Format: uuid
+       */
+      reviewer_id: string;
+      /** Decision */
+      decision: string;
+      /** Rationale */
+      rationale: string;
+      /**
+       * Decided At
+       * Format: date-time
+       */
+      decided_at: string;
+      /**
+       * Legal Hold
+       * @default false
+       */
+      legal_hold: boolean;
     };
     /** ImportRequest */
     ImportRequest: {
@@ -3510,6 +3851,48 @@ export interface components {
       /** Duration Seconds */
       duration_seconds: number;
     };
+    /** OperationalAnalyticsReport */
+    OperationalAnalyticsReport: {
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Time Window Start
+       * Format: date-time
+       */
+      time_window_start: string;
+      /**
+       * Time Window End
+       * Format: date-time
+       */
+      time_window_end: string;
+      /** Total Ai Flags Generated */
+      total_ai_flags_generated: number;
+      /** Total Human Reviews Completed */
+      total_human_reviews_completed: number;
+      /** False Alarm Rate */
+      false_alarm_rate: number;
+      /** Anomaly Confirmation Rate */
+      anomaly_confirmation_rate: number;
+      /** Mean Review Latency Seconds */
+      mean_review_latency_seconds?: number | null;
+      /** Total Appeals */
+      total_appeals: number;
+      /** Appeal Overturn Rate */
+      appeal_overturn_rate: number;
+      /**
+       * Distinction Notice
+       * @default Operational metrics calculate human review adjudication rates against statistical AI flags to monitor algorithmic calibration and fairness.
+       */
+      distinction_notice: string;
+      /**
+       * Generated At
+       * Format: date-time
+       */
+      generated_at: string;
+    };
     /** PadCheckMetadata */
     PadCheckMetadata: {
       /**
@@ -4045,6 +4428,48 @@ export interface components {
       /** Path */
       path: string;
     };
+    /** ReportExportManifest */
+    ReportExportManifest: {
+      /**
+       * Export Id
+       * Format: uuid
+       */
+      export_id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Requested By Id
+       * Format: uuid
+       */
+      requested_by_id: string;
+      report_type: components["schemas"]["ReportScopeType"];
+      format: components["schemas"]["ExportFormat"];
+      status: components["schemas"]["ExportJobStatus"];
+      /** Manifest Sha256 */
+      manifest_sha256: string;
+      /** File Size Bytes */
+      file_size_bytes: number;
+      /** Download Url */
+      download_url?: string | null;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /**
+     * ReportScopeType
+     * @enum {string}
+     */
+    ReportScopeType: "EXAM" | "ATTEMPT" | "INSTITUTION_ANALYTICS";
     /**
      * ReviewDecisionView
      * @description Authoritative review decision issued by an assigned human reviewer.
@@ -9143,6 +9568,210 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["IncidentAppealView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_exam_summary_report_api_v1_reports_exams__exam_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        exam_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExamSummaryReport"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_attempt_activity_timeline_report_api_v1_reports_attempts__attempt_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttemptActivityTimelineReport"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_operational_analytics_report_api_v1_reports_analytics_get: {
+    parameters: {
+      query?: {
+        start_time?: string | null;
+        end_time?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OperationalAnalyticsReport"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_export_api_v1_reports_exports_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateExportRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReportExportManifest"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_export_manifest_api_v1_reports_exports__export_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        export_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReportExportManifest"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  download_export_api_v1_reports_exports__export_id__download_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        export_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */

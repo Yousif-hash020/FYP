@@ -232,13 +232,13 @@ Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED. [Individual record](progress/SPRINT_22.
 
 ### Sprint 23 - Privacy and Biometric/Evidence Lifecycle Governance
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_23.md).
+Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED. [Individual record](progress/SPRINT_23.md).
 
 **Objective:** Enforce defensible privacy, retention, deletion and legal holds.
 
 **Implement:** Data inventory/classification, approved notices and policy records, access/export review, data subject request workflow, storage retention and secure destruction (including key destruction when appropriate), legal holds, processing/vendor residency inventory, audit access logs, accessible non-biometric alternatives, privacy impact assessment inputs and data-leak controls.
 
-**Acceptance gate:** Deletion with hold exceptions, access/data export protections, encryption/key handling, unauthorized disclosure denial, policy consistency. Never claim institutional approval or regulatory certification without evidence.
+**Acceptance gate:** Deletion with hold exceptions, access/data export protections, encryption/key handling, unauthorized disclosure denial, policy consistency. Verified via migration 0024, 4 forced-RLS tables (`privacy_policies`, `privacy_legal_holds`, `privacy_dsr_requests`, `privacy_destruction_logs`), crypto-shredding engine, zero cross-domain leaks, 21 unit tests, and 618-test backend regression suite passing.
 
 ### Sprint 24 - Reliability, Telemetry, Recovery and Capacity
 

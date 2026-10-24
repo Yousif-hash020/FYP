@@ -124,6 +124,28 @@ async def grant_runtime(engine: AsyncEngine) -> None:
             )
         )
         await connection.execute(
+            text(
+                "GRANT SELECT, INSERT ON privacy_policies, privacy_legal_holds, privacy_dsr_requests, privacy_destruction_logs "
+                "TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text(
+                "GRANT UPDATE(is_active) ON privacy_policies TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text(
+                "GRANT UPDATE(is_active, released_at, released_by) ON privacy_legal_holds TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
+            text(
+                "GRANT UPDATE(status, rejection_reason, export_data, processed_by, completed_at) "
+                "ON privacy_dsr_requests TO neuroproctor_app"
+            )
+        )
+        await connection.execute(
             text("GRANT SELECT, INSERT ON pad_choices,pad_receipts,pad_checks TO neuroproctor_app")
         )
         await connection.execute(

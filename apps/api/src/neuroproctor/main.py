@@ -88,6 +88,11 @@ from neuroproctor.modules.observations.repository import ObservationRepository
 from neuroproctor.modules.observations.router import router as observations_router
 from neuroproctor.modules.presentation_attack.repository import PadRepository
 from neuroproctor.modules.presentation_attack.router import router as pad_router
+from neuroproctor.modules.attempts.privacy_access import SQLAttemptPrivacyAccess
+from neuroproctor.modules.directory.privacy_access import SQLDirectoryPrivacyAccess
+from neuroproctor.modules.enrollment.privacy_access import SQLEnrollmentPrivacyAccess
+from neuroproctor.modules.privacy.repository import PrivacyRepository
+from neuroproctor.modules.privacy.router import router as privacy_router
 from neuroproctor.modules.reports.repository import ReportRepository
 from neuroproctor.modules.reports.router import router as reports_router
 from neuroproctor.modules.temporal.repository import TemporalRepository
@@ -328,6 +333,22 @@ def create_app(
         if authorization_repository
         else None
     )
+    app.state.privacy_repository = (
+        PrivacyRepository(
+            authorization_repository,
+            SQLDirectoryPrivacyAccess(
+                getattr(authorization_repository, "session_factory", None)
+            ),
+            SQLAttemptPrivacyAccess(
+                getattr(authorization_repository, "session_factory", None)
+            ),
+            SQLEnrollmentPrivacyAccess(
+                getattr(authorization_repository, "session_factory", None)
+            ),
+        )
+        if authorization_repository
+        else None
+    )
     app.add_middleware(RequestBodyLimitMiddleware)
     app.add_middleware(RequestContextMiddleware)
     app.add_exception_handler(ApiError, api_error_handler)
@@ -354,6 +375,7 @@ def create_app(
     app.include_router(reports_router)
     app.include_router(intelligence_router)
     app.include_router(integrations_router)
+    app.include_router(privacy_router)
     return app
 
 

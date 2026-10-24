@@ -160,6 +160,15 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/integrations/syncs",
         "/api/v1/integrations/syncs/{sync_id}",
         "/api/v1/integrations/grade-passback/preview",
+        "/api/v1/privacy/inventory",
+        "/api/v1/privacy/policy",
+        "/api/v1/privacy/holds",
+        "/api/v1/privacy/holds/{hold_id}/release",
+        "/api/v1/privacy/dsr",
+        "/api/v1/privacy/dsr/{dsr_id}",
+        "/api/v1/privacy/dsr/{dsr_id}/process",
+        "/api/v1/privacy/destruction-logs",
+        "/api/v1/privacy/retention/evaluate",
     }
 
 

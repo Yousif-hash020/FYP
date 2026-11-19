@@ -104,32 +104,80 @@ class AlertEngine:
         current_time_monotonic: float | None = None,
     ) -> AlertDecision:
         """Evaluate an ingested telemetry event against proctoring rules, corroboration, and suppression."""
-        now_mono = current_time_monotonic if current_time_monotonic is not None else datetime.now(UTC).timestamp()
+        signals = event.signals or {}
+        if current_time_monotonic is not None:
+            now_mono = float(current_time_monotonic)
+        elif "timestamp_ms" in signals:
+            now_mono = float(signals["timestamp_ms"]) / 1000.0
+        elif event.observed_at is not None:
+            now_mono = event.observed_at.timestamp()
+        else:
+            now_mono = datetime.now(UTC).timestamp()
+
         state = self.get_or_create_state(event.student_id)
 
-        signals = event.signals or {}
-        event_type = event.event_type.upper()
+        raw_event_type = event.event_type.upper().strip()
         confidence = float(event.confidence)
 
+        # Normalize event types to Phase 3 taxonomy
+        if raw_event_type in ("STUDENT_ABSENT", "FACE_ABSENT", "USER_ABSENT", "ABSENT"):
+            event_type = "FACE_ABSENT"
+        elif raw_event_type.startswith("MOBILE_PHONE_DETECTED") or raw_event_type in (
+            "PHONE_DETECTED",
+            "CELL_PHONE_DETECTED",
+            "PHONE",
+        ):
+            event_type = "PHONE_DETECTED"
+        elif raw_event_type.startswith("MULTIPLE_FACES_DETECTED") or raw_event_type in (
+            "MULTIPLE_FACES",
+            "MULTIPLE_PERSONS_VISIBLE",
+            "ADDITIONAL_PERSON",
+        ):
+            event_type = "MULTIPLE_FACES"
+        elif raw_event_type in ("SPOOF_ATTACK_DETECTED", "SPOOF_ATTEMPT", "PRESENTATION_ATTACK"):
+            event_type = "SPOOF_ATTEMPT"
+        elif raw_event_type.startswith("GAZE_AWAY_") or raw_event_type.startswith("HEAD_TURN_") or raw_event_type in ("UNUSUAL_GAZE", "GAZE_DEVIATION"):
+            event_type = "UNUSUAL_GAZE"
+        else:
+            event_type = raw_event_type
+
         # Extract normalized signals
-        face_detected = signals.get("face_detected", event_type != "FACE_ABSENT")
+        is_absent = signals.get("is_absent", False)
+        face_detected = signals.get("face_detected", not is_absent and event_type != "FACE_ABSENT")
         face_count = signals.get("face_count", 0 if not face_detected else 1)
-        multiple_faces = signals.get("multiple_faces", face_count > 1 or event_type == "MULTIPLE_FACES")
+        multiple_faces = signals.get(
+            "multiple_faces",
+            face_count > 1 or event_type == "MULTIPLE_FACES" or raw_event_type.startswith("MULTIPLE_FACES_DETECTED"),
+        )
         person_count = signals.get("person_count", 1)
         additional_person_visible = signals.get(
-            "additional_person_visible", person_count > 1 or multiple_faces
+            "additional_person_visible",
+            person_count > 1 or multiple_faces or raw_event_type == "MULTIPLE_PERSONS_VISIBLE",
         )
 
-        phone_detected = signals.get("phone_detected", event_type == "PHONE_DETECTED")
+        phone_detected = signals.get(
+            "phone_detected",
+            event_type == "PHONE_DETECTED" or raw_event_type.startswith("MOBILE_PHONE_DETECTED"),
+        )
         phone_count = signals.get("phone_count", 1 if phone_detected else 0)
         phone_confidence = float(signals.get("phone_confidence", confidence if phone_detected else 0.0))
 
         head_pitch = float(signals.get("head_pitch", 0.0))
         gaze_pitch = float(signals.get("gaze_pitch", 0.0))
         gaze_direction = str(signals.get("gaze_direction", "")).upper()
+        if raw_event_type == "GAZE_AWAY_LOOKING_DOWN":
+            gaze_direction = "LOOKING_DOWN"
+        elif raw_event_type in ("GAZE_AWAY_UNKNOWN", "GAZE_UNKNOWN", "BIOMETRIC_UNCERTAIN", "EYE_BLINK"):
+            gaze_direction = "UNKNOWN"
+
         is_gaze_on_screen = signals.get("is_gaze_on_screen", gaze_direction == "SCREEN")
 
-        spoof_probability = float(signals.get("spoof_probability", confidence if event_type == "SPOOF_ATTEMPT" else 0.0))
+        spoof_probability = float(
+            signals.get(
+                "spoof_probability",
+                confidence if event_type == "SPOOF_ATTEMPT" else 0.0,
+            )
+        )
         liveness_score = float(signals.get("liveness_score", 1.0 - spoof_probability))
 
         paper_detected = signals.get("paper_detected", False)
@@ -162,6 +210,7 @@ class AlertEngine:
         # Rule 1.2: Looking down alone is NOT suspicious (Normal physical answer sheet writing)
         is_looking_down = (
             gaze_direction in ("LOOKING_DOWN", "DOWN")
+            or raw_event_type in ("GAZE_AWAY_LOOKING_DOWN", "LOOKING_DOWN", "WRITING")
             or head_pitch < -12.0
             or gaze_pitch < -10.0
             or is_writing
@@ -193,6 +242,15 @@ class AlertEngine:
                         signals=signals,
                     )
 
+        # Rule 1.4: Unknown/uncertain gaze or transient biometric variance (e.g. blink, glasses reflection)
+        if gaze_direction in ("UNKNOWN", "UNCERTAIN") or raw_event_type in ("GAZE_AWAY_UNKNOWN", "BIOMETRIC_UNCERTAIN", "EYE_BLINK"):
+            return AlertDecision(
+                should_alert=False,
+                is_suppressed=True,
+                suppression_reason="Uncertain/transient biometric measurement (e.g. eye blink, reflection, or unverified gaze); not an alert condition.",
+                signals=signals,
+            )
+
         # ---------------------------------------------------------------------
         # 2. LOW-CONFIDENCE SINGLE-FRAME FILTERING
         # ---------------------------------------------------------------------
@@ -215,24 +273,32 @@ class AlertEngine:
             state.consecutive_phone_frames += 1
             is_corroborated = False
 
-            # Multi-signal corroboration: looking down + phone visible
+            # Multi-signal corroboration: looking down towards desk/phone while phone is visible
             if is_looking_down:
                 is_corroborated = True
                 severity: AlertSeverity = "HIGH"
-                message = "Corroborated observation: Student looking downward with mobile device detected in workspace."
+                title = "Corroborated device interaction observed"
+                message = "Corroborated observation: Student looking downward with mobile device detected in workspace; requires invigilator review."
+            elif is_gaze_on_screen and not is_looking_down:
+                # Standalone phone resting on desk while candidate actively looks at screen (passive phone presence)
+                severity = "MEDIUM"
+                title = "Potential unauthorized device on desk"
+                message = f"Potential mobile device observed on desk surface (passive presence, candidate looking at screen; confidence: {phone_confidence:.2f})."
             elif phone_confidence >= self.config.phone_high_confidence_threshold or state.consecutive_phone_frames >= 2:
                 is_corroborated = True
                 severity = "HIGH"
-                message = f"High-confidence unauthorized mobile device detected in examination workspace (confidence: {phone_confidence:.2f})."
+                title = "Unauthorized device observed"
+                message = f"Persistent unauthorized mobile device observed in examination workspace (confidence: {phone_confidence:.2f})."
             else:
                 severity = "MEDIUM"
+                title = "Unauthorized device observed"
                 message = f"Potential mobile device observed requiring human review (confidence: {phone_confidence:.2f})."
 
             return self._build_alert(
                 state=state,
                 alert_type="PHONE_DETECTED",
                 severity=severity,
-                title="Unauthorized device observed",
+                title=title,
                 message=message,
                 confidence=phone_confidence or confidence,
                 signals=signals,
@@ -244,6 +310,16 @@ class AlertEngine:
         # --- B. MULTIPLE FACES / ADDITIONAL PERSON DETECTED ---
         if multiple_faces or additional_person_visible or event_type in ("MULTIPLE_FACES", "ADDITIONAL_PERSON"):
             state.consecutive_multi_face_frames += 1
+
+            # Low-confidence single-frame filtering for multiple faces
+            if confidence < self.config.multi_face_confidence_threshold and state.consecutive_multi_face_frames < 2:
+                return AlertDecision(
+                    should_alert=False,
+                    is_suppressed=True,
+                    suppression_reason=f"Filtered low-confidence multiple face/person detection ({confidence:.2f} < {self.config.multi_face_confidence_threshold:.2f}).",
+                    signals=signals,
+                )
+
             is_corroborated = (face_count > 1 and person_count > 1) or state.consecutive_multi_face_frames >= 2
 
             if is_corroborated and confidence >= 0.75:
@@ -292,7 +368,21 @@ class AlertEngine:
             )
 
         # --- D. CANDIDATE FACE ABSENCE (Temporal Duration Guard) ---
-        if not face_detected or event_type == "FACE_ABSENT":
+        if not face_detected or event_type == "FACE_ABSENT" or is_absent:
+            # Normal writing protection during face absence:
+            # If candidate torso is visible (person_count > 0) and candidate was writing or bent downward recently
+            torso_visible = person_count > 0 or signals.get("candidate_present", False)
+            was_writing_recently = is_writing or paper_detected or is_looking_down or (
+                state.last_desk_gaze_time > 0 and (now_mono - state.last_desk_gaze_time) < 15.0
+            )
+            if torso_visible and was_writing_recently:
+                return AlertDecision(
+                    should_alert=False,
+                    is_suppressed=True,
+                    suppression_reason="Normal exam behavior: Candidate torso visible at desk; face temporarily occluded while writing on paper.",
+                    signals=signals,
+                )
+
             if state.absence_start_time is None:
                 state.absence_start_time = now_mono
 

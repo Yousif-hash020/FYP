@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Annotated, Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi import APIRouter, Cookie, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
 
 from neuroproctor.common.errors import ApiError
@@ -30,8 +30,38 @@ from neuroproctor.modules.alerts.contracts import (
 )
 from neuroproctor.modules.alerts.repository import AlertRepository
 from neuroproctor.modules.authorization.router import Current, csrf_guard
+from neuroproctor.modules.identity.models import UserSession
+from neuroproctor.modules.identity.router import SESSION_COOKIE
 
 router = APIRouter(prefix="/api/v1/alerts", tags=["alerts"])
+
+
+async def _optional_session(
+    request: Request,
+    session_id: Annotated[str | None, Cookie(alias=SESSION_COOKIE)] = None,
+    authorization: Annotated[str | None, Header(alias="Authorization")] = None,
+) -> UserSession | None:
+    token = None
+    if session_id:
+        token = session_id.strip()
+    elif authorization:
+        parts = authorization.split(" ")
+        if len(parts) == 2 and parts[0].lower() == "bearer":
+            token = parts[1].strip()
+        else:
+            token = authorization.strip()
+
+    if not token:
+        return None
+
+    service = getattr(request.app.state, "identity_service", None)
+    if service is None:
+        return None
+
+    try:
+        return await service.session(token)
+    except Exception:
+        return None
 
 
 def repository(request: Request) -> AlertRepository:
@@ -211,6 +241,21 @@ async def get_alert_evidence(
 ) -> list[AlertEvidence]:
     """Retrieve authorized evidence records and secure references attached to an alert."""
     return await repo.get_alert_evidence(current, alert_id)
+
+
+@router.get(
+    "/{alert_id}/evidence/{evidence_id}",
+    response_model=dict[str, Any],
+)
+async def get_evidence_item(
+    alert_id: UUID,
+    evidence_id: UUID,
+    repo: Repository,
+    current: Annotated[UserSession | None, Depends(_optional_session)],
+    token: Annotated[str | None, Query()] = None,
+) -> dict[str, Any]:
+    """Retrieve authorized evidence reference and metadata by HMAC token or active session."""
+    return await repo.get_evidence_item(alert_id, evidence_id, current=current, token=token)
 
 
 # =============================================================================

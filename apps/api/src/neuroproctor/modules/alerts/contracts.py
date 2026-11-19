@@ -208,6 +208,79 @@ class UnifiedTelemetryEvent(StrictModel):
     evidence_ref: str | dict[str, Any] | None = None
     requires_human_review: bool = True
 
+    @classmethod
+    def from_phase2_dict(
+        cls,
+        data: dict[str, Any],
+        institution_id: UUID,
+        exam_id: UUID | None = None,
+        group_session_id: UUID | None = None,
+        attempt_id: UUID | None = None,
+        student_id: UUID | None = None,
+    ) -> UnifiedTelemetryEvent:
+        """Create a UnifiedTelemetryEvent from a Phase 2 ProctoringUnifiedTelemetry dictionary."""
+        resolved_student_id = student_id
+        raw_student_id = data.get("student_id")
+        if resolved_student_id is None and raw_student_id:
+            try:
+                resolved_student_id = UUID(str(raw_student_id))
+            except (ValueError, TypeError):
+                resolved_student_id = uuid4()
+        if resolved_student_id is None:
+            resolved_student_id = uuid4()
+
+        events_list = data.get("events") or []
+        if events_list and isinstance(events_list, list):
+            primary_event = str(events_list[0])
+        elif data.get("is_absent") or not data.get("face_detected", True):
+            primary_event = "STUDENT_ABSENT"
+        elif data.get("multiple_faces") or data.get("face_count", 1) > 1:
+            primary_event = "MULTIPLE_FACES_DETECTED"
+        elif data.get("phone_detected"):
+            primary_event = "MOBILE_PHONE_DETECTED"
+        elif data.get("spoof_probability", 0.0) >= 0.70:
+            primary_event = "SPOOF_ATTACK_DETECTED"
+        elif data.get("gaze_direction") and data.get("gaze_direction") != "SCREEN":
+            primary_event = f"GAZE_AWAY_{data.get('gaze_direction')}"
+        else:
+            primary_event = "NORMAL"
+
+        timestamp_ms = data.get("timestamp_ms")
+        if timestamp_ms is not None:
+            try:
+                observed_at = datetime.fromtimestamp(float(timestamp_ms) / 1000.0, tz=UTC)
+            except Exception:
+                observed_at = now()
+        else:
+            observed_at = now()
+
+        confidence = 0.85
+        if data.get("similarity_score") is not None and data.get("similarity_score") > 0:
+            confidence = min(max(float(data["similarity_score"]), 0.0), 1.0)
+        elif data.get("liveness_score") is not None:
+            confidence = min(max(float(data["liveness_score"]), 0.0), 1.0)
+        elif data.get("suspicion_score") is not None:
+            confidence = min(max(float(data["suspicion_score"]) / 100.0, 0.0), 1.0)
+
+        signals = {k: v for k, v in data.items() if k not in ("events", "latencies_ms")}
+        if "timestamp_ms" not in signals and timestamp_ms is not None:
+            signals["timestamp_ms"] = timestamp_ms
+
+        return cls(
+            institution_id=institution_id,
+            group_session_id=group_session_id,
+            exam_id=exam_id,
+            attempt_id=attempt_id,
+            student_id=resolved_student_id,
+            event_type=primary_event,
+            observed_at=observed_at,
+            confidence=confidence,
+            signals=signals,
+            model_name="neuroproctor-unified-facial-ai",
+            model_version="2.0.0",
+            requires_human_review=primary_event != "NORMAL",
+        )
+
 
 class AlertQuery(StrictModel):
     """Filter criteria for querying alert history, status, or catching up on missed events."""

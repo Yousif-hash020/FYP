@@ -150,6 +150,10 @@ class AlertRepository:
         event: UnifiedTelemetryEvent,
     ) -> tuple[AlertDecision, InvigilatorAlert | None]:
         """Process incoming standardized AI telemetry through the Intelligent Alert Engine."""
+        # Reject unauthorized students attempting to forge telemetry
+        if getattr(current, "role", None) == "student":
+            raise ApiError("FORBIDDEN", "Students are not permitted to submit telemetry events", 403)
+
         decision = self.engine.evaluate_event(event)
 
         if not decision.should_alert or decision.is_suppressed:
@@ -161,6 +165,9 @@ class AlertRepository:
         # Deduplication and repeated-event aggregation
         if self.access is not None:
             async with self.access.transaction(current) as tx:
+                if event.institution_id != tx.principal.institution_id:
+                    raise ApiError("CROSS_INSTITUTION_FORBIDDEN", "Cross-institution telemetry ingestion is prohibited", 403)
+
                 active_alert_stmt = select(InvigilatorAlertRow).where(
                     InvigilatorAlertRow.institution_id == tx.principal.institution_id,
                     InvigilatorAlertRow.student_id == event.student_id,
@@ -469,6 +476,11 @@ class AlertRepository:
             target_exam_id = exam_id or query.exam_id
             if target_exam_id is not None and self.exam_access is not None:
                 await self.exam_access.authorize_exam(tx, current, target_exam_id)
+
+            if query.group_session_id is not None and self.session_access is not None:
+                admission = await self.session_access.authorize_session(current, query.group_session_id)
+                if not admission.is_assigned and not admission.is_admin:
+                    raise ApiError("AUTHORIZATION_DENIED", "Only assigned invigilators or admins may access session alerts", 403)
 
             stmt = select(InvigilatorAlertRow).where(
                 InvigilatorAlertRow.institution_id == tx.principal.institution_id
@@ -906,6 +918,63 @@ class AlertRepository:
 
             return await self._load_evidence(tx, alert_id)
 
+    async def get_evidence_item(
+        self,
+        alert_id: UUID,
+        evidence_id: UUID,
+        current: UserSession | None = None,
+        token: str | None = None,
+    ) -> dict[str, Any]:
+        """Retrieve authorized evidence reference and metadata by HMAC token or active session."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
+        # 1. Cryptographic HMAC token-based access (e.g. from frontend media link)
+        if token:
+            if current is not None:
+                async with self.access.transaction(current) as tx:
+                    row = await tx.session.get(AlertEvidenceRow, evidence_id)
+                    if row is None or row.alert_id != alert_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Evidence item not found", 404)
+                    if not self.evidence_mgr.verify_signed_token(row.institution_id, alert_id, evidence_id, token):
+                        raise ApiError("AUTHENTICATION_FAILED", "Evidence retrieval token is invalid or expired", 401)
+                    if self.evidence_mgr.is_retention_expired(row):
+                        raise ApiError("EVIDENCE_EXPIRED", "Evidence retention period has expired", 410)
+                    view = self.evidence_mgr.row_to_view(row)
+                    return {
+                        "evidence": view.model_dump(),
+                        "status": "AUTHORIZED",
+                        "storage_ref": row.storage_ref,
+                    }
+            else:
+                raise ApiError("AUTHENTICATION_REQUIRED", "Session or valid token context required", 401)
+
+        # 2. Session-authenticated access
+        if current is None:
+            raise ApiError("AUTHENTICATION_REQUIRED", "Authentication required to retrieve evidence", 401)
+
+        async with self.access.transaction(current) as tx:
+            alert = await tx.session.get(InvigilatorAlertRow, alert_id)
+            if alert is None or alert.institution_id != tx.principal.institution_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, alert.exam_id)
+
+            row = await tx.session.get(AlertEvidenceRow, evidence_id)
+            if row is None or row.alert_id != alert_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Evidence item not found", 404)
+
+            if self.evidence_mgr.is_retention_expired(row):
+                raise ApiError("EVIDENCE_EXPIRED", "Evidence retention period has expired", 410)
+
+            view = self.evidence_mgr.row_to_view(row)
+            return {
+                "evidence": view.model_dump(),
+                "status": "AUTHORIZED",
+                "storage_ref": row.storage_ref,
+            }
+
     # --------------------------------------------------------------------------
     # 7. Real-Time SSE Streaming
     # --------------------------------------------------------------------------
@@ -936,8 +1005,16 @@ class AlertRepository:
         if self.access is not None:
             async with self.access.transaction(current) as tx:
                 institution_id = tx.principal.institution_id
+                is_admin = (getattr(current, "role", "") or "").lower() in ("university_admin", "exam_admin", "admin")
+
                 if exam_id is not None and self.exam_access is not None:
                     await self.exam_access.authorize_exam(tx, current, exam_id)
+                elif group_session_id is not None and self.session_access is not None:
+                    admission = await self.session_access.authorize_session(current, group_session_id)
+                    if not admission.is_assigned and not admission.is_admin:
+                        raise ApiError("AUTHORIZATION_DENIED", "Access denied to unassigned examination session alerts", 403)
+                elif not is_admin and exam_id is None and group_session_id is None:
+                    raise ApiError("AUTHORIZATION_DENIED", "Invigilators must specify an assigned exam_id or group_session_id to subscribe to alerts", 403)
 
                 # Replay catch-up alerts if since is provided
                 catch_up_alerts: list[InvigilatorAlert] = []

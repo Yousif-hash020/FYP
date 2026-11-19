@@ -124,6 +124,16 @@ class AlertEvidenceManager:
         except Exception:
             return False
 
+    def is_retention_expired(self, evidence: AlertEvidenceRow | AlertEvidence) -> bool:
+        """Check if evidence retention policy has expired."""
+        metadata = evidence.metadata_json if isinstance(evidence, AlertEvidenceRow) else evidence.metadata
+        if not metadata:
+            return False
+        retention_expires_at = metadata.get("retention_expires_at")
+        if retention_expires_at is None:
+            return False
+        return time.time() > float(retention_expires_at)
+
     def row_to_view(self, row: AlertEvidenceRow) -> AlertEvidence:
         """Convert ORM model to validated Pydantic view."""
         return AlertEvidence(

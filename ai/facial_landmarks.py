@@ -17,6 +17,7 @@ import numpy as np
 import onnxruntime as ort
 from insightface.model_zoo.landmark import Landmark
 from insightface.app.common import Face
+from .model_paths import get_model_path
 
 
 @dataclass
@@ -63,8 +64,7 @@ class LandmarkExtractor:
         ear_blink_threshold: float = 0.18
     ):
         if weights_path is None:
-            default_path = Path(__file__).resolve().parent.parent / "models" / "facial_landmarks" / "2d106det.onnx"
-            weights_path = str(default_path)
+            weights_path = str(get_model_path("facial_landmarks/2d106det.onnx"))
 
         self.weights_path = str(weights_path)
         self.input_size = input_size

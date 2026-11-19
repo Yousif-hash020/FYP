@@ -1,7 +1,8 @@
 """
 NeuroProctor AI Engine — Integrated High-Performance Computer Vision & Biometrics Layer.
 Unifies face detection, biometric verification, facial landmarks, head pose estimation,
-eye gaze tracking, presentation attack detection (PAD), and proctoring object detection.
+eye gaze tracking, presentation attack detection (PAD), proctoring object detection,
+examination-aware answer-sheet detection, face tracking, and temporal behavior fusion.
 """
 
 from .face_detection import FaceDetector, FaceDetection
@@ -13,11 +14,38 @@ from .face_recognition import (
     align_face_112,
     compute_sharpness,
 )
+from .face_tracker import MultiFrameFaceTracker, TrackedFace
 from .facial_landmarks import LandmarkExtractor, LandmarkResult
 from .head_pose import HeadPoseEstimator, HeadPoseResult
 from .gaze_estimation import GazeEstimator, GazeResult
 from .anti_spoofing import AntiSpoofingEngine, PADResult
 from .object_detection import ProctoringDetector, ObjectDetectionResult
+from .answer_sheet_detection import (
+    AnswerSheetDetectorInterface,
+    CompositeAnswerSheetDetector,
+    GeometricPaperDetector,
+    WritingPostureEstimator,
+    AnswerSheetDetectionResult,
+    DeskZoneConfig,
+    AnswerSheetDatasetCollector,
+)
+from .telemetry_contract import (
+    ExamObservationTelemetry,
+    VALID_EVENT_TYPES,
+    BENIGN_EXAM_BEHAVIORS,
+)
+from .temporal_fusion import (
+    ExaminationTemporalFusionEngine,
+    FrameSignals,
+    TemporalAnalysisResult,
+)
+from .hardware_optimization import (
+    detect_hardware_profile,
+    BenchmarkHarness,
+    MemoryHygiene,
+    ModelBenchmarkResult,
+)
+from .model_paths import resolve_models_dir, get_model_path, verify_all_models
 from .unified_ai_adapter import UnifiedFacialAIAdapter, ProctoringUnifiedTelemetry
 
 __all__ = [
@@ -29,6 +57,8 @@ __all__ = [
     "ARCFACE_DST_112",
     "align_face_112",
     "compute_sharpness",
+    "MultiFrameFaceTracker",
+    "TrackedFace",
     "LandmarkExtractor",
     "LandmarkResult",
     "HeadPoseEstimator",
@@ -39,6 +69,26 @@ __all__ = [
     "PADResult",
     "ProctoringDetector",
     "ObjectDetectionResult",
+    "AnswerSheetDetectorInterface",
+    "CompositeAnswerSheetDetector",
+    "GeometricPaperDetector",
+    "WritingPostureEstimator",
+    "AnswerSheetDetectionResult",
+    "DeskZoneConfig",
+    "AnswerSheetDatasetCollector",
+    "ExamObservationTelemetry",
+    "VALID_EVENT_TYPES",
+    "BENIGN_EXAM_BEHAVIORS",
+    "ExaminationTemporalFusionEngine",
+    "FrameSignals",
+    "TemporalAnalysisResult",
+    "detect_hardware_profile",
+    "BenchmarkHarness",
+    "MemoryHygiene",
+    "ModelBenchmarkResult",
+    "resolve_models_dir",
+    "get_model_path",
+    "verify_all_models",
     "UnifiedFacialAIAdapter",
     "ProctoringUnifiedTelemetry",
 ]

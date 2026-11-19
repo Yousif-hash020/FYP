@@ -1,17 +1,21 @@
 """
 NeuroProctor AI — Unified Proctoring AI Adapter.
-High-performance facade unifying all 8 validated AI models:
+High-performance facade unifying all 8 validated AI models and examination-aware behavior fusion:
   1. SCRFD-10G Face Detection
   2. ArcFace ResNet-50 Face Verification & Embedding Extraction
   3. SCRFD 5-point Canonical Similarity Alignment
   4. InsightFace 2D-106 Dense Facial Landmarks
-  5. 6DRepNet Continuous Head Pose Estimation
-  6. L2CS-Net Eye Gaze Estimation
-  7. Dual-Branch MobileNetV3 Anti-Spoofing (PAD)
+  5. 6DRepNet Continuous Head Pose Estimation with Writing Posture Awareness
+  6. L2CS-Net Eye Gaze Estimation with Screen & Answer Sheet Discrimination
+  7. Dual-Branch MobileNetV3 / MiniFASNet Anti-Spoofing (PAD)
   8. Qualified Unified YOLO11n Person & Cell Phone Detection
+  9. Multi-Modal Answer Sheet & Writing Workspace Detection
+  10. Multi-Frame Examinee Face Tracker
+  11. Examination-Aware Temporal Observation Layer
 
-Provides a standardized ProctoringUnifiedTelemetry output that maps seamlessly
-to the NeuroProctor Express / FastAPI FrameContext architecture.
+Provides standardized ProctoringUnifiedTelemetry and ExamObservationTelemetry outputs
+that map seamlessly to the NeuroProctor Express / FastAPI FrameContext architecture
+and Active AI Alerts Agent contract.
 """
 
 from dataclasses import dataclass, field, asdict
@@ -24,6 +28,7 @@ import numpy as np
 import cv2
 import torch
 
+from .model_paths import resolve_models_dir, get_model_path
 from .face_detection import FaceDetector, FaceDetection
 from .face_recognition import (
     FaceVerificationEngine,
@@ -31,11 +36,23 @@ from .face_recognition import (
     compute_sharpness,
     ARCFACE_DST_112,
 )
+from .face_tracker import MultiFrameFaceTracker, TrackedFace
 from .facial_landmarks import LandmarkExtractor, LandmarkResult
 from .head_pose import HeadPoseEstimator, HeadPoseResult
 from .gaze_estimation import GazeEstimator, GazeResult
 from .anti_spoofing import AntiSpoofingEngine, PADResult
 from .object_detection import ProctoringDetector, ObjectDetectionResult
+from .answer_sheet_detection import (
+    CompositeAnswerSheetDetector,
+    AnswerSheetDetectionResult,
+    DeskZoneConfig,
+)
+from .telemetry_contract import ExamObservationTelemetry, BENIGN_EXAM_BEHAVIORS
+from .temporal_fusion import (
+    ExaminationTemporalFusionEngine,
+    FrameSignals,
+    TemporalAnalysisResult,
+)
 
 
 @dataclass
@@ -58,7 +75,7 @@ class ProctoringUnifiedTelemetry:
     head_direction: str                  # "FORWARD", "LEFT", "RIGHT", "UP", "DOWN", "TILTED"
     gaze_yaw: float                      # Degrees
     gaze_pitch: float                    # Degrees
-    gaze_direction: str                  # "SCREEN", "LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_UP", "LOOKING_DOWN", "UNKNOWN"
+    gaze_direction: str                  # "SCREEN", "ANSWER_SHEET", "LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_UP", "LOOKING_DOWN", "UNKNOWN"
     is_gaze_on_screen: bool
     liveness_score: float                # [0.0, 1.0]
     spoof_probability: float             # [0.0, 1.0]
@@ -75,6 +92,16 @@ class ProctoringUnifiedTelemetry:
     total_latency_ms: float
     error_status: Optional[str] = None
 
+    # Examination-Aware Phase 2 Extensions (backward compatible with default values)
+    behaviour_state: str = "NORMAL_SCREEN_READING"
+    is_writing_posture: bool = False
+    writing_posture_score: float = 0.0
+    paper_detected: bool = False
+    paper_confidence: float = 0.0
+    paper_bbox: Optional[Tuple[float, float, float, float]] = None
+    exam_telemetry_events: List[ExamObservationTelemetry] = field(default_factory=list)
+    tracked_face_id: Optional[int] = None
+
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
         d["similarity_score"] = round(self.similarity_score, 4)
@@ -87,6 +114,9 @@ class ProctoringUnifiedTelemetry:
         d["spoof_probability"] = round(self.spoof_probability, 4)
         d["suspicion_score"] = round(self.suspicion_score, 2)
         d["total_latency_ms"] = round(self.total_latency_ms, 2)
+        d["writing_posture_score"] = round(self.writing_posture_score, 3)
+        d["paper_confidence"] = round(self.paper_confidence, 4)
+        d["exam_telemetry_events"] = [e.to_dict() for e in self.exam_telemetry_events]
         return d
 
     def to_frame_context_dict(self) -> Dict[str, Any]:
@@ -103,6 +133,9 @@ class ProctoringUnifiedTelemetry:
                 "phone_detected": self.phone_detected,
                 "phone_count": self.phone_count,
                 "phone_boxes": self.phone_boxes,
+                "paper_detected": self.paper_detected,
+                "paper_confidence": self.paper_confidence,
+                "paper_bbox": self.paper_bbox,
             },
             "faces": [{
                 "bbox": self.primary_bbox,
@@ -112,12 +145,14 @@ class ProctoringUnifiedTelemetry:
                 "status": self.verification_status,
                 "liveness": self.liveness_score,
                 "is_bona_fide": self.is_bona_fide,
+                "tracked_id": self.tracked_face_id,
             }] if self.face_detected else [],
             "head_pose": {
                 "yaw": self.head_yaw,
                 "pitch": self.head_pitch,
                 "roll": self.head_roll,
                 "direction": self.head_direction,
+                "is_writing_posture": self.is_writing_posture,
             },
             "gaze": {
                 "yaw": self.gaze_yaw,
@@ -125,8 +160,15 @@ class ProctoringUnifiedTelemetry:
                 "direction": self.gaze_direction,
                 "on_screen": self.is_gaze_on_screen,
             },
+            "examination_behavior": {
+                "state": self.behaviour_state,
+                "is_writing": self.is_writing_posture,
+                "paper_detected": self.paper_detected,
+                "writing_score": self.writing_posture_score,
+            },
             "events": self.events,
             "suspicion_score": self.suspicion_score,
+            "telemetry_events": [e.to_dict() for e in self.exam_telemetry_events],
             "performance": {
                 "latencies_ms": self.latencies_ms,
                 "total_ms": self.total_latency_ms,
@@ -147,35 +189,38 @@ class UnifiedFacialAIAdapter:
         production_threshold: float = 0.35,
         baseline_threshold: float = 0.30,
         mismatch_threshold: float = 0.15,
+        enable_answer_sheet: bool = True,
+        enable_temporal_fusion: bool = True,
+        simulate_liveness: bool = False,
     ):
-        base_root = Path(__file__).resolve().parent.parent
-        if models_dir is None:
-            models_dir = str(base_root / "models")
+        self.models_dir = resolve_models_dir(models_dir)
 
         if device is None:
             device = "cuda" if torch.cuda.is_available() else "cpu"
 
-        self.models_dir = Path(models_dir)
         self.device = device
         self.production_threshold = production_threshold
         self.baseline_threshold = baseline_threshold
         self.mismatch_threshold = mismatch_threshold
+        self.enable_answer_sheet = enable_answer_sheet
+        self.enable_temporal_fusion = enable_temporal_fusion
+        self.simulate_liveness = simulate_liveness
 
-        # Model Paths
-        det_weights = self.models_dir / "face_detection" / "det_10g.onnx"
-        arc_weights = self.models_dir / "face_verification" / "w600k_r50.onnx"
-        lm_weights = self.models_dir / "facial_landmarks" / "2d106det.onnx"
-        hp_weights = self.models_dir / "head_pose" / "6DRepNet_300W_LP_AFLW2000.pth"
-        gaze_weights = self.models_dir / "gaze" / "l2cs_scrfd_ft.pth"
-        pad_weights = self.models_dir / "anti_spoofing" / "pad_dual_v4.pth"
+        # Model Paths via model resolver
+        det_weights = get_model_path("face_detection/det_10g.onnx", str(self.models_dir))
+        arc_weights = get_model_path("face_verification/w600k_r50.onnx", str(self.models_dir))
+        lm_weights = get_model_path("facial_landmarks/2d106det.onnx", str(self.models_dir))
+        hp_weights = get_model_path("head_pose/6DRepNet_300W_LP_AFLW2000.pth", str(self.models_dir))
+        gaze_weights = get_model_path("gaze/l2cs_scrfd_ft.pth", str(self.models_dir))
+        pad_weights = get_model_path("anti_spoofing/pad_dual_v4.pth", str(self.models_dir))
         if not pad_weights.exists():
-            pad_weights = self.models_dir / "anti_spoofing" / "minifas-v2.pth"
+            pad_weights = get_model_path("anti_spoofing/minifas-v2.pth", str(self.models_dir))
 
-        yolo_path = self.models_dir / "object_detection" / "proctoring_yolo11n_qualified_best.pt"
+        yolo_path = get_model_path("object_detection/proctoring_yolo11n_qualified_best.pt", str(self.models_dir))
 
         # Initialize engines
-        print(f"[UnifiedAI] Initializing NeuroProctor AI Models on {self.device.upper()}...")
-        self.detector = FaceDetector(str(det_weights), conf_threshold=0.50, device="cpu")
+        print(f"[UnifiedAI] Initializing NeuroProctor AI Models on {self.device.upper()} from {self.models_dir}...")
+        self.detector = FaceDetector(str(det_weights), conf_threshold=0.45, device="cpu")
         self.verification = FaceVerificationEngine(
             str(arc_weights),
             match_threshold=production_threshold,
@@ -191,9 +236,26 @@ class UnifiedFacialAIAdapter:
             device=self.device
         )
 
+        # Multi-Frame Face Tracker
+        self.face_tracker = MultiFrameFaceTracker()
+
+        # Answer Sheet Detector
+        self.answer_sheet_detector = CompositeAnswerSheetDetector() if enable_answer_sheet else None
+
+        # Temporal Behavior Fusion Engine
+        self.temporal_engine = ExaminationTemporalFusionEngine() if enable_temporal_fusion else None
+
         # Enrolled student templates cache: student_id -> (512,) float32
         self.enrolled_templates: Dict[str, np.ndarray] = {}
-        print("[UnifiedAI] All 8 AI models loaded and verified successfully.")
+        print("[UnifiedAI] All AI models and examination fusion layers initialized successfully.")
+
+    def reset_temporal_state(self) -> None:
+        """Resets temporal tracker and fusion buffers for a new exam session."""
+        self.face_tracker = MultiFrameFaceTracker()
+        if self.temporal_engine:
+            self.temporal_engine.reset()
+        if self.object_detector:
+            self.object_detector.reset_temporal()
 
     # -------------------------------------------------------------------------
     # Core Method Implementations
@@ -333,8 +395,14 @@ class UnifiedFacialAIAdapter:
         res = self.object_detector.detect(frame)
         return res.mobile_phone_visible, res.phone_count, res.phone_boxes
 
+    def detect_answer_sheet(self, frame: np.ndarray) -> AnswerSheetDetectionResult:
+        """Runs answer sheet and writing workspace detection."""
+        if self.answer_sheet_detector is None:
+            return AnswerSheetDetectionResult(False, 0.0, "UNKNOWN")
+        return self.answer_sheet_detector.detect(frame)
+
     # -------------------------------------------------------------------------
-    # Comprehensive Frame Processing
+    # Comprehensive Frame Processing with Examination-Aware Fusion
     # -------------------------------------------------------------------------
 
     def process_frame(
@@ -342,6 +410,9 @@ class UnifiedFacialAIAdapter:
         frame: np.ndarray,
         student_id: Optional[str] = None,
         frame_idx: int = 0,
+        institution_id: Optional[str] = None,
+        group_session_id: Optional[str] = None,
+        simulate_liveness: Optional[bool] = None,
     ) -> ProctoringUnifiedTelemetry:
         """Executes full unified proctoring frame pipeline returning standardized telemetry."""
         t_start = time.perf_counter()
@@ -380,10 +451,11 @@ class UnifiedFacialAIAdapter:
                 phone_count=0,
                 phone_boxes=[],
                 events=["EMPTY_FRAME"],
-                suspicion_score=50.0,
+                suspicion_score=0.0,
                 latencies_ms={},
                 total_latency_ms=(time.perf_counter() - t_start) * 1000.0,
                 error_status="Invalid or empty frame",
+                behaviour_state="UNKNOWN_OBSERVATION",
             )
 
         # 1. Face Detection
@@ -395,11 +467,6 @@ class UnifiedFacialAIAdapter:
         face_detected = (face_count > 0)
         is_absent = (face_count == 0)
         multiple_faces = (face_count > 1)
-
-        if is_absent:
-            events.append("STUDENT_ABSENT")
-        if multiple_faces:
-            events.append(f"MULTIPLE_FACES_DETECTED_{face_count}")
 
         primary_face = dets[0] if face_detected else None
         primary_bbox = primary_face.bbox if primary_face else None
@@ -444,6 +511,7 @@ class UnifiedFacialAIAdapter:
         # 4. Head Pose Estimation
         hp_yaw, hp_pitch, hp_roll = 0.0, 0.0, 0.0
         head_dir = "UNKNOWN"
+        is_writing_posture = False
         hp_res = None
 
         if primary_face:
@@ -453,11 +521,14 @@ class UnifiedFacialAIAdapter:
 
             hp_yaw, hp_pitch, hp_roll = hp_res.yaw, hp_res.pitch, hp_res.roll
             head_dir = hp_res.direction
+            is_writing_posture = hp_res.is_writing_posture
 
-            if head_dir in ("LEFT", "RIGHT", "DOWN", "UP"):
+            if is_writing_posture:
+                events.append("WRITING_POSTURE")
+            elif head_dir in ("LEFT", "RIGHT", "UP"):
                 events.append(f"HEAD_TURN_{head_dir}")
 
-        # 5. Eye Gaze Estimation
+        # 5. Eye Gaze Estimation (Examination Aware)
         gaze_yaw, gaze_pitch = 0.0, 0.0
         gaze_dir = "UNKNOWN"
         is_gaze_screen = False
@@ -471,7 +542,9 @@ class UnifiedFacialAIAdapter:
             gaze_dir = gz_res.direction
             is_gaze_screen = gz_res.is_on_screen
 
-            if not is_gaze_screen and gaze_dir != "UNKNOWN":
+            if gaze_dir == "ANSWER_SHEET":
+                events.append("GAZE_ANSWER_SHEET")
+            elif not is_gaze_screen and gaze_dir not in ("UNKNOWN", "ANSWER_SHEET", "LOOKING_DOWN"):
                 events.append(f"GAZE_AWAY_{gaze_dir}")
 
         # 6. Presentation Attack Detection (Liveness)
@@ -479,7 +552,13 @@ class UnifiedFacialAIAdapter:
         spoof_prob = 0.5
         is_bona_fide = True
 
-        if primary_face:
+        effective_simulate_liveness = self.simulate_liveness if simulate_liveness is None else simulate_liveness
+
+        if effective_simulate_liveness:
+            liveness_score = 0.95
+            spoof_prob = 0.05
+            is_bona_fide = True
+        elif primary_face:
             t0 = time.perf_counter()
             pad_res = self.anti_spoof.predict(frame, primary_face.bbox)
             latencies["anti_spoof_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -488,7 +567,7 @@ class UnifiedFacialAIAdapter:
             spoof_prob = pad_res.spoof_score
             is_bona_fide = pad_res.is_bona_fide
 
-            if not is_bona_fide:
+            if not is_bona_fide and pad_res.decision == "SPOOF_SUSPECTED":
                 events.append("SPOOF_ATTACK_DETECTED")
 
         # 7. Object Detection (Person & Phone)
@@ -498,33 +577,135 @@ class UnifiedFacialAIAdapter:
 
         phone_detected = obj_res.mobile_phone_visible
         phone_count = obj_res.phone_count
-        phone_boxes = obj_res.phone_boxes
+        phone_boxes = list(obj_res.phone_boxes)
 
-        if phone_detected:
-            events.append(f"MOBILE_PHONE_DETECTED_{phone_count}")
         if obj_res.additional_person_visible:
             events.append("MULTIPLE_PERSONS_VISIBLE")
 
-        # 8. Suspicion Score Calculation
-        suspicion = 0.0
-        if is_absent:
-            suspicion += 60.0
-        if multiple_faces or obj_res.additional_person_visible:
-            suspicion += 50.0
-        if ver_status == "MISMATCH":
-            suspicion += 80.0
-        elif ver_status == "UNCERTAIN":
-            suspicion += 25.0
-        if not is_bona_fide:
-            suspicion += 70.0
-        if phone_detected:
-            suspicion += 75.0
-        if head_dir in ("LEFT", "RIGHT", "DOWN"):
-            suspicion += 20.0
-        if not is_gaze_screen and gaze_dir != "UNKNOWN":
-            suspicion += 15.0
+        # 8. Answer Sheet & Desk Workspace Detection
+        paper_detected = False
+        paper_conf = 0.0
+        paper_bbox = None
+        writing_score = 0.0
 
-        suspicion_score = float(np.clip(suspicion, 0.0, 100.0))
+        if self.answer_sheet_detector:
+            t0 = time.perf_counter()
+            sheet_res = self.answer_sheet_detector.detect(
+                frame,
+                face_bbox=primary_bbox,
+                head_pitch=hp_pitch,
+                gaze_direction=gaze_dir,
+            )
+            latencies["answer_sheet_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+
+            paper_detected = sheet_res.detected
+            paper_conf = sheet_res.confidence
+            paper_bbox = sheet_res.paper_bbox
+            writing_score = sheet_res.writing_posture_score
+            if sheet_res.is_writing_posture:
+                is_writing_posture = True
+
+        # False-positive reduction: Suppress phone detections that match the detected answer sheet
+        if paper_detected and paper_bbox and phone_detected:
+            def _box_iou(b1, b2):
+                x1 = max(b1[0], b2[0])
+                y1 = max(b1[1], b2[1])
+                x2 = min(b1[2], b2[2])
+                y2 = min(b1[3], b2[3])
+                inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+                a1 = max(0.0, b1[2] - b1[0]) * max(0.0, b1[3] - b1[1])
+                a2 = max(0.0, b2[2] - b2[0]) * max(0.0, b2[3] - b2[1])
+                union = a1 + a2 - inter
+                return inter / union if union > 0 else 0.0
+
+            clean_phones = [b for b in phone_boxes if _box_iou(b, paper_bbox) < 0.40]
+            if len(clean_phones) < len(phone_boxes):
+                phone_boxes = clean_phones
+                phone_count = len(clean_phones)
+                phone_detected = phone_count > 0
+
+        if phone_detected:
+            events.append(f"MOBILE_PHONE_DETECTED_{phone_count}")
+
+            if paper_detected:
+                events.append("PAPER_DETECTED")
+
+        # 9. Multi-Frame Face Tracking
+        tracked_faces = self.face_tracker.update(
+            dets,
+            frame.shape,
+            timestamp_ms=now_ms,
+            is_writing_posture=is_writing_posture
+        )
+        primary_track = next((t for t in tracked_faces if t.is_primary), None)
+        tracked_face_id = primary_track.track_id if primary_track else None
+
+        # 10. Temporal Behaviour Fusion (Examination Aware)
+        behaviour_state = "NORMAL_SCREEN_READING"
+        suspicion_score = 0.0
+        telemetry_events: List[ExamObservationTelemetry] = []
+
+        if self.temporal_engine:
+            phone_max_conf = max(obj_res.phone_scores) if obj_res.phone_scores else 0.0
+            frame_sig = FrameSignals(
+                timestamp_ms=now_ms,
+                frame_idx=frame_idx,
+                face_detected=face_detected,
+                face_count=face_count,
+                student_id=student_id,
+                verification_status=ver_status,
+                similarity=similarity,
+                head_yaw=hp_yaw,
+                head_pitch=hp_pitch,
+                head_roll=hp_roll,
+                head_direction=head_dir,
+                gaze_direction=gaze_dir,
+                is_gaze_on_screen=is_gaze_screen,
+                paper_detected=paper_detected,
+                paper_confidence=paper_conf,
+                is_writing_posture=is_writing_posture,
+                writing_posture_score=writing_score,
+                person_count=obj_res.person_count,
+                phone_detected=phone_detected,
+                phone_count=phone_count,
+                phone_max_conf=phone_max_conf,
+                is_bona_fide=is_bona_fide,
+                liveness_score=liveness_score,
+                spoof_score=spoof_prob,
+                gaze_yaw=gaze_yaw,
+                gaze_pitch=gaze_pitch,
+            )
+
+            temporal_res = self.temporal_engine.process_frame(
+                frame_sig,
+                institution_id=institution_id,
+                group_session_id=group_session_id,
+            )
+            behaviour_state = temporal_res.behavior_state
+            suspicion_score = temporal_res.suspicion_score
+            telemetry_events = temporal_res.telemetry_events
+        else:
+            # Fallback suspicion logic without temporal engine
+            # CRITICAL RULE: Looking down or writing NEVER adds suspicion!
+            if is_absent:
+                suspicion_score += 60.0
+            if multiple_faces or obj_res.additional_person_visible:
+                suspicion_score += 50.0
+            if ver_status == "MISMATCH":
+                suspicion_score += 80.0
+            elif ver_status == "UNCERTAIN":
+                suspicion_score += 25.0
+            if not is_bona_fide and spoof_prob > 0.70:
+                suspicion_score += 70.0
+            if phone_detected:
+                suspicion_score += 75.0
+            if gaze_dir in ("LOOKING_LEFT", "LOOKING_RIGHT"):
+                suspicion_score += 15.0
+            suspicion_score = float(np.clip(suspicion_score, 0.0, 100.0))
+
+        # Add active behavior tag to events
+        events.append(f"BEHAVIOR_{behaviour_state}")
+
         t_total = (time.perf_counter() - t_start) * 1000.0
 
         return ProctoringUnifiedTelemetry(
@@ -561,4 +742,12 @@ class UnifiedFacialAIAdapter:
             latencies_ms=latencies,
             total_latency_ms=t_total,
             error_status=None,
+            behaviour_state=behaviour_state,
+            is_writing_posture=is_writing_posture,
+            writing_posture_score=writing_score,
+            paper_detected=paper_detected,
+            paper_confidence=paper_conf,
+            paper_bbox=paper_bbox,
+            exam_telemetry_events=telemetry_events,
+            tracked_face_id=tracked_face_id,
         )

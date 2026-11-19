@@ -1,13 +1,15 @@
 """
 NeuroProctor AI — Proctoring Object Detector (Person & Mobile Phone).
 Primary Engine: Specially trained & qualified YOLO11n proctoring model
-(proctoring_yolo11n_qualified_best.pt, cls 0: person, cls 1: mobile_phone).
+(proctoring_yolo11n_qualified_best.pt / .onnx, cls 0: person, cls 1: mobile_phone).
 Features:
 - Single-pass joint person and mobile phone inference (sub-20ms latency)
-- Spatial desk context priors to eliminate background wall/ceiling false alarms
+- Spatial desk context priors to eliminate background false alarms
 - Non-Maximum Suppression (NMS) on phone detections
 - Candidate presence/absence tracking
 - Multiple persons (impersonation/collusion) detection
+- Temporal confirmation buffering: eliminates transient 1-frame false alarms
+- Support for ONNX Runtime and PyTorch inference backends
 """
 
 from dataclasses import dataclass, field
@@ -15,9 +17,12 @@ from typing import List, Tuple, Dict, Any, Optional
 from pathlib import Path
 import os
 import time
+from collections import deque
 import numpy as np
 import cv2
 from ultralytics import YOLO
+
+from .model_paths import get_model_path
 
 
 @dataclass
@@ -33,6 +38,8 @@ class ObjectDetectionResult:
     phone_scores: List[float]
     inference_time_ms: float
     model_name: str
+    confirmed_phone_visible: bool = False                   # True only when confirmed across multi-frame window
+    phone_stability_score: float = 0.0                      # [0.0, 1.0] consistency over recent window
 
 
 class ProctoringDetector:
@@ -46,38 +53,49 @@ class ProctoringDetector:
         person_conf: float = 0.35,
         phone_conf: float = 0.40,
         device: Optional[str] = None,
+        use_onnx: bool = False,
+        temporal_window_size: int = 6,
+        phone_confirm_threshold: int = 3,
     ):
-        base_models_dir = Path(__file__).resolve().parent.parent / "models" / "object_detection"
-
         if unified_model_path is None:
-            cand = base_models_dir / "proctoring_yolo11n_qualified_best.pt"
-            if cand.exists():
-                unified_model_path = str(cand)
+            if use_onnx:
+                cand_onnx = get_model_path("object_detection/proctoring_yolo11n_qualified_best.onnx")
+                if cand_onnx.exists():
+                    unified_model_path = str(cand_onnx)
+            if unified_model_path is None:
+                cand_pt = get_model_path("object_detection/proctoring_yolo11n_qualified_best.pt")
+                if cand_pt.exists():
+                    unified_model_path = str(cand_pt)
 
         if person_model_path is None:
-            cand = base_models_dir / "person_detector_best.pt"
+            cand = get_model_path("object_detection/person_detector_best.pt")
             if cand.exists():
                 person_model_path = str(cand)
 
         if phone_model_path is None:
-            cand = base_models_dir / "phone_detector_best.pt"
+            cand = get_model_path("object_detection/phone_detector_best.pt")
             if cand.exists():
                 phone_model_path = str(cand)
 
         self.person_conf = person_conf
         self.phone_conf = phone_conf
         self.device = device
+        self.use_onnx = use_onnx
+        self.temporal_window_size = temporal_window_size
+        self.phone_confirm_threshold = phone_confirm_threshold
 
         self.unified_model_path = unified_model_path
         self.person_model_path = person_model_path
         self.phone_model_path = phone_model_path
+
+        # Temporal phone detection history buffer
+        self.phone_history: deque = deque(maxlen=temporal_window_size)
 
         # Determine architecture
         if self.unified_model_path and Path(self.unified_model_path).exists():
             self.mode = "UNIFIED"
             self.model_name = Path(self.unified_model_path).name
             self.model = YOLO(self.unified_model_path)
-            # Inspect class names
             names = self.model.names
             self.is_two_class = (len(names) == 2 or 1 in names and "phone" in str(names[1]).lower())
         elif self.person_model_path and self.phone_model_path and Path(self.person_model_path).exists() and Path(self.phone_model_path).exists():
@@ -87,11 +105,14 @@ class ProctoringDetector:
             self.phone_model = YOLO(self.phone_model_path)
             self.is_two_class = False
         else:
-            # Fallback to general YOLO
             self.mode = "COCO"
             self.model_name = "yolo11n-coco-fallback"
             self.model = YOLO("yolo11n.pt")
             self.is_two_class = False
+
+    def reset_temporal(self) -> None:
+        """Clears temporal detection history."""
+        self.phone_history.clear()
 
     def detect(self, frame: np.ndarray) -> ObjectDetectionResult:
         """Runs proctoring object detection on input video frame."""
@@ -108,6 +129,8 @@ class ProctoringDetector:
                 phone_scores=[],
                 inference_time_ms=0.0,
                 model_name=self.model_name,
+                confirmed_phone_visible=False,
+                phone_stability_score=0.0,
             )
 
         im_h, im_w = frame.shape[:2]
@@ -132,22 +155,19 @@ class ProctoringDetector:
 
                 for c, score, box in zip(cls_ids, confs, xyxy):
                     if self.is_two_class:
-                        # 0: person, 1: mobile_phone
                         if c == 0 and score >= self.person_conf:
-                            person_boxes.append((box[0], box[1], box[2], box[3]))
-                            person_scores.append(score)
+                            person_boxes.append((float(box[0]), float(box[1]), float(box[2]), float(box[3])))
+                            person_scores.append(float(score))
                         elif c == 1 and score >= self.phone_conf:
                             raw_phone_boxes.append((box, score))
                     else:
-                        # 80-class COCO: 0: person, 67: cell phone
                         if c == 0 and score >= self.person_conf:
-                            person_boxes.append((box[0], box[1], box[2], box[3]))
-                            person_scores.append(score)
+                            person_boxes.append((float(box[0]), float(box[1]), float(box[2]), float(box[3])))
+                            person_scores.append(float(score))
                         elif c == 67 and score >= self.phone_conf:
                             raw_phone_boxes.append((box, score))
 
         elif self.mode == "DUAL":
-            # Person inference
             res_p = self.person_model.predict(frame, conf=self.person_conf, verbose=False, device=self.device)[0]
             if res_p.boxes is not None and len(res_p.boxes) > 0:
                 for b in res_p.boxes:
@@ -155,10 +175,9 @@ class ProctoringDetector:
                     score = float(b.conf.item())
                     box = b.xyxy[0].cpu().numpy().astype(float)
                     if cls_id == 0 and score >= self.person_conf:
-                        person_boxes.append((box[0], box[1], box[2], box[3]))
+                        person_boxes.append((float(box[0]), float(box[1]), float(box[2]), float(box[3])))
                         person_scores.append(score)
 
-            # Phone inference
             res_ph = self.phone_model.predict(frame, conf=max(0.20, self.phone_conf - 0.05), verbose=False, device=self.device)[0]
             if res_ph.boxes is not None and len(res_ph.boxes) > 0:
                 for b in res_ph.boxes:
@@ -174,7 +193,7 @@ class ProctoringDetector:
                     score = float(b.conf.item())
                     box = b.xyxy[0].cpu().numpy().astype(float)
                     if cls_id == 0 and score >= self.person_conf:
-                        person_boxes.append((box[0], box[1], box[2], box[3]))
+                        person_boxes.append((float(box[0]), float(box[1]), float(box[2]), float(box[3])))
                         person_scores.append(score)
                     elif cls_id == 67 and score >= self.phone_conf:
                         raw_phone_boxes.append((box, score))
@@ -192,8 +211,8 @@ class ProctoringDetector:
             if w < 12 or h < 12 or area > (0.40 * im_w * im_h):
                 continue
 
-            phone_boxes.append((x1, y1, x2, y2))
-            phone_scores.append(score)
+            phone_boxes.append((float(x1), float(y1), float(x2), float(y2)))
+            phone_scores.append(float(score))
 
         # NMS on phone boxes
         kept_phones = []
@@ -223,17 +242,26 @@ class ProctoringDetector:
 
         p_count = len(person_boxes)
         ph_count = len(kept_phones)
+        instant_phone_visible = bool(ph_count > 0)
+
+        # Multi-frame temporal confirmation
+        self.phone_history.append(instant_phone_visible)
+        positive_frames = sum(1 for v in self.phone_history if v)
+        stability_score = positive_frames / float(len(self.phone_history))
+        confirmed_phone = (positive_frames >= self.phone_confirm_threshold)
 
         return ObjectDetectionResult(
             person_count=p_count,
             phone_count=ph_count,
             candidate_present=bool(p_count >= 1),
             additional_person_visible=bool(p_count >= 2),
-            mobile_phone_visible=bool(ph_count > 0),
+            mobile_phone_visible=instant_phone_visible,
             person_boxes=person_boxes,
             phone_boxes=kept_phones,
             person_scores=person_scores,
             phone_scores=kept_scores,
             inference_time_ms=round(lat_ms, 2),
             model_name=self.model_name,
+            confirmed_phone_visible=confirmed_phone,
+            phone_stability_score=round(stability_score, 3),
         )

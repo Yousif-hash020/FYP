@@ -5,7 +5,8 @@ Architecture: Continuous 6D Rotation Representation (Hempel et al., ICIP 2022).
 Features:
 - Complete elimination of Euler gimbal lock via SO(3) continuous manifold
 - Directional 5-way classification (FORWARD, LEFT, RIGHT, DOWN, UP)
-- Calibrated exam proctoring deadbands
+- Calibrated exam proctoring deadbands with Answer-Sheet & Writing Posture Awareness
+- Ordinary downward head movement is recognized as normal writing behavior
 """
 
 from dataclasses import dataclass
@@ -17,6 +18,8 @@ import torch
 from PIL import Image
 from sixdrepnet import SixDRepNet
 
+from .model_paths import get_model_path
+
 
 @dataclass
 class HeadPoseResult:
@@ -27,6 +30,8 @@ class HeadPoseResult:
     rotation_matrix: np.ndarray# (3, 3) float32 SO(3) matrix
     is_forward: bool
     confidence: float = 1.0
+    is_writing_posture: bool = False
+    exam_posture: str = "SCREEN_READING"
 
     @property
     def angles(self) -> Tuple[float, float, float]:
@@ -34,19 +39,21 @@ class HeadPoseResult:
 
 
 class HeadPoseEstimator:
-    """6DRepNet Continuous SO(3) Head Pose Estimator."""
+    """6DRepNet Continuous SO(3) Head Pose Estimator with Exam Posture Awareness."""
 
     def __init__(
         self,
         weights_path: Optional[str] = None,
         device: Optional[str] = None,
-        yaw_threshold: float = 20.0,
-        pitch_threshold: float = 16.0,
-        roll_threshold: float = 18.0
+        yaw_threshold: float = 22.0,
+        pitch_threshold: float = 18.0,
+        roll_threshold: float = 20.0,
+        writing_pitch_min: float = -48.0,
+        writing_pitch_max: float = -10.0,
+        writing_yaw_max: float = 28.0,
     ):
         if weights_path is None:
-            default_path = Path(__file__).resolve().parent.parent / "models" / "head_pose" / "6DRepNet_300W_LP_AFLW2000.pth"
-            weights_path = str(default_path)
+            weights_path = str(get_model_path("head_pose/6DRepNet_300W_LP_AFLW2000.pth"))
 
         if device is None:
             device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -56,6 +63,9 @@ class HeadPoseEstimator:
         self.yaw_threshold = yaw_threshold
         self.pitch_threshold = pitch_threshold
         self.roll_threshold = roll_threshold
+        self.writing_pitch_min = writing_pitch_min
+        self.writing_pitch_max = writing_pitch_max
+        self.writing_yaw_max = writing_yaw_max
 
         gpu_id = 0 if device == "cuda" and torch.cuda.is_available() else -1
         self.model = SixDRepNet(gpu_id=gpu_id, dict_path=self.weights_path)
@@ -71,7 +81,9 @@ class HeadPoseEstimator:
                 pitch=0.0, yaw=0.0, roll=0.0,
                 direction="FORWARD",
                 rotation_matrix=np.eye(3, dtype=np.float32),
-                is_forward=True, confidence=0.0
+                is_forward=True, confidence=0.0,
+                is_writing_posture=False,
+                exam_posture="SCREEN_READING",
             )
 
         h_frame, w_frame = frame.shape[:2]
@@ -87,7 +99,9 @@ class HeadPoseEstimator:
                 pitch=0.0, yaw=0.0, roll=0.0,
                 direction="FORWARD",
                 rotation_matrix=np.eye(3, dtype=np.float32),
-                is_forward=True, confidence=0.0
+                is_forward=True, confidence=0.0,
+                is_writing_posture=False,
+                exam_posture="SCREEN_READING",
             )
 
         # RepVGG backbone forward
@@ -106,19 +120,33 @@ class HeadPoseEstimator:
         yaw = float(np.asarray(y).item())
         roll = float(np.asarray(r).item())
 
-        # Directional classification with exam proctoring deadbands
-        if abs(yaw) <= self.yaw_threshold and abs(pitch) <= self.pitch_threshold:
+        # Examination-aware posture classification
+        # Pitch: negative values correspond to nodding down toward desk
+        is_writing_posture = False
+        exam_posture = "SCREEN_READING"
+
+        # Check if head is oriented toward desk/answer-sheet zone
+        if (self.writing_pitch_min <= pitch <= self.writing_pitch_max) and (abs(yaw) <= self.writing_yaw_max):
+            is_writing_posture = True
+            exam_posture = "WRITING_POSTURE"
+            direction = "DOWN"
+            is_forward = False
+        elif abs(yaw) <= self.yaw_threshold and abs(pitch) <= self.pitch_threshold:
             if abs(roll) > self.roll_threshold:
                 direction = "TILTED"
+                exam_posture = "TILTED"
                 is_forward = False
             else:
                 direction = "FORWARD"
+                exam_posture = "SCREEN_READING"
                 is_forward = True
         elif abs(yaw) > abs(pitch):
             direction = "LEFT" if yaw > 0 else "RIGHT"
+            exam_posture = f"HEAD_TURN_{direction}"
             is_forward = False
         else:
             direction = "UP" if pitch > 0 else "DOWN"
+            exam_posture = "HEAD_UP" if pitch > 0 else "HEAD_DOWN_DEEP"
             is_forward = False
 
         return HeadPoseResult(
@@ -128,5 +156,7 @@ class HeadPoseEstimator:
             direction=direction,
             rotation_matrix=R.astype(np.float32),
             is_forward=is_forward,
-            confidence=1.0
+            confidence=1.0,
+            is_writing_posture=is_writing_posture,
+            exam_posture=exam_posture,
         )

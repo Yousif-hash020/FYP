@@ -135,7 +135,7 @@ async def _verify_session_authorization(
     session_identifiers: str | list[str],
     authorization: str | None = None,
     session_cookie: str | None = None,
-) -> None:
+) -> tuple[Any, str]:
     """Verifies assignment-level authorization if an active user session is present."""
     token = None
     if authorization:
@@ -174,6 +174,8 @@ async def _verify_session_authorization(
         if ident and str(ident).strip():
             validate_session_access(str(ident).strip(), session_with_role, request)
 
+    return session, role
+
 
 # 1. Central AI Chat
 @router.post("/chat", response_model=AIChatResponse)
@@ -189,6 +191,7 @@ async def chat_with_ai(
     """Unified entry point for Session, System, Report, and Technical Intelligence."""
     target_inst = institution_id or req.institution_id
     eff_inst = None
+    eff_role = role
 
     if authorization or session_cookie:
         session, auth_inst = await resolve_authenticated_institution_context(
@@ -208,6 +211,18 @@ async def chat_with_ai(
                 403,
             )
         eff_inst = auth_inst
+
+        # Server-side identity: Derive role directly from authenticated session, never trust client-supplied role
+        from neuroproctor.common.rbac import resolve_session_role
+        auth_role = await resolve_session_role(session, request)
+        eff_role = auth_role
+
+        # If user is an invigilator, derive invigilator_id from server-side session principal
+        if eff_role == "invigilator":
+            try:
+                req.invigilator_id = UUID(str(session.subject))
+            except Exception:
+                pass
     elif target_inst is not None:
         raise ApiError(
             "AUTHENTICATION_REQUIRED",
@@ -217,9 +232,15 @@ async def chat_with_ai(
 
     target_sess = req.session_code or (str(req.session_id) if req.session_id else None)
     if target_sess:
-        await _verify_session_authorization(request, target_sess, authorization, session_cookie)
+        sess, verified_role = await _verify_session_authorization(request, target_sess, authorization, session_cookie)
+        eff_role = verified_role
+        if verified_role == "invigilator":
+            try:
+                req.invigilator_id = UUID(str(sess.subject))
+            except Exception:
+                pass
 
-    return await orchestrator.process_chat(req, user_role=role, institution_id=eff_inst)
+    return await orchestrator.process_chat(req, user_role=eff_role, institution_id=eff_inst)
 
 
 @router.post("/chat/stream")
@@ -232,12 +253,28 @@ async def stream_chat_with_ai(
     orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
 ) -> StreamingResponse:
     """Server-Sent Events streaming token response."""
+    eff_role = role
     target_sess = req.session_code or (str(req.session_id) if req.session_id else None)
     if target_sess:
-        await _verify_session_authorization(request, target_sess, authorization, session_cookie)
+        sess, verified_role = await _verify_session_authorization(request, target_sess, authorization, session_cookie)
+        eff_role = verified_role
+        if verified_role == "invigilator":
+            try:
+                req.invigilator_id = UUID(str(sess.subject))
+            except Exception:
+                pass
+    elif authorization or session_cookie:
+        session, _ = await resolve_authenticated_institution_context(request, authorization, session_cookie)
+        from neuroproctor.common.rbac import resolve_session_role
+        eff_role = await resolve_session_role(session, request)
+        if eff_role == "invigilator":
+            try:
+                req.invigilator_id = UUID(str(session.subject))
+            except Exception:
+                pass
 
     async def sse_generator():
-        async for chunk in orchestrator.stream_chat(req, user_role=role):
+        async for chunk in orchestrator.stream_chat(req, user_role=eff_role):
             payload = json.dumps({"token": chunk})
             yield f"data: {payload}\n\n"
         yield "data: [DONE]\n\n"
@@ -389,10 +426,14 @@ async def get_institution_admin_summary(
     """Report 6: Institution-level administrative summary."""
     eff_inst = institution_id
     if authorization or session_cookie:
-        _, auth_inst = await resolve_authenticated_institution_context(request, authorization, session_cookie)
+        session, auth_inst = await resolve_authenticated_institution_context(request, authorization, session_cookie)
         if eff_inst and eff_inst != auth_inst:
             raise ApiError("CROSS_TENANT_DENIED", f"Forbidden: Cannot access metrics for institution {eff_inst}", 403)
         eff_inst = auth_inst
+        from neuroproctor.common.rbac import ADMIN_ROLES, resolve_session_role
+        role = await resolve_session_role(session, request)
+        if role.lower() not in ADMIN_ROLES:
+            raise ApiError("ACCESS_DENIED", "Administrative privileges required for institution-level summary.", 403)
     return await orchestrator.report_gen.generate_institution_admin_summary(eff_inst)
 
 
@@ -414,16 +455,19 @@ async def execute_ai_tool_action(
 ) -> dict[str, Any]:
     """Execute authorized read-only AI tools with strict mutation prevention."""
     eff_inst = body.institution_id
+    eff_role = role
     if authorization or session_cookie:
-        _, auth_inst = await resolve_authenticated_institution_context(request, authorization, session_cookie)
+        session, auth_inst = await resolve_authenticated_institution_context(request, authorization, session_cookie)
         if eff_inst and eff_inst != auth_inst:
             raise ApiError("CROSS_TENANT_DENIED", "Cross-institution tool execution forbidden.", 403)
         eff_inst = auth_inst
+        from neuroproctor.common.rbac import resolve_session_role
+        eff_role = await resolve_session_role(session, request)
 
     return await orchestrator.tools.execute_action(
         action_name=body.action_name,
         params=body.params,
-        user_role=role,
+        user_role=eff_role,
         institution_id=eff_inst,
     )
 

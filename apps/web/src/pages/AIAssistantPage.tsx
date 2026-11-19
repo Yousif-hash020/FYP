@@ -22,6 +22,11 @@ import {
   getAIDiagnostics,
   getDemoStats,
   generate15PointReport,
+  generateExaminationSessionSummary,
+  generateStudentActivitySummary,
+  generateSuspiciousIncidentSummary,
+  generateAlertTimelineSummary,
+  generateInstitutionAdminSummary,
   getReportCSVUrl,
   AIDiagnostics,
   DemoStats,
@@ -85,19 +90,14 @@ export default function AIAssistantPage() {
     try {
       let rep;
       if (reportType === 'session_summary') {
-        const { generateExaminationSessionSummary } = await import('../services/aiService');
         rep = await generateExaminationSessionSummary(selectedSession);
       } else if (reportType === 'student_activity') {
-        const { generateStudentActivitySummary } = await import('../services/aiService');
         rep = await generateStudentActivitySummary(selectedSession);
       } else if (reportType === 'suspicious_incidents') {
-        const { generateSuspiciousIncidentSummary } = await import('../services/aiService');
         rep = await generateSuspiciousIncidentSummary(selectedSession);
       } else if (reportType === 'alert_timeline') {
-        const { generateAlertTimelineSummary } = await import('../services/aiService');
         rep = await generateAlertTimelineSummary(selectedSession);
       } else if (reportType === 'institution_summary') {
-        const { generateInstitutionAdminSummary } = await import('../services/aiService');
         rep = await generateInstitutionAdminSummary();
       } else {
         rep = await generate15PointReport(selectedSession);

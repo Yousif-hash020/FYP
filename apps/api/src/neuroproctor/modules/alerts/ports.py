@@ -29,6 +29,17 @@ class AttemptAlertAdmission:
     is_staff: bool
 
 
+@dataclass(frozen=True)
+class SessionAlertAdmission:
+    institution_id: UUID
+    group_session_id: UUID
+    exam_id: UUID
+    actor_id: UUID
+    is_assigned: bool
+    is_admin: bool
+    assignment_status: str
+
+
 class ExamAlertAccessPort(Protocol):
     """Authorize invigilator or admin access to an exam's real-time alert feed."""
 
@@ -49,3 +60,13 @@ class AttemptAlertAccessPort(Protocol):
         current: UserSession,
         attempt_id: UUID,
     ) -> AttemptAlertAdmission: ...
+
+
+class SessionAlertAccessPort(Protocol):
+    """Authorize invigilator or admin access to a group examination session alert feed."""
+
+    async def authorize_session(
+        self,
+        current: UserSession,
+        group_session_id: UUID,
+    ) -> SessionAlertAdmission: ...

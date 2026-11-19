@@ -25,17 +25,43 @@ export async function listAlerts(
   ).data;
 }
 
-export async function acknowledgeAlert(
-  alertId: string,
-  dismiss = false,
+export async function createAlert(
+  examId: string,
+  payload: {
+    attempt_id: string;
+    alert_type: "TEMPORAL_SIGNAL" | "INCIDENT_FLAG" | "CONTINUITY_GAP" | "MANUAL_PROCTOR_DISPATCH";
+    severity?: AlertSeverity;
+    title: string;
+    message: string;
+    payload?: Record<string, unknown>;
+  },
 ): Promise<InvigilatorAlert> {
   const { data: csrf } = await httpClient.get<{ csrf_token: string }>(
     "/auth/csrf",
   );
   return (
     await httpClient.post<InvigilatorAlert>(
+      examPath(examId),
+      payload,
+      { headers: { "X-CSRF-Token": csrf.csrf_token } },
+    )
+  ).data;
+}
+
+export async function acknowledgeAlert(
+  alertId: string,
+  dismiss = false,
+  notes?: string,
+): Promise<InvigilatorAlert> {
+  const { data: csrf } = await httpClient.get<{ csrf_token: string }>(
+    "/auth/csrf",
+  );
+  const body: { dismiss: boolean; notes?: string } = { dismiss };
+  if (notes) body.notes = notes;
+  return (
+    await httpClient.post<InvigilatorAlert>(
       `/alerts/${encodeURIComponent(alertId)}/acknowledge`,
-      { dismiss },
+      body,
       { headers: { "X-CSRF-Token": csrf.csrf_token } },
     )
   ).data;

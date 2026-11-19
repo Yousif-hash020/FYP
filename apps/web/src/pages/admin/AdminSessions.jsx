@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   CalendarClock,
   Check,
@@ -57,9 +58,11 @@ const toInput = (d) => {
 };
 
 export default function AdminSessions() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get("tab") || "ALL";
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filterTab, setFilterTab] = useState("ALL");
+  const [filterTab, setFilterTab] = useState(initialTab);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
@@ -145,6 +148,12 @@ export default function AdminSessions() {
     }
     if (filterTab === "DECLINED") {
       return sessions.filter((s) => s.assignment_status === "DECLINED");
+    }
+    if (filterTab === "IN_PROGRESS" || filterTab === "ACTIVE") {
+      return sessions.filter((s) => s.status === "IN_PROGRESS");
+    }
+    if (filterTab === "COMPLETED") {
+      return sessions.filter((s) => s.status === "COMPLETED");
     }
     if (filterTab === "CANCELLED") {
       return sessions.filter((s) => s.status === "CANCELLED");
@@ -365,12 +374,20 @@ export default function AdminSessions() {
         {[
           { key: "ALL", label: `All Sessions (${sessions.length})` },
           {
+            key: "IN_PROGRESS",
+            label: `Active / Live (${sessions.filter((s) => s.status === "IN_PROGRESS").length})`,
+          },
+          {
             key: "PENDING",
             label: `Pending Assignment (${sessions.filter((s) => s.assignment_status === "PENDING").length})`,
           },
           {
             key: "ACCEPTED",
             label: `Accepted (${sessions.filter((s) => s.assignment_status === "ACCEPTED").length})`,
+          },
+          {
+            key: "COMPLETED",
+            label: `Completed (${sessions.filter((s) => s.status === "COMPLETED").length})`,
           },
           {
             key: "DECLINED",

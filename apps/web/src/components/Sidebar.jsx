@@ -84,7 +84,12 @@ const Sidebar = ({ isOpen }) => {
       icon: Activity,
       roles: ["invigilator"],
     },
-    { name: "Alerts", path: "/app/alerts", icon: Bell, roles: ["invigilator"] },
+    {
+      name: "Alerts",
+      path: "/app/alerts",
+      icon: Bell,
+      roles: ["invigilator", "exam_admin", "university_admin"],
+    },
     {
       name: "Sessions",
       path: "/app/sessions",
@@ -95,7 +100,7 @@ const Sidebar = ({ isOpen }) => {
       name: "Profile",
       path: "/app/profile",
       icon: UserCircle2,
-      roles: ["admin", "invigilator"],
+      roles: ["admin", "invigilator", "university_admin", "exam_admin"],
     },
     {
       name: "Attempts",
@@ -107,7 +112,7 @@ const Sidebar = ({ isOpen }) => {
       name: "Reports",
       path: "/app/reports",
       icon: FileText,
-      roles: ["reviewer", "exam_admin", "university_admin"],
+      roles: ["reviewer", "invigilator", "exam_admin", "university_admin"],
     },
     {
       name: "Enrollment",
@@ -125,7 +130,7 @@ const Sidebar = ({ isOpen }) => {
       name: "Settings",
       path: "/app/settings",
       icon: Settings,
-      roles: ["admin"],
+      roles: ["admin", "university_admin"],
     },
   ];
 
@@ -136,6 +141,7 @@ const Sidebar = ({ isOpen }) => {
       (["Institutional Access", "Profile"].includes(item.name) ||
         ([
           "Dashboard",
+          "AI Intelligence Hub",
           "Admin Panel",
           "Students",
           "Staff Directory",
@@ -147,6 +153,7 @@ const Sidebar = ({ isOpen }) => {
           "Reports",
           "Recording evidence",
           "Enrollment",
+          "Settings",
         ].includes(item.name) &&
           hasRole(authorization, item.roles))),
   );

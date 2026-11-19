@@ -32,6 +32,12 @@ class HybridRAGRetriever:
         self.bm25_index = BM25Index()
         self.vector_index = VectorIndex()
         self.indexed_docs_count = 0
+        self._query_cache: dict[str, tuple[float, RAGQueryResult]] = {}
+        self._cache_ttl: float = 300.0
+
+    def clear_cache(self) -> None:
+        """Clears retrieval cache."""
+        self._query_cache.clear()
 
     @property
     def db(self):
@@ -109,20 +115,87 @@ class HybridRAGRetriever:
         self.indexed_docs_count += len(docs)
         return len(chunks)
 
+    async def ingest_chunks(
+        self,
+        chunks: list[DocumentChunk],
+        institution_id: UUID | None = None,
+    ) -> int:
+        """Directly embed and index a list of pre-built DocumentChunks."""
+        async def _embed_single(c: DocumentChunk) -> None:
+            if c.embedding is None:
+                try:
+                    c.embedding = await self.gemini_client.embed_content(
+                        f"Title: {c.title}\nCategory: {c.category}\nContent: {c.content}"
+                    )
+                except Exception as exc:
+                    logger.warning("Failed to embed chunk %s-%d: %s", c.doc_id, c.chunk_index, exc)
+
+        await asyncio.gather(*[_embed_single(c) for c in chunks])
+        self.bm25_index.add_chunks(chunks)
+        self.vector_index.add_chunks(chunks)
+        return len(chunks)
+
+    async def ingest_examination_events(
+        self,
+        session: Any,
+        events: list[Any],
+        institution_id: UUID,
+    ) -> int:
+        """Indexes salient examination events as metadata-tagged RAG chunks."""
+        chunks: list[DocumentChunk] = []
+        for idx, ev in enumerate(events):
+            # Only index noteworthy proctoring events or summary checkpoints
+            if ev.severity in ("HIGH", "CRITICAL") or ev.category in ("face_verification", "phone_detected", "multiple_persons"):
+                content = (
+                    f"Examination Event [{ev.event_code}] in session {session.session_code} for student {session.student_name} "
+                    f"({session.student_number}) taking {session.exam_title}. Category: {ev.category}. Severity: {ev.severity}. "
+                    f"Confidence: {ev.confidence:.2f}. Description: {ev.description}."
+                )
+                chunk = DocumentChunk(
+                    doc_id=ev.event_code,
+                    chunk_index=idx,
+                    title=f"Telemetry Event: {ev.category} ({session.session_code})",
+                    category="ai_telemetry_event",
+                    scope="invigilator",
+                    institution_id=institution_id,
+                    session_id=session.id,
+                    session_code=session.session_code,
+                    student_id=session.student_id,
+                    student_number=session.student_number,
+                    event_code=ev.event_code,
+                    content=content,
+                )
+                chunk.embedding = await self.gemini_client.embed_content(content)
+                chunks.append(chunk)
+
+        if chunks:
+            self.bm25_index.add_chunks(chunks)
+            self.vector_index.add_chunks(chunks)
+        return len(chunks)
+
     async def retrieve(
         self,
         query: str,
         institution_id: UUID | None,
         top_k: int = 5,
         user_role: str = "admin",
+        session_code: str | None = None,
+        student_id: UUID | None = None,
     ) -> RAGQueryResult:
-        """Execute hybrid search combining BM25 and Dense Cosine scores with mandatory tenant isolation."""
+        """Execute hybrid search combining BM25 and Dense Cosine scores with mandatory tenant isolation and caching."""
         if institution_id is None:
             raise ApiError(
                 "INSTITUTION_CONTEXT_REQUIRED",
                 "MANDATORY_TENANT_ISOLATION: Trusted institution context is required for knowledge retrieval.",
                 400,
             )
+
+        cache_key = f"{institution_id}:{user_role}:{session_code or ''}:{student_id or ''}:{query}"
+        if cache_key in self._query_cache:
+            ts, cached_result = self._query_cache[cache_key]
+            if (asyncio.get_event_loop().time() - ts) < self._cache_ttl:
+                return cached_result
+
         # Role to allowed scopes mapping
         if user_role in ("university_admin", "admin"):
             allowed_scopes = {"public", "student", "invigilator", "admin"}
@@ -133,21 +206,25 @@ class HybridRAGRetriever:
         else:
             allowed_scopes = {"public"}
 
-        # 1. BM25 Search
+        # 1. BM25 Search with session and student scoping
         bm25_results = self.bm25_index.search(
             query=query,
             institution_id=institution_id,
             top_k=top_k * 2,
             allowed_scopes=allowed_scopes,
+            session_code=session_code,
+            student_id=student_id,
         )
 
-        # 2. Dense Semantic Search
+        # 2. Dense Semantic Search with session and student scoping
         query_vec = await self.gemini_client.embed_content(query)
         dense_results = self.vector_index.search(
             query_vector=query_vec,
             institution_id=institution_id,
             top_k=top_k * 2,
             allowed_scopes=allowed_scopes,
+            session_code=session_code,
+            student_id=student_id,
         )
 
         # 3. Hybrid Normalization & Fusion
@@ -184,16 +261,21 @@ class HybridRAGRetriever:
                     chunk_index=c.chunk_index,
                     snippet=c.content[:200] + ("..." if len(c.content) > 200 else ""),
                     relevance_score=round(fused_score, 4),
+                    session_code=c.session_code,
+                    event_code=c.event_code,
+                    source_reference=f"{c.doc_id}#{c.chunk_index}" if not c.session_code else f"Session:{c.session_code}:{c.event_code}",
                 )
             )
             context_parts.append(f"[{c.doc_id}] {c.title}:\n{c.content}")
 
         combined_context = "\n\n".join(context_parts)
 
-        return RAGQueryResult(
+        result = RAGQueryResult(
             query=query,
             citations=citations,
             combined_context=combined_context,
             dense_score_weight=self.dense_weight,
             bm25_score_weight=self.bm25_weight,
         )
+        self._query_cache[cache_key] = (asyncio.get_event_loop().time(), result)
+        return result

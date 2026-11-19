@@ -52,6 +52,8 @@ export default function AIAssistantPage() {
     void getDemoStats().then(setDemoStats).catch(() => {});
   }, []);
 
+  const [reportType, setReportType] = useState<string>('full_invigilator_report');
+
   const handleSend = async (queryText?: string) => {
     const text = (queryText || input).trim();
     if (!text || loading) return;
@@ -61,7 +63,9 @@ export default function AIAssistantPage() {
     setLoading(true);
 
     try {
-      const res = await chatWithAI(text, [], selectedSession, userRole);
+      const scope = activeTab === 'session' ? 'session_specific' : 'system_wide';
+      const sessionArg = activeTab === 'session' ? selectedSession : undefined;
+      const res = await chatWithAI(text, [], sessionArg, userRole, scope);
       setChatHistory((prev) => [...prev, { role: 'assistant', text: res.answer, data: res }]);
     } catch (err: any) {
       setChatHistory((prev) => [
@@ -79,7 +83,25 @@ export default function AIAssistantPage() {
   const handleGenerateReport = async () => {
     setReportLoading(true);
     try {
-      const rep = await generate15PointReport(selectedSession);
+      let rep;
+      if (reportType === 'session_summary') {
+        const { generateExaminationSessionSummary } = await import('../services/aiService');
+        rep = await generateExaminationSessionSummary(selectedSession);
+      } else if (reportType === 'student_activity') {
+        const { generateStudentActivitySummary } = await import('../services/aiService');
+        rep = await generateStudentActivitySummary(selectedSession);
+      } else if (reportType === 'suspicious_incidents') {
+        const { generateSuspiciousIncidentSummary } = await import('../services/aiService');
+        rep = await generateSuspiciousIncidentSummary(selectedSession);
+      } else if (reportType === 'alert_timeline') {
+        const { generateAlertTimelineSummary } = await import('../services/aiService');
+        rep = await generateAlertTimelineSummary(selectedSession);
+      } else if (reportType === 'institution_summary') {
+        const { generateInstitutionAdminSummary } = await import('../services/aiService');
+        rep = await generateInstitutionAdminSummary();
+      } else {
+        rep = await generate15PointReport(selectedSession);
+      }
       setReportData(rep);
     } catch (err: any) {
       alert(`Report generation failed: ${err.message}`);

@@ -154,6 +154,157 @@ class FullInvigilatorReport(BaseModel):
     reviewed_by: str | None = None
     reviewed_at: datetime | None = None
 
+    distinction_notice: str = (
+        "AI observations reflect unadjudicated candidate flags and must never be interpreted "
+        "as confirmed misconduct without human review."
+    )
+    legal_disclaimer: str = (
+        "NeuroProctor AI reports are decision-support documents, not disciplinary verdicts. "
+        "Academic misconduct determinations are reserved exclusively for authorized institutional authorities."
+    )
+
+
+class ExaminationSessionSummaryReport(BaseModel):
+    """Report 1: Complete examination session summary."""
+
+    report_id: UUID = Field(default_factory=uuid4)
+    report_code: str
+    session_id: UUID
+    session_code: str
+    exam_title: str
+    course_code: str
+    student_name: str
+    student_number: str
+    invigilator_name: str
+    scheduled_start: datetime
+    scheduled_end: datetime
+    duration_minutes: int
+    total_events: int
+    critical_events: int
+    overall_compliance_score: float
+    human_review_status: str
+    executive_summary: str
+    evidence_count: int
+    generated_at: datetime
+    distinction_notice: str = (
+        "AI observations reflect unadjudicated candidate flags and must never be interpreted as confirmed misconduct without human review."
+    )
+    legal_disclaimer: str = (
+        "NeuroProctor AI reports are decision-support documents, not disciplinary verdicts."
+    )
+
+
+class StudentActivitySummaryReport(BaseModel):
+    """Report 2: Student-wise activity summary."""
+
+    report_id: UUID = Field(default_factory=uuid4)
+    student_id: UUID
+    student_number: str
+    full_name: str
+    email: str
+    department: str
+    program: str
+    session_code: str
+    exam_title: str
+    biometric_identity_status: str
+    tracking_rate_percent: float
+    screen_focus_percent: float
+    head_pose_stability: str
+    anomalous_events_count: int
+    activity_timeline: list[TimelineEntry] = Field(default_factory=list)
+    behavioral_observation: str
+    generated_at: datetime
+    distinction_notice: str = (
+        "AI observations reflect unadjudicated candidate flags and must never be interpreted as confirmed misconduct without human review."
+    )
+    legal_disclaimer: str = (
+        "NeuroProctor AI reports are decision-support documents, not disciplinary verdicts."
+    )
+
+
+class SuspiciousIncidentDetail(BaseModel):
+    incident_id: str
+    event_code: str
+    category: str
+    severity: str
+    confidence: float
+    timecode: str
+    wall_clock_time: datetime
+    description: str
+    evidence_frame_url: str | None = None
+    bounding_box: list[float] | None = None
+    alert_status: str
+
+
+class SuspiciousIncidentSummaryReport(BaseModel):
+    """Report 3: Suspicious incident summary."""
+
+    report_id: UUID = Field(default_factory=uuid4)
+    session_id: UUID
+    session_code: str
+    exam_title: str
+    student_name: str
+    student_number: str
+    total_incidents: int
+    critical_incidents: int
+    incidents: list[SuspiciousIncidentDetail] = Field(default_factory=list)
+    forensic_synthesis: str
+    human_review_status: str
+    generated_at: datetime
+    distinction_notice: str = (
+        "Signals listed represent automated sensor observations and require human invigilator verification before drawing academic conclusions."
+    )
+    legal_disclaimer: str = (
+        "NeuroProctor AI reports are decision-support documents, not disciplinary verdicts."
+    )
+
+
+class AlertTimelineStatusReport(BaseModel):
+    """Report 4: Alert timeline and status summary."""
+
+    report_id: UUID = Field(default_factory=uuid4)
+    session_id: UUID
+    session_code: str
+    exam_title: str
+    student_name: str
+    total_alerts: int
+    unresolved_alerts_count: int
+    acknowledged_alerts_count: int
+    dismissed_alerts_count: int
+    alerts: list[dict[str, Any]] = Field(default_factory=list)
+    timeline_summary: str
+    generated_at: datetime
+    distinction_notice: str = (
+        "AI observations reflect unadjudicated candidate flags and must never be interpreted as confirmed misconduct without human review."
+    )
+    legal_disclaimer: str = (
+        "NeuroProctor AI reports are decision-support documents, not disciplinary verdicts."
+    )
+
+
+class InstitutionAdminSummaryReport(BaseModel):
+    """Report 6: Institution-level administrative summary."""
+
+    report_id: UUID = Field(default_factory=uuid4)
+    institution_id: UUID
+    institution_name: str
+    generated_at: datetime
+    total_students: int
+    total_invigilators: int
+    total_courses: int
+    total_exams: int
+    total_sessions: int
+    total_events: int
+    total_alerts: int
+    average_compliance_rating: float
+    sessions_requiring_review: int
+    review_backlog_percent: float
+    system_health_status: str
+    administrative_recommendations: str
+    distinction_notice: str = (
+        "Aggregated statistics represent automated operational metrics and preliminary system telemetry."
+    )
+
 
 class SessionComparisonResult(BaseModel):
     session_codes: list[str]

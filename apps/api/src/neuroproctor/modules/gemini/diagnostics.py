@@ -28,9 +28,16 @@ async def run_gemini_diagnostics(client: GeminiClient | None = None) -> dict[str
     }
 
     if not cfg.api_key:
-        results["status"] = "MOCK_MODE_NO_KEY"
-        results["message"] = "No GEMINI_API_KEY provided in environment. Operating in grounded local fallback mode."
+        results["status"] = "BLOCKED_NO_API_KEY"
+        results["live_verification"] = "BLOCKED"
+        results["live_verification_error"] = "BLOCKED: GEMINI_API_KEY is not configured in environment. Live Gemini verification is blocked."
+        results["provider"] = "MockGeminiProvider"
+        results["message"] = "No GEMINI_API_KEY provided in environment. Operating in grounded mock mode. Live calls are blocked."
+        results["metrics"] = cl.metrics.stats()
         return results
+
+    results["provider"] = "GoogleGeminiDeveloperAPI"
+    results["live_verification"] = "ACTIVE"
 
     # 1. Test fast chat model
     start = time.perf_counter()

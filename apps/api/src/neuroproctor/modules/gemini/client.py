@@ -3,19 +3,25 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import math
+import random
 import time
 from collections import deque
 from collections.abc import AsyncGenerator
-from typing import Any
+from typing import Any, TypeVar
+from pydantic import BaseModel
 
 import httpx
 
 from neuroproctor.modules.gemini.config import GeminiConfig
+from neuroproctor.modules.gemini.mock_provider import MockGeminiProvider
 
 logger = logging.getLogger("neuroproctor.gemini")
+
+T = TypeVar("T", bound=BaseModel)
 
 
 class GeminiLatencyTracker:
@@ -90,10 +96,25 @@ class GeminiLatencyTracker:
 class GeminiClient:
     """High-performance, resilient client for Google Gemini Developer API."""
 
-    def __init__(self, config: GeminiConfig | None = None) -> None:
-        self.config = config or GeminiConfig.load_from_environment()
+    def __init__(self, config: GeminiConfig | None = None, api_key: str | None = None) -> None:
+        if config is None:
+            self.config = GeminiConfig.load_from_environment()
+            if api_key is not None:
+                self.config.api_key = api_key
+        else:
+            self.config = config
+            if api_key is not None:
+                self.config.api_key = api_key
         self.metrics = GeminiLatencyTracker()
+        self.mock_provider = MockGeminiProvider(default_model=self.config.chat_model)
         self._http_client: httpx.AsyncClient | None = None
+        self._cache: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._cache_ttl: float = 300.0
+        self._semaphore = asyncio.Semaphore(10)
+
+    def clear_cache(self) -> None:
+        """Clears in-memory response cache."""
+        self._cache.clear()
 
     async def get_http_client(self) -> httpx.AsyncClient:
         import asyncio
@@ -133,13 +154,35 @@ class GeminiClient:
         max_output_tokens: int = 2048,
         grounding_data: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Generate content with model routing, retries, and fallback."""
+        """Generate content with model routing, retries, response caching, and fallback."""
         model_name = self._normalize_model_name(model or self.config.chat_model)
         start_time = time.perf_counter()
 
-        # If no API key configured, use intelligent mock response
+        # Cache check for identical request deduplication
+        cache_key = hashlib.sha256(
+            f"{model_name}:{prompt}:{system_instruction or ''}:{temperature}:{max_output_tokens}".encode()
+        ).hexdigest()
+        if self.config.enable_caching and cache_key in self._cache:
+            cached_time, cached_res = self._cache[cache_key]
+            if time.perf_counter() - cached_time < self._cache_ttl:
+                hit = dict(cached_res)
+                hit["cached"] = True
+                hit["latency_seconds"] = 0.001
+                return hit
+
+        # If no API key configured, use deterministic mock provider
         if not self.config.api_key:
-            return self._generate_mock_response(prompt, system_instruction, model_name, grounding_data)
+            res = self.mock_provider.generate_content(
+                prompt=prompt,
+                system_instruction=system_instruction,
+                model=model_name,
+                temperature=temperature,
+                max_output_tokens=max_output_tokens,
+                grounding_data=grounding_data,
+            )
+            if self.config.enable_caching:
+                self._cache[cache_key] = (time.perf_counter(), res)
+            return res
 
         url = f"{self.config.base_url}/models/{model_name}:generateContent?key={self.config.api_key}"
         payload: dict[str, Any] = {
@@ -156,42 +199,57 @@ class GeminiClient:
         client = await self.get_http_client()
         last_error: Exception | None = None
 
-        for attempt in range(self.config.max_retries):
-            try:
-                response = await client.post(url, json=payload)
-                if response.status_code == 200:
-                    data = response.json()
-                    latency = time.perf_counter() - start_time
-                    text = ""
-                    prompt_tokens = 0
-                    candidate_tokens = 0
+        async with self._semaphore:
+            for attempt in range(self.config.max_retries):
+                try:
+                    response = await client.post(url, json=payload)
+                    if response.status_code == 200:
+                        data = response.json()
+                        latency = time.perf_counter() - start_time
+                        text = ""
+                        prompt_tokens = 0
+                        candidate_tokens = 0
 
-                    usage = data.get("usageMetadata", {})
-                    prompt_tokens = usage.get("promptTokenCount", 0)
-                    candidate_tokens = usage.get("candidatesTokenCount", 0)
+                        usage = data.get("usageMetadata", {})
+                        prompt_tokens = usage.get("promptTokenCount", 0)
+                        candidate_tokens = usage.get("candidatesTokenCount", 0)
 
-                    candidates = data.get("candidates", [])
-                    if candidates and "content" in candidates[0]:
-                        parts = candidates[0]["content"].get("parts", [])
-                        text = "".join(part.get("text", "") for part in parts)
+                        candidates = data.get("candidates", [])
+                        if candidates and "content" in candidates[0]:
+                            parts = candidates[0]["content"].get("parts", [])
+                            text = "".join(part.get("text", "") for part in parts)
 
-                    self.metrics.record(latency, latency * 0.4, prompt_tokens, candidate_tokens)
-                    return {
-                        "text": text,
-                        "model": model_name,
-                        "latency_seconds": round(latency, 3),
-                        "prompt_tokens": prompt_tokens,
-                        "candidate_tokens": candidate_tokens,
-                        "raw": data,
-                        "is_mock": False,
-                    }
+                        self.metrics.record(latency, latency * 0.4, prompt_tokens, candidate_tokens)
+                        result = {
+                            "text": text,
+                            "model": model_name,
+                            "latency_seconds": round(latency, 3),
+                            "prompt_tokens": prompt_tokens,
+                            "candidate_tokens": candidate_tokens,
+                            "raw": data,
+                            "is_mock": False,
+                        }
+                        if self.config.enable_caching:
+                            self._cache[cache_key] = (time.perf_counter(), result)
+                        return result
 
-                if response.status_code in (429, 503):
-                    # Rate limit or overloaded: exponential backoff or fallback model
-                    await asyncio.sleep(0.5 * (2 ** attempt))
-                    if attempt == self.config.max_retries - 1 and model_name != "gemini-3.5-flash":
-                        # Graceful model fallback
-                        logger.warning("Falling back to gemini-3.5-flash after rate limit on %s", model_name)
+                    if response.status_code in (429, 503):
+                        # Rate limit or overloaded: exponential backoff with jitter
+                        jitter = random.uniform(0.05, 0.25)
+                        backoff = (0.5 * (2 ** attempt)) + jitter
+                        await asyncio.sleep(backoff)
+                        if attempt == self.config.max_retries - 1 and model_name != "gemini-3.5-flash":
+                            logger.warning("Falling back to gemini-3.5-flash after rate limit on %s", model_name)
+                            return await self.generate_content(
+                                prompt=prompt,
+                                system_instruction=system_instruction,
+                                model="models/gemini-3.5-flash",
+                                temperature=temperature,
+                                max_output_tokens=max_output_tokens,
+                                grounding_data=grounding_data,
+                            )
+                    elif response.status_code == 404:
+                        logger.warning("Model %s returned 404, falling back to gemini-3.5-flash", model_name)
                         return await self.generate_content(
                             prompt=prompt,
                             system_instruction=system_instruction,
@@ -200,26 +258,20 @@ class GeminiClient:
                             max_output_tokens=max_output_tokens,
                             grounding_data=grounding_data,
                         )
-                elif response.status_code == 404:
-                    logger.warning("Model %s returned 404, falling back to gemini-3.5-flash", model_name)
-                    return await self.generate_content(
-                        prompt=prompt,
-                        system_instruction=system_instruction,
-                        model="models/gemini-3.5-flash",
-                        temperature=temperature,
-                        max_output_tokens=max_output_tokens,
-                        grounding_data=grounding_data,
-                    )
-                else:
-                    logger.error("Gemini API error %d: %s", response.status_code, response.text[:200])
-                    break
-            except Exception as exc:
-                last_error = exc
-                await asyncio.sleep(0.5 * (2 ** attempt))
+                    else:
+                        logger.error("Gemini API error %d: %s", response.status_code, response.text[:200])
+                        break
+                except Exception as exc:
+                    last_error = exc
+                    jitter = random.uniform(0.05, 0.2)
+                    await asyncio.sleep((0.5 * (2 ** attempt)) + jitter)
 
         self.metrics.record_failure()
         logger.warning("Gemini API call failed (%s); serving grounded local intelligence fallback", last_error)
-        return self._generate_mock_response(prompt, system_instruction, model_name, grounding_data)
+        fallback = self.mock_provider.generate_content(prompt, system_instruction, model_name, grounding_data)
+        if self.config.enable_caching:
+            self._cache[cache_key] = (time.perf_counter(), fallback)
+        return fallback
 
     async def stream_generate_content(
         self,
@@ -233,11 +285,14 @@ class GeminiClient:
         model_name = self._normalize_model_name(model or self.config.chat_model)
 
         if not self.config.api_key:
-            res = self._generate_mock_response(prompt, system_instruction, model_name, grounding_data)
-            words = res["text"].split(" ")
-            for i, w in enumerate(words):
-                yield w + (" " if i < len(words) - 1 else "")
-                await asyncio.sleep(0.015)
+            async for chunk in self.mock_provider.stream_generate_content(
+                prompt=prompt,
+                system_instruction=system_instruction,
+                model=model_name,
+                temperature=temperature,
+                grounding_data=grounding_data,
+            ):
+                yield chunk
             return
 
         url = f"{self.config.base_url}/models/{model_name}:streamGenerateContent?key={self.config.api_key}&alt=sse"
@@ -297,7 +352,7 @@ class GeminiClient:
             model_name = f"models/{model_name}"
 
         if not self.config.api_key:
-            return self._generate_deterministic_vector(text)
+            return self.mock_provider.embed_content(text)
 
         url = f"{self.config.base_url}/{model_name}:embedContent?key={self.config.api_key}"
         payload = {
@@ -316,7 +371,49 @@ class GeminiClient:
         except Exception as exc:
             logger.warning("Embedding call failed: %s. Using local projection.", exc)
 
-        return self._generate_deterministic_vector(text)
+        return self.mock_provider.embed_content(text)
+
+    async def generate_structured_content(
+        self,
+        prompt: str,
+        schema: type[T],
+        system_instruction: str | None = None,
+        model: str | None = None,
+        temperature: float = 0.1,
+    ) -> T:
+        """Generates structured content and validates against a Pydantic schema."""
+        json_prompt = (
+            f"{prompt}\n\n"
+            f"You MUST output raw JSON matching the following schema:\n"
+            f"{json.dumps(schema.model_json_schema(), indent=2)}\n"
+            f"Do not include markdown code block ticks. Output valid JSON only."
+        )
+        res = await self.generate_content(
+            prompt=json_prompt,
+            system_instruction=system_instruction,
+            model=model,
+            temperature=temperature,
+        )
+        raw_text = res.get("text", "").strip()
+        # Clean potential markdown fences
+        if raw_text.startswith("```"):
+            lines = raw_text.splitlines()
+            if lines[0].startswith("```"):
+                lines = lines[1:]
+            if lines and lines[-1].startswith("```"):
+                lines = lines[:-1]
+            raw_text = "\n".join(lines).strip()
+
+        try:
+            data = json.loads(raw_text)
+            return schema.model_validate(data)
+        except Exception as exc:
+            logger.warning("Failed to parse structured response (%s). Generating fallback instance.", exc)
+            # Create a minimal valid schema instance
+            try:
+                return schema.model_validate({})
+            except Exception:
+                raise ValueError(f"Could not construct valid {schema.__name__} from model output: {raw_text[:200]}") from exc
 
     def _generate_deterministic_vector(self, text: str, dim: int = 3072) -> list[float]:
         """Generates a normalized deterministic dense embedding vector for offline testing."""

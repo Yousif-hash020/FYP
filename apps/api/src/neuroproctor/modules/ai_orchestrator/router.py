@@ -25,8 +25,13 @@ from neuroproctor.modules.lms.contracts import LMSConnectionConfig, LMSSyncSumma
 from neuroproctor.modules.lms.service import LMSService
 from neuroproctor.modules.rag.contracts import RAGQueryResult
 from neuroproctor.modules.report_intelligence.contracts import (
+    AlertTimelineStatusReport,
+    ExaminationSessionSummaryReport,
     FullInvigilatorReport,
+    InstitutionAdminSummaryReport,
     SessionComparisonResult,
+    StudentActivitySummaryReport,
+    SuspiciousIncidentSummaryReport,
 )
 from neuroproctor.modules.report_intelligence.exporters import ReportExporter
 from neuroproctor.modules.report_intelligence.generator import ReportIntelligenceGenerator
@@ -319,6 +324,117 @@ async def compare_sessions(
     from neuroproctor.modules.report_intelligence.comparator import SessionComparator
     comparator = SessionComparator(gemini_client=orchestrator.client)
     return await comparator.compare_sessions(session_codes)
+
+
+@router.post("/reports/session-summary", response_model=ExaminationSessionSummaryReport)
+async def get_examination_session_summary(
+    request: Request,
+    session_code: str = Query(default="SESS-2026-001"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> ExaminationSessionSummaryReport:
+    """Report 1: Complete examination session summary."""
+    await _verify_session_authorization(request, session_code, authorization, session_cookie)
+    return await orchestrator.report_gen.generate_examination_session_summary(session_code)
+
+
+@router.post("/reports/student-activity", response_model=StudentActivitySummaryReport)
+async def get_student_activity_summary(
+    request: Request,
+    session_code: str = Query(default="SESS-2026-001"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> StudentActivitySummaryReport:
+    """Report 2: Student-wise activity summary."""
+    await _verify_session_authorization(request, session_code, authorization, session_cookie)
+    return await orchestrator.report_gen.generate_student_activity_summary(session_code)
+
+
+@router.post("/reports/suspicious-incidents", response_model=SuspiciousIncidentSummaryReport)
+async def get_suspicious_incident_summary(
+    request: Request,
+    session_code: str = Query(default="SESS-2026-001"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> SuspiciousIncidentSummaryReport:
+    """Report 3: Suspicious incident summary."""
+    await _verify_session_authorization(request, session_code, authorization, session_cookie)
+    return await orchestrator.report_gen.generate_suspicious_incident_summary(session_code)
+
+
+@router.post("/reports/alert-timeline", response_model=AlertTimelineStatusReport)
+async def get_alert_timeline_summary(
+    request: Request,
+    session_code: str = Query(default="SESS-2026-001"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> AlertTimelineStatusReport:
+    """Report 4: Alert timeline and status summary."""
+    await _verify_session_authorization(request, session_code, authorization, session_cookie)
+    return await orchestrator.report_gen.generate_alert_timeline_summary(session_code)
+
+
+@router.get("/reports/institution-summary", response_model=InstitutionAdminSummaryReport)
+async def get_institution_admin_summary(
+    request: Request,
+    institution_id: UUID | None = Query(default=None),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> InstitutionAdminSummaryReport:
+    """Report 6: Institution-level administrative summary."""
+    eff_inst = institution_id
+    if authorization or session_cookie:
+        _, auth_inst = await resolve_authenticated_institution_context(request, authorization, session_cookie)
+        if eff_inst and eff_inst != auth_inst:
+            raise ApiError("CROSS_TENANT_DENIED", f"Forbidden: Cannot access metrics for institution {eff_inst}", 403)
+        eff_inst = auth_inst
+    return await orchestrator.report_gen.generate_institution_admin_summary(eff_inst)
+
+
+# 4b. AI Tools Execution & Catalog
+class ToolExecutionRequest(BaseModel):
+    action_name: str
+    params: dict[str, Any] = Field(default_factory=dict)
+    institution_id: UUID | None = None
+
+
+@router.post("/tools/execute")
+async def execute_ai_tool_action(
+    request: Request,
+    body: ToolExecutionRequest,
+    role: str = Query(default="invigilator"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> dict[str, Any]:
+    """Execute authorized read-only AI tools with strict mutation prevention."""
+    eff_inst = body.institution_id
+    if authorization or session_cookie:
+        _, auth_inst = await resolve_authenticated_institution_context(request, authorization, session_cookie)
+        if eff_inst and eff_inst != auth_inst:
+            raise ApiError("CROSS_TENANT_DENIED", "Cross-institution tool execution forbidden.", 403)
+        eff_inst = auth_inst
+
+    return await orchestrator.tools.execute_action(
+        action_name=body.action_name,
+        params=body.params,
+        user_role=role,
+        institution_id=eff_inst,
+    )
+
+
+@router.get("/tools/catalog")
+async def get_ai_tools_catalog(
+    role: str = Query(default="invigilator"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> list[dict[str, Any]]:
+    """Return catalog of authorized read-only AI decision-support tools."""
+    return orchestrator.tools.get_tool_catalog(user_role=role)
 
 
 # 5. Hybrid RAG Search

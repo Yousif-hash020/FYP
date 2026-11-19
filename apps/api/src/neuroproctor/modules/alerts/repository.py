@@ -1,71 +1,382 @@
-"""Atomic repository for assigned-invigilator alert delivery, replay, and acknowledgements."""
+"""Atomic repository for assigned-invigilator alert delivery, lifecycle management, and SSE streaming."""
 
 from __future__ import annotations
 
 import asyncio
+import inspect
 from collections.abc import AsyncIterator, Callable, Coroutine
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import select
+from sqlalchemy import delete, desc, func, or_, select
 
 from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.alerts.broadcaster import AlertBroadcaster
 from neuroproctor.modules.alerts.contracts import (
     AcknowledgeAlertRequest,
+    AddReviewNoteRequest,
+    AlertAuditLogEntry,
+    AlertEvidence,
     AlertQuery,
     AlertSeverity,
+    AlertStats,
     AlertStatus,
     AlertType,
     CreateAlertRequest,
+    CreateManualAlertRequest,
+    DismissAlertRequest,
+    EscalateAlertRequest,
     InvigilatorAlert,
+    ResolveAlertRequest,
+    StartReviewRequest,
+    UnifiedTelemetryEvent,
 )
-from neuroproctor.modules.alerts.models import InvigilatorAlertRow, now
+from neuroproctor.modules.alerts.engine import AlertDecision, AlertEngine
+from neuroproctor.modules.alerts.evidence import AlertEvidenceManager
+from neuroproctor.modules.alerts.models import (
+    AlertAuditLogRow,
+    AlertEvidenceRow,
+    InvigilatorAlertRow,
+    now,
+)
 from neuroproctor.modules.alerts.ports import (
     AttemptAlertAccessPort,
     ExamAlertAccessPort,
     ExamInvigilatorAdmission,
+    SessionAlertAccessPort,
+    SessionAlertAdmission,
 )
-from neuroproctor.modules.authorization.repository import AuthorizationRepository
+from neuroproctor.modules.authorization.repository import (
+    AuthorizationRepository,
+    AuthorizationTransaction,
+)
 from neuroproctor.modules.identity.models import UserSession
 
 
-def row_to_view(row: InvigilatorAlertRow) -> InvigilatorAlert:
+async def _safe_add(session: Any, entity: Any) -> None:
+    res = session.add(entity)
+    if inspect.isawaitable(res):
+        await res
+
+
+def row_to_view(
+    row: InvigilatorAlertRow,
+    history: list[AlertAuditLogEntry] | None = None,
+    evidence_refs: list[AlertEvidence] | None = None,
+    student_name: str | None = None,
+    student_number: str | None = None,
+) -> InvigilatorAlert:
+    source_val = getattr(row, "source", None) or "AI"
+    occurrence_val = getattr(row, "occurrence_count", None) or 1
     return InvigilatorAlert(
         id=row.id,
         institution_id=row.institution_id,
         exam_id=row.exam_id,
         attempt_id=row.attempt_id,
         student_id=row.student_id,
+        group_session_id=getattr(row, "group_session_id", None),
+        student_name=student_name,
+        student_number=student_number,
         severity=cast(AlertSeverity, row.severity),
-        alert_type=cast(AlertType, row.alert_type),
+        alert_type=row.alert_type,
+        source=cast(Any, source_val),
         title=row.title,
         message=row.message,
         source_id=row.source_id,
-        payload=row.payload,
+        confidence=getattr(row, "confidence", None),
+        payload=row.payload or {},
+        evidence_data=getattr(row, "evidence_data", None),
+        occurrence_count=occurrence_val,
+        last_occurred_at=getattr(row, "last_occurred_at", None),
         status=cast(AlertStatus, row.status),
         requires_action=row.requires_action,
         created_at=row.created_at,
         acknowledged_at=row.acknowledged_at,
         acknowledged_by=row.acknowledged_by,
+        review_started_at=getattr(row, "review_started_at", None),
+        reviewed_by=getattr(row, "reviewed_by", None),
+        resolved_at=getattr(row, "resolved_at", None),
+        resolved_by=getattr(row, "resolved_by", None),
+        resolution_notes=getattr(row, "resolution_notes", None),
+        dismissal_reason=getattr(row, "dismissal_reason", None),
+        history=history or [],
+        evidence_refs=evidence_refs or [],
+    )
+
+
+def audit_row_to_view(row: AlertAuditLogRow) -> AlertAuditLogEntry:
+    return AlertAuditLogEntry(
+        id=row.id,
+        alert_id=row.alert_id,
+        previous_status=row.previous_status,
+        new_status=row.new_status,
+        actor_id=row.actor_id,
+        actor_name=row.actor_name,
+        actor_role=row.actor_role,
+        notes=row.notes,
+        created_at=row.created_at,
     )
 
 
 class AlertRepository:
-    """Manages alert persistence, durable recovery queues, acknowledgements, and SSE streaming."""
+    """Manages proctoring alert lifecycle, telemetry ingestion, audit trail, and real-time delivery."""
 
     def __init__(
         self,
-        access: AuthorizationRepository,
-        exam_access: ExamAlertAccessPort,
-        attempt_access: AttemptAlertAccessPort,
+        access: AuthorizationRepository | None = None,
+        exam_access: ExamAlertAccessPort | None = None,
+        attempt_access: AttemptAlertAccessPort | None = None,
         broadcaster: AlertBroadcaster | None = None,
+        session_access: SessionAlertAccessPort | None = None,
+        engine: AlertEngine | None = None,
+        evidence_mgr: AlertEvidenceManager | None = None,
     ) -> None:
         self.access = access
         self.exam_access = exam_access
         self.attempt_access = attempt_access
         self.broadcaster = broadcaster or AlertBroadcaster()
+        self.session_access = session_access
+        self.engine = engine or AlertEngine()
+        self.evidence_mgr = evidence_mgr or AlertEvidenceManager()
+
+    # --------------------------------------------------------------------------
+    # 1. Automatic AI Telemetry Ingestion
+    # --------------------------------------------------------------------------
+
+    async def ingest_telemetry(
+        self,
+        current: UserSession,
+        event: UnifiedTelemetryEvent,
+    ) -> tuple[AlertDecision, InvigilatorAlert | None]:
+        """Process incoming standardized AI telemetry through the Intelligent Alert Engine."""
+        decision = self.engine.evaluate_event(event)
+
+        if not decision.should_alert or decision.is_suppressed:
+            return decision, None
+
+        exam_id = event.exam_id or event.group_session_id or uuid4()
+        attempt_id = event.attempt_id or uuid4()
+
+        # Deduplication and repeated-event aggregation
+        if self.access is not None:
+            async with self.access.transaction(current) as tx:
+                active_alert_stmt = select(InvigilatorAlertRow).where(
+                    InvigilatorAlertRow.institution_id == tx.principal.institution_id,
+                    InvigilatorAlertRow.student_id == event.student_id,
+                    InvigilatorAlertRow.alert_type == decision.alert_type,
+                    InvigilatorAlertRow.status.in_(["NEW", "UNACKNOWLEDGED"]),
+                ).order_by(desc(InvigilatorAlertRow.created_at)).limit(1)
+
+                existing = (await tx.session.scalars(active_alert_stmt)).first()
+
+                if existing is not None and self.broadcaster.is_cooldown_active(
+                    existing.attempt_id, existing.alert_type
+                ):
+                    # Aggregate repeated event
+                    existing.occurrence_count += 1
+                    existing.last_occurred_at = now()
+                    if decision.confidence and (existing.confidence is None or decision.confidence > existing.confidence):
+                        existing.confidence = decision.confidence
+
+                    # Record audit aggregation note
+                    audit_row = AlertAuditLogRow(
+                        id=uuid4(),
+                        alert_id=existing.id,
+                        institution_id=existing.institution_id,
+                        previous_status=existing.status,
+                        new_status=existing.status,
+                        actor_name="AI_ENGINE_AGGREGATOR",
+                        actor_role="system",
+                        notes=f"Aggregated repeated observation ({existing.occurrence_count}x). Latest confidence: {decision.confidence:.2f}.",
+                        created_at=now(),
+                    )
+                    await _safe_add(tx.session, audit_row)
+                    await tx.session.flush()
+
+                    view = row_to_view(existing)
+                    return decision, view
+
+                # Create new AI alert
+                created_at = now()
+                alert_id = uuid4()
+                alert_row = InvigilatorAlertRow(
+                    id=alert_id,
+                    institution_id=tx.principal.institution_id,
+                    exam_id=exam_id,
+                    attempt_id=attempt_id,
+                    student_id=event.student_id,
+                    group_session_id=event.group_session_id,
+                    severity=decision.severity or "MEDIUM",
+                    alert_type=decision.alert_type or "SUSPICIOUS_OBSERVATION",
+                    source="AI",
+                    title=decision.title or "AI observation requiring review",
+                    message=decision.message or "Visual observation flagged by automated pipeline.",
+                    source_id=None,
+                    confidence=decision.confidence,
+                    payload={"signals": decision.signals, "is_corroborated": decision.is_corroborated},
+                    evidence_data=decision.evidence_metadata,
+                    occurrence_count=1,
+                    last_occurred_at=created_at,
+                    status="NEW",
+                    requires_action=decision.requires_action,
+                    created_at=created_at,
+                )
+                await _safe_add(tx.session, alert_row)
+
+                # Attach evidence record
+                evidence_row = self.evidence_mgr.create_evidence_record(
+                    alert_id=alert_id,
+                    institution_id=tx.principal.institution_id,
+                    evidence_type="FRAME",
+                    source_ref=event.evidence_ref,
+                    confidence=decision.confidence,
+                    metadata={"signals": decision.signals, "is_corroborated": decision.is_corroborated},
+                )
+                await _safe_add(tx.session, evidence_row)
+
+                # Append initial immutable audit log entry
+                audit_row = AlertAuditLogRow(
+                    id=uuid4(),
+                    alert_id=alert_id,
+                    institution_id=tx.principal.institution_id,
+                    previous_status=None,
+                    new_status="NEW",
+                    actor_name="AI_FACE_PIPELINE",
+                    actor_role="system",
+                    notes=f"System generated observation alert: {decision.title}. Corroborated: {decision.is_corroborated}.",
+                    created_at=created_at,
+                )
+                await _safe_add(tx.session, audit_row)
+                await tx.session.flush()
+
+                view = row_to_view(
+                    alert_row,
+                    history=[audit_row_to_view(audit_row)],
+                    evidence_refs=[self.evidence_mgr.row_to_view(evidence_row)],
+                )
+
+            # Broadcast via real-time SSE
+            await self.broadcaster.publish(view)
+            return decision, view
+
+        # Fallback in-memory representation if access is not attached
+        alert_id = uuid4()
+        now_dt = now()
+        view = InvigilatorAlert(
+            id=alert_id,
+            institution_id=event.institution_id,
+            exam_id=exam_id,
+            attempt_id=attempt_id,
+            student_id=event.student_id,
+            group_session_id=event.group_session_id,
+            severity=decision.severity or "MEDIUM",
+            alert_type=decision.alert_type or "SUSPICIOUS_OBSERVATION",
+            source="AI",
+            title=decision.title or "AI observation requiring review",
+            message=decision.message or "Visual observation flagged by automated pipeline.",
+            confidence=decision.confidence,
+            payload={"signals": decision.signals, "is_corroborated": decision.is_corroborated},
+            status="NEW",
+            requires_action=decision.requires_action,
+            created_at=now_dt,
+        )
+        await self.broadcaster.publish(view)
+        return decision, view
+
+    # --------------------------------------------------------------------------
+    # 2. Manual Invigilator Alert Creation
+    # --------------------------------------------------------------------------
+
+    async def create_manual_alert(
+        self,
+        current: UserSession,
+        request: CreateManualAlertRequest,
+    ) -> InvigilatorAlert:
+        """Create a manual proctoring alert raised by an authorized assigned invigilator."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage access is unconfigured", 503)
+
+        async with self.access.transaction(current) as tx:
+            exam_id = request.exam_id or request.group_session_id or uuid4()
+            attempt_id = request.attempt_id or uuid4()
+
+            if self.exam_access is not None:
+                admission = await self.exam_access.authorize_exam(tx, current, exam_id)
+                if not admission.is_assigned and not admission.is_admin:
+                    raise ApiError("AUTHORIZATION_DENIED", "Only assigned invigilators may create alerts", 403)
+
+            created_at = now()
+            alert_id = uuid4()
+            actor_name = current.display_name or "Invigilator"
+            actor_role = current.role or "invigilator"
+
+            row = InvigilatorAlertRow(
+                id=alert_id,
+                institution_id=tx.principal.institution_id,
+                exam_id=exam_id,
+                attempt_id=attempt_id,
+                student_id=request.student_id,
+                group_session_id=request.group_session_id,
+                severity=request.severity,
+                alert_type=request.alert_type,
+                source="MANUAL",
+                title=request.title,
+                message=request.message,
+                source_id=tx.principal.id,
+                confidence=1.0,
+                payload={"manual_notes": request.notes},
+                occurrence_count=1,
+                last_occurred_at=created_at,
+                status="NEW",
+                requires_action=request.requires_action,
+                created_at=created_at,
+            )
+            await _safe_add(tx.session, row)
+
+            # Optional evidence reference attachment
+            evidence_refs: list[AlertEvidence] = []
+            if request.evidence_ref:
+                evidence_row = self.evidence_mgr.create_evidence_record(
+                    alert_id=alert_id,
+                    institution_id=tx.principal.institution_id,
+                    evidence_type="FRAME",
+                    source_ref=request.evidence_ref,
+                    confidence=1.0,
+                    metadata={"raised_manually_by": actor_name},
+                )
+                await _safe_add(tx.session, evidence_row)
+                evidence_refs.append(self.evidence_mgr.row_to_view(evidence_row))
+
+            # Initial audit log
+            audit_row = AlertAuditLogRow(
+                id=uuid4(),
+                alert_id=alert_id,
+                institution_id=tx.principal.institution_id,
+                previous_status=None,
+                new_status="NEW",
+                actor_id=tx.principal.id,
+                actor_name=actor_name,
+                actor_role=actor_role,
+                notes=request.notes or "Manual alert raised by invigilator during examination.",
+                created_at=created_at,
+            )
+            await _safe_add(tx.session, audit_row)
+            await tx.session.flush()
+
+            view = row_to_view(
+                row,
+                history=[audit_row_to_view(audit_row)],
+                evidence_refs=evidence_refs,
+            )
+
+        # Broadcast real-time update
+        await self.broadcaster.publish(view)
+        return view
+
+    # --------------------------------------------------------------------------
+    # 3. Backward Compatible Alert Creation
+    # --------------------------------------------------------------------------
 
     async def create_alert(
         self,
@@ -73,7 +384,10 @@ class AlertRepository:
         exam_id: UUID,
         request: CreateAlertRequest,
     ) -> InvigilatorAlert:
-        """Create a durable alert for an exam and broadcast to assigned invigilators."""
+        """Backward-compatible create_alert implementation."""
+        if self.access is None or self.exam_access is None or self.attempt_access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Services unconfigured", 503)
+
         async with self.access.transaction(current) as tx:
             await self.exam_access.authorize_exam(tx, current, exam_id)
             admission = await self.attempt_access.authorize_attempt(tx, current, request.attempt_id)
@@ -82,7 +396,6 @@ class AlertRepository:
             if admission.exam_id != exam_id:
                 raise ApiError("INVALID_ARGUMENT", "Attempt does not belong to specified exam", 400)
 
-            # Check for duplicate alert storm suppression
             is_suppressed = self.broadcaster.is_cooldown_active(
                 request.attempt_id, request.alert_type
             )
@@ -97,6 +410,7 @@ class AlertRepository:
                 student_id=admission.student_id,
                 severity=request.severity,
                 alert_type=request.alert_type,
+                source="AI",
                 title=request.title,
                 message=request.message,
                 source_id=request.source_id,
@@ -105,46 +419,167 @@ class AlertRepository:
                 requires_action=request.requires_action,
                 created_at=created_at,
             )
-            tx.session.add(row)
+            await _safe_add(tx.session, row)
             await tx.session.flush()
 
             view = row_to_view(row)
 
-        # Broadcast if not storm-suppressed
         if not is_suppressed:
             await self.broadcaster.publish(view)
 
         return view
 
+    # --------------------------------------------------------------------------
+    # 4. Alert Retrieval & Querying
+    # --------------------------------------------------------------------------
+
+    async def get_alert(
+        self,
+        current: UserSession,
+        alert_id: UUID,
+    ) -> InvigilatorAlert:
+        """Retrieve single alert with full audit history and evidence references."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
+        async with self.access.transaction(current) as tx:
+            row = await tx.session.get(InvigilatorAlertRow, alert_id)
+            if row is None or row.institution_id != tx.principal.institution_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+            # Ensure access to the exam / session
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+            history = await self._load_history(tx, alert_id)
+            evidence = await self._load_evidence(tx, alert_id)
+            return row_to_view(row, history=history, evidence_refs=evidence)
+
     async def list_alerts(
         self,
         current: UserSession,
-        exam_id: UUID,
+        exam_id: UUID | None,
         query: AlertQuery,
     ) -> list[InvigilatorAlert]:
-        (
-            """Query alert history for an exam with optional """
-            """status, severity, and catch-up timestamps."""
-        )
+        """Query alert history with filtering by status, severity, source, student, or timeframe."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
         async with self.access.transaction(current) as tx:
-            await self.exam_access.authorize_exam(tx, current, exam_id)
+            target_exam_id = exam_id or query.exam_id
+            if target_exam_id is not None and self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, target_exam_id)
 
             stmt = select(InvigilatorAlertRow).where(
-                InvigilatorAlertRow.institution_id == tx.principal.institution_id,
-                InvigilatorAlertRow.exam_id == exam_id,
+                InvigilatorAlertRow.institution_id == tx.principal.institution_id
             )
+            if target_exam_id is not None:
+                stmt = stmt.where(InvigilatorAlertRow.exam_id == target_exam_id)
+            if query.group_session_id is not None:
+                stmt = stmt.where(InvigilatorAlertRow.group_session_id == query.group_session_id)
+            if query.student_id is not None:
+                stmt = stmt.where(InvigilatorAlertRow.student_id == query.student_id)
             if query.status is not None:
-                stmt = stmt.where(InvigilatorAlertRow.status == query.status)
+                # Handle UNACKNOWLEDGED alias for NEW
+                if query.status == "NEW":
+                    stmt = stmt.where(InvigilatorAlertRow.status.in_(["NEW", "UNACKNOWLEDGED"]))
+                elif query.status == "UNACKNOWLEDGED":
+                    stmt = stmt.where(InvigilatorAlertRow.status.in_(["NEW", "UNACKNOWLEDGED"]))
+                else:
+                    stmt = stmt.where(InvigilatorAlertRow.status == query.status)
             if query.severity is not None:
                 stmt = stmt.where(InvigilatorAlertRow.severity == query.severity)
+            if query.source is not None:
+                stmt = stmt.where(InvigilatorAlertRow.source == query.source)
             if query.alert_type is not None:
                 stmt = stmt.where(InvigilatorAlertRow.alert_type == query.alert_type)
             if query.since is not None:
                 stmt = stmt.where(InvigilatorAlertRow.created_at > query.since)
 
-            stmt = stmt.order_by(InvigilatorAlertRow.created_at.asc()).limit(query.limit)
+            stmt = stmt.order_by(desc(InvigilatorAlertRow.created_at)).limit(query.limit)
             rows = (await tx.session.scalars(stmt)).all()
             return [row_to_view(r) for r in rows]
+
+    async def get_stats(
+        self,
+        current: UserSession,
+        exam_id: UUID | None = None,
+        group_session_id: UUID | None = None,
+    ) -> AlertStats:
+        """Compute aggregate statistics on alerts across severities, statuses, and sources."""
+        if self.access is None:
+            return AlertStats()
+
+        async with self.access.transaction(current) as tx:
+            stmt = select(InvigilatorAlertRow).where(
+                InvigilatorAlertRow.institution_id == tx.principal.institution_id
+            )
+            if exam_id:
+                stmt = stmt.where(InvigilatorAlertRow.exam_id == exam_id)
+            if group_session_id:
+                stmt = stmt.where(InvigilatorAlertRow.group_session_id == group_session_id)
+
+            rows = (await tx.session.scalars(stmt)).all()
+
+            new_alerts = 0
+            acknowledged_alerts = 0
+            under_review_alerts = 0
+            resolved_alerts = 0
+            dismissed_alerts = 0
+            critical_severity_count = 0
+            high_severity_count = 0
+            medium_severity_count = 0
+            low_severity_count = 0
+            ai_source_count = 0
+            manual_source_count = 0
+
+            for r in rows:
+                st = r.status.upper()
+                if st in ("NEW", "UNACKNOWLEDGED"):
+                    new_alerts += 1
+                elif st == "ACKNOWLEDGED":
+                    acknowledged_alerts += 1
+                elif st == "UNDER_REVIEW":
+                    under_review_alerts += 1
+                elif st == "RESOLVED":
+                    resolved_alerts += 1
+                elif st == "DISMISSED":
+                    dismissed_alerts += 1
+
+                sev = r.severity.upper()
+                if sev == "CRITICAL":
+                    critical_severity_count += 1
+                elif sev == "HIGH":
+                    high_severity_count += 1
+                elif sev == "MEDIUM":
+                    medium_severity_count += 1
+                elif sev == "LOW":
+                    low_severity_count += 1
+
+                src = (getattr(r, "source", None) or "AI").upper()
+                if src == "AI":
+                    ai_source_count += 1
+                elif src == "MANUAL":
+                    manual_source_count += 1
+
+            return AlertStats(
+                total_alerts=len(rows),
+                new_alerts=new_alerts,
+                acknowledged_alerts=acknowledged_alerts,
+                under_review_alerts=under_review_alerts,
+                resolved_alerts=resolved_alerts,
+                dismissed_alerts=dismissed_alerts,
+                critical_severity_count=critical_severity_count,
+                high_severity_count=high_severity_count,
+                medium_severity_count=medium_severity_count,
+                low_severity_count=low_severity_count,
+                ai_source_count=ai_source_count,
+                manual_source_count=manual_source_count,
+            )
+
+    # --------------------------------------------------------------------------
+    # 5. Alert Lifecycle Transitions
+    # --------------------------------------------------------------------------
 
     async def acknowledge_alert(
         self,
@@ -152,22 +587,328 @@ class AlertRepository:
         alert_id: UUID,
         request: AcknowledgeAlertRequest,
     ) -> InvigilatorAlert:
-        """Acknowledge or dismiss an alert; records actor identity and audit timestamp."""
+        """Transition alert to ACKNOWLEDGED (or DISMISSED)."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
         async with self.access.transaction(current) as tx:
             row = await tx.session.get(InvigilatorAlertRow, alert_id)
             if row is None or row.institution_id != tx.principal.institution_id:
                 raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
 
-            # Ensure actor is assigned invigilator on the exam
-            await self.exam_access.authorize_exam(tx, current, row.exam_id)
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+            prev_status = row.status
+            new_status = "DISMISSED" if request.dismiss else "ACKNOWLEDGED"
+
+            # Terminal states validation
+            if prev_status in ("RESOLVED", "DISMISSED"):
+                raise ApiError("INVALID_TRANSITION", f"Alert is already terminal ({prev_status}).", 400)
 
             action_time = now()
-            row.status = "DISMISSED" if request.dismiss else "ACKNOWLEDGED"
+            row.status = new_status
             row.acknowledged_at = action_time
             row.acknowledged_by = tx.principal.id
 
+            audit_row = AlertAuditLogRow(
+                id=uuid4(),
+                alert_id=alert_id,
+                institution_id=tx.principal.institution_id,
+                previous_status=prev_status,
+                new_status=new_status,
+                actor_id=tx.principal.id,
+                actor_name=current.display_name or "Invigilator",
+                actor_role=current.role or "invigilator",
+                notes=request.notes or f"Alert {new_status.lower()} by invigilator.",
+                created_at=action_time,
+            )
+            await _safe_add(tx.session, audit_row)
             await tx.session.flush()
-            return row_to_view(row)
+
+            history = await self._load_history(tx, alert_id)
+            view = row_to_view(row, history=history)
+
+        await self.broadcaster.publish(view)
+        return view
+
+    async def start_review(
+        self,
+        current: UserSession,
+        alert_id: UUID,
+        request: StartReviewRequest,
+    ) -> InvigilatorAlert:
+        """Transition alert to UNDER_REVIEW."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
+        async with self.access.transaction(current) as tx:
+            row = await tx.session.get(InvigilatorAlertRow, alert_id)
+            if row is None or row.institution_id != tx.principal.institution_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+            prev_status = row.status
+            if prev_status in ("RESOLVED", "DISMISSED"):
+                raise ApiError("INVALID_TRANSITION", f"Cannot review a terminal alert ({prev_status}).", 400)
+
+            action_time = now()
+            row.status = "UNDER_REVIEW"
+            row.review_started_at = action_time
+            row.reviewed_by = tx.principal.id
+
+            audit_row = AlertAuditLogRow(
+                id=uuid4(),
+                alert_id=alert_id,
+                institution_id=tx.principal.institution_id,
+                previous_status=prev_status,
+                new_status="UNDER_REVIEW",
+                actor_id=tx.principal.id,
+                actor_name=current.display_name or "Invigilator",
+                actor_role=current.role or "invigilator",
+                notes=request.notes or "Formal investigation initiated.",
+                created_at=action_time,
+            )
+            await _safe_add(tx.session, audit_row)
+            await tx.session.flush()
+
+            history = await self._load_history(tx, alert_id)
+            view = row_to_view(row, history=history)
+
+        await self.broadcaster.publish(view)
+        return view
+
+    async def resolve_alert(
+        self,
+        current: UserSession,
+        alert_id: UUID,
+        request: ResolveAlertRequest,
+    ) -> InvigilatorAlert:
+        """Transition alert to RESOLVED with documented investigation findings."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
+        async with self.access.transaction(current) as tx:
+            row = await tx.session.get(InvigilatorAlertRow, alert_id)
+            if row is None or row.institution_id != tx.principal.institution_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+            prev_status = row.status
+            if prev_status in ("RESOLVED", "DISMISSED"):
+                raise ApiError("INVALID_TRANSITION", f"Alert is already terminal ({prev_status}).", 400)
+
+            action_time = now()
+            row.status = "RESOLVED"
+            row.resolved_at = action_time
+            row.resolved_by = tx.principal.id
+            row.resolution_notes = request.resolution_reason
+
+            full_notes = f"Resolution Reason: {request.resolution_reason}."
+            if request.notes:
+                full_notes += f" Notes: {request.notes}"
+
+            audit_row = AlertAuditLogRow(
+                id=uuid4(),
+                alert_id=alert_id,
+                institution_id=tx.principal.institution_id,
+                previous_status=prev_status,
+                new_status="RESOLVED",
+                actor_id=tx.principal.id,
+                actor_name=current.display_name or "Invigilator",
+                actor_role=current.role or "invigilator",
+                notes=full_notes,
+                created_at=action_time,
+            )
+            await _safe_add(tx.session, audit_row)
+            await tx.session.flush()
+
+            history = await self._load_history(tx, alert_id)
+            view = row_to_view(row, history=history)
+
+        await self.broadcaster.publish(view)
+        return view
+
+    async def dismiss_alert(
+        self,
+        current: UserSession,
+        alert_id: UUID,
+        request: DismissAlertRequest,
+    ) -> InvigilatorAlert:
+        """Transition alert to DISMISSED with recorded reason."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
+        async with self.access.transaction(current) as tx:
+            row = await tx.session.get(InvigilatorAlertRow, alert_id)
+            if row is None or row.institution_id != tx.principal.institution_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+            prev_status = row.status
+            if prev_status in ("RESOLVED", "DISMISSED"):
+                raise ApiError("INVALID_TRANSITION", f"Alert is already terminal ({prev_status}).", 400)
+
+            action_time = now()
+            row.status = "DISMISSED"
+            row.resolved_at = action_time
+            row.resolved_by = tx.principal.id
+            row.dismissal_reason = request.dismissal_reason
+
+            full_notes = f"Dismissal Reason: {request.dismissal_reason}."
+            if request.notes:
+                full_notes += f" Notes: {request.notes}"
+
+            audit_row = AlertAuditLogRow(
+                id=uuid4(),
+                alert_id=alert_id,
+                institution_id=tx.principal.institution_id,
+                previous_status=prev_status,
+                new_status="DISMISSED",
+                actor_id=tx.principal.id,
+                actor_name=current.display_name or "Invigilator",
+                actor_role=current.role or "invigilator",
+                notes=full_notes,
+                created_at=action_time,
+            )
+            await _safe_add(tx.session, audit_row)
+            await tx.session.flush()
+
+            history = await self._load_history(tx, alert_id)
+            view = row_to_view(row, history=history)
+
+        await self.broadcaster.publish(view)
+        return view
+
+    async def add_review_note(
+        self,
+        current: UserSession,
+        alert_id: UUID,
+        request: AddReviewNoteRequest,
+    ) -> InvigilatorAlert:
+        """Add intermediate note to alert investigation audit trail."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
+        async with self.access.transaction(current) as tx:
+            row = await tx.session.get(InvigilatorAlertRow, alert_id)
+            if row is None or row.institution_id != tx.principal.institution_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+            audit_row = AlertAuditLogRow(
+                id=uuid4(),
+                alert_id=alert_id,
+                institution_id=tx.principal.institution_id,
+                previous_status=row.status,
+                new_status=row.status,
+                actor_id=tx.principal.id,
+                actor_name=current.display_name or "Invigilator",
+                actor_role=current.role or "invigilator",
+                notes=request.notes,
+                created_at=now(),
+            )
+            await _safe_add(tx.session, audit_row)
+            await tx.session.flush()
+
+            history = await self._load_history(tx, alert_id)
+            return row_to_view(row, history=history)
+
+    async def escalate_alert(
+        self,
+        current: UserSession,
+        alert_id: UUID,
+        request: EscalateAlertRequest,
+    ) -> InvigilatorAlert:
+        """Escalate alert severity based on newly discovered evidence."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
+        async with self.access.transaction(current) as tx:
+            row = await tx.session.get(InvigilatorAlertRow, alert_id)
+            if row is None or row.institution_id != tx.principal.institution_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+            old_sev = row.severity
+            row.severity = request.severity
+
+            audit_row = AlertAuditLogRow(
+                id=uuid4(),
+                alert_id=alert_id,
+                institution_id=tx.principal.institution_id,
+                previous_status=row.status,
+                new_status=row.status,
+                actor_id=tx.principal.id,
+                actor_name=current.display_name or "Invigilator",
+                actor_role=current.role or "invigilator",
+                notes=f"Severity escalated from {old_sev} to {request.severity}. Reason: {request.reason}",
+                created_at=now(),
+            )
+            await _safe_add(tx.session, audit_row)
+            await tx.session.flush()
+
+            history = await self._load_history(tx, alert_id)
+            view = row_to_view(row, history=history)
+
+        await self.broadcaster.publish(view)
+        return view
+
+    # --------------------------------------------------------------------------
+    # 6. Audit History & Evidence Retrieval
+    # --------------------------------------------------------------------------
+
+    async def get_alert_history(
+        self,
+        current: UserSession,
+        alert_id: UUID,
+    ) -> list[AlertAuditLogEntry]:
+        """Retrieve full immutable audit history for an alert."""
+        if self.access is None:
+            return []
+
+        async with self.access.transaction(current) as tx:
+            row = await tx.session.get(InvigilatorAlertRow, alert_id)
+            if row is None or row.institution_id != tx.principal.institution_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+            return await self._load_history(tx, alert_id)
+
+    async def get_alert_evidence(
+        self,
+        current: UserSession,
+        alert_id: UUID,
+    ) -> list[AlertEvidence]:
+        """Retrieve authorized evidence references for an alert."""
+        if self.access is None:
+            return []
+
+        async with self.access.transaction(current) as tx:
+            row = await tx.session.get(InvigilatorAlertRow, alert_id)
+            if row is None or row.institution_id != tx.principal.institution_id:
+                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+            if self.exam_access is not None:
+                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+            return await self._load_evidence(tx, alert_id)
+
+    # --------------------------------------------------------------------------
+    # 7. Real-Time SSE Streaming
+    # --------------------------------------------------------------------------
 
     async def authorize_exam_access(
         self,
@@ -175,44 +916,62 @@ class AlertRepository:
         exam_id: UUID,
     ) -> ExamInvigilatorAdmission:
         """Verify actor has assigned invigilator or administrative access to the exam."""
+        if self.access is None or self.exam_access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
         async with self.access.transaction(current) as tx:
             return await self.exam_access.authorize_exam(tx, current, exam_id)
 
     async def stream_alerts(
         self,
         current: UserSession,
-        exam_id: UUID,
+        exam_id: UUID | None = None,
+        group_session_id: UUID | None = None,
         since: datetime | None = None,
         is_disconnected: Callable[[], Coroutine[Any, Any, bool]] | None = None,
     ) -> AsyncIterator[str]:
         """Yield Server-Sent Events (SSE) for assigned invigilators with reconnect catch-up."""
-        # 1. Authorize exam access
-        async with self.access.transaction(current) as tx:
-            admission = await self.exam_access.authorize_exam(tx, current, exam_id)
-            institution_id = admission.institution_id
+        institution_id: UUID | None = None
 
-            # 2. Replay catch-up alerts if since is provided
-            catch_up_alerts: list[InvigilatorAlert] = []
-            if since is not None:
-                stmt = (
-                    select(InvigilatorAlertRow)
-                    .where(
+        if self.access is not None:
+            async with self.access.transaction(current) as tx:
+                institution_id = tx.principal.institution_id
+                if exam_id is not None and self.exam_access is not None:
+                    await self.exam_access.authorize_exam(tx, current, exam_id)
+
+                # Replay catch-up alerts if since is provided
+                catch_up_alerts: list[InvigilatorAlert] = []
+                if since is not None:
+                    stmt = select(InvigilatorAlertRow).where(
                         InvigilatorAlertRow.institution_id == institution_id,
-                        InvigilatorAlertRow.exam_id == exam_id,
                         InvigilatorAlertRow.created_at > since,
                     )
-                    .order_by(InvigilatorAlertRow.created_at.asc())
-                    .limit(50)
-                )
-                rows = (await tx.session.scalars(stmt)).all()
-                catch_up_alerts = [row_to_view(r) for r in rows]
+                    if exam_id:
+                        stmt = stmt.where(InvigilatorAlertRow.exam_id == exam_id)
+                    if group_session_id:
+                        stmt = stmt.where(InvigilatorAlertRow.group_session_id == group_session_id)
 
-        for alert in catch_up_alerts:
-            data = alert.model_dump_json()
-            yield f"id: {alert.id}\nevent: alert\ndata: {data}\n\n"
+                    stmt = stmt.order_by(InvigilatorAlertRow.created_at.asc()).limit(50)
+                    rows = (await tx.session.scalars(stmt)).all()
+                    catch_up_alerts = [row_to_view(r) for r in rows]
 
-        # 3. Stream live broadcasts with graceful disconnection detection
-        async with self.broadcaster.subscribe(institution_id, exam_id) as queue:
+            for alert in catch_up_alerts:
+                data = alert.model_dump_json()
+                yield f"id: {alert.id}\nevent: alert\ndata: {data}\n\n"
+
+        if institution_id is None:
+            return
+
+        # Determine subscription scope
+        subscription = (
+            self.broadcaster.subscribe_session(institution_id, group_session_id)
+            if group_session_id
+            else self.broadcaster.subscribe(institution_id, exam_id)
+            if exam_id
+            else self.broadcaster.subscribe_institution(institution_id)
+        )
+
+        async with subscription as queue:
             last_keepalive = asyncio.get_running_loop().time()
             while True:
                 if is_disconnected is not None and await is_disconnected():
@@ -228,3 +987,43 @@ class AlertRepository:
                     if now_ts - last_keepalive >= 15.0:
                         last_keepalive = now_ts
                         yield ": keepalive\n\n"
+
+    # --------------------------------------------------------------------------
+    # Private Helpers
+    # --------------------------------------------------------------------------
+
+    async def _load_history(self, tx: AuthorizationTransaction, alert_id: UUID) -> list[AlertAuditLogEntry]:
+        try:
+            scalars_res = await tx.session.scalars(
+                select(AlertAuditLogRow)
+                .where(AlertAuditLogRow.alert_id == alert_id)
+                .order_by(AlertAuditLogRow.created_at.asc())
+            )
+            all_fn = getattr(scalars_res, "all", None)
+            if all_fn is not None:
+                rows = all_fn()
+                if inspect.isawaitable(rows):
+                    rows = await rows
+                if isinstance(rows, (list, tuple)):
+                    return [audit_row_to_view(r) for r in rows]
+        except Exception:
+            pass
+        return []
+
+    async def _load_evidence(self, tx: AuthorizationTransaction, alert_id: UUID) -> list[AlertEvidence]:
+        try:
+            scalars_res = await tx.session.scalars(
+                select(AlertEvidenceRow)
+                .where(AlertEvidenceRow.alert_id == alert_id)
+                .order_by(AlertEvidenceRow.captured_at.asc())
+            )
+            all_fn = getattr(scalars_res, "all", None)
+            if all_fn is not None:
+                rows = all_fn()
+                if inspect.isawaitable(rows):
+                    rows = await rows
+                if isinstance(rows, (list, tuple)):
+                    return [self.evidence_mgr.row_to_view(r) for r in rows]
+        except Exception:
+            pass
+        return []

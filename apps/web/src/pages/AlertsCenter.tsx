@@ -1,23 +1,66 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { BellRing, CheckCircle2, RefreshCw, Search, ShieldAlert, XCircle } from "lucide-react";
+import {
+  BellRing,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  History,
+  Lock,
+  PlusCircle,
+  RefreshCw,
+  Search,
+  ShieldAlert,
+  XCircle,
+} from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import { listExams, type Exam } from "../services/examService";
 import type { AuthorizationContext } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 import {
   acknowledgeAlert,
+  addReviewNote,
+  createManualAlert,
+  dismissAlert,
+  getAlertDetails,
   listAlerts,
+  resolveAlert,
+  startAlertReview,
   subscribeToAlerts,
   type AlertSeverity,
+  type AlertSource,
   type AlertStatus,
+  type CreateManualAlertRequest,
   type InvigilatorAlert,
 } from "../services/alertsService";
+import {
+  SeverityBadge,
+  SourceBadge,
+  StatusBadge,
+} from "../components/alerts/AlertBadge";
+import { AlertEvidenceViewer } from "../components/alerts/AlertEvidenceViewer";
+import { AlertHistoryTimeline } from "../components/alerts/AlertHistoryTimeline";
+import { ManualAlertModal } from "../components/alerts/ManualAlertModal";
+import {
+  AlertActionModal,
+  type ActionType,
+} from "../components/alerts/AlertActionModal";
 
 const button =
-  "inline-flex items-center gap-2 border border-white/20 px-3 py-2 text-sm hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50";
-const input = "min-h-11 w-full border border-white/20 bg-black px-3 text-white";
+  "inline-flex items-center gap-1.5 border border-white/20 px-2.5 py-1.5 text-xs hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 text-white font-medium";
+const primaryButton =
+  "inline-flex items-center gap-1.5 border border-amber-500 bg-amber-950/60 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-900/60 disabled:opacity-50";
+const input = "min-h-10 w-full border border-white/20 bg-black px-3 text-white text-xs";
+
 const severities: AlertSeverity[] = ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"];
-const statuses: AlertStatus[] = ["UNACKNOWLEDGED", "ACKNOWLEDGED", "DISMISSED"];
+const statuses: AlertStatus[] = [
+  "NEW",
+  "UNACKNOWLEDGED",
+  "ACKNOWLEDGED",
+  "UNDER_REVIEW",
+  "RESOLVED",
+  "DISMISSED",
+];
 
 function formatTime(value?: string): string {
   if (!value) return "Time unavailable";
@@ -42,20 +85,35 @@ export default function AlertsCenter() {
       ),
     [assignments],
   );
+
   const [exams, setExams] = useState<Exam[]>([]);
   const [examOffset, setExamOffset] = useState(0);
   const [moreExams, setMoreExams] = useState(false);
   const [examLoading, setExamLoading] = useState(true);
   const [examError, setExamError] = useState("");
   const [examId, setExamId] = useState("");
+
   const [alerts, setAlerts] = useState<InvigilatorAlert[]>([]);
   const [status, setStatus] = useState<AlertStatus | "ALL">("ALL");
   const [severity, setSeverity] = useState<AlertSeverity | "ALL">("ALL");
+  const [sourceFilter, setSourceFilter] = useState<AlertSource | "ALL">("ALL");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [actionId, setActionId] = useState("");
   const [error, setError] = useState("");
-  const [connection, setConnection] = useState<"idle" | "connecting" | "live" | "reconnecting">("idle");
+  const [connection, setConnection] = useState<
+    "idle" | "connecting" | "live" | "reconnecting"
+  >("idle");
+
+  // Phase 3 Modal states
+  const [showManualModal, setShowManualModal] = useState(false);
+  const [activeEvidenceAlert, setActiveEvidenceAlert] = useState<InvigilatorAlert | null>(null);
+  const [activeAction, setActiveAction] = useState<{
+    alert: InvigilatorAlert;
+    type: ActionType;
+  } | null>(null);
+  const [expandedTimelineId, setExpandedTimelineId] = useState<string | null>(null);
+
   const generation = useRef(0);
   const lastCatchUp = useRef(0);
   const alertGeneration = useRef(0);
@@ -112,6 +170,7 @@ export default function AlertsCenter() {
     if (!examId || !assignedIds.has(examId)) return;
     void refreshAlerts();
     setConnection("connecting");
+
     const close = subscribeToAlerts(
       examId,
       (incoming) => {
@@ -124,14 +183,15 @@ export default function AlertsCenter() {
       },
       () => {
         setConnection("reconnecting");
-        const now = Date.now();
-        if (now - lastCatchUp.current >= 10000) {
-          lastCatchUp.current = now;
+        const nowMs = Date.now();
+        if (nowMs - lastCatchUp.current >= 10000) {
+          lastCatchUp.current = nowMs;
           void refreshAlerts();
         }
       },
       () => setConnection("live"),
     );
+
     return () => {
       close();
       setConnection("idle");
@@ -141,24 +201,29 @@ export default function AlertsCenter() {
   const visible = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
     return alerts.filter((item) => {
-      if (status !== "ALL" && item.status !== status) return false;
+      if (status !== "ALL" && item.status !== status) {
+        if (!(status === "NEW" && item.status === "UNACKNOWLEDGED")) return false;
+      }
       if (severity !== "ALL" && item.severity !== severity) return false;
+      if (sourceFilter !== "ALL" && (item.source || "AI") !== sourceFilter) return false;
       return (
         !normalized ||
-        `${item.title} ${item.message} ${item.student_id} ${item.attempt_id} ${item.alert_type}`
+        `${item.title} ${item.message} ${item.student_id} ${item.student_number || ""} ${item.attempt_id} ${item.alert_type}`
           .toLocaleLowerCase()
           .includes(normalized)
       );
     });
-  }, [alerts, query, severity, status]);
+  }, [alerts, query, severity, sourceFilter, status]);
 
-  const updateAlert = async (alert: InvigilatorAlert, dismiss: boolean) => {
+  const handleAcknowledge = async (alert: InvigilatorAlert, dismiss = false) => {
     if (!alert.id || actionId) return;
     setActionId(alert.id);
     setError("");
     try {
       const saved = await acknowledgeAlert(alert.id, dismiss);
-      setAlerts((current) => current.map((item) => item.id === saved.id ? saved : item));
+      setAlerts((current) =>
+        current.map((item) => (item.id === saved.id ? saved : item)),
+      );
     } catch (cause) {
       setError(apiErrorMessage(cause));
     } finally {
@@ -166,23 +231,83 @@ export default function AlertsCenter() {
     }
   };
 
+  const handleModalAction = async (primary: string, secondary?: string) => {
+    if (!activeAction) return;
+    const { alert, type } = activeAction;
+    let saved: InvigilatorAlert;
+
+    if (type === "REVIEW") {
+      saved = await startAlertReview(alert.id, primary || undefined);
+    } else if (type === "RESOLVE") {
+      saved = await resolveAlert(alert.id, primary, secondary);
+    } else if (type === "DISMISS") {
+      saved = await dismissAlert(alert.id, primary, secondary);
+    } else {
+      saved = await addReviewNote(alert.id, primary);
+    }
+
+    setAlerts((current) =>
+      current.map((item) => (item.id === saved.id ? saved : item)),
+    );
+  };
+
+  const handleManualAlertSubmit = async (req: CreateManualAlertRequest) => {
+    const created = await createManualAlert(req);
+    setAlerts((current) => [created, ...current.filter((i) => i.id !== created.id)]);
+  };
+
+  const toggleTimeline = async (alert: InvigilatorAlert) => {
+    if (expandedTimelineId === alert.id) {
+      setExpandedTimelineId(null);
+      return;
+    }
+    setExpandedTimelineId(alert.id);
+    if (!alert.history || alert.history.length === 0) {
+      try {
+        const details = await getAlertDetails(alert.id);
+        setAlerts((current) =>
+          current.map((item) => (item.id === details.id ? details : item)),
+        );
+      } catch {
+        // Fallback
+      }
+    }
+  };
+
   const moreThanOnePage = exams.length > 0 && examOffset > 0;
-  const selectedExamAllowed = examId && assignedIds.has(examId);
+  const selectedExamAllowed = Boolean(examId && assignedIds.has(examId));
 
   return (
     <div className="space-y-6">
-      <header className="flex items-start gap-4">
-        <ShieldAlert aria-hidden className="h-8 w-8 shrink-0" />
-        <div>
-          <h1 className="text-3xl font-bold uppercase tracking-widest">Exam alerts</h1>
-          <p className="mt-2 text-white/70">
-            Review alerts for exams assigned to you. Alerts are review prompts, not findings of misconduct.
-          </p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <ShieldAlert aria-hidden className="h-8 w-8 shrink-0 text-cyan-400" />
+          <div>
+            <h1 className="text-3xl font-bold uppercase tracking-widest text-white">
+              Exam Alerts & AI Telemetry
+            </h1>
+            <p className="mt-1 text-sm text-white/70 max-w-2xl">
+              Active proctoring alerts for assigned examination sessions. Alerts represent
+              objective sensor observations requiring human verification, not findings of misconduct.
+            </p>
+          </div>
         </div>
+        {selectedExamAllowed && (
+          <button
+            onClick={() => setShowManualModal(true)}
+            className={primaryButton}
+          >
+            <PlusCircle className="h-4 w-4" /> Raise Manual Alert
+          </button>
+        )}
       </header>
 
-      <section className="glass-panel grid gap-4 p-5 md:grid-cols-2" aria-label="Alert filters">
-        <label className="space-y-2">
+      {/* Filter Toolbar */}
+      <section
+        className="glass-panel grid gap-4 p-5 md:grid-cols-4"
+        aria-label="Alert filters"
+      >
+        <label className="space-y-1 text-xs text-white/80 md:col-span-2">
           Assigned exam
           <select
             aria-label="Assigned exam"
@@ -191,7 +316,9 @@ export default function AlertsCenter() {
             disabled={examLoading || exams.length === 0}
             onChange={(event) => setExamId(event.target.value)}
           >
-            <option value="">{examLoading ? "Loading assigned exams…" : "Select an exam"}</option>
+            <option value="">
+              {examLoading ? "Loading assigned exams…" : "Select an exam"}
+            </option>
             {exams.map((exam) => (
               <option key={exam.id} value={exam.id}>
                 {exam.title} — {exam.course}
@@ -199,21 +326,26 @@ export default function AlertsCenter() {
             ))}
           </select>
         </label>
-        <label className="space-y-2">
+
+        <label className="space-y-1 text-xs text-white/80 md:col-span-2">
           Search alerts
           <span className="relative block">
-            <Search aria-hidden className="absolute left-3 top-3 h-5 w-5 text-white/50" />
+            <Search
+              aria-hidden
+              className="absolute left-3 top-2.5 h-4 w-4 text-white/50"
+            />
             <input
               aria-label="Search alerts"
-              className={`${input} pl-10`}
+              className={`${input} pl-9`}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Title, message, student or attempt"
+              placeholder="Title, message, student number, or alert type"
               disabled={!selectedExamAllowed}
             />
           </span>
         </label>
-        <label className="space-y-2">
+
+        <label className="space-y-1 text-xs text-white/80">
           Status
           <select
             aria-label="Alert status"
@@ -223,95 +355,304 @@ export default function AlertsCenter() {
             onChange={(event) => setStatus(event.target.value as AlertStatus | "ALL")}
           >
             <option value="ALL">All statuses</option>
-            {statuses.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}
+            {statuses.map((item) => (
+              <option key={item} value={item}>
+                {item.replaceAll("_", " ")}
+              </option>
+            ))}
           </select>
         </label>
-        <label className="space-y-2">
+
+        <label className="space-y-1 text-xs text-white/80">
           Severity
           <select
             aria-label="Alert severity"
             className={input}
             value={severity}
             disabled={!selectedExamAllowed || loading}
-            onChange={(event) => setSeverity(event.target.value as AlertSeverity | "ALL")}
+            onChange={(event) =>
+              setSeverity(event.target.value as AlertSeverity | "ALL")
+            }
           >
             <option value="ALL">All severities</option>
-            {severities.map((item) => <option key={item}>{item}</option>)}
+            {severities.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
           </select>
         </label>
-        <div className="flex flex-wrap items-center gap-3 md:col-span-2">
-          <button className={button} onClick={() => void refreshExams()} disabled={examLoading}>
-            <RefreshCw aria-hidden className="h-4 w-4" /> Refresh exams
+
+        <label className="space-y-1 text-xs text-white/80">
+          Source
+          <select
+            aria-label="Alert source"
+            className={input}
+            value={sourceFilter}
+            disabled={!selectedExamAllowed || loading}
+            onChange={(event) =>
+              setSourceFilter(event.target.value as AlertSource | "ALL")
+            }
+          >
+            <option value="ALL">All sources</option>
+            <option value="AI">Face AI Telemetry</option>
+            <option value="MANUAL">Proctor Manual</option>
+          </select>
+        </label>
+
+        <div className="flex flex-wrap items-end gap-2 md:col-span-1">
+          <button
+            className={button}
+            onClick={() => void refreshAlerts()}
+            disabled={!selectedExamAllowed || loading}
+          >
+            <RefreshCw aria-hidden className="h-3.5 w-3.5" /> Refresh alerts
           </button>
-          <button className={button} onClick={() => void refreshAlerts()} disabled={!selectedExamAllowed || loading}>
-            <RefreshCw aria-hidden className="h-4 w-4" /> Refresh alerts
-          </button>
-          <span role="status" aria-live="polite" className="text-sm text-white/70">
-            {connection === "live" ? "Live updates connected" : connection === "connecting" ? "Connecting to live updates" : connection === "reconnecting" ? "Live updates reconnecting; refreshing saved alerts" : "Live updates disconnected"}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 md:col-span-4 border-t border-white/10 pt-3">
+          <span
+            role="status"
+            aria-live="polite"
+            className="text-xs text-white/70 flex items-center gap-2"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                connection === "live"
+                  ? "bg-emerald-400 animate-pulse"
+                  : connection === "connecting"
+                  ? "bg-amber-400"
+                  : connection === "reconnecting"
+                  ? "bg-purple-400"
+                  : "bg-zinc-600"
+              }`}
+            />
+            {connection === "live"
+              ? "Live updates connected"
+              : connection === "connecting"
+              ? "Connecting to live updates"
+              : connection === "reconnecting"
+              ? "Live updates reconnecting; refreshing saved alerts"
+              : "Live updates disconnected"}
           </span>
         </div>
-        {examError && <p role="alert" className="md:col-span-2 text-red-200">{examError}</p>}
-        {error && <p role="alert" className="md:col-span-2 text-red-200">{error}</p>}
+
+        {examError && (
+          <p role="alert" className="md:col-span-4 text-xs text-red-300 bg-red-950/40 p-2 border border-red-800">
+            {examError}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="md:col-span-4 text-xs text-red-300 bg-red-950/40 p-2 border border-red-800">
+            {error}
+          </p>
+        )}
       </section>
 
+      {/* Empty / Loading States */}
       {!examLoading && !examError && assignedIds.size === 0 && (
-        <p role="status" className="glass-panel p-5 text-white/75">
-          No examination is assigned to your invigilator account yet. Contact your exam administrator if this is unexpected.
+        <p role="status" className="glass-panel p-5 text-sm text-white/75">
+          No examination is assigned to your invigilator account yet. Contact your exam
+          administrator if this is unexpected.
         </p>
       )}
-      {examLoading && <p role="status" className="text-white/70">Loading assigned exams…</p>}
-      {!examLoading && !examError && assignedIds.size > 0 && exams.length === 0 && (
-        <p role="status" className="glass-panel p-5 text-white/75">
-          No assigned exams are on this page. Use the exam page controls or refresh to check again.
+      {examLoading && (
+        <p role="status" className="text-sm text-white/70">
+          Loading assigned exams…
         </p>
       )}
+
       {moreThanOnePage || moreExams ? (
         <nav aria-label="Assigned exam pages" className="flex gap-3">
-          <button className={button} disabled={examOffset === 0 || examLoading} onClick={() => setExamOffset((value) => Math.max(0, value - 20))}>Previous exams</button>
-          <button className={button} disabled={!moreExams || examLoading} onClick={() => { setExamOffset((value) => value + 20); setExamId(""); }}>Next exams</button>
+          <button
+            className={button}
+            disabled={examOffset === 0 || examLoading}
+            onClick={() => setExamOffset((value) => Math.max(0, value - 20))}
+          >
+            Previous exams
+          </button>
+          <button
+            className={button}
+            disabled={!moreExams || examLoading}
+            onClick={() => {
+              setExamOffset((value) => value + 20);
+              setExamId("");
+            }}
+          >
+            Next exams
+          </button>
         </nav>
       ) : null}
 
-      {selectedExamAllowed && loading && <p role="status" className="text-white/70">Loading saved alerts…</p>}
-      {selectedExamAllowed && !loading && visible.length === 0 && (
-        <p role="status" className="glass-panel p-5 text-white/75">
-          {alerts.length === 0 ? "No saved alerts for this exam." : "No alerts match these filters."}
+      {selectedExamAllowed && loading && (
+        <p role="status" className="text-sm text-white/70">
+          Loading saved alerts…
         </p>
       )}
+
+      {selectedExamAllowed && !loading && visible.length === 0 && (
+        <p role="status" className="glass-panel p-5 text-sm text-white/75">
+          {alerts.length === 0
+            ? "No saved alerts for this exam."
+            : "No alerts match these filters."}
+        </p>
+      )}
+
+      {/* Alert Feed List */}
       {selectedExamAllowed && visible.length > 0 && (
-        <ul className="space-y-3" aria-label="Exam alert list">
-          {visible.map((alert) => (
-            <li key={alert.id} className="glass-panel space-y-3 border border-white/15 p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-semibold">{alert.title}</h2>
-                  <p className="mt-1 text-sm text-white/75">{alert.message}</p>
+        <ul className="space-y-4" aria-label="Exam alert list">
+          {visible.map((item) => {
+            const isTerminal = item.status === "RESOLVED" || item.status === "DISMISSED";
+            const isNew = item.status === "NEW" || item.status === "UNACKNOWLEDGED";
+            const isTimelineOpen = expandedTimelineId === item.id;
+
+            return (
+              <li
+                key={item.id}
+                className="glass-panel space-y-3 border border-white/15 bg-zinc-950/70 p-4 transition-all hover:border-white/30"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1 max-w-xl">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-semibold text-base text-white">{item.title}</h2>
+                      <SeverityBadge severity={item.severity} />
+                      <StatusBadge status={item.status} />
+                      <SourceBadge source={item.source} />
+                      {(item.occurrence_count || 1) > 1 && (
+                        <span className="text-[11px] font-bold text-amber-300 border border-amber-500/50 px-1.5 py-0.5 bg-amber-950/50">
+                          {item.occurrence_count}x Repeated
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-white/80 leading-relaxed">{item.message}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* Primary Lifecycle Controls */}
+                    {isNew && (
+                      <button
+                        className={button}
+                        disabled={Boolean(actionId)}
+                        onClick={() => void handleAcknowledge(item, false)}
+                      >
+                        <BellRing aria-hidden className="h-3.5 w-3.5 text-cyan-400" /> Acknowledge
+                      </button>
+                    )}
+
+                    {!isTerminal && item.status !== "UNDER_REVIEW" && (
+                      <button
+                        className={button}
+                        disabled={Boolean(actionId)}
+                        onClick={() => setActiveAction({ alert: item, type: "REVIEW" })}
+                      >
+                        Start Investigation
+                      </button>
+                    )}
+
+                    {!isTerminal && (
+                      <button
+                        className="inline-flex items-center gap-1.5 border border-emerald-600/50 bg-emerald-950/40 px-2.5 py-1.5 text-xs text-emerald-200 hover:bg-emerald-900/50"
+                        disabled={Boolean(actionId)}
+                        onClick={() => setActiveAction({ alert: item, type: "RESOLVE" })}
+                      >
+                        <CheckCircle2 aria-hidden className="h-3.5 w-3.5 text-emerald-400" /> Resolve
+                      </button>
+                    )}
+
+                    {!isTerminal && (
+                      <button
+                        className={button}
+                        disabled={Boolean(actionId)}
+                        onClick={() => setActiveAction({ alert: item, type: "DISMISS" })}
+                      >
+                        <XCircle aria-hidden className="h-3.5 w-3.5 text-red-400" /> Dismiss
+                      </button>
+                    )}
+
+                    {item.status === "ACKNOWLEDGED" && (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-amber-300">
+                        <CheckCircle2 aria-hidden className="h-3.5 w-3.5" /> Acknowledged
+                      </span>
+                    )}
+
+                    {item.status === "RESOLVED" && (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300">
+                        <CheckCircle2 aria-hidden className="h-3.5 w-3.5" /> Resolved
+                      </span>
+                    )}
+
+                    {item.status === "DISMISSED" && (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
+                        <XCircle aria-hidden className="h-3.5 w-3.5" /> Dismissed
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2 text-xs">
-                  <span className="border border-white/30 px-2 py-1">Severity: {alert.severity}</span>
-                  <span className="border border-white/30 px-2 py-1">Status: {alert.status.replaceAll("_", " ")}</span>
-                  {alert.requires_action && <span className="border border-white/30 px-2 py-1">Action requested</span>}
+
+                {/* Metadata & References */}
+                <div className="flex flex-wrap items-center justify-between text-[11px] text-white/60 border-t border-white/10 pt-2 gap-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span>Observed: {formatTime(item.created_at)}</span>
+                    <span>Student: {item.student_number || item.student_id}</span>
+                    <span>Attempt: {item.attempt_id}</span>
+                    {item.confidence !== undefined && item.confidence !== null && (
+                      <span>Confidence: {(item.confidence * 100).toFixed(0)}%</span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setActiveEvidenceAlert(item)}
+                      className="text-cyan-400 hover:underline inline-flex items-center gap-1"
+                    >
+                      <Lock className="h-3 w-3" /> View Evidence ({item.evidence_refs?.length || (item.evidence_data ? 1 : 0)})
+                    </button>
+                    <button
+                      onClick={() => void toggleTimeline(item)}
+                      className="text-white/70 hover:text-white inline-flex items-center gap-1"
+                    >
+                      <History className="h-3 w-3" />
+                      Audit Trail
+                      {isTimelineOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <p className="text-xs text-white/65">
-                {formatTime(alert.created_at)} · Student {alert.student_id} · Attempt {alert.attempt_id}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {alert.status === "UNACKNOWLEDGED" && (
-                  <button className={button} disabled={Boolean(actionId)} onClick={() => void updateAlert(alert, false)}>
-                    <BellRing aria-hidden className="h-4 w-4" /> Acknowledge
-                  </button>
+
+                {/* Collapsible Timeline */}
+                {isTimelineOpen && (
+                  <div className="pt-3 border-t border-white/10 bg-black/40 p-3">
+                    <AlertHistoryTimeline history={item.history || []} />
+                  </div>
                 )}
-                {alert.status !== "DISMISSED" && (
-                  <button className={button} disabled={Boolean(actionId)} onClick={() => void updateAlert(alert, true)}>
-                    <XCircle aria-hidden className="h-4 w-4" /> Dismiss
-                  </button>
-                )}
-                {alert.status === "ACKNOWLEDGED" && <span className="inline-flex items-center gap-2 text-sm text-white/70"><CheckCircle2 aria-hidden className="h-4 w-4" /> Acknowledged</span>}
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
+      )}
+
+      {/* Modals */}
+      {showManualModal && (
+        <ManualAlertModal
+          examId={examId}
+          onSubmit={handleManualAlertSubmit}
+          onClose={() => setShowManualModal(false)}
+        />
+      )}
+
+      {activeEvidenceAlert && (
+        <AlertEvidenceViewer
+          evidenceList={activeEvidenceAlert.evidence_refs || []}
+          onClose={() => setActiveEvidenceAlert(null)}
+        />
+      )}
+
+      {activeAction && (
+        <AlertActionModal
+          alert={activeAction.alert}
+          actionType={activeAction.type}
+          onConfirm={handleModalAction}
+          onClose={() => setActiveAction(null)}
+        />
       )}
     </div>
   );

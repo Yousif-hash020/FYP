@@ -1,7 +1,7 @@
-"""API router for real-time assigned-invigilator alerts and recovery streams."""
+"""API router for real-time assigned-invigilator alerts, lifecycle management, and recovery streams."""
 
 from datetime import datetime
-from typing import Annotated, cast
+from typing import Annotated, Any, cast
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query, Request
@@ -10,12 +10,23 @@ from fastapi.responses import StreamingResponse
 from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.alerts.contracts import (
     AcknowledgeAlertRequest,
+    AddReviewNoteRequest,
+    AlertAuditLogEntry,
+    AlertEvidence,
     AlertQuery,
     AlertSeverity,
+    AlertSource,
+    AlertStats,
     AlertStatus,
     AlertType,
     CreateAlertRequest,
+    CreateManualAlertRequest,
+    DismissAlertRequest,
+    EscalateAlertRequest,
     InvigilatorAlert,
+    ResolveAlertRequest,
+    StartReviewRequest,
+    UnifiedTelemetryEvent,
 )
 from neuroproctor.modules.alerts.repository import AlertRepository
 from neuroproctor.modules.authorization.router import Current, csrf_guard
@@ -32,6 +43,273 @@ def repository(request: Request) -> AlertRepository:
 
 Repository = Annotated[AlertRepository, Depends(repository)]
 
+
+# =============================================================================
+# 1. Alert Listing & Statistics
+# =============================================================================
+
+@router.get(
+    "",
+    response_model=list[InvigilatorAlert],
+)
+async def list_all_alerts(
+    current: Current,
+    repo: Repository,
+    group_session_id: Annotated[UUID | None, Query()] = None,
+    exam_id: Annotated[UUID | None, Query()] = None,
+    student_id: Annotated[UUID | None, Query()] = None,
+    status: Annotated[AlertStatus | None, Query()] = None,
+    severity: Annotated[AlertSeverity | None, Query()] = None,
+    source: Annotated[AlertSource | None, Query()] = None,
+    alert_type: Annotated[str | None, Query()] = None,
+    since: Annotated[datetime | None, Query()] = None,
+    limit: int = Query(default=50, ge=1, le=200),
+) -> list[InvigilatorAlert]:
+    """Retrieve filtered alert history across sessions, students, severities, and lifecycle states."""
+    query = AlertQuery(
+        group_session_id=group_session_id,
+        exam_id=exam_id,
+        student_id=student_id,
+        status=status,
+        severity=severity,
+        source=source,
+        alert_type=alert_type,
+        since=since,
+        limit=limit,
+    )
+    return await repo.list_alerts(current, exam_id, query)
+
+
+@router.get(
+    "/stats",
+    response_model=AlertStats,
+)
+async def get_alert_stats(
+    current: Current,
+    repo: Repository,
+    exam_id: Annotated[UUID | None, Query()] = None,
+    group_session_id: Annotated[UUID | None, Query()] = None,
+) -> AlertStats:
+    """Retrieve operational alert statistics categorized by severity, lifecycle state, and source."""
+    return await repo.get_stats(current, exam_id=exam_id, group_session_id=group_session_id)
+
+
+# =============================================================================
+# 2. Alert Creation (Manual & Ingestion)
+# =============================================================================
+
+@router.post(
+    "/manual",
+    response_model=InvigilatorAlert,
+    dependencies=[Depends(csrf_guard)],
+)
+async def create_manual_alert(
+    body: CreateManualAlertRequest,
+    current: Current,
+    repo: Repository,
+) -> InvigilatorAlert:
+    """Raise a manual proctoring alert by an authorized assigned invigilator."""
+    return await repo.create_manual_alert(current, body)
+
+
+@router.post(
+    "/ingest",
+    response_model=dict[str, Any],
+)
+async def ingest_ai_telemetry(
+    body: UnifiedTelemetryEvent,
+    current: Current,
+    repo: Repository,
+) -> dict[str, Any]:
+    """Ingest standardized telemetry from the Face AI pipeline and apply the Intelligent Alert Engine."""
+    decision, alert = await repo.ingest_telemetry(current, body)
+    return {
+        "should_alert": decision.should_alert,
+        "is_suppressed": decision.is_suppressed,
+        "suppression_reason": decision.suppression_reason,
+        "severity": decision.severity,
+        "alert": alert.model_dump() if alert else None,
+    }
+
+
+# =============================================================================
+# 3. Real-Time Alert Streaming (SSE)
+# =============================================================================
+
+@router.get(
+    "/stream",
+)
+async def stream_alerts_general(
+    request: Request,
+    current: Current,
+    repo: Repository,
+    exam_id: Annotated[UUID | None, Query()] = None,
+    group_session_id: Annotated[UUID | None, Query()] = None,
+    since: Annotated[datetime | None, Query()] = None,
+    last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
+) -> StreamingResponse:
+    """Subscribe to real-time Server-Sent Events (SSE) stream for an authorized session or exam."""
+    del last_event_id
+    if exam_id:
+        await repo.authorize_exam_access(current, exam_id)
+    stream = repo.stream_alerts(
+        current,
+        exam_id=exam_id,
+        group_session_id=group_session_id,
+        since=since,
+        is_disconnected=request.is_disconnected,
+    )
+    return StreamingResponse(
+        stream,
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+# =============================================================================
+# 4. Single Alert Details, History & Evidence
+# =============================================================================
+
+@router.get(
+    "/{alert_id}",
+    response_model=InvigilatorAlert,
+)
+async def get_alert(
+    alert_id: UUID,
+    current: Current,
+    repo: Repository,
+) -> InvigilatorAlert:
+    """Retrieve detailed view of an alert including audit trail and attached evidence."""
+    return await repo.get_alert(current, alert_id)
+
+
+@router.get(
+    "/{alert_id}/history",
+    response_model=list[AlertAuditLogEntry],
+)
+async def get_alert_history(
+    alert_id: UUID,
+    current: Current,
+    repo: Repository,
+) -> list[AlertAuditLogEntry]:
+    """Retrieve complete immutable audit history for an alert."""
+    return await repo.get_alert_history(current, alert_id)
+
+
+@router.get(
+    "/{alert_id}/evidence",
+    response_model=list[AlertEvidence],
+)
+async def get_alert_evidence(
+    alert_id: UUID,
+    current: Current,
+    repo: Repository,
+) -> list[AlertEvidence]:
+    """Retrieve authorized evidence records and secure references attached to an alert."""
+    return await repo.get_alert_evidence(current, alert_id)
+
+
+# =============================================================================
+# 5. Alert Lifecycle Mutations (Acknowledge, Review, Resolve, Dismiss, Escalate)
+# =============================================================================
+
+@router.post(
+    "/{alert_id}/acknowledge",
+    response_model=InvigilatorAlert,
+    dependencies=[Depends(csrf_guard)],
+)
+async def acknowledge_alert(
+    alert_id: UUID,
+    body: AcknowledgeAlertRequest,
+    current: Current,
+    repo: Repository,
+) -> InvigilatorAlert:
+    """Acknowledge or dismiss an alert; records invigilator identity and timestamp."""
+    return await repo.acknowledge_alert(current, alert_id, body)
+
+
+@router.post(
+    "/{alert_id}/review",
+    response_model=InvigilatorAlert,
+    dependencies=[Depends(csrf_guard)],
+)
+async def start_review(
+    alert_id: UUID,
+    body: StartReviewRequest,
+    current: Current,
+    repo: Repository,
+) -> InvigilatorAlert:
+    """Transition alert to UNDER_REVIEW to initiate formal proctoring investigation."""
+    return await repo.start_review(current, alert_id, body)
+
+
+@router.post(
+    "/{alert_id}/resolve",
+    response_model=InvigilatorAlert,
+    dependencies=[Depends(csrf_guard)],
+)
+async def resolve_alert(
+    alert_id: UUID,
+    body: ResolveAlertRequest,
+    current: Current,
+    repo: Repository,
+) -> InvigilatorAlert:
+    """Mark an alert investigation as RESOLVED with documented findings."""
+    return await repo.resolve_alert(current, alert_id, body)
+
+
+@router.post(
+    "/{alert_id}/dismiss",
+    response_model=InvigilatorAlert,
+    dependencies=[Depends(csrf_guard)],
+)
+async def dismiss_alert(
+    alert_id: UUID,
+    body: DismissAlertRequest,
+    current: Current,
+    repo: Repository,
+) -> InvigilatorAlert:
+    """Dismiss an alert as benign or non-actionable with recorded reason."""
+    return await repo.dismiss_alert(current, alert_id, body)
+
+
+@router.post(
+    "/{alert_id}/notes",
+    response_model=InvigilatorAlert,
+    dependencies=[Depends(csrf_guard)],
+)
+async def add_review_note(
+    alert_id: UUID,
+    body: AddReviewNoteRequest,
+    current: Current,
+    repo: Repository,
+) -> InvigilatorAlert:
+    """Add intermediate notes during active alert review without modifying lifecycle status."""
+    return await repo.add_review_note(current, alert_id, body)
+
+
+@router.post(
+    "/{alert_id}/escalate",
+    response_model=InvigilatorAlert,
+    dependencies=[Depends(csrf_guard)],
+)
+async def escalate_alert(
+    alert_id: UUID,
+    body: EscalateAlertRequest,
+    current: Current,
+    repo: Repository,
+) -> InvigilatorAlert:
+    """Escalate alert severity level based on newly corroborated evidence."""
+    return await repo.escalate_alert(current, alert_id, body)
+
+
+# =============================================================================
+# 6. Backward Compatibility Endpoints
+# =============================================================================
 
 @router.post(
     "/exams/{exam_id}",
@@ -62,7 +340,7 @@ async def list_alerts(
     since: Annotated[datetime | None, Query()] = None,
     limit: int = Query(default=50, ge=1, le=200),
 ) -> list[InvigilatorAlert]:
-    """Retrieve durable alert history or catch up on missed alerts."""
+    """Retrieve durable alert history or catch up on missed alerts for an exam."""
     query = AlertQuery(
         status=status,
         severity=severity,
@@ -71,21 +349,6 @@ async def list_alerts(
         limit=limit,
     )
     return await repo.list_alerts(current, exam_id, query)
-
-
-@router.post(
-    "/{alert_id}/acknowledge",
-    response_model=InvigilatorAlert,
-    dependencies=[Depends(csrf_guard)],
-)
-async def acknowledge_alert(
-    alert_id: UUID,
-    body: AcknowledgeAlertRequest,
-    current: Current,
-    repo: Repository,
-) -> InvigilatorAlert:
-    """Acknowledge or dismiss an alert; records invigilator identity and timestamp."""
-    return await repo.acknowledge_alert(current, alert_id, body)
 
 
 @router.get(
@@ -99,11 +362,11 @@ async def stream_alerts(
     since: Annotated[datetime | None, Query()] = None,
     last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
 ) -> StreamingResponse:
-    """Authenticated Server-Sent Events (SSE) feed for assigned invigilators."""
+    """Authenticated Server-Sent Events (SSE) feed for assigned invigilators on an exam."""
     del last_event_id
     await repo.authorize_exam_access(current, exam_id)
     stream = repo.stream_alerts(
-        current, exam_id, since=since, is_disconnected=request.is_disconnected
+        current, exam_id=exam_id, since=since, is_disconnected=request.is_disconnected
     )
     return StreamingResponse(
         stream,

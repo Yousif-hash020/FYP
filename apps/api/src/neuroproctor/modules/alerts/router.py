@@ -1,5 +1,6 @@
 """API router for real-time assigned-invigilator alerts, lifecycle management, and recovery streams."""
 
+import asyncio
 import hmac
 import logging
 import os
@@ -8,7 +9,7 @@ from datetime import datetime
 from typing import Annotated, Any, cast
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Cookie, Depends, Header, Query, Request
+from fastapi import APIRouter, Cookie, Depends, Header, Query, Request, Response
 from fastapi.responses import StreamingResponse
 
 logger = logging.getLogger("neuroproctor.alerts")
@@ -16,11 +17,77 @@ logger = logging.getLogger("neuroproctor.alerts")
 DEFAULT_DEV_AI_KEY = "neuroproctor-internal-ai-service-key-2026"
 
 
+def get_configured_ai_service_keys() -> list[str]:
+    """Retrieve all valid AI service ingestion credentials for active duty and seamless rotation."""
+    keys: list[str] = []
+    primary = os.environ.get("NEUROPROCTOR_AI_SERVICE_KEY")
+    if primary and primary.strip():
+        keys.append(primary.strip())
+    previous = os.environ.get("NEUROPROCTOR_AI_SERVICE_KEY_PREVIOUS")
+    if previous and previous.strip():
+        keys.append(previous.strip())
+    multiple = os.environ.get("NEUROPROCTOR_AI_SERVICE_KEYS")
+    if multiple:
+        for k in multiple.split(","):
+            val = k.strip()
+            if val and val not in keys:
+                keys.append(val)
+    if not keys:
+        keys.append(DEFAULT_DEV_AI_KEY)
+    return keys
+
+
 def get_configured_ai_service_key() -> str:
-    key = os.environ.get("NEUROPROCTOR_AI_SERVICE_KEY")
-    if key and key.strip():
-        return key.strip()
-    return DEFAULT_DEV_AI_KEY
+    """Return the active primary AI service key."""
+    return get_configured_ai_service_keys()[0]
+
+
+class IngestReplayProtectionCache:
+    """Sliding-window nonce verification and observation ID idempotency registry.
+
+    Enforces:
+    1. Replay attack rejection for duplicate nonces within the sliding timestamp window.
+    2. Out-of-bounds timestamp rejection (future-drift > 30s, expired > 300s).
+    3. Observation ID idempotency: duplicate network retries return identical results without duplicating alerts.
+    4. Thread-safe concurrency guards preventing race conditions on identical nonces.
+    """
+
+    def __init__(self, ttl_seconds: float = 300.0) -> None:
+        self.ttl_seconds = ttl_seconds
+        self._nonces: dict[str, float] = {}  # nonce -> expiry_ts
+        self._events: dict[str, tuple[float, Any]] = {}  # event_id -> (timestamp, result)
+        self._lock = asyncio.Lock()
+
+    def _sweep(self, now_ts: float) -> None:
+        self._nonces = {k: exp for k, exp in self._nonces.items() if exp > now_ts}
+        cutoff = now_ts - self.ttl_seconds
+        self._events = {k: (t, res) for k, (t, res) in self._events.items() if t > cutoff}
+
+    async def verify_and_record_nonce(self, nonce: str, request_ts: float) -> bool:
+        async with self._lock:
+            now_ts = time.time()
+            self._sweep(now_ts)
+            if nonce in self._nonces:
+                return False
+            self._nonces[nonce] = now_ts + self.ttl_seconds
+            return True
+
+    async def check_event_idempotency(self, event_id: str) -> tuple[bool, Any]:
+        async with self._lock:
+            now_ts = time.time()
+            self._sweep(now_ts)
+            if event_id in self._events:
+                _, cached = self._events[event_id]
+                return False, cached
+            return True, None
+
+    async def record_event_result(self, event_id: str, result: Any) -> None:
+        async with self._lock:
+            now_ts = time.time()
+            self._events[event_id] = (now_ts, result)
+
+
+ingest_replay_cache = IngestReplayProtectionCache()
 
 from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.alerts.contracts import (
@@ -161,6 +228,7 @@ async def verify_ai_service_ingest(
     request: Request,
     x_ai_service_key: Annotated[str | None, Header(alias="X-AI-Service-Key")] = None,
     x_ai_timestamp: Annotated[str | None, Header(alias="X-AI-Timestamp")] = None,
+    x_ai_nonce: Annotated[str | None, Header(alias="X-AI-Nonce")] = None,
     authorization: Annotated[str | None, Header(alias="Authorization")] = None,
     session_cookie: Annotated[str | None, Cookie(alias=SESSION_COOKIE)] = None,
 ) -> UserSession:
@@ -169,8 +237,9 @@ async def verify_ai_service_ingest(
     Enforces:
     1. Students are strictly prohibited from submitting AI telemetry events.
     2. Invigilators cannot bypass manual alerts by calling AI ingestion.
-    3. Dedicated AI service key verification using constant-time comparison.
-    4. Request timestamp validation within bounded sliding window for replay protection.
+    3. Dedicated AI service key verification with dual-key rotation support.
+    4. Request timestamp validation within bounded sliding window (drift < 30s future, < 300s past).
+    5. Cryptographic nonce replay protection preventing replay attacks within the timestamp window.
     """
     user_session = await _optional_session(request, session_id=session_cookie, authorization=authorization)
     if user_session is not None:
@@ -192,38 +261,61 @@ async def verify_ai_service_ingest(
                 403,
             )
 
+    configured_keys = get_configured_ai_service_keys()
     provided_key = None
     if x_ai_service_key:
         provided_key = x_ai_service_key.strip()
     elif authorization and authorization.lower().startswith("bearer "):
         candidate = authorization[7:].strip()
-        expected = get_configured_ai_service_key()
-        if hmac.compare_digest(candidate.encode("utf-8"), expected.encode("utf-8")):
-            provided_key = candidate
+        for expected in configured_keys:
+            if hmac.compare_digest(candidate.encode("utf-8"), expected.encode("utf-8")):
+                provided_key = candidate
+                break
 
     if not provided_key:
         logger.warning("SECURITY_AUDIT: Telemetry ingest rejected: missing AI service key")
         raise ApiError("UNAUTHORIZED", "Missing AI service authentication credential", 401)
 
-    expected_key = get_configured_ai_service_key()
-    if not hmac.compare_digest(provided_key.encode("utf-8"), expected_key.encode("utf-8")):
+    key_matched = any(
+        hmac.compare_digest(provided_key.encode("utf-8"), exp.encode("utf-8"))
+        for exp in configured_keys
+    )
+    if not key_matched:
         logger.warning("SECURITY_AUDIT: Telemetry ingest rejected: invalid AI service key")
         raise ApiError("UNAUTHORIZED", "Invalid AI service authentication credential", 401)
 
+    now_val = time.time()
+    ts_val = now_val
     if x_ai_timestamp:
         try:
             ts_val = float(x_ai_timestamp)
             if ts_val > 1e11:
                 ts_val /= 1000.0
-            if abs(time.time() - ts_val) > 300.0:
+            if (now_val - ts_val) > 300.0:
                 logger.warning(
-                    "SECURITY_AUDIT: Telemetry ingest rejected: expired or drifted timestamp (%s vs now %s)",
+                    "SECURITY_AUDIT: Telemetry ingest rejected: expired timestamp (%s vs now %s)",
                     ts_val,
-                    time.time(),
+                    now_val,
                 )
                 raise ApiError("UNAUTHORIZED", "Expired or out-of-bounds telemetry timestamp", 401)
+            if (ts_val - now_val) > 30.0:
+                logger.warning(
+                    "SECURITY_AUDIT: Telemetry ingest rejected: future drifted timestamp (%s vs now %s)",
+                    ts_val,
+                    now_val,
+                )
+                raise ApiError("UNAUTHORIZED", "Expired or out-of-bounds telemetry timestamp (future drift)", 401)
         except (ValueError, TypeError):
             raise ApiError("BAD_REQUEST", "Invalid X-AI-Timestamp header format", 400)
+
+    if x_ai_nonce:
+        nonce_clean = x_ai_nonce.strip()
+        if not nonce_clean:
+            raise ApiError("BAD_REQUEST", "Empty X-AI-Nonce header", 400)
+        is_fresh = await ingest_replay_cache.verify_and_record_nonce(nonce_clean, ts_val)
+        if not is_fresh:
+            logger.warning("SECURITY_AUDIT: Replay attack detected: duplicate nonce %s", nonce_clean)
+            raise ApiError("UNAUTHORIZED", "Duplicate request detected: nonce already used", 401)
 
     return UserSession(
         session_id=str(uuid4()),
@@ -248,7 +340,12 @@ async def ingest_ai_telemetry(
     repo: Repository,
     ai_session: Annotated[UserSession, Depends(verify_ai_service_ingest)],
 ) -> dict[str, Any]:
-    """Ingest standardized telemetry from the Face AI pipeline and apply the Intelligent Alert Engine."""
+    """Ingest standardized telemetry from the Face AI pipeline with observation ID idempotency."""
+    # Check sliding idempotency cache for fast deduplication
+    is_new, cached = await ingest_replay_cache.check_event_idempotency(body.event_id)
+    if not is_new and cached is not None:
+        return cached
+
     if ai_session.role == "ai_service":
         ai_session = UserSession(
             session_id=ai_session.session_id,
@@ -263,13 +360,15 @@ async def ingest_ai_telemetry(
             institution_id=body.institution_id,
         )
     decision, alert = await repo.ingest_telemetry(ai_session, body)
-    return {
+    result = {
         "should_alert": decision.should_alert,
         "is_suppressed": decision.is_suppressed,
         "suppression_reason": decision.suppression_reason,
         "severity": decision.severity,
         "alert": alert.model_dump() if alert else None,
     }
+    await ingest_replay_cache.record_event_result(body.event_id, result)
+    return result
 
 
 # =============================================================================
@@ -286,10 +385,11 @@ async def stream_alerts_general(
     exam_id: Annotated[UUID | None, Query()] = None,
     group_session_id: Annotated[UUID | None, Query()] = None,
     since: Annotated[datetime | None, Query()] = None,
-    last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
+    last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
+    last_event_id_query: Annotated[str | None, Query(alias="last_event_id")] = None,
 ) -> StreamingResponse:
     """Subscribe to real-time Server-Sent Events (SSE) stream for an authorized session or exam."""
-    del last_event_id
+    effective_last_event_id = last_event_id_query or last_event_id
     if exam_id:
         await repo.authorize_exam_access(current, exam_id)
     stream = repo.stream_alerts(
@@ -297,6 +397,7 @@ async def stream_alerts_general(
         exam_id=exam_id,
         group_session_id=group_session_id,
         since=since,
+        last_event_id=effective_last_event_id,
         is_disconnected=request.is_disconnected,
     )
     return StreamingResponse(
@@ -363,9 +464,38 @@ async def get_evidence_item(
     repo: Repository,
     current: Annotated[UserSession | None, Depends(_optional_session)],
     token: Annotated[str | None, Query()] = None,
-) -> dict[str, Any]:
-    """Retrieve authorized evidence reference and metadata by HMAC token or active session."""
+    raw: Annotated[bool, Query()] = False,
+    download: Annotated[bool, Query()] = False,
+) -> Any:
+    """Retrieve authorized evidence reference, metadata, or raw binary image file."""
+    if raw or download:
+        content, media_type, row = await repo.get_evidence_file(alert_id, evidence_id, current=current, token=token)
+        headers = {}
+        if download:
+            headers["Content-Disposition"] = f'attachment; filename="{evidence_id}.jpg"'
+        else:
+            headers["Content-Disposition"] = f'inline; filename="{evidence_id}.jpg"'
+        return Response(content=content, media_type=media_type, headers=headers)
     return await repo.get_evidence_item(alert_id, evidence_id, current=current, token=token)
+
+
+@router.get(
+    "/{alert_id}/evidence/{evidence_id}/frame",
+)
+async def get_evidence_frame(
+    alert_id: UUID,
+    evidence_id: UUID,
+    repo: Repository,
+    current: Annotated[UserSession | None, Depends(_optional_session)],
+    token: Annotated[str | None, Query()] = None,
+) -> Response:
+    """Directly stream binary evidence frame with HMAC token or session authorization."""
+    content, media_type, row = await repo.get_evidence_file(alert_id, evidence_id, current=current, token=token)
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={"Content-Disposition": f'inline; filename="{evidence_id}.jpg"'},
+    )
 
 
 # =============================================================================
@@ -515,13 +645,18 @@ async def stream_alerts(
     current: Current,
     repo: Repository,
     since: Annotated[datetime | None, Query()] = None,
-    last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
+    last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
+    last_event_id_query: Annotated[str | None, Query(alias="last_event_id")] = None,
 ) -> StreamingResponse:
     """Authenticated Server-Sent Events (SSE) feed for assigned invigilators on an exam."""
-    del last_event_id
+    effective_last_event_id = last_event_id_query or last_event_id
     await repo.authorize_exam_access(current, exam_id)
     stream = repo.stream_alerts(
-        current, exam_id=exam_id, since=since, is_disconnected=request.is_disconnected
+        current,
+        exam_id=exam_id,
+        since=since,
+        last_event_id=effective_last_event_id,
+        is_disconnected=request.is_disconnected,
     )
     return StreamingResponse(
         stream,

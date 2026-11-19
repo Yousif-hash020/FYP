@@ -171,6 +171,29 @@ class AlertRepository:
                 if event.institution_id != tx.principal.institution_id:
                     raise ApiError("CROSS_INSTITUTION_FORBIDDEN", "Cross-institution telemetry ingestion is prohibited", 403)
 
+                # Deterministic source UUID for observation ID idempotency
+                source_uuid: UUID | None = None
+                if event.event_id:
+                    try:
+                        source_uuid = UUID(str(event.event_id))
+                    except (ValueError, TypeError):
+                        import uuid as _uuid
+                        source_uuid = _uuid.uuid5(_uuid.NAMESPACE_URL, f"neuroproctor:telemetry:{event.event_id}")
+
+                if source_uuid is not None:
+                    existing_by_source = (
+                        await tx.session.scalars(
+                            select(InvigilatorAlertRow).where(
+                                InvigilatorAlertRow.institution_id == tx.principal.institution_id,
+                                InvigilatorAlertRow.source_id == source_uuid,
+                            ).limit(1)
+                        )
+                    ).first()
+                    if existing_by_source is not None:
+                        history = await self._load_history(tx, existing_by_source.id)
+                        evidence = await self._load_evidence(tx, existing_by_source.id)
+                        return decision, row_to_view(existing_by_source, history=history, evidence_refs=evidence)
+
                 active_alert_stmt = select(InvigilatorAlertRow).where(
                     InvigilatorAlertRow.institution_id == tx.principal.institution_id,
                     InvigilatorAlertRow.student_id == event.student_id,
@@ -222,7 +245,7 @@ class AlertRepository:
                     source="AI",
                     title=decision.title or "AI observation requiring review",
                     message=decision.message or "Visual observation flagged by automated pipeline.",
-                    source_id=None,
+                    source_id=source_uuid,
                     confidence=decision.confidence,
                     payload={"signals": decision.signals, "is_corroborated": decision.is_corroborated},
                     evidence_data=decision.evidence_metadata,
@@ -241,7 +264,7 @@ class AlertRepository:
                     evidence_type="FRAME",
                     source_ref=event.evidence_ref,
                     confidence=decision.confidence,
-                    metadata={"signals": decision.signals, "is_corroborated": decision.is_corroborated},
+                    metadata=dict(decision.evidence_metadata or {}, signals=decision.signals, is_corroborated=decision.is_corroborated),
                 )
                 await _safe_add(tx.session, evidence_row)
 
@@ -855,6 +878,9 @@ class AlertRepository:
             if self.exam_access is not None:
                 await self.exam_access.authorize_exam(tx, current, row.exam_id)
 
+            if row.status in ("RESOLVED", "DISMISSED"):
+                raise ApiError("INVALID_TRANSITION", f"Cannot escalate a terminal alert ({row.status}).", 400)
+
             old_sev = row.severity
             row.severity = request.severity
 
@@ -932,25 +958,37 @@ class AlertRepository:
         if self.access is None:
             raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
 
-        # 1. Cryptographic HMAC token-based access (e.g. from frontend media link)
+        # 1. Cryptographic HMAC token-based access
         if token:
-            if current is not None:
-                async with self.access.transaction(current) as tx:
-                    row = await tx.session.get(AlertEvidenceRow, evidence_id)
-                    if row is None or row.alert_id != alert_id:
-                        raise ApiError("RESOURCE_NOT_FOUND", "Evidence item not found", 404)
-                    if not self.evidence_mgr.verify_signed_token(row.institution_id, alert_id, evidence_id, token):
-                        raise ApiError("AUTHENTICATION_FAILED", "Evidence retrieval token is invalid or expired", 401)
-                    if self.evidence_mgr.is_retention_expired(row):
-                        raise ApiError("EVIDENCE_EXPIRED", "Evidence retention period has expired", 410)
-                    view = self.evidence_mgr.row_to_view(row)
-                    return {
-                        "evidence": view.model_dump(),
-                        "status": "AUTHORIZED",
-                        "storage_ref": row.storage_ref,
-                    }
-            else:
-                raise ApiError("AUTHENTICATION_REQUIRED", "Session or valid token context required", 401)
+            ctx_session = current or UserSession(
+                session_id=str(uuid4()),
+                csrf_token="token-evidence-auth",
+                issuer="neuroproctor:evidence_system",
+                subject="evidence-verifier",
+                email="evidence-verifier@neuroproctor.internal",
+                display_name="Evidence Token Verifier",
+                authenticated_at=int(now().timestamp()),
+                expires_at=int(now().timestamp()) + 3600,
+                role="system",
+                institution_id=UUID("00000000-0000-0000-0000-000000000001"),
+            )
+            async with self.access.transaction(ctx_session) as tx:
+                row = await tx.session.get(AlertEvidenceRow, evidence_id)
+                if row is None or row.alert_id != alert_id:
+                    raise ApiError("RESOURCE_NOT_FOUND", "Evidence item not found", 404)
+                if current is not None and getattr(current, "role", "") not in ("system", "superadmin", "ai_service"):
+                    if current.institution_id != row.institution_id:
+                        raise ApiError("CROSS_INSTITUTION_FORBIDDEN", "Cross-institution evidence access denied", 403)
+                if not self.evidence_mgr.verify_signed_token(row.institution_id, alert_id, evidence_id, token):
+                    raise ApiError("AUTHENTICATION_FAILED", "Evidence retrieval token is invalid or expired", 401)
+                if self.evidence_mgr.is_retention_expired(row):
+                    raise ApiError("EVIDENCE_EXPIRED", "Evidence retention period has expired", 410)
+                view = self.evidence_mgr.row_to_view(row)
+                return {
+                    "evidence": view.model_dump(),
+                    "status": "AUTHORIZED",
+                    "storage_ref": row.storage_ref,
+                }
 
         # 2. Session-authenticated access
         if current is None:
@@ -978,6 +1016,72 @@ class AlertRepository:
                 "storage_ref": row.storage_ref,
             }
 
+    async def get_evidence_file(
+        self,
+        alert_id: UUID,
+        evidence_id: UUID,
+        current: UserSession | None = None,
+        token: str | None = None,
+    ) -> tuple[bytes, str, AlertEvidenceRow]:
+        """Authorized retrieval of binary evidence frame from disk storage with cryptographic SHA-256 verification."""
+        if self.access is None:
+            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+
+        if token:
+            ctx_session = current or UserSession(
+                session_id=str(uuid4()),
+                csrf_token="token-evidence-auth",
+                issuer="neuroproctor:evidence_system",
+                subject="evidence-verifier",
+                email="evidence-verifier@neuroproctor.internal",
+                display_name="Evidence Token Verifier",
+                authenticated_at=int(now().timestamp()),
+                expires_at=int(now().timestamp()) + 3600,
+                role="system",
+                institution_id=UUID("00000000-0000-0000-0000-000000000001"),
+            )
+            async with self.access.transaction(ctx_session) as tx:
+                row = await tx.session.get(AlertEvidenceRow, evidence_id)
+                if row is None or row.alert_id != alert_id:
+                    raise ApiError("RESOURCE_NOT_FOUND", "Evidence item not found", 404)
+                if current is not None and getattr(current, "role", "") not in ("system", "superadmin", "ai_service"):
+                    if current.institution_id != row.institution_id:
+                        raise ApiError("CROSS_INSTITUTION_FORBIDDEN", "Cross-institution evidence access denied", 403)
+                if not self.evidence_mgr.verify_signed_token(row.institution_id, alert_id, evidence_id, token):
+                    raise ApiError("AUTHENTICATION_FAILED", "Evidence retrieval token is invalid or expired", 401)
+                if self.evidence_mgr.is_retention_expired(row):
+                    raise ApiError("EVIDENCE_EXPIRED", "Evidence retention period has expired", 410)
+        else:
+            if current is None:
+                raise ApiError("AUTHENTICATION_REQUIRED", "Authentication required to retrieve evidence", 401)
+            async with self.access.transaction(current) as tx:
+                alert = await tx.session.get(InvigilatorAlertRow, alert_id)
+                if alert is None or alert.institution_id != tx.principal.institution_id:
+                    raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+                if self.exam_access is not None:
+                    await self.exam_access.authorize_exam(tx, current, alert.exam_id)
+                row = await tx.session.get(AlertEvidenceRow, evidence_id)
+                if row is None or row.alert_id != alert_id:
+                    raise ApiError("RESOURCE_NOT_FOUND", "Evidence item not found", 404)
+                if self.evidence_mgr.is_retention_expired(row):
+                    raise ApiError("EVIDENCE_EXPIRED", "Evidence retention period has expired", 410)
+
+        meta = row.metadata_json or {}
+        expected_sha = meta.get("frame_sha256")
+        file_bytes = self.evidence_mgr.read_evidence_file(
+            row.storage_ref,
+            expected_sha256=expected_sha,
+            institution_id=row.institution_id,
+            alert_id=row.alert_id,
+            evidence_id=row.id,
+        )
+        media_type = "image/jpeg"
+        if row.storage_ref.endswith(".png"):
+            media_type = "image/png"
+        elif row.storage_ref.endswith(".bin"):
+            media_type = "application/octet-stream"
+        return file_bytes, media_type, row
+
     # --------------------------------------------------------------------------
     # 7. Real-Time SSE Streaming
     # --------------------------------------------------------------------------
@@ -1000,10 +1104,12 @@ class AlertRepository:
         exam_id: UUID | None = None,
         group_session_id: UUID | None = None,
         since: datetime | None = None,
+        last_event_id: str | None = None,
         is_disconnected: Callable[[], Coroutine[Any, Any, bool]] | None = None,
     ) -> AsyncIterator[str]:
         """Yield Server-Sent Events (SSE) for assigned invigilators with reconnect catch-up."""
         institution_id: UUID | None = None
+        emitted_ids: set[UUID] = set()
 
         if self.access is not None:
             async with self.access.transaction(current) as tx:
@@ -1019,13 +1125,31 @@ class AlertRepository:
                 elif not is_admin and exam_id is None and group_session_id is None:
                     raise ApiError("AUTHORIZATION_DENIED", "Invigilators must specify an assigned exam_id or group_session_id to subscribe to alerts", 403)
 
-                # Replay catch-up alerts if since is provided
+                # Resolve Last-Event-ID for durable database replay
+                catch_up_since = since
+                last_event_uuid: UUID | None = None
+                if last_event_id:
+                    clean_id = last_event_id.strip()
+                    try:
+                        last_event_uuid = UUID(clean_id)
+                        last_row = await tx.session.get(InvigilatorAlertRow, last_event_uuid)
+                        if last_row is not None:
+                            catch_up_since = last_row.created_at
+                    except (ValueError, TypeError):
+                        try:
+                            catch_up_since = datetime.fromisoformat(clean_id)
+                        except Exception:
+                            pass
+
+                # Replay catch-up alerts from database
                 catch_up_alerts: list[InvigilatorAlert] = []
-                if since is not None:
+                if catch_up_since is not None:
                     stmt = select(InvigilatorAlertRow).where(
                         InvigilatorAlertRow.institution_id == institution_id,
-                        InvigilatorAlertRow.created_at > since,
+                        InvigilatorAlertRow.created_at >= catch_up_since,
                     )
+                    if last_event_uuid is not None:
+                        stmt = stmt.where(InvigilatorAlertRow.id != last_event_uuid)
                     if exam_id:
                         stmt = stmt.where(InvigilatorAlertRow.exam_id == exam_id)
                     if group_session_id:
@@ -1036,6 +1160,7 @@ class AlertRepository:
                     catch_up_alerts = [row_to_view(r) for r in rows]
 
             for alert in catch_up_alerts:
+                emitted_ids.add(alert.id)
                 data = alert.model_dump_json()
                 yield f"id: {alert.id}\nevent: alert\ndata: {data}\n\n"
 
@@ -1058,6 +1183,11 @@ class AlertRepository:
                     break
                 try:
                     alert = await asyncio.wait_for(queue.get(), timeout=1.0)
+                    if alert.id in emitted_ids:
+                        continue
+                    emitted_ids.add(alert.id)
+                    if len(emitted_ids) > 2000:
+                        emitted_ids.clear()
                     data = alert.model_dump_json()
                     yield f"id: {alert.id}\nevent: alert\ndata: {data}\n\n"
                 except TimeoutError:

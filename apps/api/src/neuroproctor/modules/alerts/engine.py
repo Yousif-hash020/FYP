@@ -278,12 +278,13 @@ class AlertEngine:
                 is_corroborated = True
                 severity: AlertSeverity = "HIGH"
                 title = "Corroborated device interaction observed"
-                message = "Corroborated observation: Student looking downward with mobile device detected in workspace; requires invigilator review."
+                message = f"Corroborated observation: Student looking downward with mobile device detected in workspace; requires invigilator review (confidence: {phone_confidence:.2f})."
             elif is_gaze_on_screen and not is_looking_down:
                 # Standalone phone resting on desk while candidate actively looks at screen (passive phone presence)
                 severity = "MEDIUM"
                 title = "Potential unauthorized device on desk"
-                message = f"Potential mobile device observed on desk surface (passive presence, candidate looking at screen; confidence: {phone_confidence:.2f})."
+                message = f"Potential mobile device observed on desk surface (passive presence, candidate looking at screen; observation for invigilator review, does not establish misconduct; confidence: {phone_confidence:.2f})."
+                is_corroborated = False
             elif phone_confidence >= self.config.phone_high_confidence_threshold or state.consecutive_phone_frames >= 2:
                 is_corroborated = True
                 severity = "HIGH"

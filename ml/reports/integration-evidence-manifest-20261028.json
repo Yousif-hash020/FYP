@@ -1,0 +1,460 @@
+{
+  "date": "2026-10-28",
+  "status": "INCREMENTAL_IMPLEMENTATION_NOT_END_TO_END_ACCEPTED",
+  "upstream_commit": "9da40d98785234db98fe16889844514afd564400",
+  "GPU_execution_ran": true,
+  "training_updates": 0,
+  "qualified_detectors": [],
+  "detection_enable_flags": false,
+  "phone_development_f1": 0.3939393939393939,
+  "fresh_independent_acceptance_results": null,
+  "native_RTC_frame_reception": "NOT_VERIFIED_CONNECTION_TIMEOUT",
+  "application_worker_grant_and_protected_publisher": "NOT_WIRED",
+  "person_images_acquired": 256,
+  "person_visual_quarantine": 72,
+  "person_visual_provisional": 184,
+  "test_image_pixels_opened": 0,
+  "tests": {
+    "monitoring": {
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "artifacts/test-results/monitoring-20261028.xml"
+    },
+    "focused_api": {
+      "tests": 142,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "xml": "artifacts/test-results/api-ai-integration-final-20261028.xml"
+    },
+    "postgresql_observation": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "artifacts/test-results/api-observation-integration.xml"
+    },
+    "selected_frontend": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "artifacts/test-results/web-vitest.xml"
+    }
+  },
+  "required_reports_present": 18,
+  "local_runtime_audit_packages": 26,
+  "local_runtime_known_advisories": 0,
+  "typecheck": "PASSED",
+  "web_build": "PASSED",
+  "contract_reproduction_check": "PASSED",
+  "typescript_eslint": "IGNORED_BY_EXISTING_CONFIG_NOT_COUNTED",
+  "browser_QA": "ISOLATED_UNAVAILABLE_COMPONENT_DESKTOP_AND_MOBILE",
+  "git_commits": 0,
+  "git_pushes": 0,
+  "production_deployment": false,
+  "owned_file_evidence": [
+    {
+      "path": ".gitignore",
+      "sha256": "9eb27be5fa5225d46212ea5a753df6b2841aa3ad23a8480ab6998ccf5e032230",
+      "bytes": 517
+    },
+    {
+      "path": "apps/api/integration_tests/test_observation_database.py",
+      "sha256": "215347d489c4d118fbcf12ff15a8b94ea7a36b72f9c90313033592a71d40b683",
+      "bytes": 9986
+    },
+    {
+      "path": "apps/api/src/neuroproctor/modules/observations/contracts.py",
+      "sha256": "d06608ae05bda778193677f04958681183ae0c98567520ca8eca605f07ada8f4",
+      "bytes": 7352
+    },
+    {
+      "path": "apps/api/src/neuroproctor/modules/observations/repository.py",
+      "sha256": "84480c08691d9a57f8399e6eddaf0edc05c4f65487b4e1a2790959b518074054",
+      "bytes": 16061
+    },
+    {
+      "path": "apps/api/src/neuroproctor/modules/observations/router.py",
+      "sha256": "110b662b3cc1e8447ab7c631fa5566ffc1ba067f2f6fd63a17bc6ae6071d1528",
+      "bytes": 3353
+    },
+    {
+      "path": "apps/api/src/neuroproctor/modules/temporal/engine.py",
+      "sha256": "434e0eefa444a658c5409e807f34f7cf9764c2ae2d475489c87ed406be486c3c",
+      "bytes": 13871
+    },
+    {
+      "path": "apps/api/tests/observations/test_inference_state.py",
+      "sha256": "ed2e1bfd6809ffbe3dd2fed5d3cd23f71332b65ee2123808e429d855a87fbb68",
+      "bytes": 1512
+    },
+    {
+      "path": "apps/api/tests/observations/test_repository.py",
+      "sha256": "f62a6a67844beb495533fdc523a1253db954f4808dcf3ed2bdf055eb3f39a7d7",
+      "bytes": 6869
+    },
+    {
+      "path": "apps/api/tests/temporal/test_inference_continuity.py",
+      "sha256": "2dda9033eb9a64c16b046f73ac7f754fb03d0c040174a5af69871b295cfac734",
+      "bytes": 2333
+    },
+    {
+      "path": "apps/web/src/components/AIObservationPanel.test.tsx",
+      "sha256": "170588de62d9d08bd5c1111910747ed6c6b4f6cf0eaecc7aa5b044733f887796",
+      "bytes": 2336
+    },
+    {
+      "path": "apps/web/src/components/AIObservationPanel.tsx",
+      "sha256": "822c70d2676799c172267512e23a31da16db09cb7e6f8471cabea755bccd5629",
+      "bytes": 3337
+    },
+    {
+      "path": "apps/web/src/components/LiveViewerTile.tsx",
+      "sha256": "0193da7d7c83afa2e24cb6dbc1416e9804cda1910cdcc56b907fcc11102fe9a9",
+      "bytes": 5203
+    },
+    {
+      "path": "apps/web/src/pages/LiveMonitoring.tsx",
+      "sha256": "e443987032b0354f01323ec432fa662f37d736f1b3ef9a9f36207851fef7af75",
+      "bytes": 10279
+    },
+    {
+      "path": "apps/web/src/services/generated/api.d.ts",
+      "sha256": "c6eb79f73429715a15cd5c974b6b78d957dbe132033705d37487ba035fe07a50",
+      "bytes": 286814
+    },
+    {
+      "path": "apps/web/src/services/observationService.ts",
+      "sha256": "d9b40dadd6fa9fece131d9d980514a60c33c73a009f10db41fa580dc1c30900f",
+      "bytes": 520
+    },
+    {
+      "path": "apps/web/tests/ai-integration/panel.html",
+      "sha256": "50ab2a375dfe57beaec2fc0202076789506d5e8c4affa0406a0c7521deda2a61",
+      "bytes": 1043
+    },
+    {
+      "path": "apps/web/tests/monitoring-integration/monitoring.spec.ts",
+      "sha256": "c4480158dc4dfce002fd282b11b9d98423ebc961331e2381d2023da7f111660d",
+      "bytes": 8600
+    },
+    {
+      "path": "apps/web/tests/monitoring-integration/visual.spec.ts",
+      "sha256": "08037a456f78d08e249a462956f2622caee899c4b578a8d5acd0bb70d9331e38",
+      "bytes": 4767
+    },
+    {
+      "path": "docs/ai/AI_BACKEND_INTEGRATION.md",
+      "sha256": "356c9837e960b2f580d74616a6a87db9cc943f39decadf4408639be42f1f9f3f",
+      "bytes": 2755
+    },
+    {
+      "path": "docs/ai/AI_COMPATIBILITY_FIXES.md",
+      "sha256": "07f3686cf153cb143c371a7e8b2fe79114614bda25ebc7e747344362ce51c49f",
+      "bytes": 2928
+    },
+    {
+      "path": "docs/ai/AI_END_TO_END_RESULTS.md",
+      "sha256": "b8d26591f346cf671f4f1ee70fb8c037d9f4eb62cd8667d751db83c83702e79c",
+      "bytes": 2066
+    },
+    {
+      "path": "docs/ai/AI_FINAL_INTEGRATION_STATUS.md",
+      "sha256": "75ad0e4405b66051b1f6d95efcfccdc8b5b10636e488bbea39dc25bccc78d424",
+      "bytes": 3745
+    },
+    {
+      "path": "docs/ai/AI_FRONTEND_INTEGRATION.md",
+      "sha256": "8ffbbe7ac2e19e5c2c7fbb310e4bc1af171bfc299b032b4401a9d960c70c8617",
+      "bytes": 2255
+    },
+    {
+      "path": "docs/ai/AI_INTEGRATION_BASELINE_AUDIT.md",
+      "sha256": "9997e45ba9f4b8798b5c5513172fb1fb7ef4e243191ebec34fd489085725aa70",
+      "bytes": 3379
+    },
+    {
+      "path": "docs/ai/AI_INTEGRATION_COMMANDS.md",
+      "sha256": "442fd2f965d1d5c2892d741bb427a3188d1746136ecb9f10ae4490c2c7a6c12e",
+      "bytes": 6931
+    },
+    {
+      "path": "docs/ai/AI_INTEGRATION_USER_PROMPT.md",
+      "sha256": "53c97c69465d5bea8cc2bf6e712113745e13f492fd5eba5899da4500c07877a3",
+      "bytes": 42815
+    },
+    {
+      "path": "docs/ai/AI_LIVEKIT_INTEGRATION.md",
+      "sha256": "049a4dbab1a0ca2dbb0584de990080c7fafa1d63178787b6aab4b041e2b1c7e6",
+      "bytes": 2400
+    },
+    {
+      "path": "docs/ai/AI_PERFORMANCE_BENCHMARK.md",
+      "sha256": "c73009cfa2080329a9682c5ef7e3e364d7262ade11cd908a89cfb15a8e07eaa5",
+      "bytes": 2093
+    },
+    {
+      "path": "docs/ai/AI_SECURITY_AND_TENANT_TESTS.md",
+      "sha256": "5a6f882db2acf5ea950ed5687c8c05c4e94b247120c387539ea5102040dcdb0d",
+      "bytes": 2264
+    },
+    {
+      "path": "docs/ai/AI_UNIFIED_PIPELINE_ARCHITECTURE.md",
+      "sha256": "646cd6cdd3d714d652ceabe701672c3f10f01cf734312a380046334b435c15a4",
+      "bytes": 2389
+    },
+    {
+      "path": "docs/ai/EYE_PUPIL_VALIDATION.md",
+      "sha256": "b1726557d4c4027ffcaa39c7b2bf876991e0e3d2f01aa6b9dff74a766036a988",
+      "bytes": 1819
+    },
+    {
+      "path": "docs/ai/GPU_MODEL_EVALUATION.md",
+      "sha256": "bef0639bc36daa66a74b2bc0c87a0ca32fdc0623fd6e27c21175ab99776ee944",
+      "bytes": 1825
+    },
+    {
+      "path": "docs/ai/HEAD_POSE_VALIDATION.md",
+      "sha256": "37004db174440ef55923a1c3590fbca3b62cecce7c69a3ac36fbb5ceea79825c",
+      "bytes": 2109
+    },
+    {
+      "path": "docs/ai/PERSON_DETECTION_RESULTS.md",
+      "sha256": "fc74877419d4b12da2dd0cee059067aa6c2d3cd00aaa07510a0252c79136ae88",
+      "bytes": 2557
+    },
+    {
+      "path": "docs/ai/PHONE_DETECTION_RESULTS.md",
+      "sha256": "622f85e75c583a0be868620dbd0ebc6eeb3c136d2bab0d1de07dc1520ab05af2",
+      "bytes": 2536
+    },
+    {
+      "path": "docs/ai/SANIA_MODEL_ARTIFACT_VALIDATION.md",
+      "sha256": "0cd71b3c057e4593d3a69bb5ef56234d72cb4a0e074061dc046b8eb8f16a482b",
+      "bytes": 2591
+    },
+    {
+      "path": "docs/ai/SANIA_SOURCE_REPOSITORY_AUDIT.md",
+      "sha256": "47c636d237dc16c910c4c4bcd0adfac9237edd01dbc2834aac1c61d4667b7dc7",
+      "bytes": 2478
+    },
+    {
+      "path": "docs/ai/TRACKING_VALIDATION.md",
+      "sha256": "021dfe4919d0e6e73a2a418350c9745c0bbd6492728a9571658589e948107dd5",
+      "bytes": 1713
+    },
+    {
+      "path": "docs/ai/TRAINING_EXECUTION.md",
+      "sha256": "10f5ef07de47ac3dde107cd43be7aa379997e6541689e1de3a3d1c3e3addda1b",
+      "bytes": 24209
+    },
+    {
+      "path": "docs/coordination/CODEX_ML_STATUS.md",
+      "sha256": "f05d9c8aeca73224b24120fd6e478b1e8a0aecf7aacaa5c087140874bb0e1c83",
+      "bytes": 58151
+    },
+    {
+      "path": "docs/ml/MODEL_ROADMAP.md",
+      "sha256": "f4da355349cd7155b65e843294cdd813605e4804dc0695f41870aaf299170326",
+      "bytes": 2550
+    },
+    {
+      "path": "docs/ml/PERSON_IMAGE_ACQUISITION.md",
+      "sha256": "528e4cc1de47789c70ddde4795134b4d10ef7372a7d15ecff787f77366b56030",
+      "bytes": 4617
+    },
+    {
+      "path": "ml/configs/monitoring-experimental-v1.json",
+      "sha256": "9e2e871faeb07e90ea8694c6eea3ed0e45eb2fc83faa8c0b75bd88736d8fe998",
+      "bytes": 1487
+    },
+    {
+      "path": "ml/configs/person-image-acquisition-budget-proposal.json",
+      "sha256": "dc6892898d0396e7086b713e60e8c6ed992736f374f2a551af4fcd060229aa02",
+      "bytes": 1838
+    },
+    {
+      "path": "ml/model_cards/mobile_phone.md",
+      "sha256": "db137b84b76ad72cf14eba218d3eebb0a8056c7bbe759b218b8f1c6660a73472",
+      "bytes": 19923
+    },
+    {
+      "path": "ml/model_cards/person_detection.md",
+      "sha256": "b31682b7a55eff4fb97adda5040f97cacf0601db746d8cc7e6f558358880b746",
+      "bytes": 3256
+    },
+    {
+      "path": "ml/monitoring/__init__.py",
+      "sha256": "8d2d85bc3b02a332185aacedf1450f97e3b65de185956e5abd31769065b62993",
+      "bytes": 77
+    },
+    {
+      "path": "ml/monitoring/development_evaluation.py",
+      "sha256": "6cd35f0b7e5c78cc838e26e8075463860a49a2cabeb54547fa0541c41f9d51fc",
+      "bytes": 5559
+    },
+    {
+      "path": "ml/monitoring/face.py",
+      "sha256": "660210ba509a0767317bdeeb3b0912906d7cca8c73598c61f57f28dac2a489bd",
+      "bytes": 6821
+    },
+    {
+      "path": "ml/monitoring/face_probe.py",
+      "sha256": "53b097d9853a3692a543b347d7121e55999c2dec2ca662200246d85889d0a09e",
+      "bytes": 2919
+    },
+    {
+      "path": "ml/monitoring/functional_probe.py",
+      "sha256": "71e8ced9bc4c348c01e2e28b12d7b33b2bf47d64bac0c69f01468f7a87c07250",
+      "bytes": 3685
+    },
+    {
+      "path": "ml/monitoring/livekit_probe.py",
+      "sha256": "9585dd4d9847510e0ff8855c050f37c5ec73369603b4dd3584256d6e46c882f7",
+      "bytes": 6303
+    },
+    {
+      "path": "ml/monitoring/livekit_transport.py",
+      "sha256": "6f0e35a403edc8c0cd9af6349e8eda65fee64e434094e5962eb830825d026249",
+      "bytes": 4386
+    },
+    {
+      "path": "ml/monitoring/person.py",
+      "sha256": "9161436508dc65fbe8fa3d5c3ecbcce4df0931795f1b5b2a2dd38e090f548ba7",
+      "bytes": 2617
+    },
+    {
+      "path": "ml/monitoring/pipeline.py",
+      "sha256": "c623432cf86cd5736917554f26073ae8cdf8e80138a83cb3a168c43e44c27c74",
+      "bytes": 7657
+    },
+    {
+      "path": "ml/monitoring/qualification.py",
+      "sha256": "763d4b6911e4720607c628c01766519302c29ac5e23e8ef33f9df0778988f2f0",
+      "bytes": 2394
+    },
+    {
+      "path": "ml/monitoring/sania.py",
+      "sha256": "10f025afa8d8585d8614c097d8fff8d7e1ea73315e024774077a5a12b7582972",
+      "bytes": 6201
+    },
+    {
+      "path": "ml/monitoring/tracking.py",
+      "sha256": "46216b3c367f90d3221c6bc95f4398592d74d9cd7618dd5e2b4fb644734bde4b",
+      "bytes": 2897
+    },
+    {
+      "path": "ml/monitoring/worker.py",
+      "sha256": "4874f56a0cbcf33faf80e28ae74a65c781996f3d1e31444f8af978fff012db7d",
+      "bytes": 5427
+    },
+    {
+      "path": "ml/monitoring_tests/README.md",
+      "sha256": "f0411f2846dc27f6bd8e84daf6f89076e86708fb034489628a853f1d2e63113b",
+      "bytes": 572
+    },
+    {
+      "path": "ml/monitoring_tests/test_camera_worker.py",
+      "sha256": "746acfc6e0e7a4d09f21b1bfd1ec161370c2c914c189baa069f47f2bd2cdb7bf",
+      "bytes": 2844
+    },
+    {
+      "path": "ml/monitoring_tests/test_monitoring.py",
+      "sha256": "c5892363e0122463d8905298a36c4895942a7a0e9a711e65647938e0c9e4bbfc",
+      "bytes": 5355
+    },
+    {
+      "path": "ml/monitoring_tests/test_sania_adapter.py",
+      "sha256": "5dd32f63614a0c2a779b77e4b5bb610737f863e31ea0b2c1eb200cfbd59ed2d4",
+      "bytes": 1488
+    },
+    {
+      "path": "ml/reports/face-diagnostics-functional-20261028.json",
+      "sha256": "743bab3a22615f08fb23776a50a976281a7b649df051fe5e1e67c67d805abc8e",
+      "bytes": 79289
+    },
+    {
+      "path": "ml/reports/integration-evaluation-source-survey-20261028.json",
+      "sha256": "aa74b6eb0914da2e91af9cb27844fccb7bc0f8ab32d48332d4d9e11a1909147d",
+      "bytes": 1307
+    },
+    {
+      "path": "ml/reports/integration-gpu-environment-20261028.json",
+      "sha256": "97ce61a31a71635c78d611611788acd628e200ba8406e4b33bef217b542494fb",
+      "bytes": 401
+    },
+    {
+      "path": "ml/reports/monitoring-runtime-audit-20261028.json",
+      "sha256": "811fe3950b6a3769b2e5cc11e0d80690f12e305ca74edd76477de9014bb83565",
+      "bytes": 17740
+    },
+    {
+      "path": "ml/reports/monitoring-runtime-audit-final-20261028.json",
+      "sha256": "fc688568c1b872faca763b3df963a8abf0a6ac494899713fbe2756bc9b4364e7",
+      "bytes": 1553
+    },
+    {
+      "path": "ml/reports/monitoring-runtime-audit-fixed-20261028.json",
+      "sha256": "200d77159969a99b455d42edecfea4dc845c2f5a8f513dd6f9dbd98ea9ec5f53",
+      "bytes": 1562
+    },
+    {
+      "path": "ml/reports/person-cpu-functional-20261028.json",
+      "sha256": "612d22e3b558bb9c2ece637a3abf93e5bb847d3d25a4673f0142cc3e6cf58146",
+      "bytes": 4527
+    },
+    {
+      "path": "ml/reports/person-gpu-functional-20261028.json",
+      "sha256": "81d2d2545dce06a78e1981aed83fc014eac4714408735adab551aad148f41be0",
+      "bytes": 4534
+    },
+    {
+      "path": "ml/reports/person-image-acquisition-preflight-20261028.json",
+      "sha256": "f0de4f7791dd448d80afa28fa4ffb99ca9b98df6c0010c94492a104874594ea2",
+      "bytes": 2101
+    },
+    {
+      "path": "ml/reports/person-image-review-completion-20261028.json",
+      "sha256": "c364228527598264ab893504acb93c38e8d5ff5a67957577728f933cdb1298ac",
+      "bytes": 108640
+    },
+    {
+      "path": "ml/reports/person-visual-review-decisions-20261028.json",
+      "sha256": "36ca375e358451274be6357a9af255fce69148db18d947df3bba757aedf15264",
+      "bytes": 12520
+    },
+    {
+      "path": "ml/reports/sania-artifact-audit-20261028.json",
+      "sha256": "f366789d2092efc0a70338b4e54779522a61ccd791721ad30766d43de9d7fe15",
+      "bytes": 2380
+    },
+    {
+      "path": "ml/reports/sania-cpu-functional-20261028.json",
+      "sha256": "1d1887f599620c77c5e2b1c7fcb7da096bd3c8550ebca972d478d47ea646725e",
+      "bytes": 3835
+    },
+    {
+      "path": "ml/reports/sania-gpu-functional-20261028.json",
+      "sha256": "3d91eae28f08e768e26ac7e67f318f6e1298b6dea243d13da29bddd5d6671ee3",
+      "bytes": 3859
+    },
+    {
+      "path": "ml/reports/sania-phone-development-evaluation-20261028.json",
+      "sha256": "e441c3db58e4058bbbeebddfef83f20a50a250d7c0006f335408d08db8e98aec",
+      "bytes": 462731
+    },
+    {
+      "path": "ml/requirements-monitoring.txt",
+      "sha256": "6274fbd0d205bf2bc91aec1b6ca4f64111fde3da225f141235d39aed100a9290",
+      "bytes": 838
+    },
+    {
+      "path": "packages/contracts/api.openapi.json",
+      "sha256": "2729b461144f5268fef6f889f6e1ddac02b1f544df39449de488e5c97428585d",
+      "bytes": 565455
+    }
+  ]
+}

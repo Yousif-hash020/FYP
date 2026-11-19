@@ -1,0 +1,19 @@
+{
+  "label_source": "Codex visual inspection of review-sheet.jpg before running candidate predictions on these selected frames",
+  "label_scope": "FACE_COUNT_ONLY; upstream text/boxes never used as truth",
+  "representative_independent_acceptance_set": false,
+  "limitations": ["One apparent subject in screen-recorded demos", "Upstream training overlap and media rights not cleared", "Not raw webcam video", "No independent head, eye, angular, identity or PAD labels"],
+  "samples": [
+    {"video": "headpose-detection.mp4", "frame": 0, "faces": 0, "prior_prediction_seen": true},
+    {"video": "headpose-detection.mp4", "frame": 97, "faces": 1},
+    {"video": "headpose-detection.mp4", "frame": 195, "faces": 1},
+    {"video": "headpose-detection.mp4", "frame": 293, "faces": 1},
+    {"video": "headpose-detection.mp4", "frame": 391, "faces": 1},
+    {"video": "gaze-detection.mp4", "frame": 0, "faces": 0},
+    {"video": "gaze-detection.mp4", "frame": 100, "faces": 1},
+    {"video": "gaze-detection.mp4", "frame": 200, "faces": 1},
+    {"video": "gaze-detection.mp4", "frame": 300, "faces": 1},
+    {"video": "gaze-detection.mp4", "frame": 400, "faces": 1},
+    {"video": "gaze-detection.mp4", "frame": 498, "faces": 1}
+  ]
+}

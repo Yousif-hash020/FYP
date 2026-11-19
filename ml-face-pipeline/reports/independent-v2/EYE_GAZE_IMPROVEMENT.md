@@ -1,0 +1,9 @@
+# Eye/gaze improvement
+
+The old pupil heuristic depends on tiny eye crops, a single dark component and head geometry; blink, glasses, glints, rotation and low contrast cause UNKNOWN or wrong directions. A Gaze360-trained L2CS ResNet50 was selected to avoid evaluating MPII-trained weights on MPII subjects. Face RGB crop224, publisher448 ImageNet normalization,90 bins and4degree expectation preserve the author's computation. Camera-axis signs[-1,-1], order[0,1] were chosen by development angle MAE only; fixed direction boundaries stay10degrees, horizontal priority. No final threshold selection occurred.
+
+Fresh final90 images from p04/p05/p06: supported-class macroF157.2851%, accuracy57.7778%, non-UNKNOWN coverage100.00%. There are23 LEFT,17 RIGHT,23 DOWN,27 CENTER and zero UP/UNKNOWN truth trials. The full required5-direction accuracy remains incomplete; no zero-support class is silently called passed. Subject-cluster95CI[0.43480392156862746, 0.6384722222222222] is weak with3 subjects. Paired old heuristic results and individual mistakes are retained in gaze-landmarks-final.json.
+
+Labels come from calibrated target-minus-face-center camera geometry, not pipeline/head-model predictions. This is camera-relative gaze, not pupil-center truth, anatomical eye-in-head movement or precise screen tracking. No glasses/blink accuracy is claimed. MediaPipe iris was considered, but iris coordinates alone do not supply an independently calibrated camera-gaze vector; no unsupported mesh-to-direction accuracy was invented.
+
+The [author](https://github.com/Ahmednull/L2CS-Net/tree/a4d8f7fa5436a2b2b9f088471623b552a85811bd) publishes MIT code; its linked Drive folder returned404. A pinned third-party HF checkpoint has recorded SHA/LFS identity, but could not be authenticated against an author checksum. This provenance limitation blocks promotion independently of the failed accuracy target. Keep diagnostic/default-off; ordinary gaze is not misconduct.

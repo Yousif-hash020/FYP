@@ -85,7 +85,9 @@ def test_exam_summary_report_contract() -> None:
     )
     assert report.total_enrolled == 150
     assert report.ai_flags_count == 12
-    assert "AI observations reflect unadjudicated statistical anomalies" in report.distinction_notice
+    assert (
+        "AI observations reflect unadjudicated statistical anomalies" in report.distinction_notice
+    )
 
 
 def test_attempt_activity_timeline_report_contract() -> None:
@@ -141,7 +143,9 @@ def test_attempt_activity_timeline_report_contract() -> None:
                 appeal_id=uuid4(),
                 grounds="Decision was made under mistaken lighting inference.",
                 status="OVERTURNED",
-                supervisory_rationale="Overturned upon independent review of lamp glare counterevidence.",
+                supervisory_rationale=(
+                    "Overturned upon independent review of lamp glare counterevidence."
+                ),
                 decided_at=now,
             )
         ],

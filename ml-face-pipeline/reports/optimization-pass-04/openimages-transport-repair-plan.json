@@ -1,0 +1,20 @@
+{
+  "cause": "Eight HEAD connections disconnected before response;232 images verified. No final inference took place because admission correctly refused partial input. Fix metadata keepalive/retry handling, reuse every verified image and fetch onlythe sameeight failed IDs.",
+  "image_ids": [
+    "f33f61b1e3968393",
+    "f0298aded0827252",
+    "98b5f8fbfff0d05d",
+    "08615fa70771c83a",
+    "a6ab3087a21a0ffb",
+    "c28723be0070c9ff",
+    "83e48c35b3f13432",
+    "d477a1605ef1ae62"
+  ],
+  "extra_transfer_cap_MiB": 16,
+  "extra_wall_seconds": 120,
+  "total_declared_transfer_caps_MiB": 496,
+  "pass_cap_MiB": 512,
+  "selection_changed": false,
+  "original_failed_manifest_preserved": true,
+  "frozen_protocol_sha256": "aa1b0cfa90695816dd83e536a47e5de398bdf49a0df635fe999d41b19b38911e"
+}

@@ -32,7 +32,7 @@ OTHER_REVIEWER_ID = uuid4()
 def user_session(actor_id: UUID = REVIEWER_ID) -> UserSession:
     return UserSession(
         session_id="review_sess_test",
-        csrf_token="csrf_review",
+        csrf_token="csrf_review",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(actor_id),
         display_name="Reviewer One",
@@ -61,7 +61,9 @@ def mock_incident(
     )
 
 
-def staff_admission(is_reviewer: bool = True, is_supervisor: bool = False, is_admin: bool = False) -> StaffReviewAdmission:
+def staff_admission(
+    is_reviewer: bool = True, is_supervisor: bool = False, is_admin: bool = False
+) -> StaffReviewAdmission:
     return StaffReviewAdmission(
         institution_id=INSTITUTION_ID,
         actor_id=REVIEWER_ID,
@@ -110,7 +112,9 @@ async def test_claim_incident_conflict_of_interest_denied() -> None:
     access.transaction.return_value.__aenter__.return_value = tx
 
     incidents = AsyncMock()
-    incidents.get_incident_context.return_value = mock_incident(assigned_reviewer_id=None, student_id=STUDENT_ID)
+    incidents.get_incident_context.return_value = mock_incident(
+        assigned_reviewer_id=None, student_id=STUDENT_ID
+    )
     staff = AsyncMock()
     staff.authorize_staff.return_value = staff_admission()
     students = AsyncMock()
@@ -132,7 +136,9 @@ async def test_claim_incident_race_condition_raises_409() -> None:
 
     incidents = AsyncMock()
     # Already claimed by OTHER_REVIEWER_ID
-    incidents.get_incident_context.return_value = mock_incident(assigned_reviewer_id=OTHER_REVIEWER_ID)
+    incidents.get_incident_context.return_value = mock_incident(
+        assigned_reviewer_id=OTHER_REVIEWER_ID
+    )
     staff = AsyncMock()
     staff.authorize_staff.return_value = staff_admission()
     students = AsyncMock()
@@ -212,7 +218,9 @@ async def test_submit_decision_confirm_anomaly() -> None:
         new_status="VERIFIED_ANOMALY",
         actor_id=REVIEWER_ID,
         action_type="STATUS_CHANGE",
-        notes="Decision CONFIRM_ANOMALY: Secondary device screen clearly visible in frame reflection.",
+        notes=(
+            "Decision CONFIRM_ANOMALY: Secondary device screen clearly visible in frame reflection."
+        ),
         legal_hold=True,
     )
 

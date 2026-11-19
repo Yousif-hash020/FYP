@@ -1,0 +1,21 @@
+{
+  "source_targets": [
+    "UFDD source/rights admission",
+    "Official OpenImagesV5 validation face boxes"
+  ],
+  "max_experiments": 2,
+  "experiments": [
+    "Matched GPU benchmark existing full scale-switch960+1536 versus960 control",
+    "Frozen conditional-detail rule development plus one admitted independent source"
+  ],
+  "adaptive_rule": "Use1536 when no960 detection hasconfidence>=.35 or any such boxhasminsize<32px; otherwise use960. Fuse by existing32pxscale-switch/NMS.4; threshold.35",
+  "no_other_threshold_grid": true,
+  "admission": "Source terms/annotation transformation/provenance, source grouping and duplicates checked before final inference; at least200 images and30 independent source groups, no model-conditioned exclusions",
+  "numerical_gate_unchanged": {
+    "F1_min": 0.8,
+    "cluster_bootstrap95_lower_min": 0.8,
+    "IoU": 0.5
+  },
+  "scope": "Independent-source face detection stress qualification only; original event-level gate is not replaced by IID image CI. Use documented source groups and report invalidity if comparable group structure unavailable",
+  "application_enabled": false
+}

@@ -6,7 +6,6 @@ import hashlib
 import hmac
 import time
 from datetime import UTC, datetime, timedelta
-from typing import Any
 
 from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.integrations.contracts import (
@@ -14,7 +13,6 @@ from neuroproctor.modules.integrations.contracts import (
     ExternalRosterRecord,
     ExternalScheduleRecord,
     IntegrationConfigView,
-    ProviderType,
 )
 from neuroproctor.modules.integrations.ports import SISProviderPort
 
@@ -37,7 +35,6 @@ class SandboxSISProvider(SISProviderPort):
                 self.outage_error_code,
             )
 
-        now = datetime.now(UTC)
         # Generate deterministic rosters with enrolled student records
         cs101_members = [
             ExternalPersonRecord(
@@ -144,7 +141,7 @@ class SandboxSISProvider(SISProviderPort):
             # Compute HMAC-SHA256 signature using config's client_id as key base
             expected_sig = hmac.new(
                 key=config.client_id.encode("utf-8"),
-                msg=f"{timestamp_header}.".encode("utf-8") + raw_body,
+                msg=f"{timestamp_header}.".encode() + raw_body,
                 digestmod=hashlib.sha256,
             ).hexdigest()
 

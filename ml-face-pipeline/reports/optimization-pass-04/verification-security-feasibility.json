@@ -1,0 +1,11 @@
+{
+  "calibration_identities_available": 3,
+  "calibration_impostor_scored": 150,
+  "zero_errors_Wilson95_upper_pair_descriptive": 0.0249702443680766,
+  "new_BIWI_final_maximum_TAR_from_availability": 0.805,
+  "earlier_LFW_final_maximum_TAR_from_availability": 0.5190713101160862,
+  "required_TAR_end_to_end": 0.95,
+  "threshold_alone_can_repair_end_to_end": false,
+  "no_new_threshold_fitted": true,
+  "identity_dependence_further_reduces_evidence": true
+}

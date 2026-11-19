@@ -1,0 +1,71 @@
+{
+  "scope": "COMPLETED_EXPERIMENTAL_NEGATIVE_WEIGHT_COMPARISON_NOT_ACCEPTED_MODEL",
+  "date": "2026-10-24",
+  "files": [
+    {
+      "path": "ml/reports/phone-negative-weight-20261024.json",
+      "bytes": 38227,
+      "sha256": "94cab7c2ea8d0f8c7c0bfb7861fef42cb881d93de22399e7067644d338c50d57"
+    },
+    {
+      "path": "ml/reports/phone-negative-weight-diagnostics-20261024.json",
+      "bytes": 2281,
+      "sha256": "90c9c540ae8028d4f14c131cdb1e79eaa6f4e7735e0b4a9ef99840927c344c59"
+    },
+    {
+      "path": "ml/reports/phone-negative-weight-preflight-20261024.json",
+      "bytes": 725,
+      "sha256": "b36c077398a2f1b87ff3b134b8ccd16dc03fc0fc6648320c6b28840d2dbbb39c"
+    },
+    {
+      "path": "ml/configs/phone-negative-weight-v1.json",
+      "bytes": 944,
+      "sha256": "a7b9ef9b906c3601143c4138210aed88468bfb6369707791ff00718d22af6281"
+    },
+    {
+      "path": "ml/configs/phone-negative-weight-budget-proposal.json",
+      "bytes": 2368,
+      "sha256": "bd3df9e58d9a17d873e7acb267692b30450ef0f46246174b19df1723969aeb82"
+    },
+    {
+      "path": "ml/model_cards/mobile_phone.md",
+      "bytes": 8042,
+      "sha256": "e0fd6706bd64947a6978964cce0e8992bb8e04d08afdb2178e54dcc3340c51b7"
+    },
+    {
+      "path": "docs/ml/PHONE_NEGATIVE_WEIGHT_EXPERIMENT.md",
+      "bytes": 8785,
+      "sha256": "42d3a51a5c3ee5fcc8fa92e3c85d32b2fa52a21e09ddb2393b1fa31d9e2d89e7"
+    },
+    {
+      "path": "docs/coordination/CODEX_ML_STATUS.md",
+      "bytes": 14853,
+      "sha256": "0fea5244a7615901b9d69fc43a2283c5b0f4d25d69c08d00df1db37943c2055b"
+    },
+    {
+      "path": "docs/ai/TRAINING_EXECUTION.md",
+      "bytes": 9322,
+      "sha256": "1c097fb6464f75e082baf2c1b2222c2c0fd417f9600381c70b5aefaa97ff70c0"
+    },
+    {
+      "path": "artifacts/test-results/ml-phone-negative-weight-20261024-01.log",
+      "bytes": 28146,
+      "sha256": "75c454809df38040d44cd1cd62c07c1a59cc79a1680833f70248d1aec9ce15fb"
+    },
+    {
+      "path": "artifacts/test-results/ml-negative-weight-checkpoint-20261024.log",
+      "bytes": 1500,
+      "sha256": "6fdcaf993078cda133e93ad0556dfec15cb51eb1ac3347cafc16ee301b09340a"
+    },
+    {
+      "path": "artifacts/test-results/ml-negative-weight-errors-20261024.log",
+      "bytes": 14428,
+      "sha256": "ad19e9885aa0f0463188c3bdfa30a4a53e10d62fc25fe11aa241b0950098c7aa"
+    },
+    {
+      "path": "artifacts/test-results/ml-next-experiment-20261024.xml",
+      "bytes": 989,
+      "sha256": "4c1ca78d08b0faffd7243af0fe9db480416fe885c02a2e191ae525027a8a88f1"
+    }
+  ]
+}

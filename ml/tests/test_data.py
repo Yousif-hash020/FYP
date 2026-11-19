@@ -24,12 +24,22 @@ def test_negatives_require_explicit_human_absence_and_boxes_are_audited():
 
 def samples():
     hashes = ["0123456789abcdef", "fedcba9876543210", "0f0f0f0f0f0f0f0f"]
-    return [{"id": str(i), "split": split, "author_id": f"author-{i}",
-             "source_url": f"https://example.org/{i}", "sha256": str(i) * 64,
-             "pixel_sha256": str(i + 3) * 64, "dhash": hashes[i],
-             "license_url": CC_BY, "rights_evidence_sha256": "a" * 64,
-             "presence": True, "boxes": [[0.1, 0.1, 0.5, 0.5]]}
-            for i, split in enumerate(("train", "validation", "test"))]
+    return [
+        {
+            "id": str(i),
+            "split": split,
+            "author_id": f"author-{i}",
+            "source_url": f"https://example.org/{i}",
+            "sha256": str(i) * 64,
+            "pixel_sha256": str(i + 3) * 64,
+            "dhash": hashes[i],
+            "license_url": CC_BY,
+            "rights_evidence_sha256": "a" * 64,
+            "presence": True,
+            "boxes": [[0.1, 0.1, 0.5, 0.5]],
+        }
+        for i, split in enumerate(("train", "validation", "test"))
+    ]
 
 
 def test_group_and_near_duplicate_leakage_quarantines_both_sides():
@@ -51,3 +61,19 @@ def test_dataset_paths_cannot_escape_root(tmp_path):
         with pytest.raises(ValueError):
             safe_path(tmp_path, relative)
     assert safe_path(tmp_path, "images/1.jpg").parent == tmp_path / "images"
+
+
+def test_raw_record_geometry_cannot_bypass_annotation_validation():
+    for boxes in (
+        [[0, 0, float("nan"), 1]],
+        [[0.8, 0, 0.2, 1]],
+        [[False, 0, 1, 1]],
+        [[0, 0, 2, 1]],
+        [[0, 1]],
+        "invalid",
+    ):
+        rows = samples()
+        rows[0]["boxes"] = boxes
+        accepted, report = audit_records(rows)
+        assert "0" not in {r["id"] for r in accepted}
+        assert "invalid_box_geometry" in report["rejected"]["0"]

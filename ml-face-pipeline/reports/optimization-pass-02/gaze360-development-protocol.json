@@ -1,0 +1,21 @@
+{
+  "artifact": {
+    "source": "https://github.com/yakhyo/gaze-estimation/releases/download/weights/resnet18.pt",
+    "code_revision": "4125329cfb0dd0071bb91e4c6ca994013db5a26b",
+    "asset_id": 355866059,
+    "bytes": 45151049,
+    "sha256": "a7038e0a2927c59a16bbe9031cadf6f19dabfa4c7bbd82e88262515ece75ede2",
+    "publisher_digest": "sha256:a7038e0a2927c59a16bbe9031cadf6f19dabfa4c7bbd82e88262515ece75ede2",
+    "training": "Author declares Gaze360 only",
+    "license": "MIT project; Gaze360 research restrictions require review",
+    "path": "gaze2-resnet18-complete.pt",
+    "transport": "Exact validated ranges, original complete prefix chunks reused",
+    "new_range_bytes": 35713865
+  },
+  "data": "Same60 development images, p02/p03; no final images",
+  "crop": "Raw RGB detector bbox, integer edges, author aspect-preserving Resize448/ImageNet normalization; no square224 stretch",
+  "axes": "Analytic yaw/pitch signs negative, fixed10deg; no sign or threshold fit",
+  "unknown_policy": "Invalid/small/dark/flat crop returnsNone/UNKNOWN; no independent UNKNOWN-labeled cohort",
+  "selection": "Compare same development macroF1; freeze only if material cross-person improvement",
+  "application_enabled": false
+}

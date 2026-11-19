@@ -1,6 +1,6 @@
 import { AxiosError } from "axios";
 
-import { httpClient } from "./httpClient";
+import { httpClient, setCsrfToken } from "./httpClient";
 import type { components } from "./generated/api";
 
 type SessionPayload = components["schemas"]["SessionResponse"];
@@ -11,6 +11,21 @@ export type SessionUser = {
   email: string;
   authenticatedAt: number;
   expiresAt: number;
+};
+
+export type AdminLoginPayload = {
+  status: string;
+  user: {
+    id: string;
+    subject: string;
+    email: string;
+    display_name: string;
+    role: string;
+    institution_id: string;
+    authenticated_at: number;
+  };
+  expires_at: number;
+  csrf_token: string;
 };
 
 function safeReturnTo(returnTo: string): string {
@@ -39,6 +54,26 @@ export function beginSignIn(returnTo = "/app/dashboard"): void {
   window.location.assign(loginUrl(returnTo));
 }
 
+export async function loginWithCredentials(
+  email: string,
+  password: string,
+): Promise<SessionUser> {
+  const response = await httpClient.post<AdminLoginPayload>("/auth/login", {
+    email,
+    password,
+  });
+  if (response.data?.csrf_token) {
+    setCsrfToken(response.data.csrf_token);
+  }
+  return {
+    id: response.data.user.subject,
+    name: response.data.user.display_name,
+    email: response.data.user.email,
+    authenticatedAt: response.data.user.authenticated_at,
+    expiresAt: response.data.expires_at,
+  };
+}
+
 export async function getCurrentSession(): Promise<SessionUser | null> {
   try {
     const response = await httpClient.get<SessionPayload>("/auth/session");
@@ -61,4 +96,5 @@ export async function signOut(): Promise<void> {
   await httpClient.post("/auth/logout", undefined, {
     headers: { "X-CSRF-Token": csrf.data.csrf_token },
   });
+  setCsrfToken(null);
 }

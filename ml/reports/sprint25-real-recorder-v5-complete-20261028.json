@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "ending": "complete",
+  "recording_id": "86927f8d-e72f-4a59-a5b0-57a6b485bd43",
+  "attempt_id": "bb8e01e3-20cd-41ba-8de0-d1d1c92f84dd",
+  "exam_id": "9a64c8e8-b113-4ddb-8be5-ef437ae089df",
+  "institution_id": "a31c8bf0-786e-4688-8e1f-9edb01654127",
+  "elapsed_seconds": 37.26599999994505,
+  "command_to_two_observations_seconds": 2.530999999959022,
+  "terminal_recording_state": "COMPLETE",
+  "reconnection": null,
+  "recorder": "REAL_PRIVATE_CHROMIUM_MEDIARECORDER_LIVEKIT_SUBSCRIBER",
+  "storage": "REAL_PRIVATE_SEAWEEDFS_S3_ENCRYPTED",
+  "livekit_egress_service": false,
+  "minio": false,
+  "recorder_acceptance_is_test_double": false,
+  "recording": {
+    "bytes": 3648,
+    "sha256": "e32835b40c22c3b0112c83338fd5781c7c52d61037bc684a936113a2e2898cc6",
+    "encrypted_bytes": 3664,
+    "state": "COMPLETE",
+    "reviewer_browser_decoded": {
+      "frames": 4,
+      "height": 240,
+      "pixel": [
+        254,
+        1,
+        0,
+        255
+      ],
+      "width": 320
+    },
+    "invigilator_observation_panel": {
+      "stored_observation_displayed": true,
+      "analysis": "NOT_ANALYZED"
+    }
+  },
+  "stored_unavailable_observations_at_checkpoint": 2,
+  "real_service_refusal_and_retry": true,
+  "worker_and_recorder_cleanup": true,
+  "foreign_tenant_denied": true,
+  "synthetic_video": true,
+  "actual_model_inference": false,
+  "models_enabled": false,
+  "default_dispatch_enabled": false,
+  "production_approved": false
+}

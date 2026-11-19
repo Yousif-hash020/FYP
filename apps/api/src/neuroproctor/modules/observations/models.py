@@ -28,8 +28,12 @@ class ObservationSessionRow(Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="ACTIVE")
     last_pts: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     frame_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Server-owned only. Public session DTOs and request contracts omit this key.
+    worker_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
 
 
 class ObservationFrameRow(Base):
@@ -59,4 +63,6 @@ class ObservationFrameRow(Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="OBSERVED")
     model_revision: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
     details: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )

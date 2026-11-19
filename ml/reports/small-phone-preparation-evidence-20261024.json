@@ -1,0 +1,66 @@
+{
+  "scope": "SMALL_PHONE_PREPARATION_ONLY_NOT_TRAINING_OR_ACCEPTANCE",
+  "date": "2026-10-24",
+  "files": [
+    {
+      "path": "ml/phone_training/prepare_small_phone.py",
+      "bytes": 6121,
+      "sha256": "1191b291a0a21869ef3e1b82fca6a4922fd13ea19662c3b92f0e602993870069"
+    },
+    {
+      "path": "ml/phone_training/small_phone.py",
+      "bytes": 8242,
+      "sha256": "d2327f9432d30ac115c1c220bafcf4da54c6270f92f283f20fb5c34506029530"
+    },
+    {
+      "path": "ml/phone_training/review_next.py",
+      "bytes": 1822,
+      "sha256": "acf22caa2b7eb7188420c1a6f2bae34153e6c72ca002b1e173640779fa833b54"
+    },
+    {
+      "path": "ml/tests/test_small_phone.py",
+      "bytes": 2016,
+      "sha256": "1bd94a7407f22fbcca98d8bdf9b35d6c267276ca35d4dd46a0acc25acae4ae28"
+    },
+    {
+      "path": "ml/configs/phone-small-data-v1.json",
+      "bytes": 912,
+      "sha256": "864e57cfd4e94415352362a5c2f4141aad7b131f2bf7f5f933fa22a50ec3d81f"
+    },
+    {
+      "path": "ml/configs/phone-small-data-budget-proposal.json",
+      "bytes": 2546,
+      "sha256": "05c75ab3d37b50bcddc13d7ca2f9b51eebbfaa777d142479f585d1233c43ddbd"
+    },
+    {
+      "path": "ml/reports/small-phone-plan-20261024.json",
+      "bytes": 1059,
+      "sha256": "e7895c43973da632653b690060ef3df216803e27868e44272263160f1193688d"
+    },
+    {
+      "path": "ml/reports/small-phone-preparation-20261024.json",
+      "bytes": 582,
+      "sha256": "0b57abcd5c233f5bbcfc2198b904e7ff0e74b93e75989ccd4ab100bd4cf84dc2"
+    },
+    {
+      "path": "ml/reports/source-access-followup-20261024.json",
+      "bytes": 1933,
+      "sha256": "4766a0bad48c742971ea4e1729ae9279f4a649694befb53303b79b09741a9dfc"
+    },
+    {
+      "path": "docs/ml/SMALL_PHONE_DATA_EXPERIMENT.md",
+      "bytes": 7915,
+      "sha256": "defe5b1541e0ba5a0046833d7690d418431047c2ce3a05201d76160250795467"
+    },
+    {
+      "path": "artifacts/test-results/ml-small-phone-preparation-20261024.xml",
+      "bytes": 666,
+      "sha256": "0f908d9674d1a697d15bc69113136dfdf6b0dd6f7dbdaec6ef0aa2b3fb43e99b"
+    },
+    {
+      "path": "docs/coordination/CODEX_ML_STATUS.md",
+      "bytes": 20428,
+      "sha256": "b56f960c25970a481eb01c5910cb33e523d354814d3c41c7904f5ee27791c888"
+    }
+  ]
+}

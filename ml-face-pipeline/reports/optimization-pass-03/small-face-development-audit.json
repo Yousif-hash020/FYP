@@ -1,0 +1,1257 @@
+{
+  "images": 72,
+  "baseline_fixed_threshold": 0.35,
+  "baseline_metrics": {
+    "images": 72,
+    "annotated_faces": 381,
+    "score_threshold": 0.35,
+    "iou_threshold": 0.5,
+    "precision": 0.886685552407932,
+    "recall": 0.821522309711286,
+    "f1": 0.8528610354223434,
+    "true_positives": 313,
+    "false_positives": 40,
+    "false_negatives": 68,
+    "AP50_voc_all_point": 0.8800590175277803,
+    "recall_by_minimum_face_dimension_pixels": {
+      "small": {
+        "ground_truth": 243,
+        "true_positives": 178,
+        "recall": 0.7325102880658436
+      },
+      "medium": {
+        "ground_truth": 97,
+        "true_positives": 95,
+        "recall": 0.979381443298969
+      },
+      "large": {
+        "ground_truth": 41,
+        "true_positives": 40,
+        "recall": 0.975609756097561
+      }
+    },
+    "failure_cases": [
+      {
+        "image": "33--Running/33_Running_Running_33_586.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          330.6361328125,
+          152.418212890625,
+          354.9910420735677,
+          184.66790974934895
+        ],
+        "score": 0.7785819172859192
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_123.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          895.4662760416667,
+          352.021484375,
+          917.4519165039062,
+          384.9251444498698
+        ],
+        "score": 0.6730961799621582
+      },
+      {
+        "image": "16--Award_Ceremony/16_Award_Ceremony_Awards_Ceremony_16_116.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          911.597067896525,
+          512.9855504353841,
+          943.1577230135599,
+          556.5102259834607
+        ],
+        "score": 0.6576021909713745
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          569.7139973958333,
+          289.63255208333334,
+          581.0953511555989,
+          304.710780843099
+        ],
+        "score": 0.6350341439247131
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_123.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          316.85462239583336,
+          395.9767252604167,
+          336.37713623046875,
+          418.0760498046875
+        ],
+        "score": 0.6291131377220154
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          294.3111979166667,
+          105.9338134765625,
+          305.26535949707034,
+          120.8910654703776
+        ],
+        "score": 0.5944969058036804
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          352.85804036458336,
+          301.3121744791667,
+          368.5777099609375,
+          324.74500732421876
+        ],
+        "score": 0.5863906741142273
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          822.0108072916667,
+          130.13306477864583,
+          833.5300455729167,
+          145.50987141927084
+        ],
+        "score": 0.560903012752533
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_101.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          656.4602213541667,
+          124.2316650390625,
+          711.389335123698,
+          190.808203125
+        ],
+        "score": 0.5565690994262695
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_1015.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          766.1942708333333,
+          213.34070638020833,
+          785.7389607747396,
+          236.4314737955729
+        ],
+        "score": 0.5289375185966492
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          668.1510416666666,
+          313.42763671875,
+          675.7471806844076,
+          323.03000895182294
+        ],
+        "score": 0.5275362133979797
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          197.13797200520833,
+          301.28834635416666,
+          214.11317138671876,
+          325.5355550130208
+        ],
+        "score": 0.5207324028015137
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_1015.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          0.0,
+          282.48756510416666,
+          20.467727661132812,
+          308.8028137207031
+        ],
+        "score": 0.5204631090164185
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_123.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          999.8039713541667,
+          302.36953125,
+          1016.3965881347656,
+          329.6148193359375
+        ],
+        "score": 0.5017019510269165
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          545.9203776041667,
+          127.58109537760417,
+          556.9164744059245,
+          143.00684611002603
+        ],
+        "score": 0.49825990200042725
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_393.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          634.2328776041667,
+          132.93904622395834,
+          662.8545572916667,
+          175.664501953125
+        ],
+        "score": 0.48760998249053955
+      },
+      {
+        "image": "16--Award_Ceremony/16_Award_Ceremony_Awards_Ceremony_16_116.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          845.7910702387492,
+          480.61979281107585,
+          864.4452380786339,
+          502.3843059172233
+        ],
+        "score": 0.4843434691429138
+      },
+      {
+        "image": "47--Matador_Bullfighter/47_Matador_Bullfighter_Matador_Bullfighter_47_874.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          547.1457682291667,
+          0.0,
+          584.2395100911458,
+          44.577378336588545
+        ],
+        "score": 0.48339495062828064
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_123.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          517.0951171875,
+          370.58668619791666,
+          540.8891398111979,
+          399.96437784830727
+        ],
+        "score": 0.472832053899765
+      },
+      {
+        "image": "57--Angler/57_Angler_peoplefishing_57_15.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          432.6888671875,
+          161.409423828125,
+          451.91188354492186,
+          185.82540283203124
+        ],
+        "score": 0.47218120098114014
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          273.62034505208334,
+          130.81529947916667,
+          284.3275085449219,
+          144.65936889648438
+        ],
+        "score": 0.4567837119102478
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          749.9257161458333,
+          292.9228515625,
+          762.4807657877604,
+          309.52886962890625
+        ],
+        "score": 0.45067352056503296
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          280.01435546875,
+          295.1177083333333,
+          299.29644368489585,
+          321.2132202148438
+        ],
+        "score": 0.44450297951698303
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          862.9291666666667,
+          329.51533203125,
+          875.3815531412761,
+          345.5775187174479
+        ],
+        "score": 0.44119539856910706
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          849.099609375,
+          570.3194010416667,
+          864.784608968099,
+          592.4299438476562
+        ],
+        "score": 0.43851959705352783
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_123.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          989.713671875,
+          278.29847005208336,
+          1001.1324737548828,
+          294.99317423502606
+        ],
+        "score": 0.4072464108467102
+      },
+      {
+        "image": "39--Ice_Skating/39_Ice_Skating_Ice_Skating_39_389.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          325.1689127604167,
+          381.1919921875,
+          334.4247599283854,
+          391.72129516601564
+        ],
+        "score": 0.40619686245918274
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          691.9823567708333,
+          529.51474609375,
+          703.0343393961589,
+          543.8839782714844
+        ],
+        "score": 0.4055412709712982
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_1015.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          424.53196614583334,
+          252.65817057291667,
+          438.3798767089844,
+          268.4429575602214
+        ],
+        "score": 0.40426698327064514
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          327.18492838541664,
+          109.082763671875,
+          338.4924326578776,
+          122.39306335449218
+        ],
+        "score": 0.39470988512039185
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          234.98898111979167,
+          298.80455729166664,
+          252.25584920247397,
+          319.0779663085938
+        ],
+        "score": 0.3915509581565857
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_1015.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          964.6987630208333,
+          455.26842447916664,
+          998.1123494466145,
+          490.3055908203125
+        ],
+        "score": 0.3909847140312195
+      },
+      {
+        "image": "5--Car_Accident/5_Car_Accident_Car_Crash_5_133.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          712.1635416666667,
+          103.9906494140625,
+          723.5787414550781,
+          118.87601928710937
+        ],
+        "score": 0.38920870423316956
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          934.2826822916667,
+          231.72052408854168,
+          943.356846110026,
+          243.98787638346354
+        ],
+        "score": 0.3849599063396454
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          639.4820963541666,
+          542.6319661458333,
+          652.2684468587239,
+          559.2884195963542
+        ],
+        "score": 0.37811580300331116
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_393.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          194.25636393229166,
+          146.87176106770832,
+          203.95491943359374,
+          159.26117350260418
+        ],
+        "score": 0.3698712885379791
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          994.3893880208333,
+          318.3273111979167,
+          1006.5999796549479,
+          332.2246114095052
+        ],
+        "score": 0.36510661244392395
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_1015.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          250.083740234375,
+          248.70730794270833,
+          271.7637613932292,
+          272.7171244303385
+        ],
+        "score": 0.35382279753685
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_123.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          393.7716796875,
+          424.04632161458335,
+          418.7264363606771,
+          453.277197265625
+        ],
+        "score": 0.35220643877983093
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          676.2618489583333,
+          226.122900390625,
+          684.6165278116862,
+          235.92566731770833
+        ],
+        "score": 0.3519552946090698
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          288,
+          527,
+          296,
+          539
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          364,
+          539,
+          375,
+          552
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          135,
+          528,
+          142,
+          539
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          126,
+          534,
+          132,
+          541
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          588,
+          530,
+          598,
+          544
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          640,
+          543,
+          649,
+          554
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          699,
+          532,
+          708,
+          543
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          304,
+          534,
+          315,
+          544
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          401,
+          517,
+          408,
+          526
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          8,
+          524,
+          20,
+          535
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          40,
+          524,
+          48,
+          533
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          31,
+          528,
+          39,
+          539
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          390,
+          495,
+          396,
+          502
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          79,
+          524,
+          85,
+          529
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_854.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          1007,
+          472,
+          1024,
+          508
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_854.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          143,
+          746,
+          158,
+          768
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_854.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          160,
+          729,
+          179,
+          753
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_854.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          10,
+          407,
+          18,
+          419
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_854.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          500,
+          2,
+          507,
+          10
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_854.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          522,
+          2,
+          531,
+          10
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_854.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          701,
+          23,
+          709,
+          33
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          549,
+          244,
+          559,
+          259
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          54,
+          257,
+          65,
+          272
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_519.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          722,
+          273,
+          751,
+          315
+        ]
+      },
+      {
+        "image": "13--Interview/13_Interview_Interview_Sequences_13_7.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          573,
+          305,
+          588,
+          319
+        ]
+      },
+      {
+        "image": "13--Interview/13_Interview_Interview_Sequences_13_7.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          778,
+          316,
+          790,
+          330
+        ]
+      },
+      {
+        "image": "16--Award_Ceremony/16_Award_Ceremony_Awards_Ceremony_16_141.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          447,
+          254,
+          472,
+          313
+        ]
+      },
+      {
+        "image": "16--Award_Ceremony/16_Award_Ceremony_Awards_Ceremony_16_141.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          648,
+          320,
+          660,
+          349
+        ]
+      },
+      {
+        "image": "16--Award_Ceremony/16_Award_Ceremony_Awards_Ceremony_16_141.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          32,
+          303,
+          58,
+          348
+        ]
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_393.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          814,
+          164,
+          825,
+          179
+        ]
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_393.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          195,
+          147,
+          201,
+          156
+        ]
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_101.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          561,
+          232,
+          608,
+          293
+        ]
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_101.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          891,
+          226,
+          948,
+          291
+        ]
+      },
+      {
+        "image": "3--Riot/3_Riot_Riot_3_186.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          613,
+          0,
+          650,
+          26
+        ]
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_586.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          329,
+          148,
+          353,
+          173
+        ]
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          680,
+          65,
+          690,
+          76
+        ]
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          413,
+          106,
+          426,
+          125
+        ]
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          542,
+          123,
+          564,
+          146
+        ]
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          289,
+          101,
+          304,
+          120
+        ]
+      },
+      {
+        "image": "33--Running/33_Running_Running_33_316.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          325,
+          103,
+          342,
+          122
+        ]
+      },
+      {
+        "image": "39--Ice_Skating/39_Ice_Skating_Ice_Skating_39_389.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          826,
+          364,
+          834,
+          375
+        ]
+      },
+      {
+        "image": "39--Ice_Skating/39_Ice_Skating_Ice_Skating_39_389.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          804,
+          368,
+          810,
+          376
+        ]
+      },
+      {
+        "image": "39--Ice_Skating/39_Ice_Skating_Ice_Skating_39_389.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          323,
+          381,
+          331,
+          391
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_1015.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          849,
+          329,
+          872,
+          368
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_1015.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          760,
+          217,
+          779,
+          236
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_1015.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          841,
+          345,
+          856,
+          366
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_1015.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          922,
+          321,
+          947,
+          358
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          51,
+          306,
+          66,
+          322
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          239,
+          299,
+          250,
+          309
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          425,
+          305,
+          433,
+          315
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          502,
+          301,
+          508,
+          309
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          667,
+          314,
+          673,
+          322
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          575,
+          288,
+          581,
+          305
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_678.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          489,
+          268,
+          507,
+          294
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_678.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          555,
+          242,
+          570,
+          265
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_678.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          580,
+          320,
+          596,
+          347
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_678.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          603,
+          328,
+          622,
+          355
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_678.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          623,
+          330,
+          645,
+          363
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_678.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          397,
+          351,
+          424,
+          385
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_678.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          461,
+          332,
+          482,
+          361
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_164.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          192,
+          225,
+          845,
+          983
+        ]
+      },
+      {
+        "image": "5--Car_Accident/5_Car_Accident_Car_Crash_5_574.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          413,
+          153,
+          425,
+          168
+        ]
+      },
+      {
+        "image": "5--Car_Accident/5_Car_Accident_Car_Crash_5_574.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          165,
+          177,
+          176,
+          191
+        ]
+      },
+      {
+        "image": "5--Car_Accident/5_Car_Accident_Accident_5_607.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          213,
+          0,
+          229,
+          16
+        ]
+      },
+      {
+        "image": "57--Angler/57_Angler_peoplefishing_57_924.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          95,
+          318,
+          110,
+          336
+        ]
+      },
+      {
+        "image": "57--Angler/57_Angler_peoplefishing_57_924.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          51,
+          285,
+          62,
+          301
+        ]
+      },
+      {
+        "image": "57--Angler/57_Angler_peoplefishing_57_15.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          420,
+          167,
+          445,
+          194
+        ]
+      },
+      {
+        "image": "57--Angler/57_Angler_peoplefishing_57_15.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          576,
+          309,
+          595,
+          326
+        ]
+      }
+    ]
+  },
+  "GT_min_dimension_quantiles": [
+    5.0,
+    9.0,
+    13.0,
+    22.0,
+    40.0,
+    653.0
+  ],
+  "GT_under_original4px": 0,
+  "GT_extending_outside_image": 0,
+  "max_valid_GT_faces_per_image": 39,
+  "output_cap": 512,
+  "subgroups": [
+    {
+      "attribute": "blur",
+      "value": "2",
+      "GT": 181,
+      "misses": 51,
+      "recall": 0.718232044198895
+    },
+    {
+      "attribute": "occlusion",
+      "value": "0",
+      "GT": 245,
+      "misses": 25,
+      "recall": 0.8979591836734694
+    },
+    {
+      "attribute": "pose",
+      "value": "0",
+      "GT": 373,
+      "misses": 66,
+      "recall": 0.8230563002680965
+    },
+    {
+      "attribute": "input_pixel_bin",
+      "value": "3",
+      "GT": 101,
+      "misses": 16,
+      "recall": 0.8415841584158416
+    },
+    {
+      "attribute": "input_pixel_bin",
+      "value": "2",
+      "GT": 120,
+      "misses": 29,
+      "recall": 0.7583333333333333
+    },
+    {
+      "attribute": "occlusion",
+      "value": "1",
+      "GT": 76,
+      "misses": 18,
+      "recall": 0.7631578947368421
+    },
+    {
+      "attribute": "occlusion",
+      "value": "2",
+      "GT": 60,
+      "misses": 25,
+      "recall": 0.5833333333333333
+    },
+    {
+      "attribute": "input_pixel_bin",
+      "value": "1",
+      "GT": 34,
+      "misses": 20,
+      "recall": 0.4117647058823529
+    },
+    {
+      "attribute": "blur",
+      "value": "1",
+      "GT": 127,
+      "misses": 15,
+      "recall": 0.8818897637795275
+    },
+    {
+      "attribute": "pose",
+      "value": "1",
+      "GT": 8,
+      "misses": 2,
+      "recall": 0.75
+    },
+    {
+      "attribute": "blur",
+      "value": "0",
+      "GT": 73,
+      "misses": 2,
+      "recall": 0.9726027397260274
+    },
+    {
+      "attribute": "input_pixel_bin",
+      "value": "4",
+      "GT": 126,
+      "misses": 3,
+      "recall": 0.9761904761904762
+    }
+  ],
+  "matching_audit": "Positive xywh converted to xyxy once; invalid flag index7 goes to ignored truth; IoU.5, confidence-ranked one-to-one matching; no removed hard cases",
+  "resize_audit": "Aspect-preserving top-left padding, scale=min(S/h,S/w), two anchors per stride; checked independent CPU/CUDA graph parity in existing tests. New sizes require their own parity tests.",
+  "hypothesis": "At960 many small faces occupy<16 model pixels;1280/1536 are1.33x/1.6x linear scales. Test gain versus VRAM/latency, not unlimited upscaling."
+}

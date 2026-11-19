@@ -1,0 +1,9 @@
+{
+  "frozen_selection_sha256": "54530ac698fa8eff11163ee656e2a960f95b440f454c98d200b99c35c8b3a166",
+  "images_verified": 232,
+  "blocked_ids": [],
+  "issues": [],
+  "protocol": "Before predictions: exclude both members of exact/pixel duplicate or cross-split dHash distance <=3; no model-based filtering",
+  "subject_disjoint_proven": false,
+  "event_groups_disjoint": true
+}

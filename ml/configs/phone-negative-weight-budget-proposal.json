@@ -1,0 +1,61 @@
+{
+  "schema_version": "1",
+  "approval_status": "APPROVED",
+  "task": "mobile_phone_detection",
+  "additional_download_bytes": 0,
+  "additional_disk_budget_bytes": 536870912,
+  "maximum_training_runs": 1,
+  "maximum_gpu_wall_seconds": 600,
+  "maximum_optimizer_steps": 200,
+  "maximum_epochs": 3,
+  "gpu_allocation_cap_mib": 2048,
+  "dataset_path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\expansion-v1\\reviewed-dataset-v1.json",
+  "dataset_sha256": "d2d92b8b613d13435d862173c9d591031fbd33d8128206a827dd975393b7d675",
+  "config_path": "ml/configs/phone-negative-weight-v1.json",
+  "config_sha256": "a7b9ef9b906c3601143c4138210aed88468bfb6369707791ff00718d22af6281",
+  "starting_weights_path": "D:\\NeuroProctorML\\pretrained\\ssdlite320_mobilenet_v3_large_coco-a79551df.pth",
+  "starting_weights_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2",
+  "baseline_run": "D:/NeuroProctorML/runs/phone-expansion-20261024-01",
+  "proposed_run": "D:/NeuroProctorML/runs/phone-negative-weight-20261024-01",
+  "single_change": {
+    "negative_loss_weight": {
+      "baseline_implicit_default": 1.0,
+      "candidate": 2.0
+    }
+  },
+  "fixed": {
+    "train_images": 204,
+    "validation_images": 52,
+    "original_test_images_sealed": 8,
+    "seed": 24023,
+    "threshold_score": 0.5,
+    "threshold_iou": 0.5,
+    "selection": "maximum_validation_AP50",
+    "initialization": "same_official_pretrained_not_previous_best",
+    "other_training_settings": "identical_to_expansion_v1"
+  },
+  "development_improvement_rule": {
+    "box_f1_strictly_greater_than": 0.6875,
+    "fp_strictly_less_than": 13,
+    "box_recall_at_least": 0.7586206896551724,
+    "not_independent_acceptance": true
+  },
+  "stop_on": [
+    "unapproved_budget",
+    "dataset_or_weights_digest_mismatch",
+    "missing_or_changed_annotation_review",
+    "GPU_free_memory_below_2304MiB",
+    "RAM_below_4GiB",
+    "disk_below_20GiB",
+    "nonfinite_loss_or_gradient",
+    "CUDA_OOM",
+    "duration_step_epoch_limit"
+  ],
+  "new_framework_or_pretrained_downloads": false,
+  "test_access": false,
+  "registry_promotion": false,
+  "independent_acceptance_evaluation": false,
+  "quality_target_unchanged": 0.9,
+  "approval_evidence": "User chat reply: Approve this bounded comparison",
+  "approved_date": "2026-10-24"
+}

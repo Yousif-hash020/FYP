@@ -1,0 +1,81 @@
+{
+  "results": [
+    {
+      "name": "DD-Pose-README",
+      "url": "https://raw.githubusercontent.com/herr-biber/dd-pose/master/README.md",
+      "error": "Client error '404 Not Found' for url 'https://raw.githubusercontent.com/herr-biber/dd-pose/master/README.md'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"
+    },
+    {
+      "name": "DAD-card",
+      "url": "https://huggingface.co/datasets/t-martyniuk/DAD-3DHeadsDataset/resolve/main/README.md",
+      "bytes": 3639,
+      "result": "CACHED"
+    },
+    {
+      "name": "DAD-meta",
+      "url": "https://huggingface.co/api/datasets/t-martyniuk/DAD-3DHeadsDataset",
+      "bytes": 4028,
+      "result": {
+        "sha": "3791ea8b457a2bf064dcdd4856959e7e932f3f54",
+        "gated": "manual",
+        "files": [
+          ".gitattributes",
+          "README.md",
+          "test.tar",
+          "train.tar",
+          "val.tar"
+        ]
+      }
+    },
+    {
+      "name": "UFDD-site",
+      "url": "https://ufdd.info/",
+      "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'ufdd.info'. (_ssl.c:1010)"
+    },
+    {
+      "name": "UFDD-meta",
+      "url": "https://huggingface.co/api/datasets/hieupth/ufdd_384",
+      "bytes": 1430,
+      "result": {
+        "sha": "d3d6995f87baa8055dc072a4e5ffd283a2bfa94a",
+        "gated": false,
+        "files": [
+          ".gitattributes",
+          "README.md",
+          "annotations.zip",
+          "images.zip"
+        ]
+      }
+    },
+    {
+      "name": "UFDD-tree",
+      "url": "https://huggingface.co/api/datasets/hieupth/ufdd_384/tree/main?recursive=true&limit=100",
+      "bytes": 786,
+      "result": [
+        {
+          "path": ".gitattributes",
+          "size": 2504
+        },
+        {
+          "path": "README.md",
+          "size": 865
+        },
+        {
+          "path": "annotations.zip",
+          "size": 270533
+        },
+        {
+          "path": "images.zip",
+          "size": 283417183
+        }
+      ]
+    },
+    {
+      "name": "UFDD-card",
+      "url": "https://huggingface.co/datasets/hieupth/ufdd_384/resolve/main/README.md",
+      "bytes": 865,
+      "result": "---\nlanguage:\n- en\ntask_categories:\n- object-detection\ntags:\n- object-detection\n- \"384\"\n- resized\n- coco\nsize_categories:\n- 1K<n<10K\n---\n\n# UFDD (384)\n\nUnconstrained Face Detection Dataset.\n\nThis is a **384\u00d7384 resized** version of the **UFDD** dataset, with annotations in **COCO format** (`images`, `annotations`, `categories`).\n\n## Contents\n\n- `images.zip` \u2014 all images, resized to 384\u00d7384 (JPEG).\n- `annotations.zip` \u2014 COCO-format JSON annotation files.\n\n## Extract\n\n```bash\nunzip images.zip\n```\n```bash\nunzip annotations.zip\n```\n\n## Splits\n\n| Split | Images | Annotations | Categories |\n|---|---:|---:|---:|\n| train | 5,796 | 9,764 | 1 |\n| val | 628 | 1,131 | 1 |\n\n## Categories\n\n1 categories: face\n\n## Notes\n\n- Images resized to **384\u00d7384** (JPEG).\n- Annotations in **COCO format**.\n- License & citation: please refer to the original **UFDD** dataset.\n"
+    }
+  ],
+  "transfer_bytes": 10748
+}

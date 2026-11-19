@@ -1,0 +1,21 @@
+{
+  "updates": [
+    {
+      "package": "certifi",
+      "from": "2026.7.22",
+      "to": "2026.10.19",
+      "publisher": "https://pypi.org/pypi/certifi/2026.10.19/json",
+      "runtime_dependencies": []
+    },
+    {
+      "package": "filelock",
+      "from": "4.0.12",
+      "to": "4.2.1",
+      "publisher": "https://pypi.org/pypi/filelock/4.2.1/json",
+      "runtime_dependencies": []
+    }
+  ],
+  "other_packages_unchanged": true,
+  "hashes_from_official_publisher": true,
+  "resolver_network_failure": "Large pydantic-core index response timed out; bounded two-entry update uses official metadata, then frozen validation"
+}

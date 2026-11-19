@@ -1,0 +1,83 @@
+{
+  "date": "2026-10-24",
+  "status": "PREPARED_NOT_APPROVED",
+  "focused_tests_passed": 7,
+  "new_training_runs": 0,
+  "real_image_inference_runs": 0,
+  "gpu_used": false,
+  "new_download_bytes": 0,
+  "test_media_access": false,
+  "prior_files_unchanged": 300,
+  "source_config_plan_evidence": [
+    {
+      "path": "ml\\phone_training\\execution_budget.py",
+      "bytes": 3817,
+      "sha256": "3a391ff85d84743833e1dd06992610655e181bc5ea5acba0b51710c71cdd5319"
+    },
+    {
+      "path": "ml\\phone_training\\resolution_audit.py",
+      "bytes": 5818,
+      "sha256": "ca685f228456a3113806d4b6bd1b64271dd00773c8d5fe399f3093cbcc87032e"
+    },
+    {
+      "path": "ml\\tests\\test_resolution_preparation.py",
+      "bytes": 5038,
+      "sha256": "194888499ac0448892df861bd252d5e2c72aee901302f729f16a9e226c78ec7e"
+    },
+    {
+      "path": "ml\\configs\\phone-resolution-v1.json",
+      "bytes": 959,
+      "sha256": "4038ed242261135b038c6de91787871c98c7fd783a940f3f6b2aa743778b514d"
+    },
+    {
+      "path": "ml\\configs\\phone-resolution-budget-proposal.json",
+      "bytes": 3005,
+      "sha256": "e7354d7fa28b36f4e0571462fa4142cf3e158962536f16a992be9ceaf755d070"
+    },
+    {
+      "path": "ml\\configs\\phone-development-cohorts-v1.json",
+      "bytes": 7165,
+      "sha256": "b6f4b9fbfdadacc6e74ac435bf9776478c51e499ad0ea7fea4b0e77ab395baa4"
+    },
+    {
+      "path": "ml\\reports\\phone-resolution-audit-20261024.json",
+      "bytes": 9870,
+      "sha256": "67b72685ec0675c7367a6a4f0bf176508be0b8b47fc51e5d947fd4bbbbf8d609"
+    },
+    {
+      "path": "ml\\reports\\resolution-preparation-20261024.json",
+      "bytes": 52263,
+      "sha256": "4ec463170c90d3e2a8440fda3cb0e7db1b10f19409a06e542fef6cfb3e52edc4"
+    },
+    {
+      "path": "docs\\ml\\PHONE_RESOLUTION_EXPERIMENT.md",
+      "bytes": 8388,
+      "sha256": "e8410f1e6f66c802c96079fe3783add0069a6d16de38f74c0ceb2e7d85a15fc7"
+    },
+    {
+      "path": "docs\\coordination\\CODEX_ML_STATUS.md",
+      "bytes": 40471,
+      "sha256": "3d81c7237903822d3e9d1ae2b47efc199b23f81f30d76056847f2ea1bbe5f4e2"
+    },
+    {
+      "path": "docs\\ai\\TRAINING_EXECUTION.md",
+      "bytes": 16152,
+      "sha256": "1a98fd2365b919982c0f61008b9013d879d02dca7aea1aa3d526c2feea44ca5f"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-resolution-preparation-20261024.xml",
+      "bytes": 1354,
+      "sha256": "eae0cfc96a3c294745b5610ec7579dffa393860a12ccbcbd57d4731c7bff4c9a"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-resolution-audit-20261024.log",
+      "bytes": 19746,
+      "sha256": "6da83f54368e704c2462bfa0c7e6866d7a40ee3116cfa6487e608b2d5a75f4e8"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-resolution-approval-refusal-20261024.log",
+      "bytes": 1934,
+      "sha256": "1f3a35ab8ec42913f0a1fd8fbe90df5899f0ed1a8c8d8163761463699c91731c"
+    }
+  ]
+}

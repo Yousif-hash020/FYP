@@ -1,0 +1,1248 @@
+{
+  "schema_version": "1",
+  "status": "METADATA_RECONCILED_RIGHTS_AND_VISUAL_REVIEW_PENDING",
+  "selected_categories": {
+    "multiple_person_boxes": 64,
+    "one_person_box": 64,
+    "person_absent": 64
+  },
+  "previous_candidates": [
+    {
+      "id": "2a2badc86b212f1e",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "d6f4d5a9ae8ef7c8",
+      "previous_box_count": 7,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "55a52312dd3c385f",
+      "previous_box_count": 19,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "b650c00eccd5cb44",
+      "previous_box_count": 7,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "2f9e20ac107ba774",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "493f5d96da0b27fe",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "f62d895af45c08f9",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "481ff3d55b842a85",
+      "previous_box_count": 4,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "b2150a6fa5ea9f5a",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "407b08ec0f143094",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "367e518eb83a29ec",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "69e64525900f0338",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "2ce11f4359fd7759",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "487791c754aecd42",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "aba9ec0e7741e56f",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "4396f70e583bacec",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "db688bc15dc8e639",
+      "previous_box_count": 6,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "f9d63b7348161f5a",
+      "previous_box_count": 6,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "d36be0d328d3aafb",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "b277812b7239c7fe",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "71b847f6dc675a87",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "a69eaa5a541b01be",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "f976a67347840364",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "00e5d5956ecf862f",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "3b6edc63232d9849",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "020e80d1f3e701c3",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "6e498b9f888ccd93",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "c47862188608d0c3",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "c54a21d7d0366c8d",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "654784f139c88466",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "d23515a97beb8c02",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "c6f496d3ef6fb71e",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "bab83fc9da28c001",
+      "previous_box_count": 5,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "5891d30fdea19c13",
+      "previous_box_count": 7,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "baf8915d2d8aade7",
+      "previous_box_count": 6,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "4a50e6cc3bc45088",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "e4998675d20db29a",
+      "previous_box_count": 34,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "42f4056d4f4cf738",
+      "previous_box_count": 4,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "14dd73f4a0eee10e",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "cac792862666c731",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "c06c45076539cf42",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "1dbb628238c35d5c",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "e71e32ba9ed5b099",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "ea37b967cfdb68d4",
+      "previous_box_count": 15,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "0002a3c01c926a49",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "9572fd608e1672c9",
+      "previous_box_count": 4,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "6a91ceab8147ed38",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "e8f8852d99bc212d",
+      "previous_box_count": 5,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "358998d510829e03",
+      "previous_box_count": 4,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "5b2035311207441e",
+      "previous_box_count": 7,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "0872eaf3283800bc",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "b9c82f3b66b84054",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "bf753f5bdf628b0b",
+      "previous_box_count": 8,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "796d768efcf5d909",
+      "previous_box_count": 7,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 9,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "734986f2c06d08b5",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "467bc9eeee193466",
+      "previous_box_count": 5,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "ba479fe6ee39aec8",
+      "previous_box_count": 5,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "1a33f006f7935194",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "34681265776fac6e",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "4ffe8e9747736d44",
+      "previous_box_count": 5,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "edb54931cbc897b8",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "2ab516790d747f46",
+      "previous_box_count": 4,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "34e476de9ed08e81",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "e156119758a1d3dd",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "a074e8ca80d0f63c",
+      "previous_box_count": 5,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "36cdfe27041dccb2",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "006263bca1810fa9",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "0e3a658ea85779ce",
+      "previous_box_count": 11,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "00df6e75fb0ced9c",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 1,
+      "category": "one_person_box"
+    },
+    {
+      "id": "366ce433d5a68e75",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "3ff5ec167fd2816b",
+      "previous_box_count": 5,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "a1d7ffe5df800d85",
+      "previous_box_count": 5,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 6,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "bb00f414022b9596",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 3,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "17167917075c4710",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 3,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "3ee09339feceef66",
+      "previous_box_count": 18,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 24,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "780e035c8eacd5be",
+      "previous_box_count": 17,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "b6a226035c8dd165",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 3,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "5d5f883bd4e9f55d",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "fb170079e699ad17",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "51b17111b64770d6",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "a52df36a99d72fdc",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "282369095651d526",
+      "previous_box_count": 12,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "a215cb676c9ba5b0",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 3,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "e381be635c78096f",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 5,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "3b1495eddb1647e1",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "1f6710d13a94f415",
+      "previous_box_count": 8,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 8,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "86641ad66bf6542b",
+      "previous_box_count": 4,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "8481fec0417972e8",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "44582584b46b1228",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "ee6b8bb397a63889",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "590db93107883a55",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "ee1c594e3f385a48",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "e0105dca8fe4590c",
+      "previous_box_count": 5,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "aec8a8fb1b9333e2",
+      "previous_box_count": 18,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "614c8c2cb67de817",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "b8cf9cdf2ea27828",
+      "previous_box_count": 3,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "28178e3feb013684",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "71574fd5553238c4",
+      "previous_box_count": 8,
+      "previous_category": "multiple_person_boxes",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "6abe7eb0aa69366c",
+      "previous_box_count": 2,
+      "previous_category": "multiple_person_boxes",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 3,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "24caa8c08f8e13d6",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "7147c0f155770fc4",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 1,
+      "category": "one_person_box"
+    },
+    {
+      "id": "2085a1b739d55f78",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "993ba28deef36f14",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "e2a914a9ef32f417",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "ded9efbb8d46ba4d",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "MIAP_RECONCILED_VISUAL_REVIEW_PENDING",
+      "revised_box_count": 4,
+      "category": "multiple_person_boxes"
+    },
+    {
+      "id": "11bbbc4c39c9c4fc",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "f758864913051bf5",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "b6af24738c2861e7",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "ee761ddedb2ad0b0",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "ac316b7b2c9feb09",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "2ae82224071df070",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "bbc3a212194fe7a6",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "06f21d8f4ee435d6",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "81d2e558716313e6",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "b2e33c7e6f96c0b7",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "30a4e1eb94249af7",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "3eb28b73912d4b9e",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "a0a998527217b89c",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "5a2d3c6b203f2de3",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "446ad3765b939d8e",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "451209a234a7905c",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "03693c056dcb92b4",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "99582216a848ea4a",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "0a04828fc7936d8e",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "28c6fd18af01e73a",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "abed07b576aebf44",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "5c92826e7510620e",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "28aba598e37f6150",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "90ccb66b4895894e",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "4452e928e51b7929",
+      "previous_box_count": 1,
+      "previous_category": "one_person_box",
+      "status": "OUTSIDE_MIAP_TRAIN"
+    },
+    {
+      "id": "f356262d23aa8387",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "53df4ddc491e529c",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "2edf153658aeb803",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "b777be0e92c06d86",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "55b0cf388057f462",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "893fce486c43bbe8",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "4b1a0da97bd88308",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "9685ae849aad565f",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "e8f0d6cb5f2c68bd",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "2328d659f7f5b20b",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "3c1b4488dc4ff9a9",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "4176abaa973e66da",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "9530b29c4b2b647e",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "a48916bd0954d98c",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "2b88c33539bbddf6",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "3ec15b91f16b49d0",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "5ea38e58dc411a55",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "58650a37096d7074",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "501e2d1b22036372",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "f32521808d4fa8f2",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "4c5ccfec568b19d3",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "85754e5c2e31b546",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "7ec0876798d3ebc7",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "dda9e7a31962e79f",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "70f83faee7270aa5",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "2b9b384656839466",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "94519c0d9a7d86a6",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "dbcd5d94c57c5834",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "d04ea180c81196de",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "917cde171ab71c2a",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "435f1db3a362c743",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "3ee6ee46fc4437ac",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "0a647e5a734ca47f",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "aa12a3feebfa082c",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "d5035ad599c2b476",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "623b37e08e7c33c2",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "459c1fdaccb0eb26",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "79017b18225f45df",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "46387ce6a8d49434",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "9de0a27a4dae15df",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "f02b9cd9c6d1f9a7",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "a5370e45f220670e",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "ca4b53cf26d5959b",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "76ec3ba6e4d041fc",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "59f50fbc513cf290",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "b93734883e1ea4f8",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "2a9094ce992e6004",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "abd195f3b4aa1a62",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "7181a43a10b73887",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "49c59289dea62f4e",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "4800dbec784eb733",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "c48b4f0ffdeefeb6",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "059fe7662027e5a1",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "5b6281b125cae672",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "c1be065cc8966527",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "2e259fc2a3130483",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "88834643ddff1f53",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "90e20f0ff2e96585",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "156a9ec12ef100c0",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "ffac759855f7f21d",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "eaf2e48d7330dbad",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    },
+    {
+      "id": "7aba32a659bbe458",
+      "previous_box_count": 0,
+      "previous_category": "person_absent",
+      "status": "HIERARCHY_ABSENCE_CONSISTENT"
+    }
+  ],
+  "MIAP_source_stats": {
+    "annotation_rows": 373386,
+    "source_images": 70000,
+    "quarantined_images_by_reason": {
+      "Group or depiction requires separate review": 12986,
+      "Duplicate MIAP person boxes": 29,
+      "Invalid person box geometry": 4
+    }
+  },
+  "attribution_rejections": {
+    "Source rights/rotation prerequisites unresolved": 7314,
+    "reserved_image_author_or_wrong_split": 4185
+  },
+  "positive_candidate_pool": 8192,
+  "maximum_positive_pool": 8192,
+  "source_sha256": "60821e497b7d327082c542c4eaa990d04744ca816498be93697eafde5ebb9529",
+  "source_url": "https://storage.googleapis.com/openimages/open_images_extended_miap/open_images_extended_miap_boxes_train.csv",
+  "source_annotation_license": "CC-BY-4.0",
+  "validation_plan_sha256": "c69830e7b1c5d8e8a1efe4e07ffb4b494c0c7802fafc32165fe098488931b652",
+  "previous_train_plan_sha256": "4ca214d2180608a520a938936b105ea3668d252bd7faa8764bb2214500a0ebc2",
+  "cached_train_attribution_sha256": "05f3d68dbbb03728d1a37e51479f4f35c062b871e1a6cae8c4cefbe0e0c80ed0",
+  "training_annotation_approval_sha256": "3c90be91ecf6cc12a44298d4185b3935f5434234f268a152daa3c7c745d6d64b",
+  "scanned_attribution_rows": 1743042,
+  "maximum_seconds": 120,
+  "elapsed_seconds": 19.68699999997625,
+  "person_count_ground_truth_verified": false,
+  "demographic_attributes_in_model_data": false,
+  "image_bytes_downloaded": 0,
+  "images_opened": 0,
+  "training_runs": 0,
+  "test_media_access": false,
+  "GPU_used": false,
+  "ready_for_training": false,
+  "ready_for_integration": false,
+  "remaining_work": [
+    "Per-image rights verification",
+    "Separately approved image acquisition",
+    "Visual annotation review and duplicate audit",
+    "Frozen training configuration/compute authorization",
+    "Independent webcam-video evaluation"
+  ],
+  "candidate_plan": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\train-candidate-plan-v2.json",
+  "candidate_plan_sha256": "77fb4a43068e269f428e0e53ef4dcc50ec7c12f39ef34360d8f8cb6975f6f7ae",
+  "original_ids_retained": 77,
+  "selected_count": 192,
+  "reconciliation_status_counts": {
+    "OUTSIDE_MIAP_TRAIN": 115,
+    "MIAP_RECONCILED_VISUAL_REVIEW_PENDING": 13,
+    "HIERARCHY_ABSENCE_CONSISTENT": 64
+  },
+  "source_files": {
+    "ml\\person_training\\annotations.py": "df679d6cb5bc54ab465bf6627d3ebcb14a21451a617cd2f73f2da828929694f2",
+    "ml\\person_training\\fetch_train_annotations.py": "af8d384ee56b53181ea81bbb4fe0671e6bd7a6b9d1f932a61ef5f972a3258caa",
+    "ml\\person_training\\metadata_audit.py": "17f598b1c7d216bb7cc6af43df8456985e0cd7d50af865870d00c7d16fc21266",
+    "ml\\person_training\\prepare_train.py": "67b4b6578d0abe91dfa21516eee23834415abb6b40d55a65197914d99a50dcb7",
+    "ml\\person_training\\prepare_validation.py": "390d228dfe47fe7655e1cc993e5d7baaca5b5d1dd37b13a45df06f162458b6b5",
+    "ml\\person_training\\reconcile_train.py": "b50e82013c2f0b1303d43b2989680e19a586205b3560b61fbc79a2a7654acb07",
+    "ml\\person_training\\__init__.py": "c845e8a0f8e63a5af61f31440513c1225a454da32880ee11be98c30976231549"
+  }
+}

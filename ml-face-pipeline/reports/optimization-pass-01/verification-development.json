@@ -1,0 +1,4665 @@
+{
+  "metrics": {
+    "genuine_pairs": 56,
+    "impostor_pairs": 593,
+    "threshold": 0.4567063978872122,
+    "TAR": 1.0,
+    "FAR": 0.0,
+    "FRR": 0.0,
+    "genuine_attempts": 118,
+    "genuine_FTE": 0.5254237288135593,
+    "TAR_end_to_end": 0.4745762711864407,
+    "FAR_Wilson95_pair_descriptive": [
+      0.0,
+      0.006436313637267269
+    ],
+    "FRR_Wilson95_pair_descriptive": [
+      6.938893903907228e-18,
+      0.06419393671876342
+    ],
+    "identity_bootstrap95": {
+      "FAR": [
+        0.0,
+        0.0
+      ],
+      "TAR_end_to_end": [
+        0.36448400126722635,
+        0.5966386554621849
+      ],
+      "warning": "Percentile bootstrap cannot establish rare unseen-error risk when no errors observed"
+    }
+  },
+  "v2_frozen_control": {
+    "genuine_pairs": 56,
+    "impostor_pairs": 593,
+    "threshold": 0.30482383182376965,
+    "TAR": 1.0,
+    "FAR": 0.02023608768971332,
+    "FRR": 0.0,
+    "genuine_attempts": 118,
+    "genuine_FTE": 0.5254237288135593,
+    "TAR_end_to_end": 0.4745762711864407,
+    "FAR_Wilson95_pair_descriptive": [
+      0.011613091989830043,
+      0.03503490541253939
+    ],
+    "FRR_Wilson95_pair_descriptive": [
+      6.938893903907228e-18,
+      0.06419393671876342
+    ]
+  },
+  "pairs": [
+    {
+      "probe": "Mikhail_Kasyanov_0001.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.7675904269851059,
+      "genuine": true
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0001.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.08718610913180959,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0001.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.13020185416594388,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0001.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.12051534904548233,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0001.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.15969989366013432,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0001.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.1577219814913579,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0001.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.11771698635954614,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0001.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.04720776618268609,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0002.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.7946305027872111,
+      "genuine": true
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0002.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.20037405860149415,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0002.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Dolly_Parton",
+      "score": -0.027534122024483035,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0002.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Emmanuelle_Beart",
+      "score": 0.030462436487939355,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0002.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.048526017446480434,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0002.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.1509898168422255,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0002.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.16052341048575602,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0002.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Tommy_Robredo",
+      "score": 0.10284609598386829,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.9191397420008043,
+      "genuine": true
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.0966838149657968,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.19917446723731685,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Roger_Moore",
+      "score": 0.03522393564871246,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.014217794418169834,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Martina_McBride",
+      "score": 0.2503668379206284,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Kim_Jin-sun",
+      "score": -0.06662442174681044,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.14967110106026474,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.15362128895020483,
+      "genuine": false
+    },
+    {
+      "probe": "Mikhail_Kasyanov_0004.jpg",
+      "subject": "Mikhail_Kasyanov",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.18220799415790098,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0025.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.07733736477101442,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0025.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Lesley_McCulloch",
+      "score": -0.008295405014472942,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0025.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.10818256215811595,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0025.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Scott_Ritter",
+      "score": 0.12565160766834305,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0025.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Ranil_Wickremasinghe",
+      "score": 0.11800675238051311,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0025.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.16678943941228053,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0025.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.22831645504054246,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0025.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.2977842739515438,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0017.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.2693742654085617,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0017.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Roger_Moore",
+      "score": -0.12133843122320691,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0017.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Lesley_McCulloch",
+      "score": -0.14411967073784981,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0017.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.14738694766341176,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0017.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.009273253783108809,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0017.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.07505169047859939,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0006.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Roger_Clemens",
+      "score": -0.05177016305858299,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0006.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.19859208904634112,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0006.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.10634148942911564,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0006.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.09352333543670495,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0006.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Emmanuelle_Beart",
+      "score": 0.23666701096555826,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0006.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Kurt_Russell",
+      "score": -0.005563018227653371,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0006.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.11402766299288793,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0002.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.05253309809803261,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0002.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.11147252922630416,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0002.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Scott_Ritter",
+      "score": 0.039496059255547146,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0002.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.11348278638863371,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0002.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.1875447668140659,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0002.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.03215735189023955,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0002.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Brooke_Shields",
+      "score": -0.035879840491525955,
+      "genuine": false
+    },
+    {
+      "probe": "Jack_Straw_0002.jpg",
+      "subject": "Jack_Straw",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.21017095799009855,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Clemens_0001.jpg",
+      "subject": "Roger_Clemens",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.6371021273723787,
+      "genuine": true
+    },
+    {
+      "probe": "Roger_Clemens_0001.jpg",
+      "subject": "Roger_Clemens",
+      "reference_subject": "Michel_Duclos",
+      "score": -0.14178139605420548,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Clemens_0001.jpg",
+      "subject": "Roger_Clemens",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.022580672582576768,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Clemens_0001.jpg",
+      "subject": "Roger_Clemens",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.281187469528402,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Clemens_0001.jpg",
+      "subject": "Roger_Clemens",
+      "reference_subject": "John_Timoney",
+      "score": 0.07416012198863234,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Clemens_0001.jpg",
+      "subject": "Roger_Clemens",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.11259191387009815,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Clemens_0001.jpg",
+      "subject": "Roger_Clemens",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.17910868246168785,
+      "genuine": false
+    },
+    {
+      "probe": "Scott_Ritter_0002.jpg",
+      "subject": "Scott_Ritter",
+      "reference_subject": "Scott_Ritter",
+      "score": 0.7161236775260261,
+      "genuine": true
+    },
+    {
+      "probe": "Scott_Ritter_0002.jpg",
+      "subject": "Scott_Ritter",
+      "reference_subject": "Eileen_Coparropa",
+      "score": -0.04249609597943437,
+      "genuine": false
+    },
+    {
+      "probe": "Scott_Ritter_0002.jpg",
+      "subject": "Scott_Ritter",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.19813804089060652,
+      "genuine": false
+    },
+    {
+      "probe": "Scott_Ritter_0002.jpg",
+      "subject": "Scott_Ritter",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.0879581769139045,
+      "genuine": false
+    },
+    {
+      "probe": "Scott_Ritter_0002.jpg",
+      "subject": "Scott_Ritter",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.1845711449356664,
+      "genuine": false
+    },
+    {
+      "probe": "Scott_Ritter_0002.jpg",
+      "subject": "Scott_Ritter",
+      "reference_subject": "David_Beckham",
+      "score": 0.1504588943398693,
+      "genuine": false
+    },
+    {
+      "probe": "Scott_Ritter_0002.jpg",
+      "subject": "Scott_Ritter",
+      "reference_subject": "Lauren_Hutton",
+      "score": 0.02279722944208141,
+      "genuine": false
+    },
+    {
+      "probe": "Scott_Ritter_0002.jpg",
+      "subject": "Scott_Ritter",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.24339649106160938,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0001.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Martina_McBride",
+      "score": 0.6715069220317123,
+      "genuine": true
+    },
+    {
+      "probe": "Martina_McBride_0001.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Lauren_Hutton",
+      "score": 0.15376463291247605,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0001.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "John_Timoney",
+      "score": 0.1569266041815745,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0001.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.07224626209840974,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0001.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.15605048887431378,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0002.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Martina_McBride",
+      "score": 0.4835535783214674,
+      "genuine": true
+    },
+    {
+      "probe": "Martina_McBride_0002.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.03156522960064845,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0002.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.12921642976150155,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0002.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.14537540333751242,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0002.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "David_Beckham",
+      "score": 0.14062760240464148,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0002.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.05914035792688241,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0003.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Martina_McBride",
+      "score": 0.6394657629028679,
+      "genuine": true
+    },
+    {
+      "probe": "Martina_McBride_0003.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.29075619857665147,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0003.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.0911879144809491,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0003.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Carlos_Bianchi",
+      "score": -0.0004506958635970724,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0003.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Ranil_Wickremasinghe",
+      "score": 0.12513996469204527,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0003.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.14207758032454507,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0003.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Scott_Ritter",
+      "score": 0.1384021462624782,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0003.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Vince_Gill",
+      "score": 0.05133886603581746,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0003.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Roger_Moore",
+      "score": 0.13812173178521434,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0004.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Martina_McBride",
+      "score": 0.733768077594286,
+      "genuine": true
+    },
+    {
+      "probe": "Martina_McBride_0004.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.09506288722489768,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0004.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.18900715778101473,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0004.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.07763190047096817,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0004.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Christopher_Patten",
+      "score": -0.021449298565013812,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0004.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.1529609397179679,
+      "genuine": false
+    },
+    {
+      "probe": "Martina_McBride_0004.jpg",
+      "subject": "Martina_McBride",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.13085372300480205,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0003.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.09620644425840735,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0003.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.15853270269079545,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0003.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Tommy_Robredo",
+      "score": 0.22883234401749128,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0003.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.05476219339933757,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0003.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Carlos_Bianchi",
+      "score": 0.1734476096448541,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0003.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Scott_Ritter",
+      "score": 0.16403437712788907,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0002.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.026429979055084166,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0002.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.2867583544011463,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0002.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.015769550182868596,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0002.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.00807878697094662,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0002.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.1803249718175776,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0002.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Leszek_Miller",
+      "score": -0.0774784057723455,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0002.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Vince_Gill",
+      "score": 0.20304579731467862,
+      "genuine": false
+    },
+    {
+      "probe": "Masum_Turker_0002.jpg",
+      "subject": "Masum_Turker",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.16042579719250583,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Warner_0001.jpg",
+      "subject": "Mark_Warner",
+      "reference_subject": "Larry_Bowa",
+      "score": 0.07243343466293944,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Warner_0001.jpg",
+      "subject": "Mark_Warner",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.1145477010155932,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Warner_0001.jpg",
+      "subject": "Mark_Warner",
+      "reference_subject": "Martina_McBride",
+      "score": 0.04237085936504758,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Warner_0001.jpg",
+      "subject": "Mark_Warner",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.18870037409224555,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Warner_0001.jpg",
+      "subject": "Mark_Warner",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.1510301873517959,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Warner_0001.jpg",
+      "subject": "Mark_Warner",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.19125215793632835,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Warner_0001.jpg",
+      "subject": "Mark_Warner",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.21696527541549532,
+      "genuine": false
+    },
+    {
+      "probe": "Mario_Cipollini_0001.jpg",
+      "subject": "Mario_Cipollini",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.8028873640003823,
+      "genuine": true
+    },
+    {
+      "probe": "Mario_Cipollini_0001.jpg",
+      "subject": "Mario_Cipollini",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.21358580332053337,
+      "genuine": false
+    },
+    {
+      "probe": "Mario_Cipollini_0001.jpg",
+      "subject": "Mario_Cipollini",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.1263490618696284,
+      "genuine": false
+    },
+    {
+      "probe": "Mario_Cipollini_0001.jpg",
+      "subject": "Mario_Cipollini",
+      "reference_subject": "Lana_Clarkson",
+      "score": 0.0649097176844202,
+      "genuine": false
+    },
+    {
+      "probe": "Mario_Cipollini_0001.jpg",
+      "subject": "Mario_Cipollini",
+      "reference_subject": "Jerry_Falwell",
+      "score": 0.15054649048230206,
+      "genuine": false
+    },
+    {
+      "probe": "Mario_Cipollini_0001.jpg",
+      "subject": "Mario_Cipollini",
+      "reference_subject": "Martina_McBride",
+      "score": 0.14251979354104186,
+      "genuine": false
+    },
+    {
+      "probe": "Mario_Cipollini_0001.jpg",
+      "subject": "Mario_Cipollini",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.18898686826943562,
+      "genuine": false
+    },
+    {
+      "probe": "Mario_Cipollini_0001.jpg",
+      "subject": "Mario_Cipollini",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.16688232363268737,
+      "genuine": false
+    },
+    {
+      "probe": "Kristen_Breitweiser_0001.jpg",
+      "subject": "Kristen_Breitweiser",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.10845008241785738,
+      "genuine": false
+    },
+    {
+      "probe": "Kristen_Breitweiser_0001.jpg",
+      "subject": "Kristen_Breitweiser",
+      "reference_subject": "Christopher_Patten",
+      "score": -0.0035589141079652303,
+      "genuine": false
+    },
+    {
+      "probe": "Kristen_Breitweiser_0001.jpg",
+      "subject": "Kristen_Breitweiser",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.12547279771704123,
+      "genuine": false
+    },
+    {
+      "probe": "Kristen_Breitweiser_0001.jpg",
+      "subject": "Kristen_Breitweiser",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.3005542688400298,
+      "genuine": false
+    },
+    {
+      "probe": "Kristen_Breitweiser_0001.jpg",
+      "subject": "Kristen_Breitweiser",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.03873169880088809,
+      "genuine": false
+    },
+    {
+      "probe": "Kristen_Breitweiser_0001.jpg",
+      "subject": "Kristen_Breitweiser",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.13902414016813042,
+      "genuine": false
+    },
+    {
+      "probe": "Kristen_Breitweiser_0001.jpg",
+      "subject": "Kristen_Breitweiser",
+      "reference_subject": "John_Timoney",
+      "score": 0.021417733126018038,
+      "genuine": false
+    },
+    {
+      "probe": "Stacy_Dragila_0001.jpg",
+      "subject": "Stacy_Dragila",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.7182154660088862,
+      "genuine": true
+    },
+    {
+      "probe": "Stacy_Dragila_0001.jpg",
+      "subject": "Stacy_Dragila",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.19886529587504098,
+      "genuine": false
+    },
+    {
+      "probe": "Stacy_Dragila_0001.jpg",
+      "subject": "Stacy_Dragila",
+      "reference_subject": "Donatella_Versace",
+      "score": 0.1015116882852435,
+      "genuine": false
+    },
+    {
+      "probe": "Stacy_Dragila_0001.jpg",
+      "subject": "Stacy_Dragila",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.19497417057639482,
+      "genuine": false
+    },
+    {
+      "probe": "Stacy_Dragila_0001.jpg",
+      "subject": "Stacy_Dragila",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.16778720501446037,
+      "genuine": false
+    },
+    {
+      "probe": "Stacy_Dragila_0001.jpg",
+      "subject": "Stacy_Dragila",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.06346632081575215,
+      "genuine": false
+    },
+    {
+      "probe": "Stacy_Dragila_0001.jpg",
+      "subject": "Stacy_Dragila",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.2106332269805783,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0002.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.7637226806843842,
+      "genuine": true
+    },
+    {
+      "probe": "Abel_Pacheco_0002.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.085945729267523,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0002.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.11794191463835418,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0002.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.15510740205710027,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0002.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.11350872259814318,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0002.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.10848749120901245,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0002.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Dolly_Parton",
+      "score": 0.10237594876937164,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0004.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.7107036980481816,
+      "genuine": true
+    },
+    {
+      "probe": "Abel_Pacheco_0004.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Brooke_Shields",
+      "score": -0.03931737683322339,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0004.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "David_Beckham",
+      "score": -0.011414083582026443,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0004.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.11716915098818531,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0004.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.13096286163350782,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0004.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.1344173929096496,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0004.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.19570437125039572,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0004.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Martina_McBride",
+      "score": 0.16523184100692054,
+      "genuine": false
+    },
+    {
+      "probe": "Abel_Pacheco_0004.jpg",
+      "subject": "Abel_Pacheco",
+      "reference_subject": "Roger_Moore",
+      "score": 0.20821071778073974,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0004.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Roger_Moore",
+      "score": 0.8365075356899805,
+      "genuine": true
+    },
+    {
+      "probe": "Roger_Moore_0004.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.2850859165692403,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0004.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.03446317237814146,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0004.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.2367252954295142,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0004.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.1572799371715814,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0004.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.08502703160569819,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0004.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.043725032904066034,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0004.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "John_Timoney",
+      "score": 0.06359392012406012,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0004.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Dolly_Parton",
+      "score": 0.06176559200652247,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0001.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Roger_Moore",
+      "score": 0.7910181858375827,
+      "genuine": true
+    },
+    {
+      "probe": "Roger_Moore_0001.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Vince_Gill",
+      "score": 0.021707902312976333,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0001.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Carlos_Bianchi",
+      "score": 0.06348784180468767,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0001.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.0885182537972306,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0001.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Donatella_Versace",
+      "score": 0.10466763731658582,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0001.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Roger_Clemens",
+      "score": -0.09958255192103144,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0001.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.2160167184198969,
+      "genuine": false
+    },
+    {
+      "probe": "Roger_Moore_0001.jpg",
+      "subject": "Roger_Moore",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.09334233606940551,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.6310434355467549,
+      "genuine": true
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.12339450677436091,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Lana_Clarkson",
+      "score": 0.03420895039449829,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.20892984637692869,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.052259793206492225,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.006458286658289736,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.19610135572925835,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.003948154790020263,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.06746409795421668,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "Martina_McBride",
+      "score": 0.07867490017274964,
+      "genuine": false
+    },
+    {
+      "probe": "Christopher_Patten_0001.jpg",
+      "subject": "Christopher_Patten",
+      "reference_subject": "John_Timoney",
+      "score": 0.18113354990654723,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "David_Beckham",
+      "score": 0.533906457943611,
+      "genuine": true
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.22208752655460198,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.06718677900668907,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.24202661202431872,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.1584039618417632,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": -0.0903723659918832,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Lana_Clarkson",
+      "score": -0.04233682646304615,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Ranil_Wickremasinghe",
+      "score": 0.15617349174890185,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Roger_Moore",
+      "score": 0.03544493415077975,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Carlos_Bianchi",
+      "score": 0.16329373623221016,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0012.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Martina_McBride",
+      "score": 0.22877794019406608,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "David_Beckham",
+      "score": 0.6710248883540223,
+      "genuine": true
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.053471202153912524,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.14410970513220778,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Roger_Moore",
+      "score": 0.11757871481108009,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Carlos_Bianchi",
+      "score": 0.1845582218765251,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "John_Timoney",
+      "score": 0.13282582850528887,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.15599219924848948,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.24036760487925612,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.1590892216292557,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0031.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Emmanuelle_Beart",
+      "score": 0.07090994592847726,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0006.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "David_Beckham",
+      "score": 0.7014753679140708,
+      "genuine": true
+    },
+    {
+      "probe": "David_Beckham_0006.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.031089413659218117,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0006.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.1439543918785833,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0006.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Lana_Clarkson",
+      "score": 0.08314685121933621,
+      "genuine": false
+    },
+    {
+      "probe": "David_Beckham_0006.jpg",
+      "subject": "David_Beckham",
+      "reference_subject": "Jerry_Falwell",
+      "score": 0.04460006673781735,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0001.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.09453208373986759,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0001.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Lana_Clarkson",
+      "score": 0.069138345730276,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0001.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.23201885129463592,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0001.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.05574845990824239,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0001.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.0948823795057373,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0001.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.08129262897544541,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0001.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.32597479833032117,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0001.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.027602745767323647,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0003.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.19925896036129276,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0003.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.12660589639530012,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0003.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.2247803735521685,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0003.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.1243516380957225,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0003.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Cindy_Margolis",
+      "score": -0.07052400372451276,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0003.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.07051432865533487,
+      "genuine": false
+    },
+    {
+      "probe": "Jon_Corzine_0003.jpg",
+      "subject": "Jon_Corzine",
+      "reference_subject": "Carlos_Bianchi",
+      "score": 0.10794547567034052,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0002.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.7221004411806142,
+      "genuine": true
+    },
+    {
+      "probe": "Eileen_Coparropa_0002.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.1273199734903565,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0002.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.10597485111025096,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0002.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.10385697883466999,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0002.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Nicholas_Tse",
+      "score": -0.0780707756124322,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0002.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": -0.02559349952009148,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0002.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.11586572766653148,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0002.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.24507688007052214,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0001.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.726852187196591,
+      "genuine": true
+    },
+    {
+      "probe": "Eileen_Coparropa_0001.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.27685746568632286,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0001.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.1200705486498094,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0001.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Ashton_Kutcher",
+      "score": -0.006882175820363264,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0001.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": -0.07353441697815333,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0001.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "David_Beckham",
+      "score": 0.24877692292550813,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0001.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.09400341385772772,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0001.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.15880524677913735,
+      "genuine": false
+    },
+    {
+      "probe": "Eileen_Coparropa_0001.jpg",
+      "subject": "Eileen_Coparropa",
+      "reference_subject": "Martina_McBride",
+      "score": -0.01920140893075519,
+      "genuine": false
+    },
+    {
+      "probe": "John_Timoney_0001.jpg",
+      "subject": "John_Timoney",
+      "reference_subject": "John_Timoney",
+      "score": 0.7585772646065345,
+      "genuine": true
+    },
+    {
+      "probe": "John_Timoney_0001.jpg",
+      "subject": "John_Timoney",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.09747363407391385,
+      "genuine": false
+    },
+    {
+      "probe": "John_Timoney_0001.jpg",
+      "subject": "John_Timoney",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.1739627120224171,
+      "genuine": false
+    },
+    {
+      "probe": "John_Timoney_0001.jpg",
+      "subject": "John_Timoney",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.09491356651275741,
+      "genuine": false
+    },
+    {
+      "probe": "John_Timoney_0001.jpg",
+      "subject": "John_Timoney",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.11525694161341817,
+      "genuine": false
+    },
+    {
+      "probe": "John_Timoney_0001.jpg",
+      "subject": "John_Timoney",
+      "reference_subject": "Vince_Gill",
+      "score": 0.046808504103725876,
+      "genuine": false
+    },
+    {
+      "probe": "John_Timoney_0001.jpg",
+      "subject": "John_Timoney",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": -0.05869433175700831,
+      "genuine": false
+    },
+    {
+      "probe": "Lesley_McCulloch_0001.jpg",
+      "subject": "Lesley_McCulloch",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.5472293103261852,
+      "genuine": true
+    },
+    {
+      "probe": "Lesley_McCulloch_0001.jpg",
+      "subject": "Lesley_McCulloch",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": -0.05159787454159265,
+      "genuine": false
+    },
+    {
+      "probe": "Lesley_McCulloch_0001.jpg",
+      "subject": "Lesley_McCulloch",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.0882857636002908,
+      "genuine": false
+    },
+    {
+      "probe": "Lesley_McCulloch_0001.jpg",
+      "subject": "Lesley_McCulloch",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.10352553992686071,
+      "genuine": false
+    },
+    {
+      "probe": "Lesley_McCulloch_0001.jpg",
+      "subject": "Lesley_McCulloch",
+      "reference_subject": "Tommy_Robredo",
+      "score": 0.2046760981543604,
+      "genuine": false
+    },
+    {
+      "probe": "Lesley_McCulloch_0001.jpg",
+      "subject": "Lesley_McCulloch",
+      "reference_subject": "Larry_Bowa",
+      "score": 0.07801493604491987,
+      "genuine": false
+    },
+    {
+      "probe": "Lesley_McCulloch_0001.jpg",
+      "subject": "Lesley_McCulloch",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.05674997753760457,
+      "genuine": false
+    },
+    {
+      "probe": "Lesley_McCulloch_0001.jpg",
+      "subject": "Lesley_McCulloch",
+      "reference_subject": "Cindy_Margolis",
+      "score": -0.05484061601723897,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.7251092449071244,
+      "genuine": true
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.18241910001750275,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Donatella_Versace",
+      "score": -0.005095767906373332,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.07496529676335544,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.1536502690983409,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.2429818578956391,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.12374728031353846,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.001256693177120613,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.1372086744428497,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.11169022646149884,
+      "genuine": false
+    },
+    {
+      "probe": "Mark_Schweiker_0001.jpg",
+      "subject": "Mark_Schweiker",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.062444808666665574,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0003.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Brooke_Shields",
+      "score": -0.08353972700180763,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0003.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.09704132135627457,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0003.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.07640862860954009,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0003.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.1165041339714758,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0003.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Dolly_Parton",
+      "score": 0.03804981787755858,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0003.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.12808447032306214,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0003.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.025405216979125587,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0003.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Roger_Moore",
+      "score": 0.21457181508986956,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0003.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Lana_Clarkson",
+      "score": -0.06114718203142716,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0002.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.15765585662855933,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0002.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.11635417699318215,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0002.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.02231585090034706,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0002.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "David_Beckham",
+      "score": 0.06344693058920657,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0002.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Brooke_Shields",
+      "score": -0.06430677506287995,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0002.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Vince_Gill",
+      "score": -0.1054271563094483,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0002.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.11055644301017423,
+      "genuine": false
+    },
+    {
+      "probe": "Michael_Caine_0002.jpg",
+      "subject": "Michael_Caine",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.022177479865034457,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0002.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.5944018582088024,
+      "genuine": true
+    },
+    {
+      "probe": "Ashton_Kutcher_0002.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.12526336484298656,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0002.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.042691965918339694,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0002.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": -0.07245337447962187,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0002.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.19516158039964882,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0002.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Ranil_Wickremasinghe",
+      "score": 0.09491551827344291,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0003.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.6309290260206477,
+      "genuine": true
+    },
+    {
+      "probe": "Ashton_Kutcher_0003.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": -0.016764386311380598,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0003.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.13441709974519914,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0003.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.15572764889150892,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0003.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.05183995089114861,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0003.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Emmanuelle_Beart",
+      "score": 0.04227017135693188,
+      "genuine": false
+    },
+    {
+      "probe": "Ashton_Kutcher_0003.jpg",
+      "subject": "Ashton_Kutcher",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.20448933151636828,
+      "genuine": false
+    },
+    {
+      "probe": "Abdullah_al-Attiyah_0001.jpg",
+      "subject": "Abdullah_al-Attiyah",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.7693179195595825,
+      "genuine": true
+    },
+    {
+      "probe": "Abdullah_al-Attiyah_0001.jpg",
+      "subject": "Abdullah_al-Attiyah",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.03433243976102632,
+      "genuine": false
+    },
+    {
+      "probe": "Abdullah_al-Attiyah_0001.jpg",
+      "subject": "Abdullah_al-Attiyah",
+      "reference_subject": "Carlos_Bianchi",
+      "score": -0.004636326661478656,
+      "genuine": false
+    },
+    {
+      "probe": "Abdullah_al-Attiyah_0001.jpg",
+      "subject": "Abdullah_al-Attiyah",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.17697870660240805,
+      "genuine": false
+    },
+    {
+      "probe": "Abdullah_al-Attiyah_0001.jpg",
+      "subject": "Abdullah_al-Attiyah",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.08637915519163288,
+      "genuine": false
+    },
+    {
+      "probe": "Abdullah_al-Attiyah_0001.jpg",
+      "subject": "Abdullah_al-Attiyah",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.03740530173625862,
+      "genuine": false
+    },
+    {
+      "probe": "Abdullah_al-Attiyah_0001.jpg",
+      "subject": "Abdullah_al-Attiyah",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.10562002715980255,
+      "genuine": false
+    },
+    {
+      "probe": "Abdullah_al-Attiyah_0001.jpg",
+      "subject": "Abdullah_al-Attiyah",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.09589410093375272,
+      "genuine": false
+    },
+    {
+      "probe": "Abdullah_al-Attiyah_0001.jpg",
+      "subject": "Abdullah_al-Attiyah",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.12523926259556167,
+      "genuine": false
+    },
+    {
+      "probe": "Leszek_Miller_0003.jpg",
+      "subject": "Leszek_Miller",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.7207177275606946,
+      "genuine": true
+    },
+    {
+      "probe": "Leszek_Miller_0003.jpg",
+      "subject": "Leszek_Miller",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.12233725540960133,
+      "genuine": false
+    },
+    {
+      "probe": "Leszek_Miller_0003.jpg",
+      "subject": "Leszek_Miller",
+      "reference_subject": "Joe_Gatti",
+      "score": -0.0056088523915478194,
+      "genuine": false
+    },
+    {
+      "probe": "Leszek_Miller_0003.jpg",
+      "subject": "Leszek_Miller",
+      "reference_subject": "Martina_McBride",
+      "score": 0.08891240500179534,
+      "genuine": false
+    },
+    {
+      "probe": "Leszek_Miller_0003.jpg",
+      "subject": "Leszek_Miller",
+      "reference_subject": "Scott_Ritter",
+      "score": -0.032438888770610415,
+      "genuine": false
+    },
+    {
+      "probe": "Leszek_Miller_0003.jpg",
+      "subject": "Leszek_Miller",
+      "reference_subject": "Larry_Bowa",
+      "score": 0.12772682653779538,
+      "genuine": false
+    },
+    {
+      "probe": "Leszek_Miller_0003.jpg",
+      "subject": "Leszek_Miller",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.1448425579901822,
+      "genuine": false
+    },
+    {
+      "probe": "Ernie_Eves_0002.jpg",
+      "subject": "Ernie_Eves",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.7270326144989733,
+      "genuine": true
+    },
+    {
+      "probe": "Ernie_Eves_0002.jpg",
+      "subject": "Ernie_Eves",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.10029857634459835,
+      "genuine": false
+    },
+    {
+      "probe": "Ernie_Eves_0002.jpg",
+      "subject": "Ernie_Eves",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.10608890106045517,
+      "genuine": false
+    },
+    {
+      "probe": "Ernie_Eves_0002.jpg",
+      "subject": "Ernie_Eves",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.1477961501598385,
+      "genuine": false
+    },
+    {
+      "probe": "Ernie_Eves_0002.jpg",
+      "subject": "Ernie_Eves",
+      "reference_subject": "David_Beckham",
+      "score": 0.11235564443317986,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0004.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.13747388593678087,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0004.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.2962076713998826,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0004.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.1335038044544063,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0004.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.24033002084381708,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0004.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.13965175662360996,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0004.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.12179305788668418,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0004.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.22143026799770066,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0004.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Larry_Bowa",
+      "score": 0.15064733080988374,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0002.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Martina_McBride",
+      "score": 0.19136303126839996,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0002.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.07363909256627124,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0002.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.17707201887966106,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0002.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.25129479329825233,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0002.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Vince_Gill",
+      "score": 0.35351942375124434,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0002.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Carlos_Bianchi",
+      "score": 0.15551220345895905,
+      "genuine": false
+    },
+    {
+      "probe": "Steve_Lavin_0002.jpg",
+      "subject": "Steve_Lavin",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": -0.015455081908398303,
+      "genuine": false
+    },
+    {
+      "probe": "Kim_Jin-sun_0001.jpg",
+      "subject": "Kim_Jin-sun",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.7178291236171843,
+      "genuine": true
+    },
+    {
+      "probe": "Kim_Jin-sun_0001.jpg",
+      "subject": "Kim_Jin-sun",
+      "reference_subject": "Roger_Moore",
+      "score": 0.12730520767263465,
+      "genuine": false
+    },
+    {
+      "probe": "Kim_Jin-sun_0001.jpg",
+      "subject": "Kim_Jin-sun",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.05173153968289539,
+      "genuine": false
+    },
+    {
+      "probe": "Kim_Jin-sun_0001.jpg",
+      "subject": "Kim_Jin-sun",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.19514239753321194,
+      "genuine": false
+    },
+    {
+      "probe": "Kim_Jin-sun_0001.jpg",
+      "subject": "Kim_Jin-sun",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.11039962967121476,
+      "genuine": false
+    },
+    {
+      "probe": "Kim_Jin-sun_0001.jpg",
+      "subject": "Kim_Jin-sun",
+      "reference_subject": "Dolly_Parton",
+      "score": 0.20824507681139032,
+      "genuine": false
+    },
+    {
+      "probe": "Kim_Jin-sun_0001.jpg",
+      "subject": "Kim_Jin-sun",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.25208584755703606,
+      "genuine": false
+    },
+    {
+      "probe": "Kim_Jin-sun_0001.jpg",
+      "subject": "Kim_Jin-sun",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.05365336265442684,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Gatti_0001.jpg",
+      "subject": "Joe_Gatti",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.5368517575110299,
+      "genuine": true
+    },
+    {
+      "probe": "Joe_Gatti_0001.jpg",
+      "subject": "Joe_Gatti",
+      "reference_subject": "Emmanuelle_Beart",
+      "score": 0.1523831080101176,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Gatti_0001.jpg",
+      "subject": "Joe_Gatti",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.08797347142944575,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Gatti_0001.jpg",
+      "subject": "Joe_Gatti",
+      "reference_subject": "Martina_McBride",
+      "score": 0.1920744977421599,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Gatti_0001.jpg",
+      "subject": "Joe_Gatti",
+      "reference_subject": "Tommy_Robredo",
+      "score": 0.011436090336799667,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Gatti_0001.jpg",
+      "subject": "Joe_Gatti",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.16647107079750792,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Gatti_0001.jpg",
+      "subject": "Joe_Gatti",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.013616179898258252,
+      "genuine": false
+    },
+    {
+      "probe": "Cindy_Margolis_0002.jpg",
+      "subject": "Cindy_Margolis",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.7049328290780601,
+      "genuine": true
+    },
+    {
+      "probe": "Cindy_Margolis_0002.jpg",
+      "subject": "Cindy_Margolis",
+      "reference_subject": "Jim_Edmonds",
+      "score": -0.01592470816221015,
+      "genuine": false
+    },
+    {
+      "probe": "Cindy_Margolis_0002.jpg",
+      "subject": "Cindy_Margolis",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.2118926450372114,
+      "genuine": false
+    },
+    {
+      "probe": "Cindy_Margolis_0002.jpg",
+      "subject": "Cindy_Margolis",
+      "reference_subject": "John_Timoney",
+      "score": 0.062327337168849986,
+      "genuine": false
+    },
+    {
+      "probe": "Cindy_Margolis_0002.jpg",
+      "subject": "Cindy_Margolis",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.13981336333711805,
+      "genuine": false
+    },
+    {
+      "probe": "Cindy_Margolis_0002.jpg",
+      "subject": "Cindy_Margolis",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.26880192312438483,
+      "genuine": false
+    },
+    {
+      "probe": "Cindy_Margolis_0002.jpg",
+      "subject": "Cindy_Margolis",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.020152853273269482,
+      "genuine": false
+    },
+    {
+      "probe": "Cindy_Margolis_0002.jpg",
+      "subject": "Cindy_Margolis",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.22681667399102412,
+      "genuine": false
+    },
+    {
+      "probe": "Cindy_Margolis_0002.jpg",
+      "subject": "Cindy_Margolis",
+      "reference_subject": "Roger_Moore",
+      "score": 0.07886961293012282,
+      "genuine": false
+    },
+    {
+      "probe": "Hilary_Duff_0003.jpg",
+      "subject": "Hilary_Duff",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.07801540939306312,
+      "genuine": false
+    },
+    {
+      "probe": "Hilary_Duff_0003.jpg",
+      "subject": "Hilary_Duff",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.11463821226196708,
+      "genuine": false
+    },
+    {
+      "probe": "Hilary_Duff_0003.jpg",
+      "subject": "Hilary_Duff",
+      "reference_subject": "Roger_Moore",
+      "score": 0.10647303726892363,
+      "genuine": false
+    },
+    {
+      "probe": "Hilary_Duff_0003.jpg",
+      "subject": "Hilary_Duff",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.2619612714576063,
+      "genuine": false
+    },
+    {
+      "probe": "Hilary_Duff_0003.jpg",
+      "subject": "Hilary_Duff",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.10769908958846819,
+      "genuine": false
+    },
+    {
+      "probe": "Hilary_Duff_0003.jpg",
+      "subject": "Hilary_Duff",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.2230994102678307,
+      "genuine": false
+    },
+    {
+      "probe": "Hilary_Duff_0003.jpg",
+      "subject": "Hilary_Duff",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.22148511664597098,
+      "genuine": false
+    },
+    {
+      "probe": "Hilary_Duff_0003.jpg",
+      "subject": "Hilary_Duff",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.0687368351659785,
+      "genuine": false
+    },
+    {
+      "probe": "Dino_de_Laurentis_0002.jpg",
+      "subject": "Dino_de_Laurentis",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.051965368731391966,
+      "genuine": false
+    },
+    {
+      "probe": "Dino_de_Laurentis_0002.jpg",
+      "subject": "Dino_de_Laurentis",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.23611714959489274,
+      "genuine": false
+    },
+    {
+      "probe": "Dino_de_Laurentis_0002.jpg",
+      "subject": "Dino_de_Laurentis",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.16769784539981222,
+      "genuine": false
+    },
+    {
+      "probe": "Dino_de_Laurentis_0002.jpg",
+      "subject": "Dino_de_Laurentis",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.22692752139956351,
+      "genuine": false
+    },
+    {
+      "probe": "Dino_de_Laurentis_0002.jpg",
+      "subject": "Dino_de_Laurentis",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.1798154659330955,
+      "genuine": false
+    },
+    {
+      "probe": "Dino_de_Laurentis_0002.jpg",
+      "subject": "Dino_de_Laurentis",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.02070189473929717,
+      "genuine": false
+    },
+    {
+      "probe": "Dino_de_Laurentis_0002.jpg",
+      "subject": "Dino_de_Laurentis",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.11416120264199767,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0003.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Ranil_Wickremasinghe",
+      "score": 0.5577245841272092,
+      "genuine": true
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0003.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.05996864058227621,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0003.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.14234038115521225,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0003.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.09701704976838055,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0003.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.06137437665640017,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0003.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Lana_Clarkson",
+      "score": 0.11930424868667816,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0003.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Donatella_Versace",
+      "score": 0.18927935697024473,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0003.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.023986630628204504,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0001.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Ranil_Wickremasinghe",
+      "score": 0.7201585523252685,
+      "genuine": true
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0001.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.03785359233925188,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0001.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.1415676406805144,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0001.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.10472575457691911,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0001.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.06886768580297509,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0001.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Donatella_Versace",
+      "score": 0.25130334495263423,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0001.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.06684311804503887,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0001.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "Vince_Gill",
+      "score": 0.15816200585877466,
+      "genuine": false
+    },
+    {
+      "probe": "Ranil_Wickremasinghe_0001.jpg",
+      "subject": "Ranil_Wickremasinghe",
+      "reference_subject": "John_Timoney",
+      "score": -0.039304482416869596,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.673392954307208,
+      "genuine": true
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.1715370000581724,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.03589288544343212,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.10028930448070728,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Dolly_Parton",
+      "score": 0.24840303520349352,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.1668339420081766,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "John_Timoney",
+      "score": 0.06398272278428221,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Martina_McBride",
+      "score": 0.2141333836859805,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.050191789907187645,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0002.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.15090926804042618,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0004.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.7652473374382669,
+      "genuine": true
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0004.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.10392761545685678,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0004.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.16144125534200998,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0004.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Ranil_Wickremasinghe",
+      "score": 0.14358742661661783,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0004.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Larry_Bowa",
+      "score": -0.021053711014771777,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0004.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.2139385947862222,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0004.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.1045061755867086,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0004.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.14775221329243313,
+      "genuine": false
+    },
+    {
+      "probe": "Jake_Gyllenhaal_0004.jpg",
+      "subject": "Jake_Gyllenhaal",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.11416050751119096,
+      "genuine": false
+    },
+    {
+      "probe": "Theo_Epstein_0002.jpg",
+      "subject": "Theo_Epstein",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.7667173490033552,
+      "genuine": true
+    },
+    {
+      "probe": "Theo_Epstein_0002.jpg",
+      "subject": "Theo_Epstein",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.06717202819611165,
+      "genuine": false
+    },
+    {
+      "probe": "Theo_Epstein_0002.jpg",
+      "subject": "Theo_Epstein",
+      "reference_subject": "Jerry_Falwell",
+      "score": 0.1015608736656571,
+      "genuine": false
+    },
+    {
+      "probe": "Theo_Epstein_0002.jpg",
+      "subject": "Theo_Epstein",
+      "reference_subject": "Abel_Pacheco",
+      "score": -0.009584888483301163,
+      "genuine": false
+    },
+    {
+      "probe": "Theo_Epstein_0002.jpg",
+      "subject": "Theo_Epstein",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.1110537191927288,
+      "genuine": false
+    },
+    {
+      "probe": "Theo_Epstein_0002.jpg",
+      "subject": "Theo_Epstein",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.20599249688322452,
+      "genuine": false
+    },
+    {
+      "probe": "Theo_Epstein_0002.jpg",
+      "subject": "Theo_Epstein",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.00839578268041384,
+      "genuine": false
+    },
+    {
+      "probe": "Theo_Epstein_0002.jpg",
+      "subject": "Theo_Epstein",
+      "reference_subject": "Roger_Clemens",
+      "score": -0.04666284789669181,
+      "genuine": false
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.6433276950998171,
+      "genuine": true
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Donatella_Versace",
+      "score": 0.15327111241232885,
+      "genuine": false
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Tommy_Robredo",
+      "score": 0.1280622476380989,
+      "genuine": false
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.11377833850143855,
+      "genuine": false
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.16802376702875005,
+      "genuine": false
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.2347777930819796,
+      "genuine": false
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Jerry_Falwell",
+      "score": 0.09239217351875786,
+      "genuine": false
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.20889646054581212,
+      "genuine": false
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.14743250231563132,
+      "genuine": false
+    },
+    {
+      "probe": "Rick_Santorum_0003.jpg",
+      "subject": "Rick_Santorum",
+      "reference_subject": "Lauren_Hutton",
+      "score": 0.008168301386303672,
+      "genuine": false
+    },
+    {
+      "probe": "Emmanuelle_Beart_0002.jpg",
+      "subject": "Emmanuelle_Beart",
+      "reference_subject": "Emmanuelle_Beart",
+      "score": 0.7493470472745638,
+      "genuine": true
+    },
+    {
+      "probe": "Emmanuelle_Beart_0002.jpg",
+      "subject": "Emmanuelle_Beart",
+      "reference_subject": "Dolly_Parton",
+      "score": 0.31502680347628,
+      "genuine": false
+    },
+    {
+      "probe": "Emmanuelle_Beart_0002.jpg",
+      "subject": "Emmanuelle_Beart",
+      "reference_subject": "Roger_Moore",
+      "score": 0.010601256908287886,
+      "genuine": false
+    },
+    {
+      "probe": "Emmanuelle_Beart_0002.jpg",
+      "subject": "Emmanuelle_Beart",
+      "reference_subject": "David_Beckham",
+      "score": 0.16604058433220675,
+      "genuine": false
+    },
+    {
+      "probe": "Emmanuelle_Beart_0002.jpg",
+      "subject": "Emmanuelle_Beart",
+      "reference_subject": "Jerry_Falwell",
+      "score": 0.014988712033376081,
+      "genuine": false
+    },
+    {
+      "probe": "Emmanuelle_Beart_0002.jpg",
+      "subject": "Emmanuelle_Beart",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.2813060688749178,
+      "genuine": false
+    },
+    {
+      "probe": "Jerry_Falwell_0002.jpg",
+      "subject": "Jerry_Falwell",
+      "reference_subject": "Jerry_Falwell",
+      "score": 0.49554005463106987,
+      "genuine": true
+    },
+    {
+      "probe": "Jerry_Falwell_0002.jpg",
+      "subject": "Jerry_Falwell",
+      "reference_subject": "Tommy_Robredo",
+      "score": 0.32668840372124563,
+      "genuine": false
+    },
+    {
+      "probe": "Jerry_Falwell_0002.jpg",
+      "subject": "Jerry_Falwell",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.15941466318830722,
+      "genuine": false
+    },
+    {
+      "probe": "Jerry_Falwell_0002.jpg",
+      "subject": "Jerry_Falwell",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.10168483453506888,
+      "genuine": false
+    },
+    {
+      "probe": "Jerry_Falwell_0002.jpg",
+      "subject": "Jerry_Falwell",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.08520882134938967,
+      "genuine": false
+    },
+    {
+      "probe": "Jerry_Falwell_0002.jpg",
+      "subject": "Jerry_Falwell",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.10911296115560361,
+      "genuine": false
+    },
+    {
+      "probe": "Jerry_Falwell_0002.jpg",
+      "subject": "Jerry_Falwell",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.05505716105206181,
+      "genuine": false
+    },
+    {
+      "probe": "Jerry_Falwell_0002.jpg",
+      "subject": "Jerry_Falwell",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.1523291365656032,
+      "genuine": false
+    },
+    {
+      "probe": "Jerry_Falwell_0002.jpg",
+      "subject": "Jerry_Falwell",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.05780787628464135,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0002.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.05526929378009654,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0002.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.08208420125335318,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0002.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Martina_McBride",
+      "score": 0.1411162407093709,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0002.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.06692190852639823,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0002.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.13723424339841322,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0003.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.1285375923085621,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0003.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.22923878961566924,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0003.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Vince_Gill",
+      "score": -0.04740291069595913,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0003.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.11642588524647128,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0003.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.24360876675947307,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0003.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Dolly_Parton",
+      "score": 0.34773685311745217,
+      "genuine": false
+    },
+    {
+      "probe": "Faye_Dunaway_0003.jpg",
+      "subject": "Faye_Dunaway",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.13359298011320114,
+      "genuine": false
+    },
+    {
+      "probe": "Lana_Clarkson_0001.jpg",
+      "subject": "Lana_Clarkson",
+      "reference_subject": "Lana_Clarkson",
+      "score": 0.5709187923020087,
+      "genuine": true
+    },
+    {
+      "probe": "Lana_Clarkson_0001.jpg",
+      "subject": "Lana_Clarkson",
+      "reference_subject": "Kurt_Russell",
+      "score": -0.016600717473714832,
+      "genuine": false
+    },
+    {
+      "probe": "Lana_Clarkson_0001.jpg",
+      "subject": "Lana_Clarkson",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.17265644212379982,
+      "genuine": false
+    },
+    {
+      "probe": "Lana_Clarkson_0001.jpg",
+      "subject": "Lana_Clarkson",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.05171090964621586,
+      "genuine": false
+    },
+    {
+      "probe": "Lana_Clarkson_0001.jpg",
+      "subject": "Lana_Clarkson",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.26897738631119644,
+      "genuine": false
+    },
+    {
+      "probe": "Lana_Clarkson_0001.jpg",
+      "subject": "Lana_Clarkson",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.21923303497390276,
+      "genuine": false
+    },
+    {
+      "probe": "Lana_Clarkson_0001.jpg",
+      "subject": "Lana_Clarkson",
+      "reference_subject": "Roger_Moore",
+      "score": 0.0019817257394718867,
+      "genuine": false
+    },
+    {
+      "probe": "Lana_Clarkson_0001.jpg",
+      "subject": "Lana_Clarkson",
+      "reference_subject": "Martina_McBride",
+      "score": 0.15894908328270735,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0001.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Donatella_Versace",
+      "score": -0.059732405864090315,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0001.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.1282281109383281,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0001.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Roger_Clemens",
+      "score": -0.1112006080012541,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0001.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": -0.053332885634360436,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0001.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Stacy_Dragila",
+      "score": -0.024743513999731345,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0001.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.07334937548259697,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0001.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.06484832637911708,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0001.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.03579389676076988,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0002.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.07546228843088604,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0002.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.015879956316050443,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0002.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Roger_Moore",
+      "score": 0.3147491224763826,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0002.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.043421188428938426,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0002.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.08595757018712077,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0002.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.0797001103528065,
+      "genuine": false
+    },
+    {
+      "probe": "Wolfgang_Schuessel_0002.jpg",
+      "subject": "Wolfgang_Schuessel",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.10998134399002871,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.7006518317984791,
+      "genuine": true
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.1452134568412875,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Dolly_Parton",
+      "score": 0.17552365352603858,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.18175101961229106,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Ranil_Wickremasinghe",
+      "score": 0.15662443049586616,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.22327603133302076,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.018164871543971145,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.04460396114110228,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "David_Beckham",
+      "score": 0.3653782202147511,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Jerry_Falwell",
+      "score": 0.02865533520656186,
+      "genuine": false
+    },
+    {
+      "probe": "Brooke_Shields_0001.jpg",
+      "subject": "Brooke_Shields",
+      "reference_subject": "Ernie_Eves",
+      "score": 0.01697671966246915,
+      "genuine": false
+    },
+    {
+      "probe": "Fayssal_Mekdad_0004.jpg",
+      "subject": "Fayssal_Mekdad",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.8120304585101837,
+      "genuine": true
+    },
+    {
+      "probe": "Fayssal_Mekdad_0004.jpg",
+      "subject": "Fayssal_Mekdad",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.03473676530096958,
+      "genuine": false
+    },
+    {
+      "probe": "Fayssal_Mekdad_0004.jpg",
+      "subject": "Fayssal_Mekdad",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.029521298018890627,
+      "genuine": false
+    },
+    {
+      "probe": "Fayssal_Mekdad_0004.jpg",
+      "subject": "Fayssal_Mekdad",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.1145951286755374,
+      "genuine": false
+    },
+    {
+      "probe": "Fayssal_Mekdad_0004.jpg",
+      "subject": "Fayssal_Mekdad",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.1341787963307467,
+      "genuine": false
+    },
+    {
+      "probe": "Fayssal_Mekdad_0004.jpg",
+      "subject": "Fayssal_Mekdad",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.34883773382247196,
+      "genuine": false
+    },
+    {
+      "probe": "Fayssal_Mekdad_0004.jpg",
+      "subject": "Fayssal_Mekdad",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.24800251610805513,
+      "genuine": false
+    },
+    {
+      "probe": "Fayssal_Mekdad_0004.jpg",
+      "subject": "Fayssal_Mekdad",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.03187119490785111,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0001.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.4567063978872122,
+      "genuine": true
+    },
+    {
+      "probe": "Mariah_Carey_0001.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.09441303273860713,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0001.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.02213005936231857,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0001.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.19834680644444513,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0001.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.12439539286857386,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0001.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Donatella_Versace",
+      "score": 0.35367802665363846,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0001.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.18883606607698064,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0007.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.8009900952949098,
+      "genuine": true
+    },
+    {
+      "probe": "Mariah_Carey_0007.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.3016933737395366,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0007.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "David_Beckham",
+      "score": 0.14636930655941388,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0007.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.004851640211104971,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0007.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Mark_Schweiker",
+      "score": -0.03783278750530516,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0003.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.537827790634865,
+      "genuine": true
+    },
+    {
+      "probe": "Mariah_Carey_0003.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.14308478908864725,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0003.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Martina_McBride",
+      "score": 0.17327715332699553,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0003.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.1248987296776864,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0003.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.20660656286360463,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0003.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Nicholas_Tse",
+      "score": -0.017802662498261443,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0003.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.16024314479899773,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.6847146681271783,
+      "genuine": true
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.19237212318502683,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Donatella_Versace",
+      "score": 0.2672427289325835,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.19080134619503086,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Mario_Cipollini",
+      "score": -0.03756877304065817,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.059932418032806765,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Vince_Gill",
+      "score": 0.054006152587629294,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Roger_Moore",
+      "score": -0.022428700789955652,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.018886994804299645,
+      "genuine": false
+    },
+    {
+      "probe": "Mariah_Carey_0002.jpg",
+      "subject": "Mariah_Carey",
+      "reference_subject": "Lauren_Hutton",
+      "score": 0.14582504431250615,
+      "genuine": false
+    },
+    {
+      "probe": "Tommy_Robredo_0003.jpg",
+      "subject": "Tommy_Robredo",
+      "reference_subject": "Tommy_Robredo",
+      "score": 0.7874955304266071,
+      "genuine": true
+    },
+    {
+      "probe": "Tommy_Robredo_0003.jpg",
+      "subject": "Tommy_Robredo",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.17867884724328925,
+      "genuine": false
+    },
+    {
+      "probe": "Tommy_Robredo_0003.jpg",
+      "subject": "Tommy_Robredo",
+      "reference_subject": "Larry_Bowa",
+      "score": 0.21333975595750373,
+      "genuine": false
+    },
+    {
+      "probe": "Tommy_Robredo_0003.jpg",
+      "subject": "Tommy_Robredo",
+      "reference_subject": "Christopher_Patten",
+      "score": 0.1436437780362564,
+      "genuine": false
+    },
+    {
+      "probe": "Tommy_Robredo_0003.jpg",
+      "subject": "Tommy_Robredo",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.22089833442820944,
+      "genuine": false
+    },
+    {
+      "probe": "Tommy_Robredo_0003.jpg",
+      "subject": "Tommy_Robredo",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.1203693500196901,
+      "genuine": false
+    },
+    {
+      "probe": "Tommy_Robredo_0003.jpg",
+      "subject": "Tommy_Robredo",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.08496417085529265,
+      "genuine": false
+    },
+    {
+      "probe": "Tommy_Robredo_0003.jpg",
+      "subject": "Tommy_Robredo",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.21070050383626773,
+      "genuine": false
+    },
+    {
+      "probe": "Tommy_Robredo_0003.jpg",
+      "subject": "Tommy_Robredo",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.05076385040403038,
+      "genuine": false
+    },
+    {
+      "probe": "Lauren_Hutton_0002.jpg",
+      "subject": "Lauren_Hutton",
+      "reference_subject": "Lauren_Hutton",
+      "score": 0.6408011841019539,
+      "genuine": true
+    },
+    {
+      "probe": "Lauren_Hutton_0002.jpg",
+      "subject": "Lauren_Hutton",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.05945737858147403,
+      "genuine": false
+    },
+    {
+      "probe": "Lauren_Hutton_0002.jpg",
+      "subject": "Lauren_Hutton",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.38221365201958335,
+      "genuine": false
+    },
+    {
+      "probe": "Lauren_Hutton_0002.jpg",
+      "subject": "Lauren_Hutton",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.08274396923209854,
+      "genuine": false
+    },
+    {
+      "probe": "Lauren_Hutton_0002.jpg",
+      "subject": "Lauren_Hutton",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.0694344630365195,
+      "genuine": false
+    },
+    {
+      "probe": "Lauren_Hutton_0002.jpg",
+      "subject": "Lauren_Hutton",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.18122635818185295,
+      "genuine": false
+    },
+    {
+      "probe": "Lauren_Hutton_0002.jpg",
+      "subject": "Lauren_Hutton",
+      "reference_subject": "Carlos_Bianchi",
+      "score": 0.11440263218054447,
+      "genuine": false
+    },
+    {
+      "probe": "Jane_Fonda_0001.jpg",
+      "subject": "Jane_Fonda",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.5543811519539114,
+      "genuine": true
+    },
+    {
+      "probe": "Jane_Fonda_0001.jpg",
+      "subject": "Jane_Fonda",
+      "reference_subject": "Vince_Gill",
+      "score": 0.1830735108956124,
+      "genuine": false
+    },
+    {
+      "probe": "Jane_Fonda_0001.jpg",
+      "subject": "Jane_Fonda",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.021916136505180615,
+      "genuine": false
+    },
+    {
+      "probe": "Jane_Fonda_0001.jpg",
+      "subject": "Jane_Fonda",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.3148095759215308,
+      "genuine": false
+    },
+    {
+      "probe": "Jane_Fonda_0001.jpg",
+      "subject": "Jane_Fonda",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.14752104976080976,
+      "genuine": false
+    },
+    {
+      "probe": "Jane_Fonda_0001.jpg",
+      "subject": "Jane_Fonda",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.113414848191481,
+      "genuine": false
+    },
+    {
+      "probe": "Jane_Fonda_0001.jpg",
+      "subject": "Jane_Fonda",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.003701220986374529,
+      "genuine": false
+    },
+    {
+      "probe": "Jane_Fonda_0001.jpg",
+      "subject": "Jane_Fonda",
+      "reference_subject": "Lauren_Hutton",
+      "score": 0.2938186684606825,
+      "genuine": false
+    },
+    {
+      "probe": "Donatella_Versace_0002.jpg",
+      "subject": "Donatella_Versace",
+      "reference_subject": "Donatella_Versace",
+      "score": 0.641503664939397,
+      "genuine": true
+    },
+    {
+      "probe": "Donatella_Versace_0002.jpg",
+      "subject": "Donatella_Versace",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.1407987314568758,
+      "genuine": false
+    },
+    {
+      "probe": "Donatella_Versace_0002.jpg",
+      "subject": "Donatella_Versace",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.001345037553778395,
+      "genuine": false
+    },
+    {
+      "probe": "Donatella_Versace_0002.jpg",
+      "subject": "Donatella_Versace",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.24160393021630538,
+      "genuine": false
+    },
+    {
+      "probe": "Donatella_Versace_0002.jpg",
+      "subject": "Donatella_Versace",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.16807140590670056,
+      "genuine": false
+    },
+    {
+      "probe": "Donatella_Versace_0002.jpg",
+      "subject": "Donatella_Versace",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.08030792108800652,
+      "genuine": false
+    },
+    {
+      "probe": "Donatella_Versace_0002.jpg",
+      "subject": "Donatella_Versace",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.17900304714011683,
+      "genuine": false
+    },
+    {
+      "probe": "Boris_Berezovsky_0002.jpg",
+      "subject": "Boris_Berezovsky",
+      "reference_subject": "Roger_Moore",
+      "score": 0.08471653003963461,
+      "genuine": false
+    },
+    {
+      "probe": "Boris_Berezovsky_0002.jpg",
+      "subject": "Boris_Berezovsky",
+      "reference_subject": "Alejandro_Atchugarry",
+      "score": 0.08496193063252405,
+      "genuine": false
+    },
+    {
+      "probe": "Boris_Berezovsky_0002.jpg",
+      "subject": "Boris_Berezovsky",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.055423799978596394,
+      "genuine": false
+    },
+    {
+      "probe": "Boris_Berezovsky_0002.jpg",
+      "subject": "Boris_Berezovsky",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.04067349978043297,
+      "genuine": false
+    },
+    {
+      "probe": "Boris_Berezovsky_0002.jpg",
+      "subject": "Boris_Berezovsky",
+      "reference_subject": "Lana_Clarkson",
+      "score": -0.06680107050659854,
+      "genuine": false
+    },
+    {
+      "probe": "Boris_Berezovsky_0002.jpg",
+      "subject": "Boris_Berezovsky",
+      "reference_subject": "Kim_Jin-sun",
+      "score": 0.19003328833158986,
+      "genuine": false
+    },
+    {
+      "probe": "Boris_Berezovsky_0002.jpg",
+      "subject": "Boris_Berezovsky",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.06319065677653939,
+      "genuine": false
+    },
+    {
+      "probe": "Boris_Berezovsky_0002.jpg",
+      "subject": "Boris_Berezovsky",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.12940986033122132,
+      "genuine": false
+    },
+    {
+      "probe": "Flavia_Delaroli_0001.jpg",
+      "subject": "Flavia_Delaroli",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.5489359195300505,
+      "genuine": true
+    },
+    {
+      "probe": "Flavia_Delaroli_0001.jpg",
+      "subject": "Flavia_Delaroli",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.0742957732398748,
+      "genuine": false
+    },
+    {
+      "probe": "Flavia_Delaroli_0001.jpg",
+      "subject": "Flavia_Delaroli",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.10412334976554313,
+      "genuine": false
+    },
+    {
+      "probe": "Flavia_Delaroli_0001.jpg",
+      "subject": "Flavia_Delaroli",
+      "reference_subject": "Joe_Gatti",
+      "score": -0.12443627735943813,
+      "genuine": false
+    },
+    {
+      "probe": "Flavia_Delaroli_0001.jpg",
+      "subject": "Flavia_Delaroli",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.16252592133443783,
+      "genuine": false
+    },
+    {
+      "probe": "Flavia_Delaroli_0001.jpg",
+      "subject": "Flavia_Delaroli",
+      "reference_subject": "Vince_Gill",
+      "score": 0.13410460226134122,
+      "genuine": false
+    },
+    {
+      "probe": "Flavia_Delaroli_0001.jpg",
+      "subject": "Flavia_Delaroli",
+      "reference_subject": "Carlos_Bianchi",
+      "score": -0.04528019292951478,
+      "genuine": false
+    },
+    {
+      "probe": "Flavia_Delaroli_0001.jpg",
+      "subject": "Flavia_Delaroli",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.03756595589853927,
+      "genuine": false
+    },
+    {
+      "probe": "Vince_Gill_0002.jpg",
+      "subject": "Vince_Gill",
+      "reference_subject": "Vince_Gill",
+      "score": 0.6838405008641079,
+      "genuine": true
+    },
+    {
+      "probe": "Vince_Gill_0002.jpg",
+      "subject": "Vince_Gill",
+      "reference_subject": "Lauren_Hutton",
+      "score": -0.03865588217154932,
+      "genuine": false
+    },
+    {
+      "probe": "Vince_Gill_0002.jpg",
+      "subject": "Vince_Gill",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.06636889922510172,
+      "genuine": false
+    },
+    {
+      "probe": "Vince_Gill_0002.jpg",
+      "subject": "Vince_Gill",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.24469939526309098,
+      "genuine": false
+    },
+    {
+      "probe": "Vince_Gill_0002.jpg",
+      "subject": "Vince_Gill",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.17142479699928376,
+      "genuine": false
+    },
+    {
+      "probe": "Vince_Gill_0002.jpg",
+      "subject": "Vince_Gill",
+      "reference_subject": "Abdullah_al-Attiyah",
+      "score": 0.18550817880110346,
+      "genuine": false
+    },
+    {
+      "probe": "Vince_Gill_0002.jpg",
+      "subject": "Vince_Gill",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.12235241642950988,
+      "genuine": false
+    },
+    {
+      "probe": "Vince_Gill_0002.jpg",
+      "subject": "Vince_Gill",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.07384467754074098,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0003.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.7332080826915224,
+      "genuine": true
+    },
+    {
+      "probe": "Joe_Nichols_0003.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Donatella_Versace",
+      "score": 0.20087372670511872,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0003.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.10913482826738158,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0003.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Martina_McBride",
+      "score": 0.038460417548317014,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0003.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.20370597114426203,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0003.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.1378735336441875,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0003.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.1789655575057321,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.6388178832143027,
+      "genuine": true
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.1848239316487953,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.27130889064876323,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "John_Timoney",
+      "score": 0.09333172009217182,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Jane_Fonda",
+      "score": 0.07923427256188814,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.18369870892890244,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Kim_Jin-sun",
+      "score": -0.04209163196346714,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Lesley_McCulloch",
+      "score": 0.16873995041911163,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Martina_McBride",
+      "score": 0.03473876153577399,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0001.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.12266320950742061,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0004.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.7576810977024995,
+      "genuine": true
+    },
+    {
+      "probe": "Joe_Nichols_0004.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Lauren_Hutton",
+      "score": 0.2399295305492397,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0004.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Leszek_Miller",
+      "score": 0.07141221595883751,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0004.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Dolly_Parton",
+      "score": 0.12352517617828897,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0004.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.14206142984173648,
+      "genuine": false
+    },
+    {
+      "probe": "Joe_Nichols_0004.jpg",
+      "subject": "Joe_Nichols",
+      "reference_subject": "Lana_Clarkson",
+      "score": 0.09784940873788386,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0001.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Mikhail_Kasyanov",
+      "score": 0.07996688439287414,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0001.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "John_Timoney",
+      "score": 0.01653049465954332,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0001.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.008825977618020911,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0001.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Roger_Moore",
+      "score": -0.055727353125682284,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0002.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Scott_Ritter",
+      "score": 0.08165466476122235,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0002.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Jerry_Falwell",
+      "score": 0.14865522105047443,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0002.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.0711868385835268,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0002.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Stacy_Dragila",
+      "score": 0.22827257947241175,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0002.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Michel_Duclos",
+      "score": 0.03000717511392398,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0002.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Roger_Clemens",
+      "score": 0.12609211673658097,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0002.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Abel_Pacheco",
+      "score": 0.18064413772851368,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0002.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Nicholas_Tse",
+      "score": -0.04169853854121005,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0002.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Lana_Clarkson",
+      "score": 0.13441619057763687,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0009.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Joe_Nichols",
+      "score": 0.316742470637818,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0009.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "John_Timoney",
+      "score": 0.041607423096388076,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0009.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Lana_Clarkson",
+      "score": 0.08599840617827884,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0009.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Scott_Ritter",
+      "score": 0.08972739051627346,
+      "genuine": false
+    },
+    {
+      "probe": "Keanu_Reeves_0009.jpg",
+      "subject": "Keanu_Reeves",
+      "reference_subject": "Kurt_Russell",
+      "score": 0.06269069677873013,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Scott_Ritter",
+      "score": -0.030168127193120606,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Mark_Schweiker",
+      "score": 0.14320225680342388,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Rick_Santorum",
+      "score": 0.036644030568007975,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Mariah_Carey",
+      "score": 0.11453518813121036,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Lana_Clarkson",
+      "score": -0.02743086479617507,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Emmanuelle_Beart",
+      "score": 0.1279049782537701,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Tommy_Robredo",
+      "score": 0.027525548049544615,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Jim_Edmonds",
+      "score": 0.2075395820357326,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Jake_Gyllenhaal",
+      "score": 0.10754412844454618,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0010.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Flavia_Delaroli",
+      "score": 0.005103904355942563,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0013.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.1115515735632321,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0013.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Cindy_Margolis",
+      "score": 0.060791348308502795,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0013.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Tommy_Robredo",
+      "score": 0.09777382386528269,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0013.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Fayssal_Mekdad",
+      "score": 0.15879378562298335,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0013.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Emmanuelle_Beart",
+      "score": 0.15453478206876095,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0013.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.047356450940223324,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0012.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Eileen_Coparropa",
+      "score": 0.009584635996786758,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0012.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Brooke_Shields",
+      "score": 0.08263177818993861,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0012.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Nicholas_Tse",
+      "score": 0.047615861601209425,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0012.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Mario_Cipollini",
+      "score": -0.05940436873398138,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0012.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Joe_Gatti",
+      "score": 0.05503412145840668,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0009.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Roger_Moore",
+      "score": 0.11448913506234505,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0009.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Mario_Cipollini",
+      "score": 0.01326200911708672,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0009.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Martina_McBride",
+      "score": 0.13837417106817265,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0009.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "David_Beckham",
+      "score": 0.12506651995882392,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0009.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Ashton_Kutcher",
+      "score": 0.05054973382833094,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0009.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Theo_Epstein",
+      "score": 0.1504278742059572,
+      "genuine": false
+    },
+    {
+      "probe": "Queen_Elizabeth_II_0009.jpg",
+      "subject": "Queen_Elizabeth_II",
+      "reference_subject": "Jerry_Falwell",
+      "score": 0.18389886515021375,
+      "genuine": false
+    }
+  ],
+  "attempts_by_subject": {
+    "Jim_Edmonds": 1,
+    "Alejandro_Atchugarry": 1,
+    "Mikhail_Kasyanov": 3,
+    "Jack_Straw": 4,
+    "Roger_Clemens": 1,
+    "Scott_Ritter": 1,
+    "Martina_McBride": 4,
+    "Masum_Turker": 2,
+    "Mark_Warner": 1,
+    "Mario_Cipollini": 1,
+    "Kristen_Breitweiser": 2,
+    "Stacy_Dragila": 1,
+    "Abel_Pacheco": 3,
+    "Roger_Moore": 4,
+    "Christopher_Patten": 1,
+    "David_Beckham": 4,
+    "Carlos_Bianchi": 1,
+    "Jon_Corzine": 2,
+    "Eileen_Coparropa": 2,
+    "John_Timoney": 1,
+    "Lesley_McCulloch": 2,
+    "Mark_Schweiker": 1,
+    "Michael_Caine": 3,
+    "Ashton_Kutcher": 2,
+    "Kifah_Ajouri": 1,
+    "Abdullah_al-Attiyah": 2,
+    "Larry_Bowa": 1,
+    "Leszek_Miller": 2,
+    "Ernie_Eves": 1,
+    "Steve_Lavin": 4,
+    "Kim_Jin-sun": 1,
+    "Joe_Gatti": 1,
+    "Cindy_Margolis": 1,
+    "Hilary_Duff": 2,
+    "John_McEnroe": 1,
+    "Dino_de_Laurentis": 1,
+    "Ranil_Wickremasinghe": 2,
+    "Jake_Gyllenhaal": 4,
+    "Theo_Epstein": 1,
+    "Rick_Santorum": 2,
+    "Emmanuelle_Beart": 2,
+    "Doug_Duncan": 1,
+    "Jerry_Falwell": 1,
+    "Faye_Dunaway": 2,
+    "Lana_Clarkson": 1,
+    "Wolfgang_Schuessel": 3,
+    "Brooke_Shields": 1,
+    "Abdel_Nasser_Assidi": 1,
+    "Fayssal_Mekdad": 3,
+    "Mariah_Carey": 4,
+    "Tommy_Robredo": 2,
+    "Lauren_Hutton": 1,
+    "Jane_Fonda": 1,
+    "Donatella_Versace": 2,
+    "Nicholas_Tse": 1,
+    "Kurt_Russell": 1,
+    "Michel_Duclos": 1,
+    "Boris_Berezovsky": 1,
+    "Flavia_Delaroli": 1,
+    "Dolly_Parton": 1,
+    "Vince_Gill": 1,
+    "Joe_Nichols": 3,
+    "Keanu_Reeves": 4,
+    "Queen_Elizabeth_II": 4
+  },
+  "subjects": 64,
+  "embedding_vectors_persisted": false,
+  "production_accepted": false
+}

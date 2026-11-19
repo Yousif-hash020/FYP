@@ -1,0 +1,16 @@
+{
+  "status": "PUBLISHER_LICENSE_RECORDS_BOUND_SOURCE_PAGES_NOT_VERIFIED",
+  "selected_images": 256,
+  "publisher_per_image_claim": "CC-BY-2.0",
+  "annotation_license": "CC-BY-4.0",
+  "attribution_hashes_verified": 256,
+  "training_plan_sha256": "77fb4a43068e269f428e0e53ef4dcc50ec7c12f39ef34360d8f8cb6975f6f7ae",
+  "validation_plan_sha256": "c69830e7b1c5d8e8a1efe4e07ffb4b494c0c7802fafc32165fe098488931b652",
+  "publisher_license_note": "https://storage.googleapis.com/openimages/web/factsfigures_v7.html#licenses",
+  "publisher_note_summary": "Image license records require individual verification; publisher does not warrant each image license.",
+  "source_page_probe": "ml/reports/person-rights-probe-20261024.json",
+  "source_page_probe_result": "502; source license not verified",
+  "image_body_downloads": 0,
+  "training_admission": false,
+  "review_rule": "Retain attribution and publisher claims; record unavailable source pages; quarantine observed rights conflicts; no automatic training admission."
+}

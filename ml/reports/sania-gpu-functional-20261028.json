@@ -1,0 +1,153 @@
+{
+  "status": "FUNCTIONAL_TEST_PASSED",
+  "device": "cuda:0",
+  "gpu_execution": true,
+  "model": {
+    "sha256": "c9edee36f87fb8d450c1608f9e2bd88a7c3f16e5351c1cbdc7079de5ff470d2a",
+    "names": {
+      "0": "phone"
+    },
+    "architecture": "yolov12s.yaml",
+    "checkpoint_ultralytics_version": "8.3.89",
+    "checkpoint_epoch": -1,
+    "weights_only": true
+  },
+  "video": ".local_ai_staging\\sania_surveillance\\test_videos\\Mobile-detection.mp4",
+  "ground_truth": null,
+  "independent": false,
+  "precision": null,
+  "recall": null,
+  "f1": null,
+  "acceptance_status": "INSUFFICIENT_EVALUATION_DATA",
+  "experimental_enabled": false,
+  "load_seconds": 0.6140372999943793,
+  "latencies_seconds": [
+    3.0918076999951154,
+    0.02975059999153018,
+    0.029592499951831996,
+    0.030286299996078014,
+    0.028915600036270916,
+    0.047400500043295324,
+    0.02813400002196431,
+    0.028906600084155798,
+    0.028801499982364476,
+    0.03046179993543774,
+    0.02980250003747642,
+    0.028517400030978024
+  ],
+  "warm_fps": 32.29885957542987,
+  "warm_p50_seconds": 0.029592499951831996,
+  "warm_p95_seconds": 0.03893114998936653,
+  "rss_bytes_at_completion": 1324843008,
+  "peak_gpu_allocated_bytes": 104508416,
+  "frames": [
+    {
+      "frame_index": 0,
+      "detections": []
+    },
+    {
+      "frame_index": 20,
+      "detections": []
+    },
+    {
+      "frame_index": 40,
+      "detections": []
+    },
+    {
+      "frame_index": 60,
+      "detections": []
+    },
+    {
+      "frame_index": 80,
+      "detections": []
+    },
+    {
+      "frame_index": 100,
+      "detections": [
+        {
+          "label": "phone",
+          "box": [
+            0.3669207692146301,
+            0.5575439639207793,
+            0.4900226593017578,
+            0.8936779673506574
+          ],
+          "score": 0.7714207172393799,
+          "model_sha256": "c9edee36f87fb8d450c1608f9e2bd88a7c3f16e5351c1cbdc7079de5ff470d2a"
+        }
+      ]
+    },
+    {
+      "frame_index": 120,
+      "detections": []
+    },
+    {
+      "frame_index": 140,
+      "detections": [
+        {
+          "label": "phone",
+          "box": [
+            0.31630927324295044,
+            0.6606487181128525,
+            0.41878411173820496,
+            0.8928472937607184
+          ],
+          "score": 0.7412303686141968,
+          "model_sha256": "c9edee36f87fb8d450c1608f9e2bd88a7c3f16e5351c1cbdc7079de5ff470d2a"
+        }
+      ]
+    },
+    {
+      "frame_index": 160,
+      "detections": [
+        {
+          "label": "phone",
+          "box": [
+            0.3210785388946533,
+            0.6702140249857088,
+            0.4232664704322815,
+            0.8906744980230564
+          ],
+          "score": 0.8038257360458374,
+          "model_sha256": "c9edee36f87fb8d450c1608f9e2bd88a7c3f16e5351c1cbdc7079de5ff470d2a"
+        }
+      ]
+    },
+    {
+      "frame_index": 180,
+      "detections": [
+        {
+          "label": "phone",
+          "box": [
+            0.5286292433738708,
+            0.5373993850335842,
+            0.6899703145027161,
+            0.8902656741258574
+          ],
+          "score": 0.5614099502563477,
+          "model_sha256": "c9edee36f87fb8d450c1608f9e2bd88a7c3f16e5351c1cbdc7079de5ff470d2a"
+        }
+      ]
+    },
+    {
+      "frame_index": 200,
+      "detections": [
+        {
+          "label": "phone",
+          "box": [
+            0.6003215909004211,
+            0.5757504439935451,
+            0.7403020858764648,
+            0.8918330494950457
+          ],
+          "score": 0.5951362252235413,
+          "model_sha256": "c9edee36f87fb8d450c1608f9e2bd88a7c3f16e5351c1cbdc7079de5ff470d2a"
+        }
+      ]
+    },
+    {
+      "frame_index": 221,
+      "detections": []
+    }
+  ]
+}

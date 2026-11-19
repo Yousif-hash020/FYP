@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 from uuid import UUID
 
 import httpx
@@ -57,6 +58,49 @@ class LiveKitControl:
         await self.request(
             "RemoveParticipant", room_id, {"room": str(room_id), "identity": str(participant_id)}
         )
+
+    async def camera_track(self, room_id: UUID, participant_id: UUID) -> str:
+        """Resolve the current camera SID from the SFU, never a browser claim."""
+        token = self.signer.administration(room_id)
+        try:
+            async with self.client.stream(
+                "POST",
+                self.origin + "/twirp/livekit.RoomService/GetParticipant",
+                headers={"Authorization": "Bearer " + token.get_secret_value()},
+                json={"room": str(room_id), "identity": str(participant_id)},
+            ) as response:
+                if response.status_code != 200:
+                    raise ValueError("Participant unavailable")
+                raw = bytearray()
+                async for chunk in response.aiter_bytes(chunk_size=4096):
+                    if len(raw) + len(chunk) > 32_768:
+                        raise ValueError("Participant response exceeds limit")
+                    raw.extend(chunk)
+                participant = json.loads(raw)
+                if not isinstance(participant, dict) or participant.get("identity") != str(
+                    participant_id
+                ):
+                    raise ValueError("Participant identity mismatch")
+                tracks = participant.get("tracks", [])
+                if not isinstance(tracks, list) or len(tracks) > 32:
+                    raise ValueError("Track response exceeds limit")
+                cameras: list[str] = [
+                    track["sid"]
+                    for track in tracks
+                    if isinstance(track, dict)
+                    and track.get("type") == "VIDEO"
+                    and track.get("source") == "CAMERA"
+                    and track.get("muted", False) is False
+                    and isinstance(track.get("sid"), str)
+                    and re.fullmatch(r"TR_[A-Za-z0-9]{1,64}", track["sid"])
+                ]
+                if len(cameras) != 1:
+                    raise ValueError("One active camera publication required")
+                return cameras[0]
+        except (httpx.HTTPError, ValueError, TypeError, KeyError):
+            raise ApiError(
+                "CAMERA_TRACK_UNAVAILABLE", "Camera publication is unavailable", 409
+            ) from None
 
     async def request(
         self, method: str, room_id: UUID, body: dict[str, object], *, create: bool = False

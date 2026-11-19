@@ -1,0 +1,35 @@
+{
+  "scope": "METADATA_ONLY_NOT_IMAGES",
+  "extra_transfer_bytes": 238,
+  "metadata_text": {
+    "classes.txt": "eye_movement\r\nhand_move\r\nmobile_use\r\nside_watching\r\nmouth_open\r\n\r\n\r\n",
+    "data.yaml": "train: path_for_dataset/train/images\nval: path_for_dataset/images\ntest: path_for_dataset/test/images\n\nnc: 5\nnames: ['eye_movement','hand_move','mobile_use','side_watching','mouth_open']"
+  },
+  "image_parent_counts": {
+    "dataset_Students_Behavior_Online_Exam_org/test/images": 81,
+    "dataset_Students_Behavior_Online_Exam_org/train/images": 4395,
+    "dataset_Students_Behavior_Online_Exam_org/valid/images": 1099
+  },
+  "image_without_matching_label_file": 81,
+  "filename_examples": [
+    "12 0011.jpg",
+    "12 0012.jpg",
+    "12 0446.jpg",
+    "12 061.jpg",
+    "12 119.jpg",
+    "12(1) 011.jpg",
+    "12(1) 022.jpg",
+    "12(1) 451.jpg"
+  ],
+  "subject_identity": "NOT_VERIFIED",
+  "session_identity": "NOT_VERIFIED",
+  "consent_scope": "NOT_VERIFIED",
+  "training_ready": false,
+  "unannotated_image_parent_counts": {
+    "dataset_Students_Behavior_Online_Exam_org/test/images": 81
+  },
+  "annotation_semantics_mobile_use": "NOT_VERIFIED_ACTION_CLASS_NOT_ASSUMED_PHONE_BOUNDING_BOX",
+  "raw_video_files_in_archive": 0,
+  "filename_prefix_overlap_train_validation": 38,
+  "filename_prefix_meaning": "UNKNOWN_NOT_VERIFIED_SUBJECT_ID"
+}

@@ -1,0 +1,11 @@
+{
+  "configuration": {
+    "model": "scrfd",
+    "input_size": 960,
+    "maximum_detections": 512
+  },
+  "threshold": 0.35,
+  "development_f1": 0.8528610354223434,
+  "selection": "fixed development score grid; tiled correction rejected",
+  "frozen_before_new_final": true
+}

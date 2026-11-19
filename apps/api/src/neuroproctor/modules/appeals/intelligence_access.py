@@ -6,7 +6,11 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from neuroproctor.modules.appeals.models import IncidentAppealRow, ReviewDecisionRow, StudentCounterevidenceRow
+from neuroproctor.modules.appeals.models import (
+    IncidentAppealRow,
+    ReviewDecisionRow,
+    StudentCounterevidenceRow,
+)
 from neuroproctor.modules.authorization.repository import AuthorizationTransaction
 from neuroproctor.modules.intelligence.ports import (
     AppealFact,

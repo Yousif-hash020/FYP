@@ -15,16 +15,7 @@ def records() -> dict[str, dict[str, object]]:
             "scope": SCOPE,
             "completedCases": sorted(cases),
             "browserVersion": "156.0.8078.4",
-            "nativePermissionUi": [
-                {
-                    "status": "INVOKED_NATIVE_ALLOW",
-                    "scope": "EXACT_DISPOSABLE_CHROMIUM_WINDOW",
-                    "label": "Allow while visiting the site",
-                }
-                for _ in range(2)
-            ]
-            if group == "permissions"
-            else [],
+            "nativePermissionUi": [],
         }
         for group, cases in GROUP_CASES.items()
     }
@@ -32,9 +23,11 @@ def records() -> dict[str, dict[str, object]]:
 
 def test_complete_source_bound_matrix_requires_both_terminal_actions() -> None:
     result = validate_matrix(records(), "current-run", "current-source")
-    assert result["case_count"] == 19
+    assert result["case_count"] == 10
     assert result["scenario_count"] == 8
     assert result["sprint_acceptance"] is False
+    assert result["native_permission_ui"] == "NOT_ATTESTED"
+    assert result["capture_mode"] == "VIDEO_ONLY_NO_AUDIO"
 
 
 @pytest.mark.parametrize(
@@ -48,15 +41,15 @@ def test_complete_source_bound_matrix_requires_both_terminal_actions() -> None:
         "version",
         "scope",
         "expected-failure",
-        "native-ui",
+        "legacy-audio-case",
     ],
 )
 def test_invalid_matrix_never_accepts_prior_or_partial_results(damage: str) -> None:
     rows = deepcopy(records())
     if damage == "missing-group":
         del rows["logout"]
-    elif damage == "native-ui":
-        rows["permissions"]["nativePermissionUi"] = []
+    elif damage == "legacy-audio-case":
+        rows["permissions"]["completedCases"] = ["M01"]
     else:
         field, value = {
             "stale-run": ("runId", "old-run"),

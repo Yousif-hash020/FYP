@@ -1,0 +1,81 @@
+{
+  "source": "ZihanWang1029/BIWI",
+  "revision": "130fdc991828b34292406dd3b12714f8ed1545cf",
+  "terms": "Original ETH dataset permits noncommercial university research/education; mirrorMIT metadata does not replace original terms",
+  "terms_reference": "https://huggingface.co/datasets/ETHZurich/biwi_kinect_head_pose#licensing-information",
+  "subject_mapping_source_sha256": "3ad94654019e23df7d3e598c74d40f37f63a1929d83cb0a050ed990fb0c73b76",
+  "development_subjects": [
+    "M09",
+    "M03",
+    "F01",
+    "M08"
+  ],
+  "final_subjects": [
+    "M10",
+    "M04",
+    "F03",
+    "M02",
+    "F04",
+    "M12",
+    "F06",
+    "M14",
+    "M06",
+    "M13",
+    "M01",
+    "M11",
+    "M05",
+    "F02",
+    "F05",
+    "M07"
+  ],
+  "one_sequence_per_identity": {
+    "F01": "01",
+    "F02": "02",
+    "F03": "03",
+    "F04": "04",
+    "F05": "05",
+    "F06": "06",
+    "M01": "07",
+    "M02": "08",
+    "M03": "09",
+    "M04": "10",
+    "M05": "11",
+    "M06": "12",
+    "M07": "13",
+    "M08": "14",
+    "M09": "16",
+    "M10": "17",
+    "M11": "19",
+    "M12": "20",
+    "M13": "23",
+    "M14": "24"
+  },
+  "duplicate_sessions_excluded": true,
+  "config_frozen": {
+    "model_sha256": "9bdcd0e072df0d21e92288b40ea1d1b3cf7173c44728ab9c45c4d673f361e018",
+    "margin": 0.15,
+    "axis_signs": [
+      -1,
+      1,
+      1
+    ],
+    "yaw_threshold": 20,
+    "pitch_threshold": 5,
+    "roll_threshold": 20
+  },
+  "ground_truth": "Measured publisher rotation, transpose and Euler convention as pinned raw-BIWI Hopenet loader; pitch down=-pitch, yaw=published yaw, roll=published roll",
+  "ground_truth_labels": {
+    "yaw": 20,
+    "pitch": 15,
+    "roll": 20,
+    "priority": "yaw then pitch then roll; elseFORWARD"
+  },
+  "reference": "Minimum measured angle-norm among first10 frames in each selected sequence; reference excluded from25 hash-selected probes; GT and predictions each subtract their own reference angles",
+  "probes_selected_without_predictions": true,
+  "population_CI": "2000 canonical-identity cluster bootstrap resamples, seed20261031",
+  "failures": "Unavailable reference or probe yieldsUNKNOWN; no dropped image attempts",
+  "pretraining_caveat": "No local BIWI training/tuning; complete upstream model-training and benchmark-selection independence cannot be proved",
+  "full_archive_hash_not_verified": true,
+  "member_integrity": "Pinned mirror directory, ZIP size and CRC32, per-image SHA256; no false claim original author checksum",
+  "application_enabled": false
+}

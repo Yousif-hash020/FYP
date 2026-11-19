@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import desc, select, update
 
 from neuroproctor.common.errors import ApiError
-from neuroproctor.modules.authorization.repository import AuthorizationRepository, AuthorizationTransaction
+from neuroproctor.modules.authorization.repository import (
+    AuthorizationRepository,
+    AuthorizationTransaction,
+)
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.privacy.lifecycle import (
     DSRExecutionEngine,
@@ -16,18 +18,18 @@ from neuroproctor.modules.privacy.lifecycle import (
 )
 from neuroproctor.modules.privacy.models import (
     DSR,
-    DSRCreate,
-    DSRStatus,
-    DSRType,
     DataInventoryResponse,
     DestructionEntityType,
     DestructionLog,
     DestructionMethod,
+    DSRCreate,
+    DSRStatus,
+    DSRType,
     LegalHold,
     LegalHoldCreate,
     LegalHoldTargetType,
-    PrivacyDSRRequestRow,
     PrivacyDestructionLogRow,
+    PrivacyDSRRequestRow,
     PrivacyLegalHoldRow,
     PrivacyPolicy,
     PrivacyPolicyCreate,
@@ -87,7 +89,7 @@ class PrivacyRepository:
                 select(PrivacyPolicyRow)
                 .where(
                     PrivacyPolicyRow.institution_id == tx.principal.institution_id,
-                    PrivacyPolicyRow.is_active == True,
+                    PrivacyPolicyRow.is_active.is_(True),
                 )
                 .order_by(desc(PrivacyPolicyRow.version))
                 .limit(1)
@@ -105,7 +107,10 @@ class PrivacyRepository:
                     retention_days_telemetry=180,
                     retention_days_metadata=365,
                     non_biometric_alternative_available=True,
-                    consent_notice_text="Candidate consent notice: Telemetry and recording data are retained under strict institutional governance.",
+                    consent_notice_text=(
+                        "Candidate consent notice: Telemetry and recording data "
+                        "are retained under strict institutional governance."
+                    ),
                     is_active=True,
                     effective_at=now,
                     created_at=now,
@@ -126,12 +131,12 @@ class PrivacyRepository:
                 created_at=row.created_at,
             )
 
-    async def create_policy(
-        self, current: UserSession, data: PrivacyPolicyCreate
-    ) -> PrivacyPolicy:
+    async def create_policy(self, current: UserSession, data: PrivacyPolicyCreate) -> PrivacyPolicy:
         async with self.access.transaction(current, write=True) as tx:
             if not self._is_university_admin(tx):
-                raise ApiError("FORBIDDEN", "Only university administrators can create privacy policies", 403)
+                raise ApiError(
+                    "FORBIDDEN", "Only university administrators can create privacy policies", 403
+                )
 
             # Get next version
             stmt_ver = (
@@ -148,7 +153,7 @@ class PrivacyRepository:
                 update(PrivacyPolicyRow)
                 .where(
                     PrivacyPolicyRow.institution_id == tx.principal.institution_id,
-                    PrivacyPolicyRow.is_active == True,
+                    PrivacyPolicyRow.is_active.is_(True),
                 )
                 .values(is_active=False)
             )
@@ -224,9 +229,7 @@ class PrivacyRepository:
                 for r in rows
             ]
 
-    async def place_hold(
-        self, current: UserSession, data: LegalHoldCreate
-    ) -> LegalHold:
+    async def place_hold(self, current: UserSession, data: LegalHoldCreate) -> LegalHold:
         async with self.access.transaction(current, write=True) as tx:
             if not self._is_admin(tx):
                 raise ApiError("FORBIDDEN", "Only administrators can place legal holds", 403)
@@ -259,9 +262,7 @@ class PrivacyRepository:
                 released_by=row.released_by,
             )
 
-    async def release_hold(
-        self, current: UserSession, hold_id: UUID
-    ) -> LegalHold:
+    async def release_hold(self, current: UserSession, hold_id: UUID) -> LegalHold:
         async with self.access.transaction(current, write=True) as tx:
             if not self._is_admin(tx):
                 raise ApiError("FORBIDDEN", "Only administrators can release legal holds", 403)
@@ -305,13 +306,11 @@ class PrivacyRepository:
                 PrivacyLegalHoldRow.institution_id == institution_id,
                 PrivacyLegalHoldRow.target_type == target_type,
                 PrivacyLegalHoldRow.target_id == target_id,
-                PrivacyLegalHoldRow.is_active == True,
+                PrivacyLegalHoldRow.is_active.is_(True),
             )
             return (await conn.execute(stmt)).scalar_one_or_none() is not None
 
-    async def create_dsr(
-        self, current: UserSession, data: DSRCreate
-    ) -> DSR:
+    async def create_dsr(self, current: UserSession, data: DSRCreate) -> DSR:
         async with self.access.transaction(current, write=True) as tx:
             if not self._is_self_or_admin(tx, data.subject_id):
                 raise ApiError("FORBIDDEN", "Students may only submit DSRs for themselves", 403)
@@ -421,7 +420,9 @@ class PrivacyRepository:
     ) -> DSR:
         async with self.access.transaction(current, write=True) as tx:
             if not self._is_admin(tx):
-                raise ApiError("FORBIDDEN", "Only administrators can process data subject requests", 403)
+                raise ApiError(
+                    "FORBIDDEN", "Only administrators can process data subject requests", 403
+                )
 
             stmt = select(PrivacyDSRRequestRow).where(
                 PrivacyDSRRequestRow.institution_id == tx.principal.institution_id,
@@ -436,7 +437,9 @@ class PrivacyRepository:
 
             if action == "reject":
                 row.status = DSRStatus.REJECTED.value
-                row.rejection_reason = rejection_reason or "Request rejected by institutional administrator."
+                row.rejection_reason = (
+                    rejection_reason or "Request rejected by institutional administrator."
+                )
                 row.completed_at = now
             elif action == "approve":
                 req_type = DSRType(row.request_type)
@@ -503,7 +506,9 @@ class PrivacyRepository:
     ) -> list[DestructionLog]:
         async with self.access.transaction(current) as tx:
             if not self._is_admin(tx):
-                raise ApiError("FORBIDDEN", "Only administrators can view destruction audit logs", 403)
+                raise ApiError(
+                    "FORBIDDEN", "Only administrators can view destruction audit logs", 403
+                )
 
             stmt = select(PrivacyDestructionLogRow).where(
                 PrivacyDestructionLogRow.institution_id == tx.principal.institution_id
@@ -529,18 +534,18 @@ class PrivacyRepository:
                 for r in rows
             ]
 
-    async def evaluate_retention(
-        self, current: UserSession
-    ) -> RetentionEvaluationResponse:
+    async def evaluate_retention(self, current: UserSession) -> RetentionEvaluationResponse:
         async with self.access.transaction(current, write=True) as tx:
             if not self._is_university_admin(tx):
-                raise ApiError("FORBIDDEN", "Only university administrators can evaluate retention cycles", 403)
+                raise ApiError(
+                    "FORBIDDEN", "Only university administrators can evaluate retention cycles", 403
+                )
 
             now = datetime.now(UTC)
             # Count active holds
             stmt_holds = select(PrivacyLegalHoldRow.id).where(
                 PrivacyLegalHoldRow.institution_id == tx.principal.institution_id,
-                PrivacyLegalHoldRow.is_active == True,
+                PrivacyLegalHoldRow.is_active.is_(True),
             )
             held_count = len((await tx.session.execute(stmt_holds)).scalars().all())
 

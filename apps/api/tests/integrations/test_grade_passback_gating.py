@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import pytest
 
@@ -22,7 +22,7 @@ ADMIN_ID = uuid4()
 def user_session(role: Role = Role.UNIVERSITY_ADMIN) -> UserSession:
     return UserSession(
         session_id="test_session",
-        csrf_token="test_csrf",
+        csrf_token="test_csrf",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(ADMIN_ID if role != Role.STUDENT else STUDENT_ID),
         display_name="User",
@@ -32,7 +32,9 @@ def user_session(role: Role = Role.UNIVERSITY_ADMIN) -> UserSession:
     )
 
 
-def build_repo(role: Role = Role.UNIVERSITY_ADMIN) -> tuple[IntegrationRepository, AsyncMock, AsyncMock, AsyncMock]:
+def build_repo(
+    role: Role = Role.UNIVERSITY_ADMIN,
+) -> tuple[IntegrationRepository, AsyncMock, AsyncMock, AsyncMock]:
     access = MagicMock()
     tx = AsyncMock()
     tx.principal.institution_id = INSTITUTION_ID

@@ -1,0 +1,14 @@
+{
+  "approval_status": "PROPOSED_NOT_APPROVED",
+  "per_attack_APCER_upper95_proposed": 0.01,
+  "BPCER_upper95_proposed": 0.05,
+  "ACER_upper95_proposed": 0.03,
+  "one_sided_zero_error_independent_trials_n": {
+    "APCER_1percent": 299,
+    "BPCER_5percent": 59
+  },
+  "three_attack_classes_familywise_zero_error_n_each": 408,
+  "warning": "Independent-binomial planning only. Repeatedframes/person/device/instrument are correlated; use cluster/scope planning, not naive trialcount. Criteria need human approval. Unsupported attacks stay explicit; absent data cannot pass.",
+  "existing_final": "9IDprintonly,97scored/136,39unavailable; does not qualifytheseproposals",
+  "application_enabled": false
+}

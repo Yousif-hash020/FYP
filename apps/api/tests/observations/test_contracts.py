@@ -76,7 +76,7 @@ def test_object_observation_labels() -> None:
 
     with pytest.raises(ValidationError):
         ObjectObservation(
-            label="unauthorized_invalid_label",  # type: ignore[arg-type]
+            label="unauthorized_invalid_label",
             bbox=BoundingBox(ymin=0.6, xmin=0.6, ymax=0.8, xmax=0.8),
             confidence=0.88,
         )
@@ -177,7 +177,9 @@ def test_batch_ingest_strictly_monotonic_pts() -> None:
         uncertainty=1.0,
         status="NOT_ANALYZED",
     )
-    with pytest.raises(ValidationError, match="Frames within a batch must have strictly increasing PTS"):
+    with pytest.raises(
+        ValidationError, match="Frames within a batch must have strictly increasing PTS"
+    ):
         BatchIngestRequest(session_id=session_id, frames=(f1, f_stale))
 
 
@@ -203,7 +205,9 @@ def test_batch_ingest_single_segment_boundary() -> None:
         uncertainty=1.0,
         status="NOT_ANALYZED",
     )
-    with pytest.raises(ValidationError, match="All frames in a single batch must belong to the same segment"):
+    with pytest.raises(
+        ValidationError, match="All frames in a single batch must belong to the same segment"
+    ):
         BatchIngestRequest(session_id=session_id, frames=(f1, f2))
 
 

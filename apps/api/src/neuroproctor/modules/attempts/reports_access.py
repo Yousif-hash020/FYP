@@ -7,8 +7,8 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from neuroproctor.modules.authorization.repository import AuthorizationTransaction
 from neuroproctor.modules.attempts.models import AttemptRow, EventRow
+from neuroproctor.modules.authorization.repository import AuthorizationTransaction
 from neuroproctor.modules.reports.contracts import ContinuityEventSummary
 from neuroproctor.modules.reports.ports import AttemptReportContext, AttemptReportsAccessPort
 
@@ -57,7 +57,14 @@ class SQLAttemptReportsAccess(AttemptReportsAccessPort):
         )
         results: list[ContinuityEventSummary] = []
         for e in events:
-            if e.to_state in {"DISCONNECTED", "INTERRUPTED", "CHECK_IN", "ACTIVE", "ENDED", "SUBMITTED"}:
+            if e.to_state in {
+                "DISCONNECTED",
+                "INTERRUPTED",
+                "CHECK_IN",
+                "ACTIVE",
+                "ENDED",
+                "SUBMITTED",
+            }:
                 results.append(
                     ContinuityEventSummary(
                         stream_id=str(attempt_id),

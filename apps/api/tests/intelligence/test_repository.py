@@ -10,7 +10,6 @@ from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.intelligence.contracts import (
     GenerateSummaryRequest,
-    SummaryGenerationMode,
 )
 from neuroproctor.modules.intelligence.models import SessionSummaryCacheRow
 from neuroproctor.modules.intelligence.ports import (
@@ -33,7 +32,7 @@ INCIDENT_ID = uuid4()
 def user_session(actor_id: UUID = PROCTOR_ID) -> UserSession:
     return UserSession(
         session_id="test_session",
-        csrf_token="test_csrf",
+        csrf_token="test_csrf",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(actor_id),
         display_name="Test User",
@@ -43,7 +42,9 @@ def user_session(actor_id: UUID = PROCTOR_ID) -> UserSession:
     )
 
 
-def build_repo(is_authorized: bool = True) -> tuple[IntelligenceRepository, AsyncMock, AsyncMock, AsyncMock, AsyncMock]:
+def build_repo(
+    is_authorized: bool = True,
+) -> tuple[IntelligenceRepository, AsyncMock, AsyncMock, AsyncMock, AsyncMock]:
     access = MagicMock()
     tx = AsyncMock()
     tx.principal.institution_id = INSTITUTION_ID
@@ -55,7 +56,10 @@ def build_repo(is_authorized: bool = True) -> tuple[IntelligenceRepository, Asyn
     access.transaction.return_value.__aenter__.return_value = tx
 
     attempt_access = AsyncMock()
-    attempt_access.is_actor_authorized.return_value = (is_authorized, "proctor" if is_authorized else "unauthorized")
+    attempt_access.is_actor_authorized.return_value = (
+        is_authorized,
+        "proctor" if is_authorized else "unauthorized",
+    )
 
     incident_access = AsyncMock()
     appeals_access = AsyncMock()
@@ -134,7 +138,9 @@ async def test_generate_summary_fresh_success() -> None:
             appeal_id=uuid4(),
             status="OVERTURNED",
             grounds="Family member accidentally entered room with medicine.",
-            supervisory_rationale="Overturned upon independent review; audio confirms brief medical intervention.",
+            supervisory_rationale=(
+                "Overturned upon independent review; audio confirms brief medical intervention."
+            ),
             decided_at=now - timedelta(minutes=5),
         )
     ]
@@ -179,7 +185,9 @@ async def test_generate_summary_cache_hit() -> None:
 
     # First call generates and computes hash
     tx.session.scalar.return_value = None
-    fresh_view = await repo.generate_or_get_summary(user_session(), ATTEMPT_ID, GenerateSummaryRequest())
+    fresh_view = await repo.generate_or_get_summary(
+        user_session(), ATTEMPT_ID, GenerateSummaryRequest()
+    )
 
     # Mock existing cache with identical hash
     cached_row = SessionSummaryCacheRow(
@@ -195,6 +203,8 @@ async def test_generate_summary_cache_hit() -> None:
     )
     tx.session.scalar.return_value = cached_row
 
-    cached_view = await repo.generate_or_get_summary(user_session(), ATTEMPT_ID, GenerateSummaryRequest(force_regenerate=False))
+    cached_view = await repo.generate_or_get_summary(
+        user_session(), ATTEMPT_ID, GenerateSummaryRequest(force_regenerate=False)
+    )
     assert cached_view.cache_hash == fresh_view.cache_hash
     assert cached_view.attempt_id == ATTEMPT_ID

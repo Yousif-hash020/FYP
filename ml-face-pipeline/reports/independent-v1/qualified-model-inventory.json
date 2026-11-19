@@ -1,0 +1,72 @@
+{
+  "client_date": "2026-10-30",
+  "phase": "INDEPENDENT_VALIDATION_V1",
+  "training_performed": false,
+  "all_application_flags_changed": false,
+  "production_accepted": false,
+  "face_detection": {
+    "functional": true,
+    "accuracy_evaluated": true,
+    "all_face_f1": 0.6830540037243947,
+    "all_face_target_met": false,
+    "controlled_scope_f1": 0.9484536082474228,
+    "controlled_scope_target_met": true,
+    "scope": "Single valid face, min dimension >=80 original pixels, blur<=1, occlusion<=1",
+    "controlled_holdout_images": 49,
+    "controlled_f1_event_bootstrap_95": [
+      0.9072164948453608,
+      0.9879588944011338
+    ],
+    "qualification": "SCOPED_ACCURACY_SCREEN_PASSED_GENERAL_DETECTION_BELOW_THRESHOLD",
+    "exam_enabled": false
+  },
+  "landmarks": {
+    "functional": true,
+    "accuracy_evaluated": true,
+    "NME": 0.11356354546630087,
+    "normalization": "eye_centers",
+    "failure_rate": 0.4339250493096647,
+    "qualification": "BELOW_DECLARED_SCREENING_CRITERIA",
+    "exam_enabled": false
+  },
+  "head_pose": {
+    "functional": true,
+    "accuracy_evaluated": true,
+    "macro_f1": 0.4139079622217496,
+    "probe_images": 460,
+    "qualification": "BELOW_THRESHOLD",
+    "exam_enabled": false
+  },
+  "eye_pupil": {
+    "functional": true,
+    "accuracy_evaluated": "CAMERA_RELATIVE_FIXATION_PROXY_ONLY",
+    "macro_f1": 0.05333333333333333,
+    "pupil_landmark_accuracy_evaluated": false,
+    "qualification": "GAZE_PROXY_BELOW_THRESHOLD_ANATOMICAL_PUPIL_ACCURACY_UNQUALIFIED",
+    "exam_enabled": false
+  },
+  "verification": {
+    "functional": true,
+    "artifact_available": true,
+    "accuracy_evaluated": true,
+    "conditional_TAR": 0.9910913140311804,
+    "conditional_FAR": 0.0556792873051225,
+    "EER_nearest_empirical_point": 0.011135857461024499,
+    "qualification": "FAILED_FAR_SCREENING_LIMIT",
+    "exam_enabled": false
+  },
+  "PAD": {
+    "functional": true,
+    "accuracy_evaluated": false,
+    "APCER": null,
+    "BPCER": null,
+    "ACER": null,
+    "qualification": "UNQUALIFIED_NO_ATTACK_PROTOCOL",
+    "exam_enabled": false
+  },
+  "fully_qualified_models_for_real_exams": [],
+  "scoped_experimental_candidates": [
+    "YuNet FP32 960px/.5 single sufficiently large clear face only"
+  ],
+  "integration": "CODE_PACKAGE_AVAILABLE_OWNER_CONTRACT_WORK_PENDING_PRIVATE_DIAGNOSTICS_ONLY"
+}

@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import pytest
 
@@ -13,6 +13,7 @@ from neuroproctor.modules.integrations.contracts import (
     ExternalPersonRecord,
     ExternalRosterRecord,
     ExternalScheduleRecord,
+    IntegrationConfigView,
     SyncEntityType,
     SyncStatus,
     TriggerSyncRequest,
@@ -29,7 +30,7 @@ CONFIG_ID = uuid4()
 def user_session() -> UserSession:
     return UserSession(
         session_id="test_session",
-        csrf_token="test_csrf",
+        csrf_token="test_csrf",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(ADMIN_ID),
         display_name="Admin",
@@ -40,7 +41,7 @@ def user_session() -> UserSession:
 
 
 class ConflictProviderMock:
-    async def fetch_rosters(self, config):
+    async def fetch_rosters(self, config: IntegrationConfigView) -> list[ExternalRosterRecord]:
         # Return 1 clean member and 1 member with conflicting identifier
         members = [
             ExternalPersonRecord(
@@ -67,7 +68,7 @@ class ConflictProviderMock:
             )
         ]
 
-    async def fetch_schedules(self, config):
+    async def fetch_schedules(self, config: IntegrationConfigView) -> list[ExternalScheduleRecord]:
         now = datetime.now(UTC)
         # Return 1 schedule with invalid time window (end <= start)
         return [
@@ -80,7 +81,13 @@ class ConflictProviderMock:
             )
         ]
 
-    def validate_webhook(self, config, raw_body, signature_header, timestamp_header):
+    def validate_webhook(
+        self,
+        config: IntegrationConfigView,
+        raw_body: bytes,
+        signature_header: str,
+        timestamp_header: str,
+    ) -> bool:
         return True
 
 

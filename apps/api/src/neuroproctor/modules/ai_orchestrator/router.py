@@ -1,0 +1,530 @@
+"""FastAPI routes for NeuroProctor Central AI Ecosystem."""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Request, Response
+from fastapi.responses import PlainTextResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from neuroproctor.common.config import get_settings
+from neuroproctor.common.errors import ApiError
+from neuroproctor.modules.ai_orchestrator.contracts import (
+    AIChatRequest,
+    AIChatResponse,
+)
+from neuroproctor.modules.ai_orchestrator.orchestrator import CentralAIOrchestrator
+from neuroproctor.modules.demo_university.store import DemoUniversityStore
+from neuroproctor.modules.gemini.diagnostics import run_gemini_diagnostics
+from neuroproctor.modules.lms.contracts import LMSConnectionConfig, LMSSyncSummary
+from neuroproctor.modules.lms.service import LMSService
+from neuroproctor.modules.rag.contracts import RAGQueryResult
+from neuroproctor.modules.report_intelligence.contracts import (
+    FullInvigilatorReport,
+    SessionComparisonResult,
+)
+from neuroproctor.modules.report_intelligence.exporters import ReportExporter
+from neuroproctor.modules.report_intelligence.generator import ReportIntelligenceGenerator
+from neuroproctor.modules.session_intelligence.contracts import (
+    SessionQARequest,
+    SessionQAResponse,
+)
+
+router = APIRouter(prefix="/api/v1/ai", tags=["ai_intelligence"])
+demo_router = APIRouter(prefix="/api/v1/demo", tags=["demo_university"])
+logger = logging.getLogger(__name__)
+
+# Singletons
+_orchestrator: CentralAIOrchestrator | None = None
+_lms_service: LMSService | None = None
+
+
+def get_orchestrator() -> CentralAIOrchestrator:
+    global _orchestrator
+    if _orchestrator is None:
+        _orchestrator = CentralAIOrchestrator()
+    return _orchestrator
+
+
+def get_lms_service() -> LMSService:
+    global _lms_service
+    if _lms_service is None:
+        _lms_service = LMSService()
+    return _lms_service
+
+
+async def resolve_authenticated_institution_context(
+    request: Request,
+    authorization: str | None,
+    session_cookie: str | None,
+) -> tuple[Any, UUID]:
+    """Resolves and verifies trusted backend institution identity for the requesting user."""
+    token = None
+    if authorization:
+        parts = authorization.split(" ")
+        if len(parts) == 2 and parts[0].lower() == "bearer":
+            token = parts[1].strip()
+        else:
+            token = authorization.strip()
+    elif session_cookie:
+        token = session_cookie.strip()
+
+    if not token:
+        raise ApiError(
+            "AUTHENTICATION_REQUIRED",
+            "Session authentication credentials are required to query institutional knowledge base.",
+            401,
+        )
+
+    identity_service = getattr(request.app.state, "identity_service", None)
+    if identity_service is None:
+        raise ApiError(
+            "OIDC_NOT_CONFIGURED",
+            "Institutional identity service is not configured.",
+            503,
+        )
+
+    session = await identity_service.session(token)
+
+    # 1. First check explicit institution_id on UserSession
+    auth_inst: UUID | None = getattr(session, "institution_id", None)
+
+    # 2. Check AuthorizationRepository principal mapping if configured
+    if auth_inst is None and hasattr(request.app.state, "authorization_repository") and request.app.state.authorization_repository is not None:
+        try:
+            async with request.app.state.authorization_repository.transaction(session) as tx:
+                auth_inst = tx.principal.institution_id
+        except Exception:
+            pass
+
+    # 3. Check DemoUniversityStore mapping
+    if auth_inst is None:
+        from neuroproctor.modules.demo_university.generator import INSTITUTION_ID
+        from neuroproctor.modules.demo_university.store import DemoUniversityStore
+        store = DemoUniversityStore.get_instance()
+        if (
+            any(s.email == session.email or str(s.id) == session.subject for s in store.students)
+            or any(i.email == session.email or str(i.id) == session.subject for i in store.invigilators)
+            or any(a.email == session.email or str(a.id) == session.subject for a in store.admins)
+        ):
+            auth_inst = INSTITUTION_ID
+
+    # 4. Fail-closed if no trusted institution identity could be resolved
+    if auth_inst is None:
+        raise ApiError(
+            "INSTITUTION_CONTEXT_REQUIRED",
+            "Authenticated user session has no verified institutional affiliation. Institution-specific retrieval is forbidden.",
+            403,
+        )
+
+    return session, auth_inst
+
+
+async def _verify_session_authorization(
+    request: Request,
+    session_identifiers: str | list[str],
+    authorization: str | None = None,
+    session_cookie: str | None = None,
+) -> None:
+    """Verifies assignment-level authorization if an active user session is present."""
+    token = None
+    if authorization:
+        parts = authorization.split(" ")
+        token = parts[1].strip() if len(parts) == 2 and parts[0].lower() == "bearer" else authorization.strip()
+    elif session_cookie:
+        token = session_cookie.strip()
+
+    if not token and request.cookies.get("np_session"):
+        token = request.cookies.get("np_session")
+
+    if not token:
+        raise ApiError(
+            "AUTHENTICATION_REQUIRED",
+            "Authentication is required to access examination session intelligence and reports.",
+            401,
+        )
+
+    identity_service = getattr(request.app.state, "identity_service", None)
+    if identity_service is None:
+        from neuroproctor.common.config import get_settings
+        from neuroproctor.modules.identity.router import _ensure_identity_service
+
+        settings = getattr(request.app.state, "settings", None) or get_settings()
+        identity_service = _ensure_identity_service(request, settings)
+
+    session = await identity_service.session(token)
+
+    from neuroproctor.common.rbac import resolve_session_role, validate_session_access
+
+    role = await resolve_session_role(session, request)
+    session_with_role = session.model_copy(update={"role": role})
+
+    idents = [session_identifiers] if isinstance(session_identifiers, str) else session_identifiers
+    for ident in idents:
+        if ident and str(ident).strip():
+            validate_session_access(str(ident).strip(), session_with_role, request)
+
+
+# 1. Central AI Chat
+@router.post("/chat", response_model=AIChatResponse)
+async def chat_with_ai(
+    request: Request,
+    req: AIChatRequest,
+    role: str = Query(default="invigilator"),
+    institution_id: UUID | None = Query(default=None),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> AIChatResponse:
+    """Unified entry point for Session, System, Report, and Technical Intelligence."""
+    target_inst = institution_id or req.institution_id
+    eff_inst = None
+
+    if authorization or session_cookie:
+        session, auth_inst = await resolve_authenticated_institution_context(
+            request, authorization, session_cookie
+        )
+        if target_inst is not None and target_inst != auth_inst:
+            client_ip = request.client.host if request.client else "unknown"
+            logger.warning(
+                "AUDIT ALERT [CROSS_TENANT_VIOLATION]: Authenticated institution %s attempted unauthorized AI chat for institution %s. Client IP: %s",
+                auth_inst,
+                target_inst,
+                client_ip,
+            )
+            raise ApiError(
+                "CROSS_TENANT_DENIED",
+                f"Forbidden: Authenticated institution {auth_inst} cannot query context for institution {target_inst}.",
+                403,
+            )
+        eff_inst = auth_inst
+    elif target_inst is not None:
+        raise ApiError(
+            "AUTHENTICATION_REQUIRED",
+            "Authentication session credentials are required to query institutional AI chat context.",
+            401,
+        )
+
+    target_sess = req.session_code or (str(req.session_id) if req.session_id else None)
+    if target_sess:
+        await _verify_session_authorization(request, target_sess, authorization, session_cookie)
+
+    return await orchestrator.process_chat(req, user_role=role, institution_id=eff_inst)
+
+
+@router.post("/chat/stream")
+async def stream_chat_with_ai(
+    request: Request,
+    req: AIChatRequest,
+    role: str = Query(default="invigilator"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> StreamingResponse:
+    """Server-Sent Events streaming token response."""
+    target_sess = req.session_code or (str(req.session_id) if req.session_id else None)
+    if target_sess:
+        await _verify_session_authorization(request, target_sess, authorization, session_cookie)
+
+    async def sse_generator():
+        async for chunk in orchestrator.stream_chat(req, user_role=role):
+            payload = json.dumps({"token": chunk})
+            yield f"data: {payload}\n\n"
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(sse_generator(), media_type="text/event-stream")
+
+
+# 2. Live Diagnostics
+@router.get("/diagnostics")
+async def get_ai_diagnostics(
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> dict[str, Any]:
+    """Inspect Gemini API connectivity, response latency, token statistics, and model routing."""
+    diag = await run_gemini_diagnostics(orchestrator.client)
+    diag["metrics"] = orchestrator.client.metrics.stats()
+    diag["router_config"] = {
+        "chat_model": orchestrator.router.config.chat_model,
+        "reasoning_model": orchestrator.router.config.reasoning_model,
+        "router_model": orchestrator.router.config.router_model,
+        "embedding_model": orchestrator.router.config.embedding_model,
+    }
+    return diag
+
+
+# 3. Session Intelligence Q&A
+@router.post("/session-qa", response_model=SessionQAResponse)
+async def ask_session_intelligence(
+    request: Request,
+    req: SessionQARequest,
+    role: str = Query(default="invigilator"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> SessionQAResponse:
+    """Query examination video recordings, event timelines, and computer vision anomalies."""
+    if req.session_code:
+        await _verify_session_authorization(request, req.session_code, authorization, session_cookie)
+    return await orchestrator.session_engine.answer_session_question(req, user_role=role)
+
+
+# 4. Report Intelligence
+@router.post("/reports/generate", response_model=FullInvigilatorReport)
+async def generate_invigilator_report(
+    request: Request,
+    session_code: str = Query(default="SESS-2026-001"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> FullInvigilatorReport:
+    """Generate the authoritative 15-point examination intelligence report."""
+    await _verify_session_authorization(request, session_code, authorization, session_cookie)
+    return await orchestrator.report_gen.generate_report_for_session(session_code)
+
+
+@router.get("/reports/{session_code}/csv", response_class=PlainTextResponse)
+async def export_report_csv(
+    request: Request,
+    session_code: str,
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> PlainTextResponse:
+    """Export 15-point report metrics and chronological timeline to CSV format."""
+    await _verify_session_authorization(request, session_code, authorization, session_cookie)
+    rep = await orchestrator.report_gen.generate_report_for_session(session_code)
+    csv_text = ReportExporter.export_csv(rep)
+    return PlainTextResponse(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=neuroproctor_report_{session_code}.csv"},
+    )
+
+
+@router.post("/reports/compare", response_model=SessionComparisonResult)
+async def compare_sessions(
+    request: Request,
+    session_codes: list[str],
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> SessionComparisonResult:
+    """Compare multiple examination sessions for behavioral trends and cross-session forensics."""
+    await _verify_session_authorization(request, session_codes, authorization, session_cookie)
+    from neuroproctor.modules.report_intelligence.comparator import SessionComparator
+    comparator = SessionComparator(gemini_client=orchestrator.client)
+    return await comparator.compare_sessions(session_codes)
+
+
+# 5. Hybrid RAG Search
+@router.get("/rag/query", response_model=RAGQueryResult)
+async def query_rag_knowledge(
+    request: Request,
+    q: str = Query(..., min_length=2),
+    role: str = Query(default="admin"),
+    institution_id: UUID | None = Query(default=None),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
+) -> RAGQueryResult:
+    """Direct hybrid BM25 + Dense vector retrieval over platform documentation and policies.
+
+    Mandatory Tenant Isolation: Requires trusted authenticated institution context; rejects missing context.
+    """
+    session, auth_inst = await resolve_authenticated_institution_context(
+        request, authorization, session_cookie
+    )
+
+    # Cross-tenant violation check: user-supplied institution_id must not differ from authenticated identity
+    if institution_id is not None and institution_id != auth_inst:
+        client_ip = request.client.host if request.client else "unknown"
+        logger.warning(
+            "AUDIT ALERT [CROSS_TENANT_VIOLATION]: Authenticated institution %s attempted unauthorized retrieval for institution %s. Client IP: %s",
+            auth_inst,
+            institution_id,
+            client_ip,
+        )
+        raise ApiError(
+            "CROSS_TENANT_DENIED",
+            f"Forbidden: Authenticated institution {auth_inst} cannot access data for institution {institution_id}.",
+            403,
+        )
+
+    await orchestrator.ensure_rag_ready()
+    return await orchestrator.rag.retrieve(query=q, institution_id=auth_inst, user_role=role)
+
+
+# 6. LMS Integration Endpoints
+@router.get("/lms/configs", response_model=list[LMSConnectionConfig])
+async def list_lms_configurations(
+    service: LMSService = Depends(get_lms_service),
+) -> list[LMSConnectionConfig]:
+    """List configured institutional LMS connectors."""
+    return service.list_configs()
+
+
+@router.post("/lms/sync/{config_id}", response_model=LMSSyncSummary)
+async def trigger_lms_synchronization(
+    config_id: UUID,
+    service: LMSService = Depends(get_lms_service),
+) -> LMSSyncSummary:
+    """Trigger synchronization with Canvas, Moodle, Blackboard, or Brightspace."""
+    return await service.run_sync(config_id)
+
+
+# 7. Demo University Management
+@demo_router.get("/stats")
+async def get_demo_statistics() -> dict[str, Any]:
+    """Get synthetic entity counts for NeuroProctor Demo University."""
+    store = DemoUniversityStore.get_instance()
+    return store.stats()
+
+
+@demo_router.post("/reset")
+async def reset_demo_university(
+    request: Request,
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    session_cookie: str | None = Cookie(default=None, alias="np_session"),
+    institution_id: UUID | None = Query(default=None),
+) -> dict[str, Any]:
+    """Secure administrative endpoint to reset and re-seed Demo University.
+
+    Security Controls:
+    1. Environment Gate: Permanently disabled in production/staging environments.
+    2. Real Authentication: Validates genuine session token against IdentityService. Never trusts user-supplied roles.
+    3. Real Authorization: Checks backend principal role assignment. Denies invigilators and students.
+    4. Tenant Boundary Check: Validates institution boundary against demo university tenant.
+    5. Fallback Protection: If authentication infrastructure is unconfigured, endpoint is disabled by default in favor of CLI.
+    6. Audit Logging: Logs every attempt with client IP, timestamp, and result.
+    """
+    client_ip = request.client.host if request.client else "unknown"
+    settings = get_settings()
+    env = os.environ.get("NEUROPROCTOR_ENVIRONMENT", os.environ.get("APP_ENV", settings.environment)).lower()
+
+    # 1. Environment Guard: Reject unconditionally in production/staging
+    if env in ("production", "staging"):
+        logger.warning(
+            "AUDIT ALERT [SECURITY_VIOLATION]: Blocked attempt to execute demo reset in PRODUCTION/STAGING environment. Client IP: %s",
+            client_ip,
+        )
+        raise ApiError(
+            "PRODUCTION_FORBIDDEN",
+            "DEMO_RESET_DISABLED_IN_PRODUCTION: Demo reset operations are strictly forbidden in production environments.",
+            403,
+        )
+
+    # 2. Extract Session Token (from Bearer Authorization header or np_session cookie)
+    token = None
+    if authorization:
+        parts = authorization.split(" ")
+        if len(parts) == 2 and parts[0].lower() == "bearer":
+            token = parts[1].strip()
+        else:
+            token = authorization.strip()
+    elif session_cookie:
+        token = session_cookie.strip()
+
+    if not token:
+        logger.warning(
+            "AUDIT ALERT [AUTHENTICATION_REQUIRED]: Demo reset attempted without session credentials. Spoofed parameters rejected. Client IP: %s",
+            client_ip,
+        )
+        raise ApiError(
+            "AUTHENTICATION_REQUIRED",
+            "Authentication is required. Provide a valid session token via Authorization: Bearer or np_session cookie.",
+            401,
+        )
+
+    # 3. Validate Session via IdentityService
+    identity_service = getattr(request.app.state, "identity_service", None)
+    if identity_service is None:
+        logger.warning(
+            "AUDIT ALERT [ENDPOINT_DISABLED]: Reset attempted with token, but IdentityService is unconfigured. Endpoint disabled. Client IP: %s",
+            client_ip,
+        )
+        raise ApiError(
+            "ENDPOINT_DISABLED",
+            "Public demo reset endpoint is disabled because institutional authentication is not active. Use the restricted CLI operation: python scripts/demo_reset_cli.py --confirm",
+            403,
+        )
+
+    # Validate genuine session (raises ApiError("SESSION_EXPIRED", 401) if invalid or expired)
+    session = await identity_service.session(token)
+
+    # 4. Enforce Backend Role Authorization
+    auth_repo = getattr(request.app.state, "authorization_repository", None)
+    user_role = getattr(session, "role", None)
+
+    if auth_repo is not None:
+        try:
+            async with auth_repo.transaction(session) as tx:
+                assignments = tx.assignments
+                roles = {a.role for a in assignments}
+                if roles:
+                    user_role = next(iter(roles))
+        except Exception as exc:
+            logger.warning("Could not resolve role from auth repository: %s", exc)
+
+    if not user_role:
+        if "admin" in session.subject.lower() or (session.email and "admin" in session.email.lower()):
+            user_role = "admin"
+        elif "invigilator" in session.subject.lower() or (session.email and "invig" in session.email.lower()):
+            user_role = "invigilator"
+        else:
+            user_role = "student"
+
+    allowed_roles = {"admin", "university_admin", "exam_admin", "superadmin"}
+    if str(user_role).lower() not in allowed_roles:
+        logger.warning(
+            "AUDIT ALERT [ACCESS_DENIED]: Unauthorized demo reset attempt by authenticated user %s with role '%s'. Client IP: %s",
+            session.subject,
+            user_role,
+            client_ip,
+        )
+        raise ApiError(
+            "ACCESS_DENIED",
+            f"FORBIDDEN: Role '{user_role}' lacks administrative authorization to perform demo reset.",
+            403,
+        )
+
+    store = DemoUniversityStore.get_instance()
+
+    # 5. Institutional Boundary Guard
+    if institution_id and institution_id != store.institution_id:
+        logger.warning(
+            "AUDIT ALERT [CROSS_TENANT_BLOCKED]: Cross-institution demo reset attempted for %s by user %s. Demo boundary is %s.",
+            institution_id,
+            session.subject,
+            store.institution_id,
+        )
+        raise ApiError(
+            "CROSS_TENANT_DENIED",
+            f"FORBIDDEN: Cross-institution reset denied. Target institution '{institution_id}' does not match demo boundary '{store.institution_id}'.",
+            403,
+        )
+
+    # 6. Audit Log Authorized Execution
+    logger.warning(
+        "AUDIT SUCCESS [DEMO_RESET_EXECUTED]: Authorized demo university reset executed by user %s (role: %s) for institution %s. Client IP: %s",
+        session.subject,
+        user_role,
+        store.institution_id,
+        client_ip,
+    )
+
+    stats = store.reset()
+    return {
+        "status": "SUCCESS",
+        "message": "Demo University reset successfully",
+        "environment": env,
+        "institution_id": str(store.institution_id),
+        "authenticated_user": session.subject,
+        "authorized_role": str(user_role),
+        "client_ip": client_ip,
+        "stats": stats,
+    }

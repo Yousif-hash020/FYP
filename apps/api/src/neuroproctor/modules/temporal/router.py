@@ -1,4 +1,7 @@
-"""API router for temporal monitoring policies, sliding-window rule evaluation, and review signals."""
+(
+    """API router for temporal monitoring policies, """
+    """sliding-window rule evaluation, and review signals."""
+)
 
 from typing import Annotated, cast
 from uuid import UUID
@@ -84,11 +87,11 @@ async def get_attempt_signals(
     attempt_id: UUID,
     current: Current,
     repo: Repository,
-    rule_type: RuleType | None = Query(default=None),
-    severity: SignalSeverity | None = Query(default=None),
-    status: SignalStatus | None = Query(default=None),
-    start_pts: int | None = Query(default=None, ge=0),
-    end_pts: int | None = Query(default=None, ge=0),
+    rule_type: Annotated[RuleType | None, Query()] = None,
+    severity: Annotated[SignalSeverity | None, Query()] = None,
+    status: Annotated[SignalStatus | None, Query()] = None,
+    start_pts: Annotated[int | None, Query(ge=0)] = None,
+    end_pts: Annotated[int | None, Query(ge=0)] = None,
 ) -> list[TemporalSignal]:
     """Query explainable review signals generated for an attempt."""
     query = TemporalSignalQuery(

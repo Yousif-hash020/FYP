@@ -1986,6 +1986,286 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/privacy/inventory": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Inventory */
+    get: operations["get_inventory_api_v1_privacy_inventory_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/privacy/policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Policy */
+    get: operations["get_policy_api_v1_privacy_policy_get"];
+    put?: never;
+    /** Create Policy */
+    post: operations["create_policy_api_v1_privacy_policy_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/privacy/holds": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Holds */
+    get: operations["list_holds_api_v1_privacy_holds_get"];
+    put?: never;
+    /** Place Hold */
+    post: operations["place_hold_api_v1_privacy_holds_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/privacy/holds/{hold_id}/release": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Release Hold */
+    post: operations["release_hold_api_v1_privacy_holds__hold_id__release_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/privacy/dsr": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Dsr */
+    get: operations["list_dsr_api_v1_privacy_dsr_get"];
+    put?: never;
+    /** Create Dsr */
+    post: operations["create_dsr_api_v1_privacy_dsr_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/privacy/dsr/{dsr_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Dsr */
+    get: operations["get_dsr_api_v1_privacy_dsr__dsr_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/privacy/dsr/{dsr_id}/process": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Process Dsr */
+    post: operations["process_dsr_api_v1_privacy_dsr__dsr_id__process_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/privacy/destruction-logs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Destruction Logs */
+    get: operations["list_destruction_logs_api_v1_privacy_destruction_logs_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/privacy/retention/evaluate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Evaluate Retention */
+    post: operations["evaluate_retention_api_v1_privacy_retention_evaluate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/telemetry/metrics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Metrics
+     * @description Returns rolling aggregated telemetry metrics (latency percentiles, AI pipelines, QoS, queues).
+     */
+    get: operations["get_metrics_api_v1_telemetry_metrics_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/telemetry/alarms": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Active Alarms
+     * @description Returns all currently triggered operational alarms and threshold states.
+     */
+    get: operations["get_active_alarms_api_v1_telemetry_alarms_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/telemetry/health/deep": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Deep Health
+     * @description Performs deep health and connectivity checks across subsystems and reports capacity headroom.
+     */
+    get: operations["get_deep_health_api_v1_telemetry_health_deep_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/telemetry/capacity/estimate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Estimate Capacity
+     * @description Computes bounded network, CPU, dedicated GPU (4GB GTX 1650 Ti), and storage capacity bounds.
+     */
+    post: operations["estimate_capacity_api_v1_telemetry_capacity_estimate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/telemetry/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ingest Client Qos
+     * @description Ingests client-side WebRTC / SFU packet loss, jitter, and bitrate telemetry.
+     */
+    post: operations["ingest_client_qos_api_v1_telemetry_events_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/telemetry/snapshots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Snapshots
+     * @description Lists historical telemetry snapshots for the current tenant.
+     */
+    get: operations["list_snapshots_api_v1_telemetry_snapshots_get"];
+    put?: never;
+    /**
+     * Create Snapshot
+     * @description Takes and persists an immutable snapshot of current telemetry and active alarms.
+     */
+    post: operations["create_snapshot_api_v1_telemetry_snapshots_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2059,6 +2339,77 @@ export interface components {
       verdict: "UPHELD" | "OVERTURNED" | "MODIFIED";
       /** Rationale */
       rationale: string;
+    };
+    /** AiInferenceMetric */
+    AiInferenceMetric: {
+      /** Pipeline Name */
+      pipeline_name: string;
+      /**
+       * Device
+       * @enum {string}
+       */
+      device: "CPU" | "GPU";
+      /** Batch Size */
+      batch_size: number;
+      /** Avg Duration Ms */
+      avg_duration_ms: number;
+      /** P95 Duration Ms */
+      p95_duration_ms: number;
+      /** Queue Wait Ms */
+      queue_wait_ms: number;
+      /** Timeouts */
+      timeouts: number;
+    };
+    /**
+     * AlarmCode
+     * @enum {string}
+     */
+    AlarmCode:
+      | "ALARM_API_ERROR_SPIKE"
+      | "ALARM_API_LATENCY_P95"
+      | "ALARM_AUTH_DENIAL_SPIKE"
+      | "ALARM_QUEUE_BACKPRESSURE"
+      | "ALARM_MEDIA_QOS_DEGRADED"
+      | "ALARM_RECORDER_FAILURE";
+    /** AlarmRecord */
+    AlarmRecord: {
+      code: components["schemas"]["AlarmCode"];
+      severity: components["schemas"]["AlarmSeverity"];
+      /** Message */
+      message: string;
+      /**
+       * Triggered At
+       * Format: date-time
+       */
+      triggered_at: string;
+      /** Threshold */
+      threshold: number;
+      /** Current Value */
+      current_value: number;
+    };
+    /**
+     * AlarmSeverity
+     * @enum {string}
+     */
+    AlarmSeverity: "INFO" | "WARNING" | "CRITICAL";
+    /** ApiLatencyMetric */
+    ApiLatencyMetric: {
+      /** Endpoint */
+      endpoint: string;
+      /** Method */
+      method: string;
+      /** Count */
+      count: number;
+      /** P50 Ms */
+      p50_ms: number;
+      /** P90 Ms */
+      p90_ms: number;
+      /** P95 Ms */
+      p95_ms: number;
+      /** P99 Ms */
+      p99_ms: number;
+      /** Error Rate */
+      error_rate: number;
     };
     /** AppealSummary */
     AppealSummary: {
@@ -2368,6 +2719,20 @@ export interface components {
        */
       created_at: string;
     };
+    /** AuthDenialMetric */
+    AuthDenialMetric: {
+      /** Reason */
+      reason: string;
+      /** Count */
+      count: number;
+      /** Sample Endpoint */
+      sample_endpoint: string;
+      /**
+       * Last Denied At
+       * Format: date-time
+       */
+      last_denied_at: string;
+    };
     /** AuthorizationContext */
     AuthorizationContext: {
       /**
@@ -2405,6 +2770,57 @@ export interface components {
       ymax: number;
       /** Xmax */
       xmax: number;
+    };
+    /** CapacityEstimateRequest */
+    CapacityEstimateRequest: {
+      /** Candidate Count */
+      candidate_count: number;
+      /**
+       * Exam Duration Hours
+       * @default 2
+       */
+      exam_duration_hours: number;
+      /**
+       * Video Quality
+       * @default 480p
+       * @enum {string}
+       */
+      video_quality: "720p" | "480p" | "360p";
+      /**
+       * Ai Inference Interval Sec
+       * @default 2
+       */
+      ai_inference_interval_sec: number;
+      /**
+       * Concurrent Invigilators
+       * @default 2
+       */
+      concurrent_invigilators: number;
+    };
+    /** CapacityEstimateResponse */
+    CapacityEstimateResponse: {
+      /** Candidate Count */
+      candidate_count: number;
+      /** Exam Duration Hours */
+      exam_duration_hours: number;
+      /** Network Ingress Mbps */
+      network_ingress_mbps: number;
+      /** Network Egress Mbps */
+      network_egress_mbps: number;
+      /** Cpu Core Recommendation */
+      cpu_core_recommendation: number;
+      /** Gpu Vram Mb Required */
+      gpu_vram_mb_required: number;
+      /** Gpu Vram 4Gb Compliant */
+      gpu_vram_4gb_compliant: boolean;
+      /** Gpu Max Sustainable Candidates */
+      gpu_max_sustainable_candidates: number;
+      /** Storage Total Gb Required */
+      storage_total_gb_required: number;
+      /** Bottlenecks */
+      bottlenecks: string[];
+      /** Recommendations */
+      recommendations: string[];
     };
     /**
      * ChainVerificationResult
@@ -2480,6 +2896,22 @@ export interface components {
     ClaimIncidentRequest: {
       /** Reviewer Notes */
       reviewer_notes?: string | null;
+    };
+    /** ClientQoSEvent */
+    ClientQoSEvent: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Room Id */
+      room_id: string;
+      /** Packet Loss Pct */
+      packet_loss_pct: number;
+      /** Jitter Ms */
+      jitter_ms: number;
+      /** Bitrate Kbps */
+      bitrate_kbps: number;
     };
     /** Command */
     Command: {
@@ -2677,6 +3109,131 @@ export interface components {
       /** Csrf Token */
       csrf_token: string;
     };
+    /** DSR */
+    DSR: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Subject Id
+       * Format: uuid
+       */
+      subject_id: string;
+      request_type: components["schemas"]["DSRType"];
+      status: components["schemas"]["DSRStatus"];
+      /** Details */
+      details: {
+        [key: string]: unknown;
+      };
+      /** Rejection Reason */
+      rejection_reason: string | null;
+      /** Export Data */
+      export_data: {
+        [key: string]: unknown;
+      } | null;
+      /**
+       * Requested By
+       * Format: uuid
+       */
+      requested_by: string;
+      /** Processed By */
+      processed_by: string | null;
+      /**
+       * Requested At
+       * Format: date-time
+       */
+      requested_at: string;
+      /** Completed At */
+      completed_at: string | null;
+    };
+    /** DSRCreate */
+    DSRCreate: {
+      request_type: components["schemas"]["DSRType"];
+      /**
+       * Subject Id
+       * Format: uuid
+       */
+      subject_id: string;
+      /** Details */
+      details?: {
+        [key: string]: unknown;
+      };
+    };
+    /** DSRProcessRequest */
+    DSRProcessRequest: {
+      /** Action */
+      action: string;
+      /** Rejection Reason */
+      rejection_reason?: string | null;
+    };
+    /**
+     * DSRStatus
+     * @enum {string}
+     */
+    DSRStatus: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "REJECTED";
+    /**
+     * DSRType
+     * @enum {string}
+     */
+    DSRType: "EXPORT" | "ERASURE" | "RECTIFICATION";
+    /**
+     * DataCategory
+     * @enum {string}
+     */
+    DataCategory:
+      | "BIOMETRIC_REFERENCE"
+      | "BIOMETRIC_TELEMETRY"
+      | "MEDIA_RECORDING"
+      | "ATTEMPT_METADATA"
+      | "STUDENT_IDENTIFIER";
+    /** DataClassificationItem */
+    DataClassificationItem: {
+      category: components["schemas"]["DataCategory"];
+      /** Description */
+      description: string;
+      /** Default Retention Days */
+      default_retention_days: number;
+      /** Storage Residency */
+      storage_residency: string;
+      /**
+       * Third Party Sharing
+       * @default false
+       */
+      third_party_sharing: boolean;
+    };
+    /** DataInventoryResponse */
+    DataInventoryResponse: {
+      /** Classifications */
+      classifications: components["schemas"]["DataClassificationItem"][];
+      /** Residency Declared */
+      residency_declared: string;
+      /** Vendor Isolation Verified */
+      vendor_isolation_verified: boolean;
+      /** Non Biometric Alternative Supported */
+      non_biometric_alternative_supported: boolean;
+    };
+    /** DeepHealthReport */
+    DeepHealthReport: {
+      overall_status: components["schemas"]["SubsystemStatus"];
+      /**
+       * Timestamp
+       * Format: date-time
+       */
+      timestamp: string;
+      /** Subsystems */
+      subsystems: components["schemas"]["SubsystemHealth"][];
+      /** Active Alarms */
+      active_alarms: components["schemas"]["AlarmRecord"][];
+      /** Capacity Headroom Pct */
+      capacity_headroom_pct: number;
+    };
     /** DeploymentCommand */
     DeploymentCommand: {
       /**
@@ -2692,6 +3249,56 @@ export interface components {
       /** Expected Revision */
       expected_revision: number;
     };
+    /**
+     * DestructionEntityType
+     * @enum {string}
+     */
+    DestructionEntityType:
+      | "BIOMETRIC_REFERENCE"
+      | "MEDIA_RECORDING"
+      | "ATTEMPT_TELEMETRY"
+      | "ENROLLMENT_EMBEDDING";
+    /** DestructionLog */
+    DestructionLog: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /** Dsr Id */
+      dsr_id: string | null;
+      entity_type: components["schemas"]["DestructionEntityType"];
+      /**
+       * Entity Id
+       * Format: uuid
+       */
+      entity_id: string;
+      destruction_method: components["schemas"]["DestructionMethod"];
+      /** Key Fingerprint */
+      key_fingerprint: string;
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /** Verification Hash */
+      verification_hash: string;
+      /**
+       * Destroyed At
+       * Format: date-time
+       */
+      destroyed_at: string;
+    };
+    /**
+     * DestructionMethod
+     * @enum {string}
+     */
+    DestructionMethod: "CRYPTO_SHREDDING" | "ZEROIZATION" | "TOMBSTONE";
     /** EnrollmentCommand */
     EnrollmentCommand: {
       /**
@@ -3137,6 +3744,14 @@ export interface components {
       status: "OBSERVED" | "UNCERTAIN" | "NOT_ANALYZED";
       /** Model Revision */
       model_revision?: string | null;
+      /** Capabilities */
+      capabilities?: {
+        [key: string]: "OBSERVED" | "UNCERTAIN" | "NOT_ANALYZED";
+      };
+      /** Capability Models */
+      capability_models?: {
+        [key: string]: string;
+      };
     };
     /** GateRecord */
     GateRecord: {
@@ -3761,6 +4376,63 @@ export interface components {
     };
     /** JoinRequest */
     JoinRequest: Record<string, never>;
+    /** LegalHold */
+    LegalHold: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      target_type: components["schemas"]["LegalHoldTargetType"];
+      /**
+       * Target Id
+       * Format: uuid
+       */
+      target_id: string;
+      /** Case Reference */
+      case_reference: string;
+      /** Reason */
+      reason: string;
+      /**
+       * Placed By
+       * Format: uuid
+       */
+      placed_by: string;
+      /** Is Active */
+      is_active: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Released At */
+      released_at: string | null;
+      /** Released By */
+      released_by: string | null;
+    };
+    /** LegalHoldCreate */
+    LegalHoldCreate: {
+      target_type: components["schemas"]["LegalHoldTargetType"];
+      /**
+       * Target Id
+       * Format: uuid
+       */
+      target_id: string;
+      /** Case Reference */
+      case_reference: string;
+      /** Reason */
+      reason: string;
+    };
+    /**
+     * LegalHoldTargetType
+     * @enum {string}
+     */
+    LegalHoldTargetType: "attempt" | "person" | "exam";
     /** LiveRequest */
     LiveRequest: {
       /**
@@ -3889,6 +4561,21 @@ export interface components {
       device_id?: string | null;
       /** Lease Generation */
       lease_generation?: number | null;
+    };
+    /** MediaQoSMetric */
+    MediaQoSMetric: {
+      /** Room Id */
+      room_id: string;
+      /** Attempt Id */
+      attempt_id: string;
+      /** Packet Loss Pct */
+      packet_loss_pct: number;
+      /** Jitter Ms */
+      jitter_ms: number;
+      /** Bitrate Kbps */
+      bitrate_kbps: number;
+      /** Quality Score */
+      quality_score: number;
     };
     /** MemberPage */
     MemberPage: {
@@ -4065,6 +4752,8 @@ export interface components {
       bbox: components["schemas"]["BoundingBox"];
       /** Confidence */
       confidence: number;
+      /** Track Id */
+      track_id?: number | null;
       association?: components["schemas"]["PhoneAssociation"];
     };
     /**
@@ -4514,6 +5203,79 @@ export interface components {
      * @enum {string}
      */
     PrincipalStatus: "active" | "disabled";
+    /** PrivacyPolicy */
+    PrivacyPolicy: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /** Version */
+      version: number;
+      /** Name */
+      name: string;
+      /** Retention Days Recording */
+      retention_days_recording: number;
+      /** Retention Days Biometrics */
+      retention_days_biometrics: number;
+      /** Retention Days Telemetry */
+      retention_days_telemetry: number;
+      /** Retention Days Metadata */
+      retention_days_metadata: number;
+      /** Non Biometric Alternative Available */
+      non_biometric_alternative_available: boolean;
+      /** Consent Notice Text */
+      consent_notice_text: string;
+      /** Is Active */
+      is_active: boolean;
+      /**
+       * Effective At
+       * Format: date-time
+       */
+      effective_at: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** PrivacyPolicyCreate */
+    PrivacyPolicyCreate: {
+      /** Name */
+      name: string;
+      /**
+       * Retention Days Recording
+       * @default 30
+       */
+      retention_days_recording: number;
+      /**
+       * Retention Days Biometrics
+       * @default 90
+       */
+      retention_days_biometrics: number;
+      /**
+       * Retention Days Telemetry
+       * @default 180
+       */
+      retention_days_telemetry: number;
+      /**
+       * Retention Days Metadata
+       * @default 365
+       */
+      retention_days_metadata: number;
+      /**
+       * Non Biometric Alternative Available
+       * @default true
+       */
+      non_biometric_alternative_available: boolean;
+      /** Consent Notice Text */
+      consent_notice_text: string;
+    };
     /**
      * ProviderType
      * @enum {string}
@@ -4548,6 +5310,33 @@ export interface components {
        * Format: date-time
        */
       answered_at: string;
+    };
+    /** QueueMetric */
+    QueueMetric: {
+      /** Queue Name */
+      queue_name: string;
+      /** Depth */
+      depth: number;
+      /** Enqueued Rate */
+      enqueued_rate: number;
+      /** Processing Ms */
+      processing_ms: number;
+      /** Dead Letters */
+      dead_letters: number;
+    };
+    /** RecorderFailureMetric */
+    RecorderFailureMetric: {
+      /** Failure Type */
+      failure_type: string;
+      /** Count */
+      count: number;
+      /**
+       * Last Failed At
+       * Format: date-time
+       */
+      last_failed_at: string;
+      /** Recovered */
+      recovered: boolean;
     };
     /** Recording */
     Recording: {
@@ -4801,6 +5590,22 @@ export interface components {
      * @enum {string}
      */
     ReportScopeType: "EXAM" | "ATTEMPT" | "INSTITUTION_ANALYTICS";
+    /** RetentionEvaluationResponse */
+    RetentionEvaluationResponse: {
+      /** Records Evaluated */
+      records_evaluated: number;
+      /** Records Expired */
+      records_expired: number;
+      /** Records Held */
+      records_held: number;
+      /** Records Purged */
+      records_purged: number;
+      /**
+       * Evaluated At
+       * Format: date-time
+       */
+      evaluated_at: string;
+    };
     /**
      * ReviewDecisionView
      * @description Authoritative review decision issued by an assigned human reviewer.
@@ -5018,6 +5823,15 @@ export interface components {
       authenticated_at: number;
     };
     /**
+     * SnapshotType
+     * @enum {string}
+     */
+    SnapshotType:
+      | "PERIODIC_ROLLUP"
+      | "ALARM_INCIDENT"
+      | "CAPACITY_DRILL"
+      | "DISASTER_RECOVERY_DRILL";
+    /**
      * State
      * @enum {string}
      */
@@ -5127,6 +5941,21 @@ export interface components {
       /** Signature */
       signature: string;
     };
+    /** SubsystemHealth */
+    SubsystemHealth: {
+      /** Name */
+      name: string;
+      status: components["schemas"]["SubsystemStatus"];
+      /** Latency Ms */
+      latency_ms?: number | null;
+      /** Message */
+      message?: string | null;
+    };
+    /**
+     * SubsystemStatus
+     * @enum {string}
+     */
+    SubsystemStatus: "HEALTHY" | "DEGRADED" | "UNAVAILABLE";
     /**
      * SummaryGenerationMode
      * @enum {string}
@@ -5254,6 +6083,38 @@ export interface components {
       | "PARTIAL_SUCCESS"
       | "FAILED"
       | "ROLLED_BACK";
+    /** TelemetryReport */
+    TelemetryReport: {
+      /**
+       * Institution Id
+       * Format: uuid
+       */
+      institution_id: string;
+      /**
+       * Period Start
+       * Format: date-time
+       */
+      period_start: string;
+      /**
+       * Period End
+       * Format: date-time
+       */
+      period_end: string;
+      /** Api Latencies */
+      api_latencies: components["schemas"]["ApiLatencyMetric"][];
+      /** Ai Latencies */
+      ai_latencies: components["schemas"]["AiInferenceMetric"][];
+      /** Media Qos */
+      media_qos: components["schemas"]["MediaQoSMetric"][];
+      /** Queues */
+      queues: components["schemas"]["QueueMetric"][];
+      /** Auth Denials */
+      auth_denials: components["schemas"]["AuthDenialMetric"][];
+      /** Recorder Failures */
+      recorder_failures: components["schemas"]["RecorderFailureMetric"][];
+      /** Active Alarms */
+      active_alarms: components["schemas"]["AlarmRecord"][];
+    };
     /**
      * TemporalEvaluationRequest
      * @description Request to evaluate temporal rules over recorded observation frames.
@@ -9177,6 +10038,9 @@ export interface operations {
         start_pts?: number | null;
         end_pts?: number | null;
         limit?: number;
+        latest?: boolean;
+        source?: ("camera" | "screen_share") | null;
+        worker_only?: boolean;
         min_uncertainty?: number | null;
       };
       header?: never;
@@ -10655,6 +11519,668 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["GradePassbackPreviewResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_inventory_api_v1_privacy_inventory_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DataInventoryResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_policy_api_v1_privacy_policy_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrivacyPolicy"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_policy_api_v1_privacy_policy_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PrivacyPolicyCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrivacyPolicy"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_holds_api_v1_privacy_holds_get: {
+    parameters: {
+      query?: {
+        target_type?: string | null;
+        is_active?: boolean | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LegalHold"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  place_hold_api_v1_privacy_holds_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LegalHoldCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LegalHold"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  release_hold_api_v1_privacy_holds__hold_id__release_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        hold_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LegalHold"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_dsr_api_v1_privacy_dsr_get: {
+    parameters: {
+      query?: {
+        subject_id?: string | null;
+        status?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DSR"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_dsr_api_v1_privacy_dsr_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DSRCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DSR"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_dsr_api_v1_privacy_dsr__dsr_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        dsr_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DSR"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  process_dsr_api_v1_privacy_dsr__dsr_id__process_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path: {
+        dsr_id: string;
+      };
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DSRProcessRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DSR"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_destruction_logs_api_v1_privacy_destruction_logs_get: {
+    parameters: {
+      query?: {
+        entity_type?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DestructionLog"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  evaluate_retention_api_v1_privacy_retention_evaluate_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RetentionEvaluationResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_metrics_api_v1_telemetry_metrics_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TelemetryReport"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_active_alarms_api_v1_telemetry_alarms_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AlarmRecord"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_deep_health_api_v1_telemetry_health_deep_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeepHealthReport"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  estimate_capacity_api_v1_telemetry_capacity_estimate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CapacityEstimateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CapacityEstimateResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ingest_client_qos_api_v1_telemetry_events_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ClientQoSEvent"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: string;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_snapshots_api_v1_telemetry_snapshots_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_snapshot_api_v1_telemetry_snapshots_post: {
+    parameters: {
+      query?: {
+        snapshot_type?: components["schemas"]["SnapshotType"];
+      };
+      header?: {
+        origin?: string | null;
+        "X-CSRF-Token"?: string | null;
+      };
+      path?: never;
+      cookie?: {
+        np_session?: string | null;
+      };
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: string;
+          };
         };
       };
       /** @description Validation Error */

@@ -55,10 +55,10 @@ async def list_incidents(
     attempt_id: UUID,
     current: Current,
     repo: Repository,
-    status: IncidentStatus | None = Query(default=None),
-    severity: IncidentSeverity | None = Query(default=None),
-    incident_type: IncidentType | None = Query(default=None),
-    legal_hold: bool | None = Query(default=None),
+    status: Annotated[IncidentStatus | None, Query()] = None,
+    severity: Annotated[IncidentSeverity | None, Query()] = None,
+    incident_type: Annotated[IncidentType | None, Query()] = None,
+    legal_hold: Annotated[bool | None, Query()] = None,
 ) -> list[IncidentView]:
     """List reviewable incidents for an attempt."""
     query = IncidentQuery(

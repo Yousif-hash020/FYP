@@ -8,6 +8,7 @@ import {
 import type { Attempt } from "../services/attemptService";
 import LiveRequestsPanel from "./LiveRequestsPanel";
 import RecordingPanel from "./RecordingPanel";
+import AIObservationPanel from "./AIObservationPanel";
 
 const button =
   "glass-button border border-white/20 px-3 py-2 text-sm disabled:opacity-40";
@@ -89,6 +90,7 @@ export default function LiveViewerTile({
         </h2>
         <span
           role="status"
+          aria-label="Media connection"
           className={
             snapshot.state === "LIVE" ? "text-green-300" : "text-amber-300"
           }
@@ -150,6 +152,7 @@ export default function LiveViewerTile({
         <p>{snapshot.message}</p>
         {fullscreenError && <p role="alert">{fullscreenError}</p>}
       </div>
+      <AIObservationPanel key={`ai-${attempt.id}`} attemptId={attempt.id} />
       <LiveRequestsPanel key={attempt.id} attempt={attempt} staff />
       <RecordingPanel
         key={`recording-${attempt.id}`}

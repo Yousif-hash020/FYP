@@ -68,6 +68,7 @@ class DestructionEntityType(StrEnum):
 
 # Pydantic Schemas
 
+
 class DataClassificationItem(StrictModel):
     category: DataCategory
     description: str
@@ -179,11 +180,14 @@ class RetentionEvaluationResponse(StrictModel):
 
 # SQLAlchemy Rows
 
+
 class PrivacyPolicyRow(Base):
     __tablename__ = "privacy_policies"
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
-    institution_id: Mapped[UUID] = mapped_column(ForeignKey("authz_tenants.id", ondelete="CASCADE"), index=True)
+    institution_id: Mapped[UUID] = mapped_column(
+        ForeignKey("authz_tenants.id", ondelete="CASCADE"), index=True
+    )
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     retention_days_recording: Mapped[int] = mapped_column(Integer, default=30)
@@ -194,7 +198,9 @@ class PrivacyPolicyRow(Base):
     consent_notice_text: Mapped[str] = mapped_column(Text, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     effective_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC)
+    )
 
     __table_args__ = (
         UniqueConstraint("institution_id", "version", name="uq_privacy_policy_inst_version"),
@@ -205,14 +211,18 @@ class PrivacyLegalHoldRow(Base):
     __tablename__ = "privacy_legal_holds"
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
-    institution_id: Mapped[UUID] = mapped_column(ForeignKey("authz_tenants.id", ondelete="CASCADE"), index=True)
+    institution_id: Mapped[UUID] = mapped_column(
+        ForeignKey("authz_tenants.id", ondelete="CASCADE"), index=True
+    )
     target_type: Mapped[str] = mapped_column(String(32), nullable=False)
     target_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     case_reference: Mapped[str] = mapped_column(String(120), nullable=False)
     reason: Mapped[str] = mapped_column(Text, nullable=False)
     placed_by: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC)
+    )
     released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     released_by: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
 
@@ -221,7 +231,9 @@ class PrivacyDSRRequestRow(Base):
     __tablename__ = "privacy_dsr_requests"
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
-    institution_id: Mapped[UUID] = mapped_column(ForeignKey("authz_tenants.id", ondelete="CASCADE"), index=True)
+    institution_id: Mapped[UUID] = mapped_column(
+        ForeignKey("authz_tenants.id", ondelete="CASCADE"), index=True
+    )
     subject_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     request_type: Mapped[str] = mapped_column(String(32), nullable=False)
     status: Mapped[str] = mapped_column(String(32), default=DSRStatus.PENDING)
@@ -230,7 +242,9 @@ class PrivacyDSRRequestRow(Base):
     export_data: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     requested_by: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     processed_by: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
-    requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    requested_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC)
+    )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
@@ -238,12 +252,18 @@ class PrivacyDestructionLogRow(Base):
     __tablename__ = "privacy_destruction_logs"
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
-    institution_id: Mapped[UUID] = mapped_column(ForeignKey("authz_tenants.id", ondelete="CASCADE"), index=True)
-    dsr_id: Mapped[UUID | None] = mapped_column(ForeignKey("privacy_dsr_requests.id", ondelete="SET NULL"), nullable=True)
+    institution_id: Mapped[UUID] = mapped_column(
+        ForeignKey("authz_tenants.id", ondelete="CASCADE"), index=True
+    )
+    dsr_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("privacy_dsr_requests.id", ondelete="SET NULL"), nullable=True
+    )
     entity_type: Mapped[str] = mapped_column(String(64), nullable=False)
     entity_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     destruction_method: Mapped[str] = mapped_column(String(32), nullable=False)
     key_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
     actor_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     verification_hash: Mapped[str] = mapped_column(String(64), nullable=False)
-    destroyed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    destroyed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC)
+    )

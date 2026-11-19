@@ -1,0 +1,90 @@
+{
+  "status": "COMPLETED_VERIFIED_EXPERIMENTAL_NOT_ACCEPTED",
+  "date": "2026-10-24",
+  "approved_runs": 1,
+  "completed_runs": 1,
+  "additional_runs": 0,
+  "downloads_bytes": 0,
+  "test_media_access": false,
+  "prepared_focused_checks_passed": 7,
+  "additional_test_suites_run": 0,
+  "verification": "Saved predictions, all retained checkpoint generations, optimizer/scheduler and provenance; no extra model forwards",
+  "selected_best_sha256": "c4caacc324aef771de05a9bf3f04c7b66af80fb6ddde9db48d0514b4164a3210",
+  "run_artifact_hashes_verified": 75,
+  "prior_files_unchanged": 300,
+  "run_output_bytes": 371592119,
+  "conservative_combined_disk_bytes": 372991744,
+  "approval_consumed": true,
+  "evidence": [
+    {
+      "path": "ml\\reports\\phone-resolution-20261024.json",
+      "bytes": 122669,
+      "sha256": "162fcb2e3af09f5e77552cd75d4aeda714a2235fa988ded9f83c8399048a8f7d"
+    },
+    {
+      "path": "ml\\reports\\resolution-preflight-20261024.json",
+      "bytes": 5183,
+      "sha256": "1f664765c048520460ee948f8626e12726941e5f34836fb5f9ce7d7b0a42d03c"
+    },
+    {
+      "path": "ml\\reports\\resolution-diagnostics-20261024.json",
+      "bytes": 2331,
+      "sha256": "b08cbd5252809915edb6b6794151031fa680ca092c449845b0f4f129b33ef4b0"
+    },
+    {
+      "path": "ml\\reports\\resolution-optimization-20261024.json",
+      "bytes": 3015,
+      "sha256": "f66899621ebb2ee0adaa75121b387727538352934cd4027ea55f4720eec580b4"
+    },
+    {
+      "path": "ml\\configs\\phone-resolution-budget-proposal.json",
+      "bytes": 3418,
+      "sha256": "8f040389b03a397f6d1c4f686d6531a6eca4c804ed2c455976f70295732f0482"
+    },
+    {
+      "path": "ml\\configs\\phone-resolution-v1.json",
+      "bytes": 959,
+      "sha256": "4038ed242261135b038c6de91787871c98c7fd783a940f3f6b2aa743778b514d"
+    },
+    {
+      "path": "ml\\configs\\phone-development-cohorts-v1.json",
+      "bytes": 7165,
+      "sha256": "b6f4b9fbfdadacc6e74ac435bf9776478c51e499ad0ea7fea4b0e77ab395baa4"
+    },
+    {
+      "path": "docs\\ml\\PHONE_RESOLUTION_EXPERIMENT.md",
+      "bytes": 12161,
+      "sha256": "cca94dfead74a3b4984943153b58bab720701e26986d336397a2f62813da3082"
+    },
+    {
+      "path": "docs\\ai\\TRAINING_EXECUTION.md",
+      "bytes": 17608,
+      "sha256": "b16a55b0ef51d89191fee9a08960ddffacae59143d05bf43ea82b9594e55ba0f"
+    },
+    {
+      "path": "docs\\coordination\\CODEX_ML_STATUS.md",
+      "bytes": 44723,
+      "sha256": "fdd83e556040dff1cc7e8a1511ebe409274b833d6cedae7d1af500b2d8ce731f"
+    },
+    {
+      "path": "ml\\model_cards\\mobile_phone.md",
+      "bytes": 17620,
+      "sha256": "e0aeafbceb15d84a325c6c7c21e995a28d040e2075a158db878657143113f525"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-resolution-training-20261024.log",
+      "bytes": 98622,
+      "sha256": "29c967c73611f4b512f9cb983979b78658fdac82d6f560e17d9e9033ed7cb48d"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-resolution-verification-20261024.log",
+      "bytes": 6238,
+      "sha256": "836dd80faec0e5f895cfd70014884c958b5bbe783113351ac3610e19d72287e0"
+    },
+    {
+      "path": "artifacts\\test-results\\verify-phone-resolution-20261024.py",
+      "bytes": 9453,
+      "sha256": "389f3479b1ce4e3ec97f1b240d53e01e332a3155cd6199c08df84b76fd98849d"
+    }
+  ]
+}

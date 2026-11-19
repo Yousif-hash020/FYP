@@ -10,7 +10,6 @@ from neuroproctor.modules.appeals.contracts import (
     AppealRelief,
     AppealStatus,
     BenignCategory,
-    ClaimIncidentRequest,
     CreateDecisionRequest,
     IncidentAppealView,
     ReviewDecisionType,
@@ -72,7 +71,9 @@ def test_create_decision_request_validation() -> None:
 
     # Invalid decision type
     with pytest.raises(ValidationError):
-        CreateDecisionRequest.model_validate({"decision": "INVALID", "rationale": "Valid length rationale message"})
+        CreateDecisionRequest.model_validate(
+            {"decision": "INVALID", "rationale": "Valid length rationale message"}
+        )
 
 
 def test_submit_counterevidence_request_validation() -> None:

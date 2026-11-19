@@ -4,7 +4,6 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select, update
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from neuroproctor.modules.directory.models import PersonRow, SupportRow
 from neuroproctor.modules.privacy.ports import DirectoryPrivacyPort

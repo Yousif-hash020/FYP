@@ -39,11 +39,16 @@ def upgrade() -> None:
         CHECK(length(manifest_sha256) = 64)
       )
     """)
-    execute("CREATE INDEX ix_report_exports_inst_requested ON report_exports(institution_id, requested_by_id, created_at DESC)")
+    execute(
+        "CREATE INDEX ix_report_exports_inst_requested ON "
+        "report_exports(institution_id, requested_by_id, created_at DESC)"
+    )
     execute("CREATE INDEX ix_report_exports_expires ON report_exports(expires_at)")
     execute("ALTER TABLE report_exports ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE report_exports FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON report_exports USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON report_exports USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
     # 2. report_download_audits
     execute("""
@@ -57,10 +62,16 @@ def upgrade() -> None:
         FOREIGN KEY(export_id) REFERENCES report_exports(id)
       )
     """)
-    execute("CREATE INDEX ix_report_download_audits_export ON report_download_audits(institution_id, export_id, downloaded_at DESC)")
+    execute(
+        "CREATE INDEX ix_report_download_audits_export ON "
+        "report_download_audits(institution_id, export_id, downloaded_at DESC)"
+    )
     execute("ALTER TABLE report_download_audits ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE report_download_audits FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON report_download_audits USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON report_download_audits "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
 
 def downgrade() -> None:

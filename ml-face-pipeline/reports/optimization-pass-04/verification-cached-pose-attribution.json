@@ -1,0 +1,23 @@
+{
+  "final_cached_only": true,
+  "new_inference_or_threshold_selection": false,
+  "maximum_absolute_relative_angle_bins": {
+    "under20deg": {
+      "impostor_scored": 1308,
+      "false_accepts": 37,
+      "FAR": 0.028287461773700305
+    },
+    "20to40deg": {
+      "impostor_scored": 1524,
+      "false_accepts": 56,
+      "FAR": 0.03674540682414698
+    },
+    "over40deg": {
+      "impostor_scored": 1032,
+      "false_accepts": 34,
+      "FAR": 0.03294573643410853
+    }
+  },
+  "interpretation": "Retrospective association, not causal embedding/alignment proof; category boundaries were not used for acceptance or data exclusion",
+  "all_failed_references_retained": true
+}

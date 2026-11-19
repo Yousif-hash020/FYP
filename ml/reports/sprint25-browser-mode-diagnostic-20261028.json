@@ -1,0 +1,34 @@
+[
+  {
+    "headless": true,
+    "setting": "denied",
+    "status": "error",
+    "name": "NotSupportedError",
+    "message": "Not supported"
+  },
+  {
+    "headless": true,
+    "setting": "granted",
+    "status": "error",
+    "name": "NotSupportedError",
+    "message": "Not supported"
+  },
+  {
+    "headless": false,
+    "setting": "denied",
+    "status": "error",
+    "name": "NotAllowedError",
+    "message": "Permission denied"
+  },
+  {
+    "headless": false,
+    "setting": "granted",
+    "status": "acquired",
+    "tracks": [
+      {
+        "kind": "video",
+        "state": "live"
+      }
+    ]
+  }
+]

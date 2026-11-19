@@ -1,0 +1,14 @@
+{
+  "path": ".local/package/neuroproctor_face_pipeline-0.3.0-py3-none-any.whl",
+  "bytes": 48205,
+  "sha256": "6cb6356b583ccfb6f31f038d58d0326bb7f79d9d01101573e456a35ffc344fd3",
+  "version": "0.3.0",
+  "actual_pip_target_install": true,
+  "install_target": ".local/installed-package-0.3.0",
+  "real_model_import_smoke_passed": true,
+  "import_smoke": "installed-0.3.0-real-CUDA-model-smoke-pass",
+  "dependencies_installed_in_shared_runtime": false,
+  "contains_vendor_license": true,
+  "contains_weights_or_biometric_media": false,
+  "optional_research_oracle_metadata_verified": true
+}

@@ -1,0 +1,11 @@
+{
+  "measurement_version": 2,
+  "frozen_before_cofw_inference": true,
+  "primary_normalizer": "distance between GT means of eye points 36:42 and 42:48, zero based",
+  "secondary_normalizer": "outer corner distance points 36 and 45, zero based",
+  "failure_cutoff": 0.1,
+  "screening_nme_target": 0.08,
+  "screening_failure_rate_target": 0.1,
+  "source": "https://github.com/g0lnaz/cofw68-benchmark/blob/master/Main.m",
+  "reason": "Publisher evaluation explicitly uses eye centers. Outer-corner metrics also retained to expose normalization sensitivity. No landmark predictions have been made on COFW."
+}

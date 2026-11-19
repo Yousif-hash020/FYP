@@ -13,6 +13,20 @@ from sqlalchemy import URL
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def uv_executable() -> str:
+    installed = shutil.which("uv")
+    if installed:
+        return installed
+    # Build tooling belongs outside the synchronized application environment.
+    for candidate in (
+        ROOT / "artifacts/tools/uv/uv.exe",
+        ROOT / "apps/api/.venv/Scripts/uv.exe",
+    ):
+        if candidate.is_file():
+            return str(candidate)
+    raise RuntimeError("Install the reviewed uv tool or add it to PATH")
+
+
 def local_environment() -> dict[str, str]:
     values = {}
     for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
@@ -49,7 +63,7 @@ def alembic(url: str, *args: str) -> None:
         "NEUROPROCTOR_MIGRATION_DATABASE_URL": url,
         "NEUROPROCTOR_ENVIRONMENT": "test",
     }
-    uv_bin = shutil.which("uv") or str(ROOT / "apps" / "api" / ".venv" / "Scripts" / "uv.exe")
+    uv_bin = uv_executable()
     result = subprocess.run(
         [uv_bin, "run", "alembic", *args],
         cwd=ROOT / "apps" / "api",

@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "ending": "complete",
+  "elapsed_seconds": 28.54700000002049,
+  "recorder": "REAL_PRIVATE_CHROMIUM_MEDIARECORDER_LIVEKIT_SUBSCRIBER",
+  "storage": "REAL_PRIVATE_SEAWEEDFS_S3_ENCRYPTED",
+  "livekit_egress_service": false,
+  "minio": false,
+  "recorder_acceptance_is_test_double": false,
+  "recording": {
+    "bytes": 4093,
+    "sha256": "523838943a307b4c228707d25d0ef56d87e0f2189bd1a3fda367629b058f80d3",
+    "encrypted_bytes": 4109,
+    "state": "COMPLETE",
+    "reviewer_browser_decoded": {
+      "frames": 4,
+      "height": 240,
+      "pixel": [
+        254,
+        1,
+        0,
+        255
+      ],
+      "width": 320
+    }
+  },
+  "stored_unavailable_observations_at_checkpoint": 2,
+  "real_service_refusal_and_retry": true,
+  "worker_and_recorder_cleanup": true,
+  "foreign_tenant_denied": true,
+  "synthetic_video": true,
+  "actual_model_inference": false,
+  "models_enabled": false,
+  "default_dispatch_enabled": false,
+  "production_approved": false
+}

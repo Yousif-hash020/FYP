@@ -33,8 +33,7 @@ class SQLExamAppealsAccess(ReviewStaffAdmissionPort):
             raise ApiError("RESOURCE_NOT_FOUND", "Exam not found", 404)
 
         is_admin = any(
-            str(a.role) in {"university_admin", "exam_admin"}
-            for a in access.assignments
+            str(a.role) in {"university_admin", "exam_admin"} for a in access.assignments
         )
 
         assigned = await access.session.scalar(
@@ -45,13 +44,13 @@ class SQLExamAppealsAccess(ReviewStaffAdmissionPort):
             )
         )
         is_assigned = assigned is not None
-        is_reviewer = is_admin or is_assigned or any(
-            str(a.role) in {"reviewer", "invigilator"}
-            for a in access.assignments
+        is_reviewer = (
+            is_admin
+            or is_assigned
+            or any(str(a.role) in {"reviewer", "invigilator"} for a in access.assignments)
         )
         is_supervisor = is_admin or any(
-            str(a.role) in {"university_admin", "exam_admin"}
-            for a in access.assignments
+            str(a.role) in {"university_admin", "exam_admin"} for a in access.assignments
         )
 
         return StaffReviewAdmission(

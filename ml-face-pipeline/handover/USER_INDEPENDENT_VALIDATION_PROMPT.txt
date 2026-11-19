@@ -1,0 +1,270 @@
+# NEUROPROCTOR — FACIAL AI INDEPENDENT ACCURACY VALIDATION AND GPU OPTIMIZATION
+
+Continue working inside the existing NeuroProctor FYP repository.
+
+You have already completed the isolated GPU facial-analysis pipeline.
+
+## CURRENT VERIFIED DEVELOPMENT REPORT
+
+- 83 automated tests passed.
+- 8 controlled test cases executed.
+- 140 sampled video frames processed.
+- GPU face detector benchmark: 132 FPS.
+- Combined facial pipeline benchmark: 37–46 FPS.
+- Wheel package built.
+- 15 reports and 6 model cards created.
+- Shared Antigravity files preserved.
+- Independent model accuracy remains unverified.
+- Face verification weights unavailable.
+- Anti-spoofing remains unqualified and disabled.
+- No model training performed.
+
+Read the existing implementation, evaluation reports and:
+
+`ml-face-pipeline/handover/CODEX_FACE_PIPELINE_HANDOFF.md`
+
+Do not recreate the existing pipeline.
+
+## PRIMARY OBJECTIVE
+
+Qualify the existing facial-analysis modules through proper independent accuracy testing, improve weak components when justified, and prepare a validated integration handoff for Antigravity.
+
+### 1. Independent dataset preparation
+
+Find suitable publicly accessible, properly annotated datasets for:
+
+- Face detection.
+- Facial landmarks.
+- Head pose estimation.
+- Eye/pupil direction estimation.
+
+Potential benchmark families include WIDER FACE, 300-W, BIWI, AFLW2000 and appropriate gaze datasets.
+
+Verify dataset licenses, annotation formats and actual accessibility before use.
+
+Use subject/session-disjoint evaluation splits where appropriate.
+
+Do not evaluate accuracy using only the existing 8 controlled cases or 140 sampled frames.
+
+Do not use model predictions as ground-truth labels.
+
+Avoid duplicate-image and train/test leakage.
+
+### 2. Face detection accuracy
+
+Run the selected face detector against independent ground-truth annotations.
+
+Measure:
+
+- Precision.
+- Recall.
+- F1.
+- AP50 and other suitable detection metrics.
+- False positives.
+- False negatives.
+- Detection performance at different face sizes.
+- GPU FPS.
+- VRAM consumption.
+
+Target independently verified F1 >=80% for controlled experimental integration eligibility.
+
+### 3. Facial landmark accuracy
+
+Evaluate landmark coordinates against labeled landmarks.
+
+Measure:
+
+- Normalized Mean Error (NME).
+- Failure rate at a declared threshold.
+- Robustness under pose and occlusion.
+- Missing-landmark behavior.
+- Processing latency.
+
+Use landmark-appropriate acceptance criteria rather than falsely treating landmark regression as ordinary object detection.
+
+### 4. Head pose validation
+
+Test independently labeled:
+
+- Forward.
+- Left.
+- Right.
+- Up.
+- Down.
+- Tilted, where supported.
+
+Measure:
+
+- Directional accuracy.
+- Class-wise precision.
+- Recall.
+- F1.
+- Confusion matrix.
+- Pitch/yaw/roll error when angle ground truth exists.
+
+Target independently verified directional F1 >=80% for experimental readiness.
+
+Investigate poor performance and improve calibration or model selection where necessary.
+
+### 5. Eye/pupil movement validation
+
+Evaluate:
+
+- Left.
+- Right.
+- Up.
+- Down.
+- Center.
+- Unknown.
+- Blinks.
+- Glasses.
+- Head rotation.
+- Poor lighting.
+
+Measure directional accuracy, F1 and unknown-state handling where trustworthy labels exist.
+
+Do not claim screen-gaze tracking from approximate pupil movement.
+
+If the estimator cannot achieve reliable results, keep it experimental or diagnostic.
+
+### 6. Improve weak modules
+
+If independent evaluation exposes weaknesses:
+
+1. Analyze false predictions.
+2. Inspect preprocessing.
+3. Check coordinate conversion.
+4. Optimize calibration.
+5. Investigate better compatible pretrained models.
+6. Retest consistently.
+7. Fine-tune only when necessary, with legitimate data and sufficient GPU resources.
+
+Do not train unnecessarily.
+
+Never tune using the final independent test set.
+
+### 7. Face verification and anti-spoofing
+
+First confirm these features are required by the approved FYP scope.
+
+For face verification:
+
+- Investigate legitimate accessible pretrained weights.
+- Validate model licensing and integrity.
+- Evaluate using appropriate verification metrics.
+- Keep disabled until qualified.
+
+For anti-spoofing:
+
+- Research and test appropriate pretrained PAD models if required.
+- Evaluate APCER, BPCER and ACER.
+- Test supported presentation attacks.
+- Keep disabled until qualified.
+
+Do not fabricate model availability or training results.
+
+Do not treat an unqualified biometric model as safe for deployment.
+
+### 8. GPU benchmarking
+
+Use the currently available GPU laptop.
+
+Record the actual GPU model and VRAM.
+
+Benchmark:
+
+- Individual modules.
+- Combined pipeline.
+- End-to-end latency.
+- Sustained video throughput.
+- Peak VRAM.
+- GPU utilization.
+- CPU utilization.
+- Memory stability.
+
+Use representative webcam resolutions.
+
+Test multiple concurrent isolated pipeline instances only where hardware resources permit.
+
+Do not claim production capacity for 30 students without measured evidence.
+
+### 9. Preserve Antigravity's work
+
+Antigravity owns:
+
+- Phone detection.
+- Person detection.
+- Phone/person tracking.
+- Related model training.
+- Shared application integration.
+- Main Git operations.
+
+Work only in Codex-owned facial pipeline files.
+
+Do not switch branches, commit, push, overwrite shared changes or modify Antigravity-owned components.
+
+Coordinate GPU-intensive jobs rather than disrupting active training.
+
+### 10. Complete regression testing
+
+After modifications:
+
+- Run all existing 83 tests.
+- Add tests for new behavior.
+- Recheck head-pose calibration.
+- Recheck session isolation.
+- Recheck eye-direction unknown handling.
+- Recheck model loading.
+- Recheck GPU memory cleanup.
+- Recheck package installation.
+- Run independent video evaluation.
+
+Do not claim successful tests unless they actually execute.
+
+### 11. Final deliverables
+
+Update relevant reports and model cards.
+
+Generate:
+
+- Independent face detection evaluation.
+- Landmark accuracy evaluation.
+- Head pose evaluation.
+- Eye/pupil direction evaluation.
+- GPU performance results.
+- Failure-case analysis.
+- Qualified model inventory.
+- Model checksums and artifact paths.
+- Updated wheel package if code changed.
+- Updated integration handoff.
+- Final remaining-blocker report.
+
+For every module clearly distinguish:
+
+- Functional.
+- Accuracy evaluated.
+- Meets experimental qualification.
+- Below threshold.
+- Unqualified.
+- Disabled.
+- Ready for Antigravity integration.
+
+## FINAL INSTRUCTION
+
+**Start the independent accuracy-validation phase now.**
+
+Reuse the already working GPU facial pipeline.
+
+Evaluate Face Detection, Facial Landmarks, Head Pose and Eye/Pupil Direction using suitable independently labeled datasets.
+
+Aim for at least 80% independently verified F1 where applicable to the task, while using task-specific metrics for landmarks, face verification and anti-spoofing.
+
+Improve weak components without unnecessary training.
+
+Keep unqualified models disabled.
+
+Preserve all Antigravity-owned code and the existing shared application.
+
+Deliver actual accuracy evidence, GPU benchmarks, regression tests, qualified models and an updated handoff.
+
+Do not stop after research or documentation.

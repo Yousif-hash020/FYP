@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "status": "PROTOCOL_AND_EMPTY_TEMPLATE_NOT_COLLECTED_DATA",
+  "approval_status": "NOT_APPROVED",
+  "approval_record": null,
+  "approval_sha256": null,
+  "prior_subject_exclusion_reviewed": false,
+  "recordings": [],
+  "baseline_model_frozen": {
+    "model": "6DRepNet existing checkpoint",
+    "sha256": "9bdcd0e072df0d21e92288b40ea1d1b3cf7173c44728ab9c45c4d673f361e018",
+    "margin": 0.15,
+    "axis_signs": [
+      -1,
+      1,
+      1
+    ],
+    "prediction_thresholds_deg": {
+      "yaw": 20,
+      "pitch": 10,
+      "roll": 20
+    },
+    "independent_truth_thresholds_deg": {
+      "yaw": 20,
+      "pitch": 15,
+      "roll": 20
+    }
+  },
+  "pilot": {
+    "scope": "Separate development only, not qualification",
+    "subjects_min": 2,
+    "sessions_per_person": 2,
+    "camera_recording": "Use an institution-approved recording tool; do not start capture automatically. Native30FPS preferred; record device,resolution,clock,FPS and dropped frames. No exam data or bystanders. Retain failed captures in attempt log.",
+    "setup": "Stable camera, face clearly visible, one authorized person. Inspect whole frame; actual bystanders in BIWI explain all78 unavailable attempts. Recapture reference AND probes after clearing scene; never remove faces in software.",
+    "consent": "Use institution-approved materials covering noncommercial facial AI research, recording/annotation access, retention period and withdrawal. This template supplies neither legal approval nor actual consent. Pseudonyms only; institutional consent records remain access controlled.",
+    "capture_script": [
+      "10seconds neutral reference and measured calibration",
+      "Three separate3second stable episodes each:forward,left,right,up,down,tilt; bothroll signs perperson",
+      "Return to neutral between episodes; keep all transition frames with independently measured labels",
+      "Repeat in a separate session; record genuine changed lighting/resolution and ordinary motion without pretending resized/dimmed copies are independent sessions",
+      "Separately record explicit independent unknown/unobservable cases and empty-scene negatives; no automatic misconduct interpretation"
+    ],
+    "groundtruth": "Independent calibrated6DoF optical/fiducial instrument with validated marker-to-head rotation, clock synchronization and uncertainty; no pipeline prediction, screen instruction, assumed compliance or synthetic label as truth. Roll/pitch-only inclinometer cannot supply yaw. Record marker slippage/occlusion as unobservable, not a successful pose label.",
+    "annotations": "Independent per-frame face boxes/true counts, eye visibility, blur/occlusion and target reference/probe provenance; double-review bystanders/duplicates. Record relative pitch/yaw/roll from separate instrument, plus episodeID/timestamps at>=5Hz for stable-episode coverage. Keep original-frame video annotations for temporal evaluation.",
+    "gaze_requirements": "Define camera-vector versus eye-in-head versus screen task first. For camera directions retain calibrated intrinsics/distortion, camera-screen extrinsics/target geometry, timestamps, independent fixation compliance and pupil/iris truth if claiming anatomy. Include UP/UNKNOWN. Eye-corner size alone is not iris accuracy. No further model download until these requirements are met."
+  },
+  "qualification": {
+    "new_canonical_subjects_min": 100,
+    "sessions_per_subject_min": 2,
+    "separated_episodes_per_supported_class_min": 300,
+    "identities_per_supported_class_min": 100,
+    "tilt_both_signs_identities_min": 100,
+    "UNKNOWN_subjects_min": 30,
+    "disjoint_from": "All20openedBIWI/all15openedPointing people and all development identities; owner-reviewed roster, not model-inferred identity",
+    "statistics": "Fixed2000canonicalperson bootstrap; macroF1>=.80,lower95CI>=.80,halfwidth<=.05,independentclass/domain admission. No sequential sample additions until pass; existing prior uncertainty/coverage is not erased."
+  },
+  "recording_entry_fields": [
+    "subject_key",
+    "session_id",
+    "split",
+    "consent_status",
+    "consent_scope",
+    "withdrawn",
+    "consent_record",
+    "consent_sha256",
+    "truth_origin",
+    "measurement_record",
+    "measurement_sha256",
+    "video",
+    "video_sha256",
+    "annotation",
+    "annotation_sha256"
+  ],
+  "CSV_header": "timestamp_ms,episode_id,head_visible,pitch_deg,yaw_deg,roll_deg",
+  "allowed_consent_scope": "FACIAL_AI_NONCOMMERCIAL_RESEARCH",
+  "required_truth_origin": "INDEPENDENT_MEASURED_ROTATION",
+  "validator": "python scripts/validate_capture5.py <owned_capture_directory>/manifest.json; checks consent declarations, approval evidence,localhashes,paths,subjectsplits,measuredangles/timestamps and coverage. Media decoding, instrument accuracy,independence and actual human approval still need external review; no output certifiesqualification.",
+  "qualification_or_exam_approval": false
+}

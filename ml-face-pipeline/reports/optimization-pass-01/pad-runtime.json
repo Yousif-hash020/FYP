@@ -1,0 +1,21 @@
+{
+  "latency_detector_plus_pad": {
+    "samples": 220,
+    "mean_ms": 43.096485911783844,
+    "p50_ms": 42.089449940249324,
+    "p95_ms": 46.80912500480189,
+    "fps_inverse_mean": 23.203748028248647
+  },
+  "resources": {
+    "process_peak_sampled_rss_bytes": 1205903360,
+    "process_first_sampled_rss_bytes": 738164736,
+    "process_last_sampled_rss_bytes": 1201078272,
+    "whole_device_peak_sampled_used_bytes": 706547712,
+    "whole_device_peak_sampled_gpu_percent": 44,
+    "sampling_interval_ms": 100,
+    "nvml_available": true
+  },
+  "peak_torch_allocated_bytes": 306643456,
+  "detector_device": "cuda",
+  "pad_device": "cuda"
+}

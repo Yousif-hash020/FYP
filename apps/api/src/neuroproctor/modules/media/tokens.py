@@ -28,6 +28,38 @@ class LiveKitSigner:
     def __init__(self, api_key: str, api_secret: SecretStr):
         self.api_key, self.api_secret = api_key, api_secret
 
+    def camera_worker(self, room_id: UUID, worker_id: UUID, expires_at: datetime) -> SecretStr:
+        """Private subscriber only; never returned by a browser-grant route."""
+        at = datetime.now(UTC)
+        if not 0 < (expires_at - at).total_seconds() <= 30:
+            raise ValueError("Camera worker deadline must be within 30 seconds")
+        return SecretStr(
+            jwt.encode(
+                {
+                    "iss": self.api_key,
+                    "sub": str(worker_id),
+                    "iat": int(at.timestamp()),
+                    "nbf": int(at.timestamp()),
+                    "exp": int(expires_at.timestamp()),
+                    "video": {
+                        "roomJoin": True,
+                        "room": str(room_id),
+                        "roomAdmin": False,
+                        "roomCreate": False,
+                        "roomList": False,
+                        "roomRecord": False,
+                        "canPublish": False,
+                        "canSubscribe": True,
+                        "canPublishData": False,
+                        "canUpdateOwnMetadata": False,
+                        "canPublishSources": [],
+                    },
+                },
+                self.api_secret.get_secret_value(),
+                algorithm="HS256",
+            )
+        )
+
     def participant(
         self,
         eligible: MediaEligibility,

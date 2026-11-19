@@ -5,7 +5,9 @@ from uuid import UUID
 
 
 class DirectoryPrivacyPort(Protocol):
-    async def get_person_summary(self, institution_id: UUID, person_id: UUID) -> dict[str, Any] | None:
+    async def get_person_summary(
+        self, institution_id: UUID, person_id: UUID
+    ) -> dict[str, Any] | None:
         """Fetch subject identity details for DSR export."""
         ...
 

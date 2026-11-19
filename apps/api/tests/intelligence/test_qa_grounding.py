@@ -30,7 +30,7 @@ APPEAL_ID = uuid4()
 def user_session(actor_id: UUID = PROCTOR_ID) -> UserSession:
     return UserSession(
         session_id="test_session",
-        csrf_token="test_csrf",
+        csrf_token="test_csrf",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(actor_id),
         display_name="Test User",
@@ -40,7 +40,9 @@ def user_session(actor_id: UUID = PROCTOR_ID) -> UserSession:
     )
 
 
-def build_repo(is_authorized: bool = True) -> tuple[IntelligenceRepository, AsyncMock, AsyncMock, AsyncMock, AsyncMock]:
+def build_repo(
+    is_authorized: bool = True,
+) -> tuple[IntelligenceRepository, AsyncMock, AsyncMock, AsyncMock, AsyncMock]:
     access = MagicMock()
     tx = AsyncMock()
     tx.principal.institution_id = INSTITUTION_ID
@@ -52,7 +54,10 @@ def build_repo(is_authorized: bool = True) -> tuple[IntelligenceRepository, Asyn
     access.transaction.return_value.__aenter__.return_value = tx
 
     attempt_access = AsyncMock()
-    attempt_access.is_actor_authorized.return_value = (is_authorized, "proctor" if is_authorized else "unauthorized")
+    attempt_access.is_actor_authorized.return_value = (
+        is_authorized,
+        "proctor" if is_authorized else "unauthorized",
+    )
 
     incident_access = AsyncMock()
     appeals_access = AsyncMock()
@@ -66,7 +71,9 @@ async def test_qa_unauthorized_denied() -> None:
     repo, _, _, _, _ = build_repo(is_authorized=False)
 
     with pytest.raises(ApiError) as exc:
-        await repo.answer_question(user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="How long was the exam?"))
+        await repo.answer_question(
+            user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="How long was the exam?")
+        )
     assert exc.value.status_code == 403
 
 
@@ -76,7 +83,9 @@ async def test_qa_attempt_not_found() -> None:
     attempt_access.get_attempt_context.return_value = None
 
     with pytest.raises(ApiError) as exc:
-        await repo.answer_question(user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="How long was the exam?"))
+        await repo.answer_question(
+            user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="How long was the exam?")
+        )
     assert exc.value.status_code == 404
 
 
@@ -100,7 +109,11 @@ async def test_qa_grounded_duration_question() -> None:
     appeals_access.get_decision_facts.return_value = []
     appeals_access.get_appeal_facts.return_value = []
 
-    res = await repo.answer_question(user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="What was the duration of this attempt?"))
+    res = await repo.answer_question(
+        user_session(),
+        ATTEMPT_ID,
+        QuestionAnsweringRequest(question="What was the duration of this attempt?"),
+    )
 
     assert res.is_supported is True
     assert "45 minutes" in res.answer
@@ -141,7 +154,11 @@ async def test_qa_grounded_connectivity_with_and_without_gaps() -> None:
         )
     ]
 
-    res = await repo.answer_question(user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="Were there any connection gaps or disconnect events?"))
+    res = await repo.answer_question(
+        user_session(),
+        ATTEMPT_ID,
+        QuestionAnsweringRequest(question="Were there any connection gaps or disconnect events?"),
+    )
     assert res.is_supported is True
     assert "1 disconnection event" in res.answer
     assert len(res.citations) == 1
@@ -149,7 +166,11 @@ async def test_qa_grounded_connectivity_with_and_without_gaps() -> None:
 
     # Case 2: perfectly stable (0 disconnections)
     attempt_access.get_continuity_facts.return_value = []
-    res_stable = await repo.answer_question(user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="Did the candidate experience any offline interrupt?"))
+    res_stable = await repo.answer_question(
+        user_session(),
+        ATTEMPT_ID,
+        QuestionAnsweringRequest(question="Did the candidate experience any offline interrupt?"),
+    )
     assert res_stable.is_supported is True
     assert "No disconnection events were logged" in res_stable.answer
     assert len(res_stable.citations) == 1
@@ -187,7 +208,11 @@ async def test_qa_grounded_incidents_and_flags() -> None:
         )
     ]
 
-    res = await repo.answer_question(user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="Were there any suspicious flags or gaze anomalies?"))
+    res = await repo.answer_question(
+        user_session(),
+        ATTEMPT_ID,
+        QuestionAnsweringRequest(question="Were there any suspicious flags or gaze anomalies?"),
+    )
     assert res.is_supported is True
     assert "1 automated behavioral flag" in res.answer
     assert "SUSPICIOUS_GAZE" in res.answer
@@ -195,7 +220,11 @@ async def test_qa_grounded_incidents_and_flags() -> None:
 
     # Without incidents
     incident_access.get_incident_facts.return_value = []
-    res_clean = await repo.answer_question(user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="Did candidate have any phone or cheat incidents?"))
+    res_clean = await repo.answer_question(
+        user_session(),
+        ATTEMPT_ID,
+        QuestionAnsweringRequest(question="Did candidate have any phone or cheat incidents?"),
+    )
     assert res_clean.is_supported is True
     assert "No candidate behavioral incidents" in res_clean.answer
 
@@ -239,7 +268,11 @@ async def test_qa_grounded_decisions_and_appeals() -> None:
         )
     ]
 
-    res = await repo.answer_question(user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question="What was the human review verdict and appeal decision?"))
+    res = await repo.answer_question(
+        user_session(),
+        ATTEMPT_ID,
+        QuestionAnsweringRequest(question="What was the human review verdict and appeal decision?"),
+    )
     assert res.is_supported is True
     assert "CONFIRM_ANOMALY" in res.answer
     assert "DISMISSED" in res.answer
@@ -267,8 +300,13 @@ async def test_qa_rejects_speculative_questions() -> None:
     appeals_access.get_appeal_facts.return_value = []
 
     # Speculative query about mental intent or unrecorded external actions
-    speculative_question = "What was the candidate thinking while staring at the window, and did they have hidden notes outside the room?"
-    res = await repo.answer_question(user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question=speculative_question))
+    speculative_question = (
+        "What was the candidate thinking while staring at the "
+        "window, and did they have hidden notes outside the room?"
+    )
+    res = await repo.answer_question(
+        user_session(), ATTEMPT_ID, QuestionAnsweringRequest(question=speculative_question)
+    )
 
     assert res.is_supported is False
     assert res.confidence == 0.0

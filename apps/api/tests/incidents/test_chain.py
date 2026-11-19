@@ -1,7 +1,7 @@
 """Unit tests for cryptographic SHA-256 hash chaining and tamper detection."""
 
 from datetime import UTC, datetime, timedelta
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from neuroproctor.modules.incidents.contracts import IncidentActionView
 from neuroproctor.modules.incidents.repository import (
@@ -11,11 +11,11 @@ from neuroproctor.modules.incidents.repository import (
 
 
 def make_action(
-    institution_id: uuid4,
-    incident_id: uuid4,
+    institution_id: UUID,
+    incident_id: UUID,
     prev_hash: str,
     action_type: str,
-    actor_id: uuid4,
+    actor_id: UUID,
     created_at: datetime,
     notes: str,
 ) -> IncidentActionView:
@@ -32,7 +32,7 @@ def make_action(
         institution_id=institution_id,
         incident_id=incident_id,
         actor_id=actor_id,
-        action_type=action_type,  # type: ignore[arg-type]
+        action_type=action_type,
         from_status=None,
         to_status="DETECTED",
         notes=notes,
@@ -84,16 +84,22 @@ def test_valid_chain_verification() -> None:
     actor_id = uuid4()
     t0 = datetime(2026, 10, 23, 12, 0, 0, tzinfo=UTC)
 
-    a0 = make_action(institution_id, incident_id, GENESIS_PREV_HASH, "CREATE", actor_id, t0, "Initial")
+    a0 = make_action(
+        institution_id, incident_id, GENESIS_PREV_HASH, "CREATE", actor_id, t0, "Initial"
+    )
     t1 = t0 + timedelta(minutes=5)
-    a1 = make_action(institution_id, incident_id, a0.event_sha256, "STATUS_CHANGE", actor_id, t1, "Review begun")
+    a1 = make_action(
+        institution_id, incident_id, a0.event_sha256, "STATUS_CHANGE", actor_id, t1, "Review begun"
+    )
     t2 = t1 + timedelta(minutes=10)
-    a2 = make_action(institution_id, incident_id, a1.event_sha256, "ADD_NOTE", actor_id, t2, "Additional note")
+    a2 = make_action(
+        institution_id, incident_id, a1.event_sha256, "ADD_NOTE", actor_id, t2, "Additional note"
+    )
 
     # Verify chain logic using verify_chain algorithm
     actions = [a0, a1, a2]
     expected_prev = GENESIS_PREV_HASH
-    for i, action in enumerate(actions):
+    for action in actions:
         assert action.prev_hash == expected_prev
         computed = compute_event_hash(
             prev_hash=action.prev_hash,
@@ -113,7 +119,9 @@ def test_tampered_notes_detected() -> None:
     actor_id = uuid4()
     t0 = datetime(2026, 10, 23, 12, 0, 0, tzinfo=UTC)
 
-    a0 = make_action(institution_id, incident_id, GENESIS_PREV_HASH, "CREATE", actor_id, t0, "Original note")
+    a0 = make_action(
+        institution_id, incident_id, GENESIS_PREV_HASH, "CREATE", actor_id, t0, "Original note"
+    )
 
     # Malicious modification of the note
     tampered_a0 = a0.model_copy(update={"notes": "Forged exoneration note"})
@@ -135,7 +143,9 @@ def test_tampered_timestamp_detected() -> None:
     actor_id = uuid4()
     t0 = datetime(2026, 10, 23, 12, 0, 0, tzinfo=UTC)
 
-    a0 = make_action(institution_id, incident_id, GENESIS_PREV_HASH, "CREATE", actor_id, t0, "Original note")
+    a0 = make_action(
+        institution_id, incident_id, GENESIS_PREV_HASH, "CREATE", actor_id, t0, "Original note"
+    )
 
     tampered_time = t0 + timedelta(seconds=1)
     tampered_a0 = a0.model_copy(update={"created_at": tampered_time})
@@ -157,9 +167,13 @@ def test_broken_prev_hash_detected() -> None:
     actor_id = uuid4()
     t0 = datetime(2026, 10, 23, 12, 0, 0, tzinfo=UTC)
 
-    a0 = make_action(institution_id, incident_id, GENESIS_PREV_HASH, "CREATE", actor_id, t0, "Genesis")
+    a0 = make_action(
+        institution_id, incident_id, GENESIS_PREV_HASH, "CREATE", actor_id, t0, "Genesis"
+    )
     t1 = t0 + timedelta(minutes=5)
     # Give a1 an invalid prev_hash
-    a1 = make_action(institution_id, incident_id, "f" * 64, "ADD_NOTE", actor_id, t1, "Invalid prev hash")
+    a1 = make_action(
+        institution_id, incident_id, "f" * 64, "ADD_NOTE", actor_id, t1, "Invalid prev hash"
+    )
 
     assert a1.prev_hash != a0.event_sha256

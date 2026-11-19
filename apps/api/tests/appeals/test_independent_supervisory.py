@@ -26,7 +26,7 @@ APPEAL_ID = uuid4()
 def user_session(actor_id: UUID) -> UserSession:
     return UserSession(
         session_id="appeal_sess_test",
-        csrf_token="csrf_appeal",
+        csrf_token="csrf_appeal",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(actor_id),
         display_name="Supervisor One",
@@ -124,7 +124,10 @@ async def test_adjudicate_appeal_independent_supervisor_overturned() -> None:
         new_status="DISMISSED",
         actor_id=SUPERVISOR_ID,
         action_type="STATUS_CHANGE",
-        notes="Appeal OVERTURNED by supervisor: Supervisory inspection confirmed approved calculator accommodation on file.",
+        notes=(
+            "Appeal OVERTURNED by supervisor: Supervisory inspection "
+            "confirmed approved calculator accommodation on file."
+        ),
         legal_hold=False,
     )
 

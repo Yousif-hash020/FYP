@@ -64,16 +64,19 @@ def test_temporal_database_rls_immutability_and_sliding_window() -> None:
             eid = exam["id"]
 
             # 1. Verify table RLS enabled and forced
-            async with s.admin.connect() as db:
+            async with s.admin.connect() as connection:
                 for table in ("temporal_policies", "temporal_signals"):
-                    row = await db.execute(
+                    row = await connection.execute(
                         text(
-                            "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname=:name"
+                            "SELECT relrowsecurity, relforcerowsecurity "
+                            "FROM pg_class WHERE relname=:name"
                         ),
                         {"name": table},
                     )
                     rls = row.fetchone()
-                    assert rls is not None and rls[0] is True and rls[1] is True, f"RLS not forced on {table}"
+                    assert rls is not None and rls[0] is True and rls[1] is True, (
+                        f"RLS not forced on {table}"
+                    )
 
             # 2. Put custom versioned temporal monitoring policy
             policy_body = {
@@ -158,7 +161,13 @@ def test_temporal_database_rls_immutability_and_sliding_window() -> None:
                         },
                     ],
                     "objects": [],
-                    "pose": {"yaw": 0.0, "pitch": 0.0, "roll": 0.0, "gaze": "FORWARD", "confidence": 0.9},
+                    "pose": {
+                        "yaw": 0.0,
+                        "pitch": 0.0,
+                        "roll": 0.0,
+                        "gaze": "FORWARD",
+                        "confidence": 0.9,
+                    },
                     "uncertainty": 0.08,
                     "status": "OBSERVED",
                 }
@@ -194,7 +203,13 @@ def test_temporal_database_rls_immutability_and_sliding_window() -> None:
                             },
                         }
                     ],
-                    "pose": {"yaw": 0.0, "pitch": 0.0, "roll": 0.0, "gaze": "FORWARD", "confidence": 0.9},
+                    "pose": {
+                        "yaw": 0.0,
+                        "pitch": 0.0,
+                        "roll": 0.0,
+                        "gaze": "FORWARD",
+                        "confidence": 0.9,
+                    },
                     "uncertainty": 0.05,
                     "status": "OBSERVED",
                 }
@@ -211,7 +226,65 @@ def test_temporal_database_rls_immutability_and_sliding_window() -> None:
             )
             assert ingest_resp.status_code == 200, ingest_resp.text
 
-            # 4. Trigger temporal rule evaluation via API
+            # Browser metadata is not trusted inference. It remains queryable as
+            # raw input but cannot generate AI review signals.
+            untrusted_eval = await api_request(
+                s,
+                "invigilator",
+                f"/api/v1/temporal/attempts/{aid}/evaluate",
+                method="POST",
+                body={},
+            )
+            assert untrusted_eval.status_code == 200
+            assert untrusted_eval.json()["frames_evaluated"] == 0
+            assert untrusted_eval.json()["signals_generated"] == 0
+
+            # Deliberate operator-seeded rule-engine fixtures, not qualified
+            # detector output or a bypass available to a browser/public API.
+            from sqlalchemy import select
+
+            from neuroproctor.modules.observations.models import (
+                ObservationFrameRow,
+                ObservationSessionRow,
+            )
+
+            async with async_sessionmaker(s.admin)() as db, db.begin():
+                original = await db.get(ObservationSessionRow, UUID(session_id))
+                assert original is not None
+                fixture_session_id = uuid4()
+                db.add(
+                    ObservationSessionRow(
+                        **{
+                            column.key: getattr(original, column.key)
+                            for column in ObservationSessionRow.__table__.columns
+                            if column.key not in {"id", "worker_id"}
+                        },
+                        id=fixture_session_id,
+                        worker_id=uuid4(),
+                    )
+                )
+                await db.flush()
+                frames = (
+                    await db.scalars(
+                        select(ObservationFrameRow).where(
+                            ObservationFrameRow.session_id == UUID(session_id)
+                        )
+                    )
+                ).all()
+                for frame in frames:
+                    db.add(
+                        ObservationFrameRow(
+                            **{
+                                column.key: getattr(frame, column.key)
+                                for column in ObservationFrameRow.__table__.columns
+                                if column.key not in {"id", "session_id"}
+                            },
+                            id=uuid4(),
+                            session_id=fixture_session_id,
+                        )
+                    )
+
+            # 4. Trigger temporal rule evaluation of the protected fixtures.
             eval_resp = await api_request(
                 s,
                 "invigilator",
@@ -241,9 +314,7 @@ def test_temporal_database_rls_immutability_and_sliding_window() -> None:
             async with async_sessionmaker(s.admin)() as db:
                 with pytest.raises(DBAPIError, match="Temporal review signals are immutable"):
                     async with db.begin():
-                        await db.execute(
-                            text("UPDATE temporal_signals SET status = 'RESOLVED'")
-                        )
+                        await db.execute(text("UPDATE temporal_signals SET status = 'RESOLVED'"))
                 with pytest.raises(DBAPIError, match="Temporal review signals are immutable"):
                     async with db.begin():
                         await db.execute(
@@ -251,13 +322,17 @@ def test_temporal_database_rls_immutability_and_sliding_window() -> None:
                         )
 
             # 6. Query signals via GET API
-            query_resp = await api_request(s, "invigilator", f"/api/v1/temporal/attempts/{aid}/signals")
+            query_resp = await api_request(
+                s, "invigilator", f"/api/v1/temporal/attempts/{aid}/signals"
+            )
             assert query_resp.status_code == 200, query_resp.text
             signals = query_resp.json()
             assert len(signals) >= 3
 
             # 7. Query summary metrics via GET API
-            summary_resp = await api_request(s, "invigilator", f"/api/v1/temporal/attempts/{aid}/summary")
+            summary_resp = await api_request(
+                s, "invigilator", f"/api/v1/temporal/attempts/{aid}/summary"
+            )
             assert summary_resp.status_code == 200, summary_resp.text
             summary = summary_resp.json()
             assert summary["total_signals"] >= 3
@@ -265,7 +340,9 @@ def test_temporal_database_rls_immutability_and_sliding_window() -> None:
             assert summary["max_gap_seconds"] >= 2.0
 
             # 8. Tenant Isolation: foreign tenant cannot access or evaluate signals
-            foreign_resp = await api_request(s, "foreign_admin", f"/api/v1/temporal/attempts/{aid}/signals")
+            foreign_resp = await api_request(
+                s, "foreign_admin", f"/api/v1/temporal/attempts/{aid}/signals"
+            )
             assert foreign_resp.status_code in (403, 404)
 
     asyncio.run(scenario())

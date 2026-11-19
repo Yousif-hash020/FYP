@@ -1,0 +1,54 @@
+{
+  "face": {
+    "configuration": {
+      "model": "scrfd",
+      "input_size": 960,
+      "maximum_detections": 512
+    },
+    "threshold": 0.3,
+    "development_f1": 0.8440366972477065,
+    "p95_ms": 52.09509998676367,
+    "selected_before_final_inference": true,
+    "selection": "maximum development F1, latency breaks ties",
+    "trained": false
+  },
+  "head": {
+    "margin": 0.15,
+    "axis_signs": [
+      -1,
+      1,
+      1
+    ],
+    "thresholds": {
+      "yaw_threshold": 20,
+      "pitch_threshold": 10,
+      "roll_threshold": 20
+    },
+    "development_f1": 0.8030496187529435,
+    "frozen_before_final": true
+  },
+  "gaze": {
+    "order": [
+      0,
+      1
+    ],
+    "signs": [
+      -1,
+      -1
+    ],
+    "development_angle_MAE": 7.8770533323286855,
+    "frozen_before_final": true,
+    "direction_threshold_degrees": 10
+  },
+  "verification": {
+    "genuine_pairs": 549,
+    "impostor_pairs": 2745,
+    "threshold": 0.30482383182376965,
+    "TAR": 0.9890710382513661,
+    "FAR": 0.0,
+    "FRR": 0.01092896174863388,
+    "frozen_before_final_identity_inference": true
+  },
+  "default_models_changed": false,
+  "exam_enabled": false
+}

@@ -1,0 +1,38 @@
+{
+  "prior_reports_unchanged": 304,
+  "protected_shared_files_unchanged": 86,
+  "prior_changes": [],
+  "shared_changes": [],
+  "old_v030_wheel_SHA256_unchanged": true,
+  "current_version": "0.3.1",
+  "wheel_source_bytes_match": true,
+  "changed_runtime_members": [
+    "neuroproctor_face/pipeline.py",
+    "neuroproctor_face/temporal.py"
+  ],
+  "wheel_contains_no_weights_or_biometric_media": true,
+  "tests_passed": 164,
+  "baseline_tests": 144,
+  "new_tests": 20,
+  "regression_seconds": 34.67,
+  "warnings": 7,
+  "real_installed_CPU_CUDA_model_smoke": true,
+  "new_model_promotions": 0,
+  "model_weight_downloads": 0,
+  "training": false,
+  "cache_disk_bytes": 32338732,
+  "download_declared_caps_MiB": 237,
+  "download_pass_cap_MiB": 512,
+  "failed_stream_exact_byte_totals_unavailable": true,
+  "unrelated_processes_stopped": false,
+  "own_partial_source_worker_stopped_for_packaging_repair": true,
+  "GPU_after": {
+    "free_MiB": 3746,
+    "used_MiB": 190,
+    "utilization_percent": 0
+  },
+  "video_accuracy_results_created": false,
+  "new_head_results_created": false,
+  "regression_log": "regression-final.log",
+  "installed_smoke": "installed-final-smoke.json"
+}

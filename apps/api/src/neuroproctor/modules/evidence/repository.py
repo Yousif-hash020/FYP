@@ -39,6 +39,36 @@ from neuroproctor.modules.identity.models import UserSession
 
 
 class RecordingRepository:
+    async def camera_observation_in(
+        self,
+        tx: AuthorizationTransaction,
+        current: UserSession,
+        recording_id: UUID,
+        attempt_id: UUID,
+    ) -> datetime:
+        """Owning recording admission for the private camera observation writer."""
+        row = await tx.session.scalar(
+            select(RecordingRow)
+            .where(
+                RecordingRow.institution_id == tx.principal.institution_id,
+                RecordingRow.id == recording_id,
+            )
+            .with_for_update()
+        )
+        if (
+            row is None
+            or row.attempt_id != attempt_id
+            or row.source != "camera"
+            or row.actor_id != tx.principal.id
+            or row.state not in {"REQUESTED", "RECORDING"}
+            or now() >= row.deadline
+        ):
+            raise ApiError("CAMERA_RECORDING_DENIED", "Current camera recording required", 403)
+        eligible = await self.attempts.record(tx, current, attempt_id, "camera")
+        if eligible.policy_version != row.policy_version:
+            raise ApiError("POLICY_CHANGED", "Recording policy has changed", 409)
+        return row.deadline
+
     async def student_status(self, current: UserSession, attempt_id: UUID) -> list[RecordingNotice]:
         async with self.access.transaction(current) as tx:
             await self.attempts.student_status(tx, current, attempt_id)

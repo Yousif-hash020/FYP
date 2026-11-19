@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from uuid import UUID, uuid4
 
 import httpx
@@ -62,9 +63,9 @@ def command(revision: int, action: str, **extra: object) -> dict[str, object]:
     }
 
 
-def honest(response: httpx.Response) -> dict[str, object]:
+def honest(response: httpx.Response) -> dict[str, Any]:
     assert response.status_code == 200, response.text
-    body: dict[str, object] = response.json()
+    body: dict[str, Any] = response.json()
     assert body["status"] == "NOT_ANALYZED"
     assert body["capture_available"] is False
     assert body["automatic_action"] == "NONE"
@@ -97,6 +98,7 @@ async def configured(
     s: Stack, *, supervised: bool = False
 ) -> tuple[dict[str, object], dict[str, object], UUID]:
     exam = await published(s, open_now=False)
+    assert isinstance(exam["policy"], dict)
     policy = dict(exam["policy"])
     policy["live_requests_allowed"] = True
     policy["verification"] = {
@@ -142,11 +144,17 @@ async def enrollment_consent(s: Stack) -> int:
     return int(response.json()["revision"])
 
 
+def revision_number(view: dict[str, object], key: str = "revision") -> int:
+    value = view[key]
+    assert isinstance(value, int) and not isinstance(value, bool)
+    return value
+
+
 def biometric(view: dict[str, object]) -> dict[str, object]:
     policy = view["policy"]
     assert isinstance(policy, dict)
     return command(
-        int(view["revision"]),
+        revision_number(view),
         "CHOOSE_BIOMETRIC",
         policy_version=policy["version"],
         notice_sha256=policy["notice_sha256"],
@@ -155,7 +163,7 @@ def biometric(view: dict[str, object]) -> dict[str, object]:
 
 def check(view: dict[str, object], attempt: dict[str, object], device: UUID) -> dict[str, object]:
     return command(
-        int(view["revision"]),
+        revision_number(view),
         "CHECK",
         device_id=str(device),
         lease_generation=attempt["lease_generation"],
@@ -203,7 +211,7 @@ def test_verification_guards_bind_owner_tenant_notice_acknowledgement_and_device
                 assert rejected.status_code == 422, rejected.text
             current = biometric(initial)
             for stale in (
-                {**current, "policy_version": int(current["policy_version"]) + 1},
+                {**current, "policy_version": revision_number(current, "policy_version") + 1},
                 {**current, "notice_sha256": "b" * 64},
                 {**current, "expected_revision": 1},
             ):
@@ -217,7 +225,7 @@ def test_verification_guards_bind_owner_tenant_notice_acknowledgement_and_device
                 check(chosen, attempt, uuid4()),
                 {
                     **check(chosen, attempt, device),
-                    "lease_generation": int(attempt["lease_generation"]) + 1,
+                    "lease_generation": revision_number(attempt, "lease_generation") + 1,
                 },
             ):
                 rejected = await request(s, "student", aid, body)
@@ -456,6 +464,7 @@ def test_verification_forced_rls_immutable_history_concurrency_audit_and_revocat
             assert withdrawn.status_code == 200, withdrawn.text
             blocked = honest(await request(s, "student", aid, check(renewed, attempt, device)))
             assert blocked["dispatch_count"] == 1 and blocked["reason"] != "MODEL_NOT_CONFIGURED"
+            assert isinstance(exam["policy"], dict)
             disabled_policy = dict(exam["policy"])
             disabled_settings = dict(disabled_policy["verification"])
             disabled_settings["enabled"] = False

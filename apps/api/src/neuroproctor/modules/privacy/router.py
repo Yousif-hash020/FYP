@@ -9,10 +9,10 @@ from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.authorization.router import Current, csrf_guard
 from neuroproctor.modules.privacy.models import (
     DSR,
-    DSRCreate,
-    DSRProcessRequest,
     DataInventoryResponse,
     DestructionLog,
+    DSRCreate,
+    DSRProcessRequest,
     LegalHold,
     LegalHoldCreate,
     PrivacyPolicy,
@@ -60,8 +60,8 @@ async def create_policy(
 async def list_holds(
     current: Current,
     repo: Repository,
-    target_type: str | None = Query(default=None),
-    is_active: bool | None = Query(default=None),
+    target_type: Annotated[str | None, Query()] = None,
+    is_active: Annotated[bool | None, Query()] = None,
 ) -> list[LegalHold]:
     return await repo.list_holds(current, target_type=target_type, is_active=is_active)
 
@@ -72,9 +72,7 @@ async def list_holds(
     status_code=201,
     dependencies=[Depends(csrf_guard)],
 )
-async def place_hold(
-    body: LegalHoldCreate, current: Current, repo: Repository
-) -> LegalHold:
+async def place_hold(body: LegalHoldCreate, current: Current, repo: Repository) -> LegalHold:
     return await repo.place_hold(current, body)
 
 
@@ -83,9 +81,7 @@ async def place_hold(
     response_model=LegalHold,
     dependencies=[Depends(csrf_guard)],
 )
-async def release_hold(
-    hold_id: UUID, current: Current, repo: Repository
-) -> LegalHold:
+async def release_hold(hold_id: UUID, current: Current, repo: Repository) -> LegalHold:
     return await repo.release_hold(current, hold_id)
 
 
@@ -93,8 +89,8 @@ async def release_hold(
 async def list_dsr(
     current: Current,
     repo: Repository,
-    subject_id: UUID | None = Query(default=None),
-    status: str | None = Query(default=None),
+    subject_id: Annotated[UUID | None, Query()] = None,
+    status: Annotated[str | None, Query()] = None,
 ) -> list[DSR]:
     return await repo.list_dsrs(current, subject_id=subject_id, status=status)
 
@@ -105,16 +101,12 @@ async def list_dsr(
     status_code=201,
     dependencies=[Depends(csrf_guard)],
 )
-async def create_dsr(
-    body: DSRCreate, current: Current, repo: Repository
-) -> DSR:
+async def create_dsr(body: DSRCreate, current: Current, repo: Repository) -> DSR:
     return await repo.create_dsr(current, body)
 
 
 @router.get("/dsr/{dsr_id}", response_model=DSR)
-async def get_dsr(
-    dsr_id: UUID, current: Current, repo: Repository
-) -> DSR:
+async def get_dsr(dsr_id: UUID, current: Current, repo: Repository) -> DSR:
     return await repo.get_dsr(current, dsr_id)
 
 
@@ -135,7 +127,7 @@ async def process_dsr(
 async def list_destruction_logs(
     current: Current,
     repo: Repository,
-    entity_type: str | None = Query(default=None),
+    entity_type: Annotated[str | None, Query()] = None,
     limit: int = Query(default=50, ge=1, le=100),
 ) -> list[DestructionLog]:
     return await repo.list_destruction_logs(current, entity_type=entity_type, limit=limit)
@@ -146,7 +138,5 @@ async def list_destruction_logs(
     response_model=RetentionEvaluationResponse,
     dependencies=[Depends(csrf_guard)],
 )
-async def evaluate_retention(
-    current: Current, repo: Repository
-) -> RetentionEvaluationResponse:
+async def evaluate_retention(current: Current, repo: Repository) -> RetentionEvaluationResponse:
     return await repo.evaluate_retention(current)

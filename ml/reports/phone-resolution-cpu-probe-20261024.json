@@ -1,0 +1,222 @@
+{
+  "status": "COMPLETED_EXPLORATORY_NOT_ACCEPTED",
+  "scope": "EXPLORATORY_DEVELOPMENT_CPU_INFERENCE_ONLY",
+  "checkpoint_sha256": "ec13da64a0632e9cad0020f23751cf69d541beec7ffda2d38814832b178a1855",
+  "dataset_sha256": "2d105780f9be0771cbae2003b4d1c93b7fc8945dc8a311c2c9003b468406741d",
+  "cohorts_sha256": "b6f4b9fbfdadacc6e74ac435bf9776478c51e499ad0ea7fea4b0e77ab395baa4",
+  "maximum_seconds": 180,
+  "maximum_images": 124,
+  "cpu_threads": 2,
+  "training_runs": 0,
+  "optimizer_updates": 0,
+  "gpu_used": false,
+  "test_media_access": false,
+  "downloads": 0,
+  "area_reference_image_size": 320,
+  "score_threshold": 0.5,
+  "iou_threshold": 0.5,
+  "profiles": {
+    "320": {
+      "merged62": {
+        "samples": 62,
+        "ground_truth_boxes": 64,
+        "image_presence_accuracy": 0.6129032258064516,
+        "box_precision": 0.6041666666666666,
+        "box_recall": 0.453125,
+        "box_f1": 0.5178571428571429,
+        "tp": 29,
+        "fp": 19,
+        "fn": 35,
+        "ap50": 0.5016090280410987,
+        "ap75": 0.3544198879304126,
+        "map50_95": 0.31394557696401104,
+        "small_object_ap": null,
+        "small_object_ap_status": "COCO_AREA_EVALUATOR_PENDING",
+        "score_threshold": 0.5,
+        "iou_threshold": 0.5,
+        "ap_method": "101_POINT_SINGLE_CLASS_NO_CROWD_AREA_RULES",
+        "independent_evaluation": false,
+        "model_acceptance": "NOT_EVALUATED",
+        "epoch": 2
+      },
+      "legacy52": {
+        "samples": 52,
+        "ground_truth_boxes": 29,
+        "image_presence_accuracy": 0.6346153846153846,
+        "box_precision": 0.5853658536585366,
+        "box_recall": 0.8275862068965517,
+        "box_f1": 0.6857142857142857,
+        "tp": 24,
+        "fp": 17,
+        "fn": 5,
+        "ap50": 0.6970775210239625,
+        "ap75": 0.6519973758269662,
+        "map50_95": 0.5240150776259394,
+        "small_object_ap": null,
+        "small_object_ap_status": "COCO_AREA_EVALUATOR_PENDING",
+        "score_threshold": 0.5,
+        "iou_threshold": 0.5,
+        "ap_method": "101_POINT_SINGLE_CLASS_NO_CROWD_AREA_RULES",
+        "independent_evaluation": false,
+        "model_acceptance": "NOT_EVALUATED"
+      },
+      "new_small10": {
+        "samples": 10,
+        "ground_truth_boxes": 35,
+        "image_presence_accuracy": 0.5,
+        "box_precision": 0.7142857142857143,
+        "box_recall": 0.14285714285714285,
+        "box_f1": 0.23809523809523808,
+        "tp": 5,
+        "fp": 2,
+        "fn": 30,
+        "ap50": 0.3743645335239853,
+        "ap75": 0.13673636699429725,
+        "map50_95": 0.15449953286997917,
+        "small_object_ap": null,
+        "small_object_ap_status": "COCO_AREA_EVALUATOR_PENDING",
+        "score_threshold": 0.5,
+        "iou_threshold": 0.5,
+        "ap_method": "101_POINT_SINGLE_CLASS_NO_CROWD_AREA_RULES",
+        "independent_evaluation": false,
+        "model_acceptance": "NOT_EVALUATED"
+      },
+      "fixed_reference_area_recall": {
+        "small": {
+          "ground_truth_boxes": 21,
+          "matched_boxes": 0,
+          "recall": 0.0
+        },
+        "medium": {
+          "ground_truth_boxes": 17,
+          "matched_boxes": 7,
+          "recall": 0.4117647058823529
+        },
+        "large": {
+          "ground_truth_boxes": 26,
+          "matched_boxes": 22,
+          "recall": 0.8461538461538461
+        }
+      },
+      "decode_and_forward_seconds": 10.78200000000652,
+      "predictions_sha256": "167ca264fb93bc509a2170f071a1218af852950cd564ff7eeaa96614e329650e"
+    },
+    "512": {
+      "merged62": {
+        "samples": 62,
+        "ground_truth_boxes": 64,
+        "image_presence_accuracy": 0.6129032258064516,
+        "box_precision": 0.2,
+        "box_recall": 0.15625,
+        "box_f1": 0.17543859649122806,
+        "tp": 10,
+        "fp": 40,
+        "fn": 54,
+        "ap50": 0.060121214315014194,
+        "ap75": 0.0003304710643011064,
+        "map50_95": 0.013131874827220624,
+        "small_object_ap": null,
+        "small_object_ap_status": "COCO_AREA_EVALUATOR_PENDING",
+        "score_threshold": 0.5,
+        "iou_threshold": 0.5,
+        "ap_method": "101_POINT_SINGLE_CLASS_NO_CROWD_AREA_RULES",
+        "independent_evaluation": false,
+        "model_acceptance": "NOT_EVALUATED",
+        "epoch": 2
+      },
+      "legacy52": {
+        "samples": 52,
+        "ground_truth_boxes": 29,
+        "image_presence_accuracy": 0.5576923076923077,
+        "box_precision": 0.2692307692307692,
+        "box_recall": 0.2413793103448276,
+        "box_f1": 0.2545454545454545,
+        "tp": 7,
+        "fp": 19,
+        "fn": 22,
+        "ap50": 0.10159288349597043,
+        "ap75": 0.00011694970036087167,
+        "map50_95": 0.02667848665097265,
+        "small_object_ap": null,
+        "small_object_ap_status": "COCO_AREA_EVALUATOR_PENDING",
+        "score_threshold": 0.5,
+        "iou_threshold": 0.5,
+        "ap_method": "101_POINT_SINGLE_CLASS_NO_CROWD_AREA_RULES",
+        "independent_evaluation": false,
+        "model_acceptance": "NOT_EVALUATED"
+      },
+      "new_small10": {
+        "samples": 10,
+        "ground_truth_boxes": 35,
+        "image_presence_accuracy": 0.9,
+        "box_precision": 0.125,
+        "box_recall": 0.08571428571428572,
+        "box_f1": 0.1016949152542373,
+        "tp": 3,
+        "fp": 21,
+        "fn": 32,
+        "ap50": 0.04947650458490335,
+        "ap75": 0.0008024154063758023,
+        "map50_95": 0.007982280289819897,
+        "small_object_ap": null,
+        "small_object_ap_status": "COCO_AREA_EVALUATOR_PENDING",
+        "score_threshold": 0.5,
+        "iou_threshold": 0.5,
+        "ap_method": "101_POINT_SINGLE_CLASS_NO_CROWD_AREA_RULES",
+        "independent_evaluation": false,
+        "model_acceptance": "NOT_EVALUATED"
+      },
+      "fixed_reference_area_recall": {
+        "small": {
+          "ground_truth_boxes": 21,
+          "matched_boxes": 0,
+          "recall": 0.0
+        },
+        "medium": {
+          "ground_truth_boxes": 17,
+          "matched_boxes": 3,
+          "recall": 0.17647058823529413
+        },
+        "large": {
+          "ground_truth_boxes": 26,
+          "matched_boxes": 7,
+          "recall": 0.2692307692307692
+        }
+      },
+      "decode_and_forward_seconds": 16.82799999997951,
+      "predictions_sha256": "fe05c80a24d3ca9b0b6cabf5927e9b5ce9379ba888d925087f3ecdb7cbc703a7"
+    }
+  },
+  "model_acceptance": "NOT_EVALUATED",
+  "elapsed_seconds": 33.96899999998277,
+  "limitations": [
+    "Development data only; no independent test, acceptance or automatic promotion",
+    "CPU320 provides a device-matched control; compare saved GPU320 separately",
+    "Changing inference resolution does not establish benefit from training at512",
+    "Area buckets remain fixed at320px; actual small-object AP is unimplemented",
+    "Decode/forward time is not deployment latency or a controlled FPS benchmark"
+  ],
+  "date": "2026-10-24",
+  "output_directory": "D:\\NeuroProctorML\\evaluations\\phone-resolution-cpu-20261024-01",
+  "real_image_forward_passes": 124,
+  "CPU320_reproduces_saved_GPU_metrics": true,
+  "decision": "DO_NOT_CHANGE_EXISTING_INFERENCE_RESOLUTION",
+  "interpretation": "The same320-trained weights regress when applied at512 without adaptation. This rejects a drop-in inference-size change; it neither proves nor rules out benefit from a separately trained512 model. No checkpoint, preferred model, threshold or deployment configuration changed.",
+  "artifact_hashes": [
+    {
+      "path": "D:\\NeuroProctorML\\evaluations\\phone-resolution-cpu-20261024-01\\cpu-320.json",
+      "bytes": 737003,
+      "sha256": "167ca264fb93bc509a2170f071a1218af852950cd564ff7eeaa96614e329650e"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\evaluations\\phone-resolution-cpu-20261024-01\\cpu-512.json",
+      "bytes": 755107,
+      "sha256": "fe05c80a24d3ca9b0b6cabf5927e9b5ce9379ba888d925087f3ecdb7cbc703a7"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\evaluations\\phone-resolution-cpu-20261024-01\\probe-report.json",
+      "bytes": 7055,
+      "sha256": "02204cffde66f347d0fd3971aa44e8a1861e40cf36d918b916f6731919ac1739"
+    }
+  ]
+}

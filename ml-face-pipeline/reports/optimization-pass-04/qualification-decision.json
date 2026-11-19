@@ -1,0 +1,95 @@
+{
+  "head": {
+    "decision": "PRESERVE_FROZEN_MODEL_NO_NEW_QUALIFICATION_DATA_ADMITTED",
+    "old_macro_F1": 0.8310297221894348,
+    "old_final_identities": 16,
+    "old_CI95": [
+      0.6801956150615033,
+      0.9083226628646532
+    ],
+    "new_final_identities": 0,
+    "new_accuracy_and_video_stability_measured": false,
+    "new_sources_checked": 2,
+    "planned_new_final_identities_min": 100,
+    "planned_separated_episodes_min": 1800,
+    "planned_per_direction_episodes_min": 300,
+    "qualified": false,
+    "evidence": [
+      "head-source-admission.json",
+      "head-qualification-preregistration.json"
+    ]
+  },
+  "face": {
+    "decision": "REJECT_CONDITIONAL_FUSION_RETAIN_PREVIOUS_960_CONTROL",
+    "new_independent_source_images": 240,
+    "new_source_groups": 235,
+    "annotated_faces": 420,
+    "control_F1": 0.8442822384428224,
+    "candidate_F1": 0.8431372549019608,
+    "source_cluster_bootstrap95": {
+      "control960": [
+        0.8025342017464042,
+        0.8820876892180444
+      ],
+      "conditional_scale_switch": [
+        0.8005616032245012,
+        0.8813602504588146
+      ]
+    },
+    "control_small_recall": 0.6818181818181818,
+    "candidate_small_recall": 0.6136363636363636,
+    "small_truth_faces": 44,
+    "source_group_numerical_screen_passed": true,
+    "original_event_gate_proven": false,
+    "old_WIDER_lower_CI": 0.7631943753039978,
+    "qualified": false,
+    "development_conditional_F1": 0.8644295302013423,
+    "development_matched_FPS": {
+      "baseline960": 21.99617084592603,
+      "full_scale_switch": 6.791461085326988,
+      "conditional_scale_switch": 12.194488683669787
+    },
+    "independent_source_FPS": {
+      "control": 22.867538000593164,
+      "candidate": 14.084563163206926
+    },
+    "reason": "No independent overall improvement; loses3smallTP; extra cost. Photographer CI does not replace originalevent gate, establish representative liveexam/negativeframes or prove identity/upstreamindependence. No finaltuning."
+  },
+  "verification": {
+    "decision": "NO_REPLACEMENT_OR_NEW_THRESHOLD_SELECTED_KEEP_DISABLED",
+    "old_final_FAR": 0.03286749482401656,
+    "old_final_end_to_end_TAR": 0.7875,
+    "old_final_maximum_TAR_from_availability": 0.805,
+    "paired_development_cohorts": {
+      "LFW_identities": 64,
+      "LFW_images": 182,
+      "BIWI_identities": 4,
+      "BIWI_images": 104
+    },
+    "detector_substitution_rejected": "YuNet improves LFW availability but worsens BIWI coverage/TAR; no freshfinal spent on weakdevelopment replacement",
+    "no_observed_alignment_runtime_quality_std8_or_invalid_embedding_errors": true,
+    "alignment_correctness_independently_verified": false,
+    "visual_review": "Twenty developmenttiles show genuinebystanders plus duplicate/object detections; earlier correctly_refused wording meant policyfired, not independentlyverified trueboxes",
+    "threshold_evidence": "Only3available developmentpeople/150correlatedimpostors;0observederrors cannot certify1%populationFAR",
+    "qualified": false,
+    "old_finals_reinferred_or_rethresholded": false
+  },
+  "gaze": {
+    "decision": "DIAGNOSTIC_ONLY_NO_REPEATED_CANDIDATE",
+    "new_inference": false,
+    "reason": "Validated camera geometry cannot supply missingUP/UNKNOWN or anatomicaliris/persession screen truth; retain57.29%diagnostic",
+    "evidence": "../optimization-pass-03/gaze-strategy-audit.json"
+  },
+  "pad": {
+    "decision": "DISABLED_NO_APPROVED_NUMERICAL_CRITERIA",
+    "weights_and_research_inputs_available": true,
+    "new_inference": false,
+    "scope": "Latestuser stillsays ifinscope; no newapproved APCER/BPCER/ACER gates. Zero scoredprinterrors do not establishsecurity",
+    "evidence": "../optimization-pass-03/pad-scope-availability.json"
+  },
+  "qualified_models": [],
+  "new_promotions": 0,
+  "application_enabled": false,
+  "package": "0.3.0 unchanged",
+  "tests_passed": 144
+}

@@ -254,14 +254,17 @@ def test_recording_role_csrf_idempotency_failure_hold_retention_and_rls() -> Non
                         ),
                         uuid4(),
                     )
-                async with s.runtime.begin() as db:
-                    await db.execute(
+                async with s.runtime.begin() as connection:
+                    await connection.execute(
                         text("SELECT set_config('np.institution_id', :tenant, true)"),
                         {"tenant": str(s.foreign_tenant)},
                     )
-                    assert await db.scalar(text("SELECT count(*) FROM evidence_recordings")) == 0
+                    assert (
+                        await connection.scalar(text("SELECT count(*) FROM evidence_recordings"))
+                        == 0
+                    )
                     security = (
-                        await db.execute(
+                        await connection.execute(
                             text(
                                 "SELECT relrowsecurity, relforcerowsecurity "
                                 "FROM pg_class WHERE relname='evidence_recordings'"

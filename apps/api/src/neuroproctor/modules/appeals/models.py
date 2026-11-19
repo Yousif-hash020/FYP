@@ -31,7 +31,9 @@ class ReviewDecisionRow(Base):
     benign_category: Mapped[str | None] = mapped_column(String(48), nullable=True)
     policy_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     findings: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )
 
 
 class StudentCounterevidenceRow(Base):
@@ -45,7 +47,9 @@ class StudentCounterevidenceRow(Base):
     student_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     statement: Mapped[str] = mapped_column(Text, nullable=False)
     attachments: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
-    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    submitted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )
 
 
 class IncidentAppealRow(Base):
@@ -63,6 +67,12 @@ class IncidentAppealRow(Base):
     supervisory_reviewer_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
     supervisory_verdict: Mapped[str | None] = mapped_column(String(32), nullable=True)
     supervisory_rationale: Mapped[str | None] = mapped_column(Text, nullable=True)
-    supervisory_decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    supervisory_decided_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )

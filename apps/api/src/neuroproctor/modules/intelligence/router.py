@@ -21,7 +21,9 @@ router = APIRouter(prefix="/api/v1/intelligence", tags=["intelligence"])
 def repository(request: Request) -> IntelligenceRepository:
     repo = getattr(request.app.state, "intelligence_repository", None)
     if repo is None:
-        raise ApiError("INTELLIGENCE_UNAVAILABLE", "Session intelligence service is unavailable", 503)
+        raise ApiError(
+            "INTELLIGENCE_UNAVAILABLE", "Session intelligence service is unavailable", 503
+        )
     return cast(IntelligenceRepository, repo)
 
 

@@ -1,0 +1,324 @@
+{
+  "summary": {
+    "baseline_nme": 0.03555465190781266,
+    "flip_nme": 0.03525981226637794
+  },
+  "records": [
+    {
+      "id": "MPIIFaceGaze/p02/day14/0703.jpg",
+      "baseline_nme": 0.0387560644277806,
+      "flip_nme": 0.03593521877759124
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day37/0187.jpg",
+      "baseline_nme": 0.020478457036030438,
+      "flip_nme": 0.027140870340608206
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day08/0946.jpg",
+      "baseline_nme": 0.04442878926446879,
+      "flip_nme": 0.04196123295531714
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day14/0098.jpg",
+      "baseline_nme": 0.03242671911092131,
+      "flip_nme": 0.038917207708883024
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day02/0161.jpg",
+      "baseline_nme": 0.044389416699847375,
+      "flip_nme": 0.05062434572657775
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day35/0085.jpg",
+      "baseline_nme": 0.05898499669186878,
+      "flip_nme": 0.05898499669186878
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day10/0068.jpg",
+      "baseline_nme": 0.023808088049763976,
+      "flip_nme": 0.023808088049763976
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day07/0640.jpg",
+      "baseline_nme": 0.028959932067916378,
+      "flip_nme": 0.028959932067916378
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day32/0622.jpg",
+      "baseline_nme": 0.04045546737119153,
+      "flip_nme": 0.044009559215037124
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day21/0254.jpg",
+      "baseline_nme": 0.039914702700188556,
+      "flip_nme": 0.03772931007323162
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day30/0880.jpg",
+      "baseline_nme": 0.03437070174053138,
+      "flip_nme": 0.0354079806596611
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day02/0770.jpg",
+      "baseline_nme": 0.03766428912951638,
+      "flip_nme": 0.03766428912951638
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day32/0525.jpg",
+      "baseline_nme": 0.026493892713628564,
+      "flip_nme": 0.026493892713628564
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day11/0287.jpg",
+      "baseline_nme": 0.03397684856219065,
+      "flip_nme": 0.03397684856219065
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day05/0248.jpg",
+      "baseline_nme": 0.047787189104181435,
+      "flip_nme": 0.044117301681265875
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day13/0075.jpg",
+      "baseline_nme": 0.0284702160099449,
+      "flip_nme": 0.033135697442669365
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day11/0598.jpg",
+      "baseline_nme": 0.03326151591004878,
+      "flip_nme": 0.03628133506196517
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day18/0317.jpg",
+      "baseline_nme": 0.04187797866201761,
+      "flip_nme": 0.04187797866201761
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day21/0695.jpg",
+      "baseline_nme": 0.03722707948875748,
+      "flip_nme": 0.03586487370752198
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day02/0378.jpg",
+      "baseline_nme": 0.04690305703945942,
+      "flip_nme": 0.052896060743412264
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day17/0451.jpg",
+      "baseline_nme": 0.03628931174721581,
+      "flip_nme": 0.041119951501509336
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day31/0019.jpg",
+      "baseline_nme": 0.03404648684320266,
+      "flip_nme": 0.034489012294076304
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day28/0219.jpg",
+      "baseline_nme": 0.04222763096043665,
+      "flip_nme": 0.04222763096043665
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day27/0393.jpg",
+      "baseline_nme": 0.03887164528247556,
+      "flip_nme": 0.03887164528247556
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day33/0334.jpg",
+      "baseline_nme": 0.05390093472748136,
+      "flip_nme": 0.05390093472748136
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day12/0202.jpg",
+      "baseline_nme": 0.04003612575802196,
+      "flip_nme": 0.039173646479156284
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day26/0055.jpg",
+      "baseline_nme": 0.034491515008712885,
+      "flip_nme": 0.028986572018963666
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day36/0375.jpg",
+      "baseline_nme": 0.060152625580656795,
+      "flip_nme": 0.047546853901873305
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day07/0480.jpg",
+      "baseline_nme": 0.04189193610148163,
+      "flip_nme": 0.03340989566738811
+    },
+    {
+      "id": "MPIIFaceGaze/p02/day12/0615.jpg",
+      "baseline_nme": 0.03208786254031509,
+      "flip_nme": 0.03554761529483931
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day59/0391.jpg",
+      "baseline_nme": 0.03742874622201834,
+      "flip_nme": 0.03370644064082912
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day27/0302.jpg",
+      "baseline_nme": 0.03304867035233784,
+      "flip_nme": 0.030294764395068504
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day42/0653.jpg",
+      "baseline_nme": 0.04919217539815311,
+      "flip_nme": 0.042055068512180396
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day61/0205.jpg",
+      "baseline_nme": 0.04115950742197896,
+      "flip_nme": 0.04115950742197896
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day54/0277.jpg",
+      "baseline_nme": 0.03392539522822514,
+      "flip_nme": 0.0342097121289744
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day45/0218.jpg",
+      "baseline_nme": 0.031742719343161085,
+      "flip_nme": 0.029209187798651105
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day54/0602.jpg",
+      "baseline_nme": 0.03749902243423566,
+      "flip_nme": 0.03441256224294228
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day29/0136.jpg",
+      "baseline_nme": 0.047016108726794466,
+      "flip_nme": 0.049335498097412084
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day20/0147.jpg",
+      "baseline_nme": 0.032542792899711265,
+      "flip_nme": 0.0297583188158036
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day32/0143.jpg",
+      "baseline_nme": 0.030941997388715285,
+      "flip_nme": 0.024187087363305704
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day48/1286.jpg",
+      "baseline_nme": 0.048709649062575903,
+      "flip_nme": 0.045975179234525335
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day46/0557.jpg",
+      "baseline_nme": 0.03800967374605104,
+      "flip_nme": 0.033918195523425954
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day26/0322.jpg",
+      "baseline_nme": 0.02310586441347714,
+      "flip_nme": 0.02310586441347714
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day24/0210.jpg",
+      "baseline_nme": 0.02732200374060922,
+      "flip_nme": 0.02732200374060922
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day52/0349.jpg",
+      "baseline_nme": 0.03341609364813878,
+      "flip_nme": 0.03341609364813878
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day50/0737.jpg",
+      "baseline_nme": 0.029183823606692375,
+      "flip_nme": 0.035372205623522175
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day39/0424.jpg",
+      "baseline_nme": 0.043509725838475545,
+      "flip_nme": 0.04261058375550077
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day51/0941.jpg",
+      "baseline_nme": 0.017000364294584073,
+      "flip_nme": 0.017000364294584073
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day15/0044.jpg",
+      "baseline_nme": 0.03164092678208347,
+      "flip_nme": 0.022355712041079966
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day12/0063.jpg",
+      "baseline_nme": 0.03226120236478318,
+      "flip_nme": 0.03226120236478318
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day08/0246.jpg",
+      "baseline_nme": 0.024890046944780066,
+      "flip_nme": 0.027220019954844316
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day58/0389.jpg",
+      "baseline_nme": 0.025974018656637312,
+      "flip_nme": 0.025974018656637312
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day19/0141.jpg",
+      "baseline_nme": 0.044882866220559654,
+      "flip_nme": 0.04306943339503626
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day36/0470.jpg",
+      "baseline_nme": 0.027448521042289658,
+      "flip_nme": 0.03174144074616395
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day40/0413.jpg",
+      "baseline_nme": 0.03770126699342617,
+      "flip_nme": 0.03847779759094838
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day50/0966.jpg",
+      "baseline_nme": 0.031139387353819957,
+      "flip_nme": 0.031346116840731617
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day50/0109.jpg",
+      "baseline_nme": 0.02000350749054313,
+      "flip_nme": 0.01982385654037376
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day51/0793.jpg",
+      "baseline_nme": 0.023000088657763804,
+      "flip_nme": 0.02272006760994173
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day53/0533.jpg",
+      "baseline_nme": 0.01745763609657093,
+      "flip_nme": 0.019119406800161814
+    },
+    {
+      "id": "MPIIFaceGaze/p03/day44/0346.jpg",
+      "baseline_nme": 0.02749383576931263,
+      "flip_nme": 0.03337024769220027
+    }
+  ],
+  "latency_baseline": {
+    "samples": 60,
+    "mean_ms": 106.15999665848601,
+    "p50_ms": 105.81475001526996,
+    "p95_ms": 114.0347600216046,
+    "fps_inverse_mean": 9.419744079466906
+  },
+  "latency_flip": {
+    "samples": 60,
+    "mean_ms": 213.95381499896757,
+    "p50_ms": 212.22950000083074,
+    "p95_ms": 225.24322987883352,
+    "fps_inverse_mean": 4.673905908173806
+  },
+  "fresh_full68_qualification": false,
+  "full68_blocker": "COFW507 already opened; new native68 GT required; 300W publisher requires personal-data form"
+}

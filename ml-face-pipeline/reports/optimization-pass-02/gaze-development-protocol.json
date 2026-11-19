@@ -1,0 +1,26 @@
+{
+  "subjects": [
+    "p02",
+    "p03"
+  ],
+  "images": 60,
+  "inference_inputs": "RGB image, estimated FAN68 landmarks and original camera intrinsics/distortion only",
+  "forbidden_inference_inputs": [
+    "gaze targets",
+    "GT face center",
+    "publisher estimated head pose",
+    "human-reviewed landmarks"
+  ],
+  "normalization": "ETH eye/nose center from generic metric3D template PnP;960 focal/.6m/224RGB; modified rotation-only denormalization",
+  "pose_variants": [
+    "all68",
+    "six"
+  ],
+  "threshold_degrees": 10,
+  "axis_signs": "Fixed analytic camera yaw-right/pitch-down, not fitted",
+  "head_compensation_control": "Same predicted normalized gaze without inverse rotation, diagnostic only",
+  "selection": "Highest development supported macro-F1; tie lower angularMAE; no final consulted",
+  "missing_or_unreliable_geometry": "UNKNOWN counts in denominator; UNKNOWN accuracy requires labeled negatives not supplied by this cohort",
+  "native_model": "TorchvisionResNet18 strict-loads author's timmResNet18 state; require numeric timm parity before acceptance",
+  "application_enabled": false
+}

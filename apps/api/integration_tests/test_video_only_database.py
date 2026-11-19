@@ -11,10 +11,11 @@ import uvicorn
 from livekit.protocol import models, rtc
 from pydantic import SecretStr
 from sqlalchemy import insert, text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
+from websockets.typing import Origin
 
 from integration_tests.test_authorization_database import stack
 from integration_tests.test_evidence_database import recordable, repository
@@ -61,7 +62,10 @@ def test_video_recording_accepts_video_and_rejects_audio_api_and_database_insert
             async with async_sessionmaker(s.admin)() as db:
                 original = await db.get(RecordingRow, valid.id)
                 assert original is not None
-                values = {column.name: getattr(original, column.name) for column in original.__table__.columns}
+                values = {
+                    column.name: getattr(original, column.name)
+                    for column in original.__table__.columns
+                }
             values.update(id=uuid4(), command_id=uuid4(), source="microphone")
             for statement in (
                 insert(RecordingRow).values(**values),
@@ -73,7 +77,7 @@ def test_video_recording_accepts_video_and_rejects_audio_api_and_database_insert
                     signature="0" * 64,
                 ),
             ):
-                with pytest.raises(SQLAlchemyError) as error:
+                with pytest.raises(DBAPIError) as error:
                     async with s.runtime.begin() as db:
                         await db.execute(
                             text("SELECT set_config('np.institution_id', :tenant, true)"),
@@ -99,7 +103,9 @@ def test_actual_signaling_accepts_video_then_terminates_audio_mislabeled_camera(
             grant_id = UUID(str(issued["id"]))
             room, _, _ = await repo.connect(s.sessions["student"], grant_id)
             server = uvicorn.Server(
-                uvicorn.Config(s.app, host="127.0.0.1", port=8024, access_log=False, log_level="error")
+                uvicorn.Config(
+                    s.app, host="127.0.0.1", port=8024, access_log=False, log_level="error"
+                )
             )
             serving = asyncio.create_task(server.serve())
             try:
@@ -108,14 +114,16 @@ def test_actual_signaling_accepts_video_then_terminates_audio_mislabeled_camera(
                         await asyncio.sleep(0.05)
                 async with connect(
                     f"ws://127.0.0.1:8024/api/v1/media/grants/{grant_id}/rtc?protocol=15&auto_subscribe=0",
-                    origin="http://localhost:5173",
+                    origin=Origin("http://localhost:5173"),
                     additional_headers={"Cookie": f"np_session={s.sessions['student'].session_id}"},
                     proxy=None,
                     max_size=65536,
                 ) as socket:
                     joined = await asyncio.wait_for(socket.recv(), timeout=5)
                     assert isinstance(joined, bytes)
-                    assert rtc.SignalResponse.FromString(joined).join.participant.identity == str(grant_id)
+                    assert rtc.SignalResponse.FromString(joined).join.participant.identity == str(
+                        grant_id
+                    )
                     await socket.send(
                         rtc.SignalRequest(
                             add_track=rtc.AddTrackRequest(
@@ -152,7 +160,8 @@ def test_actual_signaling_accepts_video_then_terminates_audio_mislabeled_camera(
                             result = await client.post(
                                 "http://127.0.0.1:7880/twirp/livekit.RoomService/GetParticipant",
                                 headers={
-                                    "Authorization": "Bearer " + repo.signer.administration(room).get_secret_value()
+                                    "Authorization": "Bearer "
+                                    + repo.signer.administration(room).get_secret_value()
                                 },
                                 json={"room": str(room), "identity": str(grant_id)},
                             )

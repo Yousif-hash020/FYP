@@ -31,7 +31,7 @@ ALERT_ID = uuid4()
 def user_session() -> UserSession:
     return UserSession(
         session_id="alerts_test_sess",
-        csrf_token="csrf_alerts",
+        csrf_token="csrf_alerts",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject="sub_invigilator",
         display_name="Invigilator One",
@@ -278,4 +278,3 @@ async def test_stream_alerts_replays_and_terminates_on_disconnect() -> None:
     assert len(events) == 1
     assert f"id: {ALERT_ID}" in events[0]
     assert "event: alert" in events[0]
-

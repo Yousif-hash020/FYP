@@ -1,0 +1,16 @@
+{
+  "threshold": 0.9973332285881042,
+  "APCER_scored": 0.0,
+  "BPCER_scored": 0.0,
+  "ACER_scored": 0.0,
+  "scored_attack": 43,
+  "scored_bona_fide": 13,
+  "attack_FTE": 9,
+  "bona_fide_FTE": 19,
+  "APCER_upper_counting_unavailable_as_errors": 0.17307692307692307,
+  "BPCER_upper_counting_unavailable_as_errors": 0.59375,
+  "failures": 28,
+  "total": 84,
+  "frozen_before_final_inference": true,
+  "qualification_criteria_approved": false
+}

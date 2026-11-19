@@ -35,7 +35,9 @@ class SQLIncidentReportsAccess(IncidentReportsAccessPort):
         incident_ids = [inc.id for inc in incidents]
 
         ai_flags_count = len(incidents)
-        verified_count = sum(1 for inc in incidents if inc.status in {"CONFIRMED", "CONFIRMED_ANOMALY"})
+        verified_count = sum(
+            1 for inc in incidents if inc.status in {"CONFIRMED", "CONFIRMED_ANOMALY"}
+        )
         dismissed_count = sum(1 for inc in incidents if inc.status == "DISMISSED")
         pending_count = sum(1 for inc in incidents if inc.status in {"DETECTED", "UNDER_REVIEW"})
 
@@ -72,8 +74,12 @@ class SQLIncidentReportsAccess(IncidentReportsAccessPort):
                     category=inc.incident_type,
                     status=inc.status,
                     severity=inc.severity,
-                    ai_confidence=float(evidence.get("confidence", 0.85)) if "confidence" in evidence else None,
-                    ai_uncertainty=float(evidence.get("uncertainty", 0.15)) if "uncertainty" in evidence else None,
+                    ai_confidence=float(evidence.get("confidence", 0.85))
+                    if "confidence" in evidence
+                    else None,
+                    ai_uncertainty=float(evidence.get("uncertainty", 0.15))
+                    if "uncertainty" in evidence
+                    else None,
                     model_version=str(evidence.get("model_version", "v1.0.0")),
                     created_at=inc.created_at,
                     legal_hold=inc.legal_hold,
@@ -96,10 +102,14 @@ class SQLIncidentReportsAccess(IncidentReportsAccessPort):
         )
         total_flags = len(incidents)
         completed_reviews = [
-            inc for inc in incidents if inc.status in {"CONFIRMED", "CONFIRMED_ANOMALY", "DISMISSED", "ESCALATE"}
+            inc
+            for inc in incidents
+            if inc.status in {"CONFIRMED", "CONFIRMED_ANOMALY", "DISMISSED", "ESCALATE"}
         ]
         dismissed_count = sum(1 for inc in completed_reviews if inc.status == "DISMISSED")
-        confirmed_count = sum(1 for inc in completed_reviews if inc.status in {"CONFIRMED", "CONFIRMED_ANOMALY"})
+        confirmed_count = sum(
+            1 for inc in completed_reviews if inc.status in {"CONFIRMED", "CONFIRMED_ANOMALY"}
+        )
 
         latencies: list[float] = []
         for inc in completed_reviews:

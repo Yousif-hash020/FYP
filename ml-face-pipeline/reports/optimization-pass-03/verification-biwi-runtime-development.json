@@ -1,0 +1,144 @@
+{
+  "latency_CPU_feature_with_cached_detection_gate": {
+    "samples": 104,
+    "mean_ms": 25.176427882307998,
+    "p50_ms": 31.84614994097501,
+    "p95_ms": 37.3267849907279,
+    "fps_inverse_mean": 39.719693543289395
+  },
+  "failures": [
+    {
+      "id": "09/frame_00003_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00635_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00819_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00578_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00260_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00284_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00584_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00678_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00628_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00641_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00302_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00060_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00128_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00790_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00663_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00376_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00162_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00869_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00295_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00103_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00138_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00692_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00547_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00619_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00407_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    },
+    {
+      "id": "09/frame_00336_pose.txt",
+      "split": "development",
+      "cause": "ValueError: Single authorized face required for verification"
+    }
+  ],
+  "additional_GPU_inference": 0,
+  "detector_cache_source": "Same integrity-checked image, SCRFD640/.3 native output from independent head evaluation",
+  "embedding_vectors_persisted": false
+}

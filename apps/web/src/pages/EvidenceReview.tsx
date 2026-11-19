@@ -163,7 +163,12 @@ export default function EvidenceReview() {
                   !["COMPLETE", "PARTIAL", "FAILED"].includes(row.state)
                 }
                 onClick={() => {
-                  void operation("delete");
+                  if (
+                    window.confirm(
+                      "Permanently delete this expired recording and its retained evidence? This cannot be undone.",
+                    )
+                  )
+                    void operation("delete");
                 }}
               >
                 Delete expired evidence

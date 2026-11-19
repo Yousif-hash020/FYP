@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 from datetime import UTC, datetime
-from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
@@ -19,9 +18,11 @@ from neuroproctor.modules.intelligence.contracts import (
     QuestionAnsweringResponse,
     SessionSummarySection,
     SessionSummaryView,
-    SummaryGenerationMode,
 )
-from neuroproctor.modules.intelligence.models import QuestionAnsweringAuditRow, SessionSummaryCacheRow
+from neuroproctor.modules.intelligence.models import (
+    QuestionAnsweringAuditRow,
+    SessionSummaryCacheRow,
+)
 from neuroproctor.modules.intelligence.ports import (
     AppealsSessionAccessPort,
     AttemptSessionAccessPort,
@@ -56,7 +57,9 @@ class IntelligenceRepository:
                 tx, attempt_id, tx.principal.id
             )
             if not authorized:
-                raise ApiError("FORBIDDEN", "Not authorized to access summary for this attempt", 403)
+                raise ApiError(
+                    "FORBIDDEN", "Not authorized to access summary for this attempt", 403
+                )
 
             att = await self._attempt_access.get_attempt_context(tx, attempt_id)
             if att is None:
@@ -66,7 +69,7 @@ class IntelligenceRepository:
             incidents = await self._incident_access.get_incident_facts(tx, attempt_id)
             inc_ids = [inc.incident_id for inc in incidents]
             decisions = await self._appeals_access.get_decision_facts(tx, inc_ids)
-            counterevidences = await self._appeals_access.get_counterevidence_facts(tx, inc_ids)
+            await self._appeals_access.get_counterevidence_facts(tx, inc_ids)
             appeals = await self._appeals_access.get_appeal_facts(tx, inc_ids)
 
             # Compute SHA-256 fingerprint over all ground-truth facts for cache validity
@@ -88,13 +91,22 @@ class IntelligenceRepository:
                 )
             )
 
-            if not req.force_regenerate and cached and not cached.is_invalidated and cached.cache_hash == cache_hash:
+            if (
+                not req.force_regenerate
+                and cached
+                and not cached.is_invalidated
+                and cached.cache_hash == cache_hash
+            ):
                 return SessionSummaryView.model_validate(cached.summary_payload)
 
             # Build deterministic templated summary ($0 CPU baseline, zero hallucinations)
             gap_count = sum(1 for c in continuity if c.event_type == "DISCONNECTED")
-            conn_status = "STABLE" if gap_count == 0 else f"INTERMITTENT ({gap_count} disconnections)"
-            confirmed_count = sum(1 for d in decisions if d.decision in {"CONFIRM_ANOMALY", "CONFIRMED"})
+            conn_status = (
+                "STABLE" if gap_count == 0 else f"INTERMITTENT ({gap_count} disconnections)"
+            )
+            confirmed_count = sum(
+                1 for d in decisions if d.decision in {"CONFIRM_ANOMALY", "CONFIRMED"}
+            )
             overturned_count = sum(1 for a in appeals if a.status == "OVERTURNED")
 
             # Section 1: Attempt Timeline & State
@@ -103,15 +115,21 @@ class IntelligenceRepository:
                     source_domain="ATTEMPTS",
                     record_id=str(attempt_id),
                     timestamp=att.started_at,
-                    fact=f"Candidate was active in attempt for {att.duration_seconds:.1f} seconds. Current state: {att.attempt_status}.",
+                    fact=(
+                        f"Candidate was active in attempt for {att.duration_seconds:.1f} "
+                        f"seconds. Current state: {att.attempt_status}."
+                    ),
                 )
             ]
             s1 = SessionSummarySection(
                 title="Exam Session Duration & State",
                 content=(
-                    f"Candidate {att.student_name} participated in examination {att.exam_id} for a total "
-                    f"duration of {int(att.duration_seconds // 60)} minutes and {int(att.duration_seconds % 60)} seconds. "
-                    f"The attempt began at {att.started_at or 'N/A'} and is currently in status '{att.attempt_status}'."
+                    f"Candidate {att.student_name} participated in examination "
+                    f"{att.exam_id} for a total "
+                    f"duration of {int(att.duration_seconds // 60)} minutes "
+                    f"and {int(att.duration_seconds % 60)} seconds. "
+                    f"The attempt began at {att.started_at or 'N/A'} "
+                    f"and is currently in status '{att.attempt_status}'."
                 ),
                 citations=s1_citations,
             )
@@ -141,13 +159,18 @@ class IntelligenceRepository:
                     source_domain="INCIDENTS",
                     record_id=str(inc.incident_id),
                     timestamp=inc.timestamp,
-                    fact=f"Observed {inc.category} (severity {inc.severity}, status {inc.status}, confidence {inc.confidence})",
+                    fact=(
+                        f"Observed {inc.category} (severity {inc.severity}, "
+                        f"status {inc.status}, confidence {inc.confidence})"
+                    ),
                 )
                 for inc in incidents
             ]
             s3_content = (
-                f"{len(incidents)} candidate AI behavioral flag(s) were detected by automated proctoring models. "
-                "NOTICE: Automated signals represent unconfirmed statistical observations and do not establish academic misconduct."
+                f"{len(incidents)} candidate AI behavioral flag(s) were detected "
+                "by automated proctoring models. "
+                "NOTICE: Automated signals represent unconfirmed statistical observations "
+                "and do not establish academic misconduct."
                 if incidents
                 else "Zero candidate behavioral flags were observed during this session."
             )
@@ -177,7 +200,8 @@ class IntelligenceRepository:
             ]
             s4_content = (
                 f"Authoritative human review completed for {len(decisions)} incident(s). "
-                f"{confirmed_count} anomaly(ies) were confirmed, and {overturned_count} appeal(s) were overturned."
+                f"{confirmed_count} anomaly(ies) were confirmed, "
+                f"and {overturned_count} appeal(s) were overturned."
             )
             s4 = SessionSummarySection(
                 title="Human Review Decisions & Appeals",
@@ -187,9 +211,12 @@ class IntelligenceRepository:
 
             # Executive Summary
             exec_summary = (
-                f"Attempt {attempt_id} lasted {int(att.duration_seconds // 60)}m {int(att.duration_seconds % 60)}s "
-                f"with {conn_status} connectivity. Proctoring pipelines generated {len(incidents)} candidate flag(s). "
-                f"Human reviewers adjudicated {len(decisions)} flag(s), confirming {confirmed_count} anomaly(ies). "
+                f"Attempt {attempt_id} lasted {int(att.duration_seconds // 60)}m "
+                f"{int(att.duration_seconds % 60)}s "
+                f"with {conn_status} connectivity. Proctoring pipelines generated "
+                f"{len(incidents)} candidate flag(s). "
+                f"Human reviewers adjudicated {len(decisions)} flag(s), "
+                f"confirming {confirmed_count} anomaly(ies). "
                 f"Appeals overturned {overturned_count} finding(s)."
             )
 
@@ -266,7 +293,18 @@ class IntelligenceRepository:
             confidence: float = 1.0
 
             # Grounded Facts Matching
-            if any(term in q for term in {"duration", "how long", "time spent", "minutes", "hours", "start", "ended"}):
+            if any(
+                term in q
+                for term in {
+                    "duration",
+                    "how long",
+                    "time spent",
+                    "minutes",
+                    "hours",
+                    "start",
+                    "ended",
+                }
+            ):
                 mins = int(att.duration_seconds // 60)
                 secs = int(att.duration_seconds % 60)
                 answer = (
@@ -282,10 +320,23 @@ class IntelligenceRepository:
                     )
                 )
 
-            elif any(term in q for term in {"disconnect", "connection", "connectivity", "gap", "interrupt", "offline"}):
+            elif any(
+                term in q
+                for term in {
+                    "disconnect",
+                    "connection",
+                    "connectivity",
+                    "gap",
+                    "interrupt",
+                    "offline",
+                }
+            ):
                 gaps = [c for c in continuity if c.event_type == "DISCONNECTED"]
                 if gaps:
-                    answer = f"The candidate experienced {len(gaps)} disconnection event(s) during the exam."
+                    answer = (
+                        f"The candidate experienced {len(gaps)} "
+                        f"disconnection event(s) during the exam."
+                    )
                     for g in gaps:
                         citations.append(
                             EvidenceCitation(
@@ -296,7 +347,10 @@ class IntelligenceRepository:
                             )
                         )
                 else:
-                    answer = "No disconnection events were logged during the candidate's exam attempt; connectivity was stable."
+                    answer = (
+                        "No disconnection events were logged during the "
+                        "candidate's exam attempt; connectivity was stable."
+                    )
                     citations.append(
                         EvidenceCitation(
                             source_domain="ATTEMPTS",
@@ -306,12 +360,31 @@ class IntelligenceRepository:
                         )
                     )
 
-            elif any(term in q for term in {"incident", "flag", "suspicious", "cheat", "phone", "person", "multiple", "gaze", "anomaly"}):
+            elif any(
+                term in q
+                for term in {
+                    "incident",
+                    "flag",
+                    "suspicious",
+                    "cheat",
+                    "phone",
+                    "person",
+                    "multiple",
+                    "gaze",
+                    "anomaly",
+                }
+            ):
                 if incidents:
                     answer = (
                         f"There were {len(incidents)} automated behavioral flag(s) observed: "
-                        + ", ".join(f"{inc.category} (severity {inc.severity}, status {inc.status})" for inc in incidents)
-                        + ". NOTICE: AI flags are statistical observations requiring human adjudication."
+                        + ", ".join(
+                            f"{inc.category} (severity {inc.severity}, status {inc.status})"
+                            for inc in incidents
+                        )
+                        + (
+                            ". NOTICE: AI flags are statistical "
+                            "observations requiring human adjudication."
+                        )
                     )
                     for inc in incidents:
                         citations.append(
@@ -319,11 +392,17 @@ class IntelligenceRepository:
                                 source_domain="INCIDENTS",
                                 record_id=str(inc.incident_id),
                                 timestamp=inc.timestamp,
-                                fact=f"Incident {inc.category} ({inc.severity}) with status {inc.status}",
+                                fact=(
+                                    f"Incident {inc.category} "
+                                    f"({inc.severity}) with status {inc.status}"
+                                ),
                             )
                         )
                 else:
-                    answer = "No candidate behavioral incidents or flags were observed during this attempt."
+                    answer = (
+                        "No candidate behavioral incidents or "
+                        "flags were observed during this attempt."
+                    )
                     citations.append(
                         EvidenceCitation(
                             source_domain="INCIDENTS",
@@ -333,10 +412,29 @@ class IntelligenceRepository:
                         )
                     )
 
-            elif any(term in q for term in {"review", "verdict", "decision", "adjudicat", "appeal", "overturn", "dismiss"}):
+            elif any(
+                term in q
+                for term in {
+                    "review",
+                    "verdict",
+                    "decision",
+                    "adjudicat",
+                    "appeal",
+                    "overturn",
+                    "dismiss",
+                }
+            ):
                 if decisions or appeals:
-                    dec_str = "; ".join(f"{d.decision} ('{d.rationale}')" for d in decisions) if decisions else "No review decisions"
-                    app_str = "; ".join(f"{a.status} ('{a.grounds}')" for a in appeals) if appeals else "No appeals"
+                    dec_str = (
+                        "; ".join(f"{d.decision} ('{d.rationale}')" for d in decisions)
+                        if decisions
+                        else "No review decisions"
+                    )
+                    app_str = (
+                        "; ".join(f"{a.status} ('{a.grounds}')" for a in appeals)
+                        if appeals
+                        else "No appeals"
+                    )
                     answer = f"Human adjudications: {dec_str}. Appeals: {app_str}."
                     for d in decisions:
                         citations.append(
@@ -357,7 +455,10 @@ class IntelligenceRepository:
                             )
                         )
                 else:
-                    answer = "No human review decisions or student appeals have been recorded for this attempt."
+                    answer = (
+                        "No human review decisions or student "
+                        "appeals have been recorded for this attempt."
+                    )
                     citations.append(
                         EvidenceCitation(
                             source_domain="APPEALS",
@@ -371,10 +472,15 @@ class IntelligenceRepository:
                 # Reject unsupported/speculative questions to guarantee zero hallucinations
                 is_supported = False
                 unsupported_reason = (
-                    "System records only track authenticated session telemetry, AI signal candidate flags, "
-                    "and human review verdicts. Speculation on candidate mental intent or unrecorded external events is strictly rejected."
+                    "System records only track authenticated session telemetry, "
+                    "AI signal candidate flags, "
+                    "and human review verdicts. Speculation on candidate mental intent "
+                    "or unrecorded external events is strictly rejected."
                 )
-                answer = "I cannot answer this question because no authoritative system records exist for unverified external actions or candidate intent."
+                answer = (
+                    "I cannot answer this question because no authoritative system "
+                    "records exist for unverified external actions or candidate intent."
+                )
                 confidence = 0.0
 
             # Record immutable Q&A audit trail

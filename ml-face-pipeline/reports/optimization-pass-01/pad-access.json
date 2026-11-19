@@ -1,0 +1,11 @@
+{
+  "status": 206,
+  "type": "application/octet-stream",
+  "range": "bytes 0-0/398632701",
+  "archive_bytes": 398632701,
+  "members": 12680,
+  "charged_bytes": 1222717,
+  "terms": "Research only, noncommercial; no data/link redistribution",
+  "criteria_approved": false,
+  "archive_index_local_only": true
+}

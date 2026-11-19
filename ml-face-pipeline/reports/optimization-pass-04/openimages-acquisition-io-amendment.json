@@ -1,0 +1,15 @@
+{
+  "reason": "Full-file S3 transfer too slow for fixedcohort; stopped only owned acquisition worker15588 before any final inference. Retain every complete image and original logs. Fetch identical object bytes with exactHTTP ranges and officialS3size/MD5 checks.",
+  "protocol_selection_changed": false,
+  "frozen_protocol_sha256": "aa1b0cfa90695816dd83e536a47e5de398bdf49a0df635fe999d41b19b38911e",
+  "completed_images_present": 16,
+  "initial_metadata_stream_cap_MiB": 64,
+  "metadata_range_cap_MiB": 64,
+  "initial_image_stream_cap_MiB": 224,
+  "image_range_resume_cap_MiB": 128,
+  "sum_declared_caps_MiB": 480,
+  "pass_cap_MiB": 512,
+  "resume_wall_seconds": 600,
+  "partial_range_cache_reused": true,
+  "no_outcome_based_replacement": true
+}

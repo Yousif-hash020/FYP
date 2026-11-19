@@ -1,5 +1,6 @@
 """Atomic repository for observation sessions and immutable frame receipts."""
 
+from collections.abc import Awaitable, Callable
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
@@ -9,6 +10,7 @@ from neuroproctor.modules.analysis.registry_contracts import AcceptedModelCatalo
 from neuroproctor.modules.attempts.observation_access import AttemptObservationAccess
 from neuroproctor.modules.authorization.repository import (
     AuthorizationRepository,
+    AuthorizationTransaction,
 )
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.observations.adapters import (
@@ -50,8 +52,10 @@ class ObservationRepository:
         current: UserSession,
         attempt_id: UUID,
         request: CreateSessionRequest,
+        *,
+        worker_id: UUID | None = None,
     ) -> ObservationSessionView:
-        async with self.access.transaction(current) as tx:
+        async with self.access.transaction(current, write=True) as tx:
             admission = await self.attempts.authorize(tx, current, attempt_id)
             if admission.status not in {"READY", "ACTIVE"}:
                 raise ApiError(
@@ -69,6 +73,10 @@ class ObservationRepository:
                 )
             )
             if existing is not None:
+                if worker_id is not None and existing.worker_id != worker_id:
+                    raise ApiError(
+                        "WORKER_SESSION_EXISTS", "A fresh camera recording is required", 409
+                    )
                 return ObservationSessionView(
                     id=existing.id,
                     institution_id=existing.institution_id,
@@ -96,6 +104,7 @@ class ObservationRepository:
                 last_pts=0,
                 frame_count=0,
                 created_at=created_at,
+                worker_id=worker_id,
             )
             tx.session.add(row)
             await tx.session.flush()
@@ -142,17 +151,34 @@ class ObservationRepository:
         current: UserSession,
         attempt_id: UUID,
         request: BatchIngestRequest,
+        *,
+        worker_id: UUID | None = None,
+        worker_guard: Callable[[AuthorizationTransaction], Awaitable[None]] | None = None,
     ) -> tuple[int, int]:
         """Ingest batch of frame observations with monotonic PTS verification."""
-        async with self.access.transaction(current) as tx:
+        async with self.access.transaction(current, write=True) as tx:
             admission = await self.attempts.authorize(tx, current, attempt_id)
-            session = await tx.session.get(ObservationSessionRow, request.session_id)
+            session = await tx.session.get(
+                ObservationSessionRow, request.session_id, with_for_update=True
+            )
+            if admission.status not in {"READY", "ACTIVE"}:
+                raise ApiError("ATTEMPT_NOT_ACTIVE", "Observation attempt is no longer active", 409)
             if session is None or session.institution_id != tx.principal.institution_id:
                 raise ApiError("SESSION_NOT_FOUND", "Observation session not found", 404)
             if session.attempt_id != attempt_id:
                 raise ApiError("SESSION_MISMATCH", "Session does not match attempt", 403)
             if session.status != "ACTIVE":
                 raise ApiError("SESSION_CLOSED", "Observation session is not active", 409)
+            if session.worker_id != worker_id or (worker_id is not None and worker_guard is None):
+                raise ApiError(
+                    "WORKER_PUBLISH_DENIED", "Protected observation writer required", 403
+                )
+            if worker_guard is not None:
+                if worker_id is None:
+                    raise ApiError(
+                        "WORKER_PUBLISH_DENIED", "Protected observation writer required", 403
+                    )
+                await worker_guard(tx)
 
             first_pts = request.frames[0].pts
             if session.frame_count > 0 and first_pts <= session.last_pts:
@@ -227,10 +253,29 @@ class ObservationRepository:
                     ObservationFrameRow.institution_id == tx.principal.institution_id,
                     ObservationFrameRow.attempt_id == attempt_id,
                 )
-                .order_by(ObservationFrameRow.pts.asc())
+                .order_by(
+                    ObservationFrameRow.created_at.desc()
+                    if query.latest
+                    else ObservationFrameRow.pts.asc(),
+                    ObservationFrameRow.pts.desc()
+                    if query.latest
+                    else ObservationFrameRow.created_at.asc(),
+                    ObservationFrameRow.id.desc() if query.latest else ObservationFrameRow.id.asc(),
+                )
             )
             if query.start_pts is not None:
                 stmt = stmt.where(ObservationFrameRow.pts >= query.start_pts)
+            if query.source is not None or query.worker_only:
+                stmt = stmt.join(
+                    ObservationSessionRow,
+                    ObservationSessionRow.id == ObservationFrameRow.session_id,
+                ).where(
+                    ObservationSessionRow.institution_id == tx.principal.institution_id,
+                )
+                if query.source is not None:
+                    stmt = stmt.where(ObservationSessionRow.source == query.source)
+                if query.worker_only:
+                    stmt = stmt.where(ObservationSessionRow.worker_id.is_not(None))
             if query.end_pts is not None:
                 stmt = stmt.where(ObservationFrameRow.pts <= query.end_pts)
             if query.min_uncertainty is not None:
@@ -265,46 +310,61 @@ class ObservationRepository:
             )
             session_id = session.id if session is not None else uuid4()
 
-            total_frames = await tx.session.scalar(
-                select(func.count(ObservationFrameRow.id)).where(
-                    ObservationFrameRow.institution_id == tx.principal.institution_id,
-                    ObservationFrameRow.attempt_id == attempt_id,
+            total_frames = (
+                await tx.session.scalar(
+                    select(func.count(ObservationFrameRow.id)).where(
+                        ObservationFrameRow.institution_id == tx.principal.institution_id,
+                        ObservationFrameRow.attempt_id == attempt_id,
+                    )
                 )
-            ) or 0
+                or 0
+            )
 
-            multiple_person_frames = await tx.session.scalar(
-                select(func.count(ObservationFrameRow.id)).where(
-                    ObservationFrameRow.institution_id == tx.principal.institution_id,
-                    ObservationFrameRow.attempt_id == attempt_id,
-                    ObservationFrameRow.multiple_persons == True,  # noqa: E712
+            multiple_person_frames = (
+                await tx.session.scalar(
+                    select(func.count(ObservationFrameRow.id)).where(
+                        ObservationFrameRow.institution_id == tx.principal.institution_id,
+                        ObservationFrameRow.attempt_id == attempt_id,
+                        ObservationFrameRow.multiple_persons == True,  # noqa: E712
+                    )
                 )
-            ) or 0
+                or 0
+            )
 
-            phone_frames = await tx.session.scalar(
-                select(func.count(ObservationFrameRow.id)).where(
-                    ObservationFrameRow.institution_id == tx.principal.institution_id,
-                    ObservationFrameRow.attempt_id == attempt_id,
-                    ObservationFrameRow.phone_detected == True,  # noqa: E712
+            phone_frames = (
+                await tx.session.scalar(
+                    select(func.count(ObservationFrameRow.id)).where(
+                        ObservationFrameRow.institution_id == tx.principal.institution_id,
+                        ObservationFrameRow.attempt_id == attempt_id,
+                        ObservationFrameRow.phone_detected == True,  # noqa: E712
+                    )
                 )
-            ) or 0
+                or 0
+            )
 
-            looking_away_frames = await tx.session.scalar(
-                select(func.count(ObservationFrameRow.id)).where(
-                    ObservationFrameRow.institution_id == tx.principal.institution_id,
-                    ObservationFrameRow.attempt_id == attempt_id,
-                    ObservationFrameRow.gaze_direction.in_(
-                        ("LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_UP", "LOOKING_DOWN", "AWAY")
-                    ),
+            looking_away_frames = (
+                await tx.session.scalar(
+                    select(func.count(ObservationFrameRow.id)).where(
+                        ObservationFrameRow.institution_id == tx.principal.institution_id,
+                        ObservationFrameRow.attempt_id == attempt_id,
+                        ObservationFrameRow.gaze_direction.in_(
+                            ("LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_UP", "LOOKING_DOWN", "AWAY")
+                        ),
+                    )
                 )
-            ) or 0
+                or 0
+            )
 
-            uncertain_frames = await tx.session.scalar(
-                select(func.count(ObservationFrameRow.id)).where(
-                    ObservationFrameRow.institution_id == tx.principal.institution_id,
-                    ObservationFrameRow.attempt_id == attempt_id,
-                    ObservationFrameRow.uncertainty >= 0.5,
+            uncertain_frames = (
+                await tx.session.scalar(
+                    select(func.count(ObservationFrameRow.id)).where(
+                        ObservationFrameRow.institution_id == tx.principal.institution_id,
+                        ObservationFrameRow.attempt_id == attempt_id,
+                        ObservationFrameRow.uncertainty >= 0.5,
+                    )
                 )
-            ) or 0
+                or 0
+            )
 
             min_pts = await tx.session.scalar(
                 select(func.min(ObservationFrameRow.pts)).where(

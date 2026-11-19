@@ -67,12 +67,15 @@ def test_observation_database_rls_and_immutability_guards() -> None:
                 for table in ("observation_sessions", "observation_frames"):
                     row = await db.execute(
                         text(
-                            "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname=:name"
+                            "SELECT relrowsecurity, relforcerowsecurity "
+                            "FROM pg_class WHERE relname=:name"
                         ),
                         {"name": table},
                     )
                     rls = row.fetchone()
-                    assert rls is not None and rls[0] is True and rls[1] is True, f"RLS not forced on {table}"
+                    assert rls is not None and rls[0] is True and rls[1] is True, (
+                        f"RLS not forced on {table}"
+                    )
 
             # 2. Create observation session via API
             create_resp = await request(
@@ -91,12 +94,12 @@ def test_observation_database_rls_and_immutability_guards() -> None:
 
             # 3. Test Monotonic Session Guard: cannot decrease last_pts or frame_count
             async with async_sessionmaker(s.admin)() as db:
-                with pytest.raises(DBAPIError, match="Observation session progression must be monotonic"):
+                with pytest.raises(
+                    DBAPIError, match="Observation session progression must be monotonic"
+                ):
                     async with db.begin():
                         await db.execute(
-                            text(
-                                "UPDATE observation_sessions SET last_pts = -1 WHERE id = :sid"
-                            ),
+                            text("UPDATE observation_sessions SET last_pts = -1 WHERE id = :sid"),
                             {"sid": session_id},
                         )
 
@@ -204,9 +207,7 @@ def test_observation_database_rls_and_immutability_guards() -> None:
                         )
                 with pytest.raises(DBAPIError, match="Observation frames are immutable"):
                     async with db.begin():
-                        await db.execute(
-                            text("DELETE FROM observation_frames WHERE pts = 1000")
-                        )
+                        await db.execute(text("DELETE FROM observation_frames WHERE pts = 1000"))
 
             # 7. Query observations via GET API
             query_resp = await request(s, "student", f"/{aid}?start_pts=1000&end_pts=1050")
@@ -218,6 +219,16 @@ def test_observation_database_rls_and_immutability_guards() -> None:
             assert frames[1]["person_count"] == 2
             assert frames[1]["objects"][0]["label"] == "phone"
             assert frames[1]["objects"][0]["association"]["status"] == "UNKNOWN_OWNERSHIP"
+            # New dashboard query returns the latest camera observation, never
+            # screen data, and retains the existing tenant authorization check.
+            latest = await request(s, "student", f"/{aid}?latest=true&source=camera&limit=1")
+            assert latest.status_code == 200 and latest.json()[0]["pts"] == 1033
+            screen = await request(s, "student", f"/{aid}?latest=true&source=screen_share")
+            assert screen.status_code == 200 and screen.json() == []
+            foreign_latest = await request(
+                s, "foreign_admin", f"/{aid}?latest=true&source=camera&limit=1"
+            )
+            assert foreign_latest.status_code in (403, 404)
 
             # 8. Query summary metrics via GET API
             summary_resp = await request(s, "student", f"/{aid}/summary")

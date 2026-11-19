@@ -1,0 +1,31 @@
+{
+  "source_archive": {
+    "id": "1d5cdf78-b954-450a-a1ca-609fbd682b94",
+    "key": "P1E_S1.tar.xz",
+    "size": 385315324,
+    "checksum": "md5:195191772856c1a62650a1d47e897b2a",
+    "links": {
+      "self": "https://zenodo.org/api/records/815657/files/P1E_S1.tar.xz/content"
+    }
+  },
+  "camera": "First complete-image camera in publisher archive order, fixed before inference",
+  "frames": "First600 native consecutive frames; fewer frames or missing prefix means unavailable, never concatenate gaps",
+  "models": "Unchanged SCRFD960/.35/max512, no fusion/replacement",
+  "conditions": [
+    "Native800x600",
+    "Derived400x300 downsample",
+    "Synthetic50percentexposure at native resolution; same labels, stress only"
+  ],
+  "positive_match": "A predicted box contains both independently annotated eyes; not faceboxIoU",
+  "event_truth": "Contiguous same-person annotated-eye visibility intervals; publisher first100frames only are verified empty-background negatives",
+  "unannotated_other_frames": "UNKNOWN, never treated as negatives",
+  "metrics": "Annotated-visibility recall; per-episode any/80percent coverage; consecutive sampled misses and durations; empty-background false detections; native TemporalState reset/continuity separate from accuracy",
+  "limits": {
+    "compressed_prefix_MiB": 64,
+    "decompressed_MiB": 512,
+    "frames": 600,
+    "download_MiB": 72
+  },
+  "provenance": "PartialXZ has no verified wholearchiveMD5; exactHTTP ranges and complete decoded JPEG hashes only. Research diagnosis, not deployment or headqualification",
+  "application_enabled": false
+}

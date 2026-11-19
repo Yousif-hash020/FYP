@@ -1,0 +1,18 @@
+{
+  "failure": "runner aborted on a source image outside the existing bounded frame dimensions",
+  "fix": "Count rejected images as all faces missed; do not exclude or resize differently",
+  "candidate_configuration_unchanged": {
+    "configuration": {
+      "model": "scrfd",
+      "input_size": 960,
+      "maximum_detections": 512
+    },
+    "threshold": 0.3,
+    "development_f1": 0.8440366972477065,
+    "p95_ms": 52.09509998676367,
+    "selected_before_final_inference": true,
+    "selection": "maximum development F1, latency breaks ties",
+    "trained": false
+  },
+  "holdout_parameter_selection": false
+}

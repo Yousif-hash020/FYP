@@ -1,0 +1,155 @@
+{
+  "date": "2026-10-24",
+  "status": "AUTHORIZED_PREPARATION_COMPLETE_NEXT_ANNOTATION_FETCH_PENDING_APPROVAL",
+  "person_train_candidates": 192,
+  "person_validation_candidates": 64,
+  "cross_split_unique_ids_and_author_proxies": 256,
+  "original_validation_ids_retained": 51,
+  "original_candidate_reconciliation_cases": 64,
+  "original_MIAP_covered_positives_with_changed_box_counts": 10,
+  "focused_checks_passed": 6,
+  "real_unapproved_CLI_refusal": "PASS; no train CSV or transfer ledger created",
+  "new_annotation_metadata_bytes": 2649162,
+  "charged_to_original_approved_download_budget": true,
+  "original_budget_remaining_bytes": 2781749,
+  "train_metadata_scan_seconds": 75.28100000001723,
+  "new_image_or_weight_bytes": 0,
+  "person_images_opened": 0,
+  "test_media_access": false,
+  "GPU_used": false,
+  "training_runs": 0,
+  "person_model_quality": "NOT_EVALUATED",
+  "ready_for_training": false,
+  "ready_for_integration": false,
+  "next_prepared_download_bytes": 37065903,
+  "next_transfer_cap_bytes": 41943040,
+  "next_download_approved": false,
+  "shared_application_or_Git_writes": false,
+  "evidence": [
+    {
+      "path": "ml\\person_training\\annotations.py",
+      "bytes": 4067,
+      "sha256": "df679d6cb5bc54ab465bf6627d3ebcb14a21451a617cd2f73f2da828929694f2"
+    },
+    {
+      "path": "ml\\person_training\\fetch_train_annotations.py",
+      "bytes": 5168,
+      "sha256": "af8d384ee56b53181ea81bbb4fe0671e6bd7a6b9d1f932a61ef5f972a3258caa"
+    },
+    {
+      "path": "ml\\person_training\\metadata_audit.py",
+      "bytes": 8356,
+      "sha256": "17f598b1c7d216bb7cc6af43df8456985e0cd7d50af865870d00c7d16fc21266"
+    },
+    {
+      "path": "ml\\person_training\\prepare_train.py",
+      "bytes": 6844,
+      "sha256": "67b4b6578d0abe91dfa21516eee23834415abb6b40d55a65197914d99a50dcb7"
+    },
+    {
+      "path": "ml\\person_training\\prepare_validation.py",
+      "bytes": 8359,
+      "sha256": "390d228dfe47fe7655e1cc993e5d7baaca5b5d1dd37b13a45df06f162458b6b5"
+    },
+    {
+      "path": "ml\\person_training\\__init__.py",
+      "bytes": 86,
+      "sha256": "c845e8a0f8e63a5af61f31440513c1225a454da32880ee11be98c30976231549"
+    },
+    {
+      "path": "ml\\tests\\test_person_annotations.py",
+      "bytes": 3449,
+      "sha256": "8c166abf12524ddfee72da370df12b231279f0bcbd0ce0776fc98a6e9f296eee"
+    },
+    {
+      "path": "ml\\tests\\test_person_annotation_budget.py",
+      "bytes": 1246,
+      "sha256": "3a6066f0b66fc3ad943ae45542a451ec2f4d7acd452d26805cc0f5f1bb112ff2"
+    },
+    {
+      "path": "ml\\configs\\person-miap-train-budget-proposal.json",
+      "bytes": 1467,
+      "sha256": "f6031fcd0a889e62c45783b8836b5c2bb4ad701f4edfd78c5c3579e8cf2b6674"
+    },
+    {
+      "path": "ml\\reports\\download-budget.json",
+      "bytes": 1023,
+      "sha256": "0ab33e17db125483ae646e79358655b59e8b9142747ec64f9979a053c2172ee3"
+    },
+    {
+      "path": "ml\\reports\\person-validation-reconciliation-20261024.json",
+      "bytes": 13989,
+      "sha256": "33455e5ba57a0992741558905927b6f2cc37b1f2b9a509e96549414220dfaff5"
+    },
+    {
+      "path": "ml\\reports\\person-train-candidates-20261024.json",
+      "bytes": 2345,
+      "sha256": "7d967b81d1ab545aaf4cdfbeea13911a942556ef60bb4c159b0e1b7eeb298482"
+    },
+    {
+      "path": "ml\\reports\\person-miap-source-evidence-20261024.json",
+      "bytes": 1984,
+      "sha256": "67beccb7ffbe7b49e1f5854f60d124d819434ff8bc65d5ab4d70c5db8192e4d3"
+    },
+    {
+      "path": "docs\\ml\\PERSON_DATA_PREPARATION.md",
+      "bytes": 5058,
+      "sha256": "1db1a26a1c1047035a1cb2b218513d97d0980329db1ea186e2a0042a2b026c7a"
+    },
+    {
+      "path": "docs\\ml\\PERSON_MIAP_ANNOTATION_FETCH.md",
+      "bytes": 2893,
+      "sha256": "1ea21c9eff8d7aae53887428d424b58bf67f0b7c5b5e67c7a9d72b4e3706e566"
+    },
+    {
+      "path": "docs\\ml\\MODEL_ROADMAP.md",
+      "bytes": 1845,
+      "sha256": "9da479bb394be479921a8542cdb6d86793de53644ff6a170f9a775f124b1501e"
+    },
+    {
+      "path": "ml\\model_cards\\person_detection.md",
+      "bytes": 1956,
+      "sha256": "09def51d258d12f5fefc4fb897190c0f9de31b5bf144eecb925cd2fad8d98d6c"
+    },
+    {
+      "path": "docs\\ai\\TRAINING_EXECUTION.md",
+      "bytes": 20519,
+      "sha256": "48d48a582abfd00aaeb23b675f1c45345f4a81c453a703ade02ad76d816eaee8"
+    },
+    {
+      "path": "docs\\coordination\\CODEX_ML_STATUS.md",
+      "bytes": 50598,
+      "sha256": "e3a708f9277baa4542357c646f6740143f9547e93af689e13158e5273d1b187c"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-person-reconciliation-20261024.xml",
+      "bytes": 865,
+      "sha256": "1534d379d6454fb5478e52c3d241cb9d2101847d7ba828f1d497d0f5416a5ba1"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-person-annotation-budget-20261024.xml",
+      "bytes": 559,
+      "sha256": "9ed1f17232ee8638e3a6084d14746e5bf5d282d0e87eadbb077d02bff0957d7a"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-person-unapproved-fetch-refusal-20261024.log",
+      "bytes": 2556,
+      "sha256": "b189daa6c6d171e2038d215a75487a493e7769c28a3da6bf2711e9a3e825e777"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\validation-candidate-plan-v1.json",
+      "bytes": 100082,
+      "sha256": "c5ffea585232aa3bc3bf79ef4416c58839486295f6bb46a42c5cabdb2e47f794"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\validation-candidate-plan-v2.json",
+      "bytes": 120479,
+      "sha256": "c69830e7b1c5d8e8a1efe4e07ffb4b494c0c7802fafc32165fe098488931b652"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\train-candidate-plan-v1.json",
+      "bytes": 313287,
+      "sha256": "4ca214d2180608a520a938936b105ea3668d252bd7faa8764bb2214500a0ebc2"
+    }
+  ]
+}

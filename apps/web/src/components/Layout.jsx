@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
+import CentralAIAssistant from './CentralAIAssistant';
 
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 768);
@@ -23,6 +24,7 @@ const Layout = () => {
         <main className="w-full p-6 mx-auto animate-fade-in-up">
           <Outlet />
         </main>
+        <CentralAIAssistant />
       </div>
     </div>
   );

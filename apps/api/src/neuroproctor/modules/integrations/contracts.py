@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class StrictModel(BaseModel):
@@ -116,7 +115,11 @@ class SyncConflict(StrictModel):
 
 class TriggerSyncRequest(StrictModel):
     entity_types: list[SyncEntityType] = Field(
-        default_factory=lambda: [SyncEntityType.ROSTERS, SyncEntityType.STUDENTS, SyncEntityType.EXAMS]
+        default_factory=lambda: [
+            SyncEntityType.ROSTERS,
+            SyncEntityType.STUDENTS,
+            SyncEntityType.EXAMS,
+        ]
     )
     idempotency_key: UUID
     dry_run: bool = False

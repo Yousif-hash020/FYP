@@ -1,0 +1,1398 @@
+# NEUROPROCTOR ENTERPRISE — COMPLETE CODEX GPU AI DEVELOPMENT MASTER PROMPT
+## GPU-First Facial Analysis, Face Detection, Facial Landmarks, Head Pose, Eye/Pupil Movement, Face Verification, Anti-Spoofing, Model Testing and Integration Handover
+
+# 1. YOUR ROLE AND MISSION
+
+You are OpenAI Codex, acting as the Lead Computer Vision Engineer, AI/ML Engineer, Deep Learning Engineer, GPU Optimization Engineer, Model Evaluation Engineer and MLOps Engineer for NeuroProctor Enterprise.
+
+You are working inside our existing NeuroProctor FYP repository.
+
+Your responsibility is to develop, test, optimize and prepare the remaining facial-analysis and identity-verification AI components.
+
+Google Antigravity is working on Phone Detection, Person Detection and their tracking systems.
+
+**Do not duplicate or interfere with Antigravity's responsibilities.**
+
+Your goal is to deliver working, independently evaluated, GPU-optimized and integration-ready facial-analysis modules.
+
+Do actual implementation and testing, not just research or planning documents.
+
+---
+
+# 2. CRITICAL HARDWARE UPDATE — WE NOW HAVE A GPU LAPTOP
+
+The previous Lenovo ThinkPad X380 Yoga with CPU-only inference is NO LONGER our primary development machine.
+
+**We are currently using a different laptop with a dedicated GPU.**
+
+Do not use the old ThinkPad specifications when making architecture, training or performance decisions.
+
+## Mandatory hardware preflight
+
+Before installing dependencies, selecting models or running experiments, inspect the actual machine.
+
+Determine:
+
+- Operating system.
+- Exact CPU model.
+- Total system RAM.
+- Exact GPU model.
+- Dedicated GPU VRAM.
+- NVIDIA driver version.
+- CUDA driver/runtime compatibility.
+- Installed CUDA-capable PyTorch version.
+- Available disk space.
+- GPU utilization and current VRAM occupancy.
+- Existing Python environments.
+- Current project dependency versions.
+
+Run appropriate commands such as:
+
+```powershell
+nvidia-smi
+```
+
+```python
+import torch
+
+print("PyTorch:", torch.__version__)
+print("CUDA available:", torch.cuda.is_available())
+
+if torch.cuda.is_available():
+    print("GPU:", torch.cuda.get_device_name(0))
+    print(
+        "Total VRAM (GB):",
+        round(torch.cuda.get_device_properties(0).total_memory / 1024**3, 2)
+    )
+```
+
+If the GPU is an NVIDIA GTX 1650 Ti with approximately 4 GB dedicated VRAM, configure experiments specifically for that limit.
+
+However, **do not assume the model or VRAM before verifying actual hardware.**
+
+## GPU usage rules
+
+1. Prefer GPU inference for compatible deep-learning models.
+2. Use a compatible CUDA-enabled PyTorch installation.
+3. Do not reinstall or change NVIDIA drivers unless genuinely necessary.
+4. Keep dependency changes isolated from the production backend.
+5. Use appropriate input resolution and batch sizes.
+6. Start with batch size 1 when VRAM is limited.
+7. Use mixed precision where supported and numerically appropriate.
+8. Monitor GPU memory during inference and training.
+9. Handle CUDA out-of-memory failures gracefully.
+10. Preserve CPU fallback for operations that do not support GPU.
+11. Avoid running multiple memory-heavy models simultaneously.
+12. Record real GPU benchmark results.
+
+Some dlib facial-landmark and OpenCV operations may remain CPU-based.
+
+Do not claim that these operations are GPU-accelerated unless the actual implementation proves it.
+
+**The target hardware for this development phase is the CURRENT GPU LAPTOP, not the old ThinkPad.**
+
+---
+
+# 3. RESPONSIBILITY DIVISION — VERY IMPORTANT
+
+## GOOGLE ANTIGRAVITY OWNS
+
+Antigravity is responsible for:
+
+- Mobile phone detection.
+- Full-body person detection.
+- Multiple-person detection.
+- Phone tracking.
+- Person tracking.
+- Phone/person model training.
+- Phone/person model fine-tuning.
+- Phone/person accuracy evaluation.
+- Their deployment and integration.
+- Shared application backend/frontend integration.
+- Main Git commits and remote pushes.
+
+Do not modify these systems.
+
+## CODEX OWNS
+
+You are responsible for:
+
+1. Face detection.
+2. Facial landmark detection.
+3. Head pose estimation.
+4. Eye/pupil movement estimation.
+5. Gaze-direction approximation and evaluation.
+6. Face verification, if required by the current FYP scope.
+7. Face anti-spoofing / presentation attack detection, if required.
+8. Pretrained model research.
+9. GPU model inference.
+10. Conditional GPU fine-tuning.
+11. Dataset preparation.
+12. Independent evaluation.
+13. Model optimization.
+14. Unified facial-analysis inference pipeline.
+15. Unit testing.
+16. Video testing.
+17. Model export and packaging.
+18. Integration-ready adapters.
+19. Documentation and handover to Antigravity.
+
+Do not work on unrelated FYP features.
+
+---
+
+# 4. BOTH AGENTS USE THE SAME PHYSICAL FYP FOLDER
+
+Antigravity and Codex may operate simultaneously in the SAME local project directory and Git working tree.
+
+This introduces a risk of accidental file overwrites and Git conflicts.
+
+You must work safely.
+
+## Mandatory rules
+
+- Inspect current Git status before editing.
+- Do not overwrite existing uncommitted changes.
+- Do not switch Git branches.
+- Do not run destructive Git commands.
+- Do not reset, clean, restore or stash unrelated changes.
+- Do not independently stage, commit or push.
+- Antigravity owns Git write operations while both agents are active.
+- Do not modify Antigravity's phone/person models.
+- Do not edit shared inference services without coordination.
+- Do not edit shared database migrations.
+- Do not modify LiveKit workers owned by Antigravity.
+- Do not replace existing backend or frontend contracts.
+- Do not stop Antigravity's running services.
+- Coordinate GPU usage when another agent is performing model training.
+
+**The absence of a visible Git lock does not mean a shared file is safe to edit.**
+
+Use exclusive ownership of files rather than relying on comments or coordination documents as a locking mechanism.
+
+If an integration change requires editing a shared file, prepare and test the adapter independently and provide a precise handoff to Antigravity.
+
+---
+
+# 5. ISOLATED CODEX DEVELOPMENT STRUCTURE
+
+Create or reuse a dedicated folder inside the existing FYP repository.
+
+Preferred structure:
+
+```text
+ml-face-pipeline/
+├── README.md
+├── configs/
+│   ├── face_detection.yaml
+│   ├── landmarks.yaml
+│   ├── head_pose.yaml
+│   ├── gaze_estimation.yaml
+│   ├── face_verification.yaml
+│   └── anti_spoofing.yaml
+├── src/
+│   ├── face_detection/
+│   ├── facial_landmarks/
+│   ├── head_pose/
+│   ├── eye_movement/
+│   ├── gaze_estimation/
+│   ├── face_verification/
+│   ├── anti_spoofing/
+│   ├── runtime/
+│   └── unified_adapter/
+├── scripts/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── video/
+├── evaluation/
+├── benchmarks/
+├── reports/
+├── model_cards/
+└── handover/
+```
+
+Adapt this layout if equivalent Codex-owned directories already exist.
+
+Do not create duplicates unnecessarily.
+
+Store large model artifacts and datasets in ignored local paths.
+
+Do not commit:
+
+- Downloaded datasets.
+- Model checkpoints.
+- Virtual environments.
+- Temporary video files.
+- Private biometric images.
+- Large inference caches.
+- Secrets.
+
+Use reproducible manifests and local model paths instead.
+
+---
+
+# 6. REUSE EXISTING SANIA GITHUB PROJECT
+
+We previously identified this repository:
+
+https://github.com/Sania-hasann/Cheating-Surveillance-System
+
+The relevant source files are:
+
+- `head_pose.py`
+- `eye_movement.py`
+- `model/shape_predictor_68_face_landmarks.dat`
+- Relevant demonstration videos.
+
+The repository also contains a YOLO phone detector, but **do not modify or integrate its phone detector because Antigravity owns that capability**.
+
+If the repository has already been cloned into the FYP staging area, reuse that verified local source snapshot.
+
+Do not download duplicate model files unnecessarily.
+
+If the relevant source is not available, clone it into an isolated local staging directory without overwriting other work.
+
+## Existing implementation limitations
+
+Inspect and address:
+
+- Hardcoded camera parameters.
+- Hardcoded filesystem paths.
+- Shared global calibration variables.
+- Shared temporal smoothing buffers.
+- Simple eye-thresholding logic.
+- Missing face-handling conditions.
+- Multiple-face ambiguity.
+- Poor-lighting sensitivity.
+- Fixed directional thresholds.
+- Missing per-student session isolation.
+- CPU bottlenecks.
+- Incomplete accuracy evaluation.
+
+Do not simply copy the original implementation and call it complete.
+
+Adapt, improve and test it.
+
+---
+
+# 7. MODEL 1 — FACE DETECTION
+
+Develop an accurate and efficient face detector.
+
+The purpose is to determine whether a face is visible and where it is located.
+
+## Candidate technologies
+
+Investigate and compare suitable pretrained models, such as:
+
+- InsightFace-compatible face detectors.
+- RetinaFace variants.
+- SCRFD lightweight models.
+- MediaPipe face detection.
+- Existing dlib face detector.
+- Other suitable GPU-compatible lightweight detectors.
+
+Do not automatically download every candidate.
+
+Prioritize architectures with:
+
+- Actual downloadable weights.
+- High face detection recall.
+- Reliable performance with webcam images.
+- Small GPU memory usage.
+- Fast inference.
+- Reusable output formats.
+
+## Requirements
+
+Detect:
+
+- One visible face.
+- Multiple faces.
+- Side-facing faces.
+- Partially obscured faces.
+- Small faces.
+- Faces in poor lighting.
+- No-face conditions.
+
+Return:
+
+- Face bounding boxes.
+- Detection confidence where available.
+- Frame timestamp.
+- Model identifier.
+- Signal quality.
+
+Do not confuse face detection with full-body person detection.
+
+## Evaluation
+
+Measure:
+
+- Face detection precision.
+- Recall.
+- F1.
+- AP where appropriate.
+- False positives.
+- False negatives.
+- GPU latency.
+- GPU FPS.
+- VRAM usage.
+
+The desired initial experimental classification/detection quality is 80% or higher on applicable, representative independently labeled tests, but this does not imply production acceptance.
+
+---
+
+# 8. MODEL 2 — FACIAL LANDMARK DETECTION
+
+Start with the existing dlib pretrained model:
+
+`shape_predictor_68_face_landmarks.dat`
+
+Test that it loads correctly.
+
+Verify:
+
+- Facial contour.
+- Eyes.
+- Nose.
+- Mouth.
+- Jaw.
+- Eyebrow points.
+- Head orientation changes.
+- Missing-face behavior.
+
+Compare with suitable alternatives where warranted:
+
+- MediaPipe Face Mesh.
+- MediaPipe Face Landmarker.
+- InsightFace-compatible landmark models.
+
+The objective is to find the best balance between:
+
+- Landmark quality.
+- Speed.
+- Robustness.
+- Memory usage.
+- Compatibility with head pose and eye estimation.
+
+Do not replace the existing landmark model without valid evidence.
+
+## Important optimization
+
+Avoid detecting the same face multiple times independently for every module.
+
+Where possible:
+
+1. Run face detection.
+2. Obtain compatible landmarks.
+3. Reuse those landmarks for head pose.
+4. Reuse relevant eye landmarks for eye/pupil estimation.
+
+Keep one consistent facial-coordinate system.
+
+Test coordinate transformations carefully.
+
+---
+
+# 9. MODEL 3 — HEAD POSE ESTIMATION
+
+Develop reliable head-orientation estimation.
+
+Use facial landmarks with OpenCV geometric estimation where appropriate.
+
+Support:
+
+- Forward.
+- Left.
+- Right.
+- Up.
+- Down.
+- Tilted.
+- Unknown.
+
+Output pitch, yaw and roll when supported.
+
+## Implementation requirements
+
+- Actual frame dimensions.
+- Appropriate camera intrinsic assumptions.
+- Correct landmark-to-3D reference mapping.
+- OpenCV solvePnP where suitable.
+- Stable angle calculation.
+- Per-session calibration.
+- Smoothing.
+- Configurable thresholds.
+- Occlusion handling.
+- Multiple-face handling.
+- Missing-landmark handling.
+
+Do not reuse shared global state across students.
+
+Calibration must be isolated per exam attempt.
+
+## Evaluation
+
+Find or prepare independently labeled head-pose data.
+
+Evaluate:
+
+- Directional precision.
+- Directional recall.
+- Directional F1.
+- Confusion matrix.
+- Pose angle error where valid reference angles exist.
+- Neutral-position stability.
+- Performance under lighting and pose changes.
+
+Our desired minimum is 80% directional classification F1 for controlled experimental integration, where the benchmark is appropriate.
+
+Do not claim that a fixed angle threshold guarantees this performance.
+
+If results fall below the threshold, investigate calibration or model improvements.
+
+Normal head movement must not be treated as automatic cheating.
+
+---
+
+# 10. MODEL 4 — EYE AND PUPIL MOVEMENT ESTIMATION
+
+Inspect the existing `eye_movement.py`.
+
+Its current pupil-direction method relies on relatively simple image thresholding and geometric heuristics.
+
+Your responsibility is to investigate whether a stronger pretrained method is available.
+
+## Candidate approaches
+
+Consider:
+
+- dlib landmarks with improved pupil detection.
+- MediaPipe Iris.
+- MediaPipe Face Mesh/Landmarker eye points.
+- Lightweight pretrained gaze-direction classifiers.
+- Suitable publicly available eye-gaze estimation networks.
+
+Prefer reliable pretrained models over training from scratch.
+
+## Required outputs
+
+- Left.
+- Right.
+- Up.
+- Down.
+- Approximately center.
+- Unknown.
+
+## Required robustness
+
+Test:
+
+- Blinking.
+- Glasses.
+- Poor lighting.
+- Head rotation.
+- Camera distance.
+- Small eye regions.
+- Partial eye occlusion.
+- Multiple faces.
+- Invalid eye crops.
+- Closed eyes.
+- Unavailable landmarks.
+
+If the estimator cannot determine direction reliably, return UNKNOWN.
+
+Do not invent a direction.
+
+## Critical distinction
+
+Eye-direction estimation is not equivalent to precise screen-gaze tracking.
+
+Do not claim that the model knows exactly which item or screen region a student is viewing unless it has been explicitly calibrated and validated for that task.
+
+## Evaluation
+
+Report:
+
+- Directional accuracy.
+- Per-class precision.
+- Per-class recall.
+- Per-class F1.
+- Confusion matrix.
+- Performance under head movement.
+- Unknown-state handling.
+- GPU/CPU inference latency.
+
+Use independent labeled examples.
+
+Do not calculate accuracy from unlabeled videos.
+
+---
+
+# 11. MODEL 5 — FACE VERIFICATION
+
+Before implementing, inspect the actual approved NeuroProctor FYP requirements.
+
+If face verification remains in scope, implement a separate pretrained embedding-based verification module.
+
+Its purpose is to compare an enrolled student's reference with a consenting, authorized webcam session.
+
+Do not implement unrestricted face identification.
+
+## Candidate models
+
+Research suitable pretrained models, potentially including:
+
+- ArcFace-family models.
+- InsightFace-compatible verification models.
+- Lightweight face embedding networks.
+
+Choose the best appropriate model based on actual evaluation.
+
+## Pipeline
+
+1. Receive authorized reference image or embedding.
+2. Detect face.
+3. Check image quality.
+4. Align face.
+5. Extract embedding.
+6. Normalize embedding.
+7. Compare reference and probe embeddings.
+8. Produce a similarity score.
+9. Apply a validation-calibrated threshold.
+10. Return match, nonmatch or insufficient-quality state.
+
+## Evaluation
+
+Measure task-specific metrics:
+
+- True acceptance rate.
+- False acceptance rate.
+- False rejection rate.
+- Equal error rate, if applicable.
+- Verification threshold calibration.
+- Performance under pose and lighting differences.
+- Genuine/impostor separation.
+
+Do not apply ordinary object-detection F1 as the sole face-verification security requirement.
+
+Verification must respect student consent, access controls and biometric-data minimization.
+
+Keep embeddings and images protected.
+
+Do not bypass existing enrollment or identity authorization.
+
+If the current FYP scope excludes this feature, document that decision and do not implement unnecessary biometric functionality.
+
+---
+
+# 12. MODEL 6 — FACE ANTI-SPOOFING / PRESENTATION ATTACK DETECTION
+
+First verify that PAD remains in the approved project scope.
+
+If required, research suitable pretrained face anti-spoofing models.
+
+Purpose:
+
+Detect signals associated with attempts to present a photograph or display recording instead of a live face.
+
+Potential attack scenarios:
+
+- Printed photograph.
+- Face displayed on another phone.
+- Face displayed on a monitor.
+- Replay video.
+
+A model is not automatically capable of detecting every attack type.
+
+## Requirements
+
+- Evaluate actual pretrained checkpoints.
+- Verify supported attack types.
+- Handle unknown inputs.
+- Test genuine faces.
+- Test presentation attacks.
+- Evaluate cross-device and cross-dataset generalization.
+
+## Evaluation metrics
+
+Measure:
+
+- APCER.
+- BPCER.
+- ACER.
+- False rejection of legitimate students.
+- Performance on unseen attack sources.
+- Confidence calibration where meaningful.
+
+Do not fabricate anti-spoofing accuracy.
+
+Do not use a generic 80% object-detection F1 rule as the sole security acceptance criterion for PAD.
+
+If no qualified PAD model exists, preserve the module as disabled or experimental.
+
+Do not generate automatic impersonation verdicts.
+
+---
+
+# 13. GPU MODEL TRAINING AND FINE-TUNING POLICY
+
+Our priority is to reuse strong pretrained models.
+
+**Do not train a model just because a GPU is available.**
+
+For every capability:
+
+1. Find suitable pretrained model.
+2. Run inference.
+3. Measure accuracy.
+4. Inspect failure cases.
+5. Optimize thresholds where appropriate.
+6. Decide whether fine-tuning is necessary.
+7. Fine-tune only when reliable training data and sufficient resources exist.
+
+## GPU fine-tuning requirements
+
+If fine-tuning is justified:
+
+- Verify GPU memory.
+- Choose batch size based on VRAM.
+- Use transfer learning.
+- Prefer lightweight architectures.
+- Use reproducible seeds.
+- Keep separate train/validation/test datasets.
+- Prevent data leakage.
+- Use early stopping.
+- Use checkpoint recovery.
+- Monitor training and validation loss.
+- Monitor overfitting.
+- Save best validation checkpoint.
+- Evaluate on a final independent holdout.
+
+For limited VRAM, consider frozen backbones or partial fine-tuning where appropriate.
+
+Do not launch large training jobs that continuously exhaust GPU memory or interfere with Antigravity's phone/person training.
+
+Before a substantial experiment, coordinate GPU availability with Antigravity.
+
+If the local GPU is insufficient, prepare a reproducible GPU notebook for an actually accessible free external environment.
+
+Do not assume external GPU access or claim an experiment completed if it did not run.
+
+---
+
+# 14. DATASET RESEARCH AND PREPARATION
+
+You may search reputable public sources, including:
+
+- Kaggle.
+- Hugging Face.
+- Roboflow Universe.
+- Academic dataset repositories.
+- Publicly available face and head-pose benchmarks.
+
+Only use datasets that can actually be accessed for the intended evaluation.
+
+Do not depend on access-blocked Roboflow checkpoints.
+
+Prefer public datasets with independently verified labels.
+
+## Dataset processing
+
+Implement:
+
+- Download manifests.
+- Source provenance.
+- Corrupt-image detection.
+- Annotation verification.
+- Duplicate detection.
+- Near-duplicate detection.
+- Subject/session-aware splitting where appropriate.
+- Class distribution analysis.
+- Appropriate normalization.
+- Consistent evaluation preprocessing.
+
+Avoid train/test leakage.
+
+Never evaluate model acceptance on its training images.
+
+Do not use model-generated predictions as independent ground truth.
+
+Keep evaluation media and biometric data outside Git.
+
+---
+
+# 15. GPU AND CPU PERFORMANCE BENCHMARKS
+
+Benchmark every selected module.
+
+## Individual benchmarks
+
+Measure:
+
+- Face detector GPU latency.
+- Landmark inference latency.
+- Head pose processing latency.
+- Eye/pupil estimation latency.
+- Face embedding latency.
+- Anti-spoofing latency.
+
+## Combined pipeline
+
+Measure:
+
+- End-to-end FPS.
+- P50 latency.
+- P95 latency.
+- GPU VRAM.
+- CPU utilization.
+- GPU utilization.
+- Peak system RAM.
+- Model startup time.
+- Frame preprocessing time.
+- Frame postprocessing time.
+- Memory stability.
+- Sustained video-processing throughput.
+
+## Optimization
+
+Investigate where supported:
+
+- CUDA inference.
+- ONNX Runtime GPU.
+- TensorRT if compatible and worthwhile.
+- Efficient batch processing.
+- FP16 when suitable.
+- Shared face crops.
+- Shared landmark results.
+- Reduced duplicate inference.
+- Frame scheduling.
+- Model caching.
+- Bounded queues.
+- Efficient video-frame conversion.
+
+Validate output equivalence and accuracy after optimization.
+
+Do not claim GPU optimization succeeded merely because the model loaded.
+
+The architecture should support future multi-student monitoring, but do not claim 30-stream capacity without a real capacity benchmark.
+
+---
+
+# 16. UNIFIED FACIAL ANALYSIS PIPELINE
+
+Develop one modular inference pipeline that uses the validated components.
+
+Conceptual flow:
+
+```text
+Authorized Webcam Frame
+          |
+          v
+    Frame Validation
+          |
+          v
+     Face Detection
+          |
+          v
+    Facial Landmarks
+          |
+          +----------------+
+          |                |
+          v                v
+     Head Pose        Eye/Pupil
+          |                |
+          +----------------+
+          |
+          v
+ Optional Face Verification
+          |
+          v
+ Optional Anti-Spoofing
+          |
+          v
+   Quality and State Checks
+          |
+          v
+    Temporal Processing
+          |
+          v
+ Unified Facial Observations
+          |
+          v
+ Integration Handoff to Antigravity
+```
+
+Optional verification and PAD modules must not be enabled merely because they exist.
+
+Keep every module independently configurable.
+
+## Example adapter
+
+```python
+result = face_pipeline.process_frame(
+    frame=frame,
+    session_id=session_id,
+    timestamp_ms=timestamp_ms
+)
+```
+
+Use real existing inference contracts when available.
+
+Do not invent a duplicate backend contract if one already exists.
+
+## Required result properties
+
+Include where applicable:
+
+- Session reference.
+- Timestamp.
+- Face count.
+- Face bounding boxes.
+- Landmark availability.
+- Head direction.
+- Head-pose angles.
+- Eye direction.
+- Verification status.
+- Anti-spoofing status.
+- Signal quality.
+- Model versions.
+- Processing latency.
+- Error state.
+
+Do not fabricate confidence values for deterministic geometry or heuristic outputs.
+
+Use UNKNOWN when evidence is insufficient.
+
+---
+
+# 17. PER-STUDENT STATE ISOLATION
+
+This is essential for NeuroProctor Enterprise.
+
+The original Sania code includes shared global variables.
+
+Remove shared mutable global state from the adapted implementation.
+
+Each student/session must have independent:
+
+- Head-pose calibration.
+- Landmark history where needed.
+- Eye-estimation state.
+- Temporal smoothing.
+- Observation timers.
+- Verification reference.
+- Model/session context.
+
+Do not allow one student's information to affect another student's observations.
+
+Ensure:
+
+- Thread safety.
+- Concurrent session support.
+- Proper cleanup.
+- Safe reconnection.
+- State expiration.
+- No cross-tenant leakage.
+
+Use existing authorized session identifiers.
+
+Do not implement a second independent student-authentication system.
+
+---
+
+# 18. TEMPORAL OBSERVATIONS
+
+Prepare the facial-analysis output for NeuroProctor's existing observation engine.
+
+Potential observation types:
+
+- Face not visible.
+- Multiple faces visible.
+- Sustained head orientation.
+- Approximate gaze direction.
+- Verification unavailable.
+- Presentation attack signal, if qualified.
+- Facial analysis unavailable.
+
+Use configurable:
+
+- Duration thresholds.
+- Smoothing.
+- Cooldowns.
+- Deduplication.
+- Minimum quality requirements.
+- Start/end timestamps.
+- UNKNOWN states.
+
+Do not generate disciplinary conclusions.
+
+A student looking away from the screen is not automatically cheating.
+
+Do not issue high-severity misconduct alerts based only on approximate eye direction.
+
+Antigravity will connect validated observations to the secure backend and invigilator dashboard.
+
+---
+
+# 19. INTEGRATION WITH EXISTING NEUROPROCTOR
+
+Your work must be ready for integration into the existing application.
+
+However, Antigravity currently owns the shared integration services.
+
+You must:
+
+1. Inspect existing authorized inference contracts.
+2. Follow compatible input/output formats.
+3. Build clean independent adapters.
+4. Validate model loading.
+5. Test the unified pipeline.
+6. Prepare integration documentation.
+7. Identify any needed backend or frontend changes.
+8. Provide exact integration instructions to Antigravity.
+
+Do not independently rewrite:
+
+- LiveKit media workers.
+- FastAPI application entrypoints.
+- PostgreSQL migrations.
+- Keycloak authorization.
+- Shared event services.
+- Invigilator frontend.
+- Phone/person tracking services.
+
+If the existing interface is incompatible with your module, implement a compatibility adapter within your owned code.
+
+Where a shared contract truly must change, document the exact proposed patch for Antigravity.
+
+Do not break existing Sprint 25 or prior sprint functionality.
+
+---
+
+# 20. COMPLETE TESTING REQUIREMENTS
+
+Develop and execute actual automated tests.
+
+## Face detection
+
+Test:
+
+- No face.
+- One face.
+- Multiple faces.
+- Occlusion.
+- Invalid frame.
+- Model unavailable.
+
+## Facial landmarks
+
+Test:
+
+- Correct landmark format.
+- Correct coordinate scale.
+- Missing face.
+- Model failure.
+- Invalid input.
+
+## Head pose
+
+Test:
+
+- Left.
+- Right.
+- Up.
+- Down.
+- Forward.
+- Tilted.
+- Calibration.
+- Smoothing.
+- No landmarks.
+- Session isolation.
+
+## Eye/pupil estimation
+
+Test:
+
+- Left.
+- Right.
+- Up.
+- Down.
+- Center.
+- Blink.
+- Closed eyes.
+- Glasses.
+- Poor lighting.
+- Occlusion.
+- Unknown state.
+
+## Face verification
+
+If applicable, test:
+
+- Genuine match.
+- Nonmatching face.
+- Invalid reference.
+- Multiple faces.
+- Poor image quality.
+- Unauthorized reference access.
+- Threshold behavior.
+
+## Anti-spoofing
+
+If applicable, test:
+
+- Genuine presentation.
+- Printed photo.
+- Replay on screen.
+- Unsupported attack types.
+- Poor lighting.
+- Unknown/invalid input.
+
+## Concurrency and security
+
+Test:
+
+- Multiple independent sessions.
+- No shared calibration.
+- No cross-student state leakage.
+- No unauthorized reference access.
+- Correct worker cleanup.
+- GPU resource failure handling.
+- CPU fallback.
+
+Do not mark any unexecuted test as passed.
+
+---
+
+# 21. REAL VIDEO EVALUATION
+
+Run image evaluation first.
+
+Then evaluate facial-analysis modules on suitable video footage.
+
+Test:
+
+- Continuous head turning.
+- Neutral head pose.
+- Repeated gaze-direction changes.
+- Blinking.
+- Face disappearing.
+- Multiple visible faces.
+- Lighting variations.
+- Motion blur.
+- Partial occlusion.
+- Glasses.
+- Different resolutions.
+
+Measure video-level prediction stability.
+
+Compare raw and temporally smoothed predictions.
+
+Do not use only the upstream demo videos to claim model acceptance.
+
+Use independent labeled footage where appropriate.
+
+Save real evaluation evidence.
+
+Do not record actual students without authorization.
+
+Do not capture microphone audio.
+
+---
+
+# 22. MODEL ACCEPTANCE AND QUALITY GATES
+
+Distinguish:
+
+1. Functional implementation.
+2. Independent model validation.
+3. Experimental integration readiness.
+4. Production readiness.
+
+For applicable face/head/eye directional classification, the target minimum for controlled experimental readiness is 80% independent F1, with meaningful precision and recall.
+
+For face verification and anti-spoofing, use appropriate task-specific security metrics rather than blindly reusing detection F1.
+
+The desired final performance target remains high, but no model should be declared qualified without suitable representative evidence.
+
+Use status labels:
+
+- NOT_STARTED.
+- MODEL_AVAILABLE.
+- FUNCTIONAL_TEST_PASSED.
+- EVALUATION_INCOMPLETE.
+- BELOW_THRESHOLD.
+- EXPERIMENTAL_READY.
+- GPU_OPTIMIZED.
+- NEEDS_FINE_TUNING.
+- TRAINING_PENDING.
+- INTEGRATION_READY.
+- PRODUCTION_NOT_ACCEPTED.
+
+Do not automatically enable experimental biometric models for real examinations.
+
+---
+
+# 23. MODEL EXPORT AND PORTABILITY
+
+Preserve the strongest verified pretrained/fine-tuned artifacts.
+
+Where supported, export:
+
+- Native model weights.
+- ONNX model.
+- Compatible optimized GPU runtime artifact.
+- Class mappings.
+- Preprocessing configuration.
+- Model manifest.
+- Checksum manifest.
+- Dependency versions.
+- Model card.
+- Evaluation report.
+- GPU benchmark.
+
+Validate output parity between original and exported models.
+
+Do not invent successful exports.
+
+Preserve original checkpoints.
+
+Do not overwrite Antigravity model artifacts.
+
+Prepare an independently loadable facial-analysis model package.
+
+Store large binaries in appropriately ignored artifact storage.
+
+---
+
+# 24. REQUIRED REPORTS
+
+Create in your Codex-owned documentation directory:
+
+1. `HARDWARE_GPU_PREFLIGHT.md`
+2. `FACE_MODEL_RESEARCH.md`
+3. `FACE_DETECTION_EVALUATION.md`
+4. `FACIAL_LANDMARK_EVALUATION.md`
+5. `HEAD_POSE_EVALUATION.md`
+6. `EYE_PUPIL_EVALUATION.md`
+7. `FACE_VERIFICATION_EVALUATION.md`, if applicable
+8. `ANTI_SPOOFING_EVALUATION.md`, if applicable
+9. `GPU_PERFORMANCE_BENCHMARK.md`
+10. `VIDEO_VALIDATION_REPORT.md`
+11. `MODEL_COMPARISON.md`
+12. `MODEL_EXPORT_MANIFEST.md`
+13. `FACIAL_PIPELINE_TEST_RESULTS.md`
+14. `FACIAL_PIPELINE_INTEGRATION_HANDOFF.md`
+15. `FINAL_CODEX_AI_STATUS.md`
+
+Every report must contain real findings.
+
+Include:
+
+- Actual hardware.
+- Actual model names.
+- Model versions.
+- Model hashes.
+- Dataset sources.
+- Test sample counts.
+- Actual metrics.
+- Confusion matrices where meaningful.
+- GPU latency.
+- FPS.
+- VRAM.
+- Failure cases.
+- Missing capabilities.
+- Fine-tuning status.
+- Known limitations.
+- Integration readiness.
+
+Never create fake results or label a pending experiment as complete.
+
+---
+
+# 25. HANDOFF TO ANTIGRAVITY
+
+Create:
+
+`ml-face-pipeline/handover/CODEX_FACE_PIPELINE_HANDOFF.md`
+
+Include:
+
+1. Complete module architecture.
+2. Models selected.
+3. Actual artifact locations.
+4. Model SHA-256 checksums.
+5. Inference dependencies.
+6. GPU requirements.
+7. CPU fallback requirements.
+8. Initialization procedure.
+9. Frame input format.
+10. Output schema.
+11. Model accuracy evidence.
+12. Per-session state requirements.
+13. Head-pose calibration process.
+14. Gaze estimation limitations.
+15. Face-verification requirements.
+16. Anti-spoofing requirements.
+17. Feature flag recommendations.
+18. Integration interface.
+19. Error handling.
+20. Unit and video test commands.
+21. Known blockers.
+22. Exact steps Antigravity should perform to integrate the module into the existing backend and LiveKit worker.
+
+Do not modify Antigravity's services directly.
+
+---
+
+# 26. RESOURCE MANAGEMENT
+
+Because Antigravity is simultaneously working on other detection models, be careful with GPU resource contention.
+
+Before any GPU-intensive run:
+
+- Check free VRAM.
+- Check active GPU processes.
+- Avoid launching another heavy job if the GPU is already occupied.
+- Do not kill other GPU processes.
+- Use bounded experiments.
+- Release model memory when done.
+- Save checkpoints before changing configurations.
+- Keep experiments resumable.
+
+Do not run unlimited background training processes.
+
+Do not modify unrelated Python environments.
+
+Use only the resources actually available.
+
+---
+
+# 27. EXECUTION ORDER
+
+Perform the following stages sequentially, while continuing independent work if a particular external resource is blocked.
+
+### Stage 1 — Current hardware verification
+
+Detect real GPU, VRAM, CUDA, RAM and storage.
+
+### Stage 2 — Existing project audit
+
+Inspect current facial-analysis modules and software contracts without modifying shared systems.
+
+### Stage 3 — Source verification
+
+Review the Sania facial-analysis code and dlib model.
+
+### Stage 4 — GPU environment preparation
+
+Prepare isolated CUDA-compatible inference environment.
+
+### Stage 5 — Face detection
+
+Select, implement and independently benchmark a pretrained face detector.
+
+### Stage 6 — Facial landmarks
+
+Evaluate dlib 68-point landmarks and appropriate alternatives.
+
+### Stage 7 — Head pose
+
+Implement, calibrate, test and optimize head orientation estimation.
+
+### Stage 8 — Eye/pupil analysis
+
+Compare heuristic and suitable pretrained iris/gaze methods.
+
+### Stage 9 — Video evaluation
+
+Evaluate sustained face/head/eye performance on representative video footage.
+
+### Stage 10 — Face verification
+
+Implement and validate only if the current project requirements include it.
+
+### Stage 11 — Anti-spoofing
+
+Implement and validate only if the current project requirements include it.
+
+### Stage 12 — Model improvement
+
+Perform conditional GPU fine-tuning where genuinely necessary.
+
+### Stage 13 — Unified pipeline
+
+Build a modular, session-safe facial-analysis inference service.
+
+### Stage 14 — Performance optimization
+
+Measure and optimize GPU/CPU inference, memory and sustained throughput.
+
+### Stage 15 — Complete automated testing
+
+Run unit, integration, video, state-isolation and failure-handling tests.
+
+### Stage 16 — Model packaging
+
+Save verified model artifacts, manifests, dependencies and runtime configuration.
+
+### Stage 17 — Integration handoff
+
+Prepare the complete Antigravity integration guide.
+
+### Stage 18 — Final report
+
+Report implementation, accuracy, hardware, test results, blockers and integration readiness.
+
+Do not stop after model research.
+
+Do not stop after verifying CUDA.
+
+Do not stop after implementing just one module.
+
+Complete all feasible development and testing tasks.
+
+---
+
+# 28. FINAL EXECUTION COMMAND
+
+**START WORK NOW USING THE CURRENT GPU LAPTOP.**
+
+The old Lenovo ThinkPad X380 Yoga CPU-only hardware assumptions are obsolete.
+
+First verify the actual GPU, dedicated VRAM, CUDA support and available compute resources.
+
+Then develop, test and optimize:
+
+- Face Detection.
+- Facial Landmark Detection.
+- Head Pose Estimation.
+- Eye/Pupil Movement Estimation.
+- Face Verification, if retained in our FYP scope.
+- Face Anti-Spoofing, if retained in our FYP scope.
+
+Reuse Sania's facial-analysis code where appropriate, but repair its limitations and evaluate better pretrained alternatives when justified.
+
+Prefer GPU inference wherever supported.
+
+Fine-tune only when needed and computationally feasible.
+
+Perform genuine image, video, model-accuracy, GPU-performance and integration-adapter tests.
+
+Preserve per-student session isolation.
+
+Never fabricate results.
+
+Do not add microphone or audio monitoring.
+
+Do not make automatic cheating decisions.
+
+**DO NOT MODIFY ANTIGRAVITY'S PHONE DETECTION, PERSON DETECTION, TRACKING, LIVEKIT WORKERS OR SHARED APPLICATION SERVICES.**
+
+Both agents share the same physical project directory. Maintain strict file ownership, avoid concurrent edits and leave repository Git writes to Antigravity.
+
+Create a complete working, tested, GPU-optimized facial-analysis pipeline with verified model artifacts and a detailed integration handoff.
+
+**Your final deliverable must include functional code, real evaluation evidence, GPU benchmarks, test results, model packages, known limitations and integration instructions—not just documentation or a development plan.**

@@ -1,0 +1,16 @@
+{
+  "image": "../../.local/optimization-pass-04/verification-development-review.jpg",
+  "image_sha256": "12d9321c713c15e540712556cd5bdd6e3ef7ab72507ef2da205ad4d4ea474ac7",
+  "reviewed_tiles": 20,
+  "reviewer": "Codex visual inspection",
+  "sample": "First20 multiple-detection LFW development inputs in frozen existing order; exploratory, not representative error-rate estimation",
+  "observations": [
+    "Many frames have genuine background/border people, so a single-authorized-face refusal is required",
+    "Tiles02 and10 show overlapping detections on one visible head; detection duplication contributes to refusal",
+    "Tile14 has an extra detection at an award/statue; object-induced face detections may contribute",
+    "Several partially visible or dark candidates are ambiguous without independently annotated face truth"
+  ],
+  "correction_to_prior_wording": "The earlier MULTIPLE_FACES_CORRECTLY_REFUSED counter meant the single-face policy fired, not that every detected box was independently verified as a true human face",
+  "alignment_limit": "Five-point residual is a geometric proxy, not independently labeled alignment correctness. No image-quality or alignment pass is inferred solely from a returned embedding",
+  "next_experiment": "Acquire independent per-face/bystander truth for development refusals before suppressing extra detections. No security-policy bypass or final-threshold selection."
+}

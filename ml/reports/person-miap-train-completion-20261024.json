@@ -1,0 +1,161 @@
+{
+  "date": "2026-10-24",
+  "status": "APPROVED_METADATA_TASK_COMPLETE_NOT_MODEL_ACCEPTANCE",
+  "received_bytes": 37065903,
+  "approved_maximum_transfer_bytes": 41943040,
+  "conservative_combined_disk_bytes": 42877971,
+  "approved_maximum_disk_bytes": 67108864,
+  "raw_MIAP_train_sha256": "60821e497b7d327082c542c4eaa990d04744ca816498be93697eafde5ebb9529",
+  "publisher_md5_verified": true,
+  "pinned_ETag_verified": true,
+  "train_candidates": 192,
+  "validation_candidates": 64,
+  "distinct_ids_and_author_proxies": 256,
+  "verified_subject_session_independence": false,
+  "original_train_ledger_cases_preserved": 192,
+  "original_train_ids_retained": 77,
+  "reconciled_original_positive_box_counts_changed": 8,
+  "training_annotation_rows": 373386,
+  "training_source_images": 70000,
+  "train_positive_boxes_checked_against_raw_MIAP": true,
+  "focused_checks_passed": 5,
+  "metadata_reconciliation_seconds": 19.68699999997625,
+  "new_image_or_weight_download_bytes": 0,
+  "person_images_opened": 0,
+  "GPU_used": false,
+  "training_runs": 0,
+  "test_media_access": false,
+  "image_acquisition_authorized": false,
+  "ready_for_training": false,
+  "ready_for_model_integration": false,
+  "shared_application_or_Git_writes": false,
+  "remaining_work": [
+    "Per-image rights verification",
+    "Separately approved image acquisition",
+    "Visual annotation review and duplicate audit",
+    "Frozen training configuration/compute authorization",
+    "Independent webcam-video evaluation"
+  ],
+  "evidence": [
+    {
+      "path": "ml\\configs\\person-miap-train-budget-proposal.json",
+      "bytes": 1594,
+      "sha256": "3c90be91ecf6cc12a44298d4185b3935f5434234f268a152daa3c7c745d6d64b"
+    },
+    {
+      "path": "ml\\person_training\\reconcile_train.py",
+      "bytes": 11275,
+      "sha256": "b50e82013c2f0b1303d43b2989680e19a586205b3560b61fbc79a2a7654acb07"
+    },
+    {
+      "path": "ml\\person_training\\fetch_train_annotations.py",
+      "bytes": 5168,
+      "sha256": "af8d384ee56b53181ea81bbb4fe0671e6bd7a6b9d1f932a61ef5f972a3258caa"
+    },
+    {
+      "path": "ml\\tests\\test_person_train_reconciliation.py",
+      "bytes": 2770,
+      "sha256": "eb074319634381cc0544da81a5c5f2c5766a713813b2f701a00d78b955752f70"
+    },
+    {
+      "path": "ml\\tests\\test_person_annotation_budget.py",
+      "bytes": 1493,
+      "sha256": "aa08de2a66e17eb788957b49ca40677fc5fca2822b8237fcc2f3e77a699f75e8"
+    },
+    {
+      "path": "ml\\reports\\person-miap-train-preflight-20261024.json",
+      "bytes": 977,
+      "sha256": "6774ae2f6ca841bd1e250ec52d36576cc237fbe139643e9eaf9d42fc3febc753"
+    },
+    {
+      "path": "ml\\reports\\person-miap-train-source-20261024.json",
+      "bytes": 2320,
+      "sha256": "d4a79e21c647449c27afbd2e893ef8de43c85b99904c7fbdfce76e14f8b77b25"
+    },
+    {
+      "path": "ml\\reports\\person-train-reconciliation-20261024.json",
+      "bytes": 37092,
+      "sha256": "e3be0af33fe17f42f60b3052b4b31737136cf517bb0903d25f0d39d41cdad01f"
+    },
+    {
+      "path": "ml\\reports\\person-miap-train-verification-20261024.json",
+      "bytes": 1332,
+      "sha256": "29838eb93cc1dbd9d55b9f4c4bd9e4a819c369928a75a75bc7adeef34eb6a703"
+    },
+    {
+      "path": "docs\\ml\\PERSON_DATA_PREPARATION.md",
+      "bytes": 5578,
+      "sha256": "800d9390f79d54dcd865edc2de2178a4533137abca9bd017dc585877be747a89"
+    },
+    {
+      "path": "docs\\ml\\PERSON_MIAP_ANNOTATION_FETCH.md",
+      "bytes": 4850,
+      "sha256": "63be942c7f552d26daac33735439e5ad2efe20467e6baf4bcca05f9c2b71837b"
+    },
+    {
+      "path": "docs\\ml\\MODEL_ROADMAP.md",
+      "bytes": 1864,
+      "sha256": "d803d7fdc2a73f5252f40eb641f19cce8f5cf2cad94f5be002c63acbb1b0a834"
+    },
+    {
+      "path": "ml\\model_cards\\person_detection.md",
+      "bytes": 2068,
+      "sha256": "3aab9dfaf071f251619b189f00f22534774cbd6437cf33eed048dbbba175278b"
+    },
+    {
+      "path": "docs\\ai\\TRAINING_EXECUTION.md",
+      "bytes": 21677,
+      "sha256": "632798d4949405ff2f6ae0ebf908335c9761f4f34137294939d41e598e69cbe2"
+    },
+    {
+      "path": "docs\\coordination\\CODEX_ML_STATUS.md",
+      "bytes": 54337,
+      "sha256": "d252eef14678da81318a09b38e51ff573432d0cf3a532ba2ae643a81f3caaae2"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-person-miap-train-fetch-20261024.log",
+      "bytes": 326,
+      "sha256": "a7f6872584633649968c2252d03a49bbab48c724106af2a14a57958b878a63a5"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-person-train-reconciliation-20261024.xml",
+      "bytes": 1061,
+      "sha256": "965d0512dc515fd532ad8e60e72a6fb11d711824c02a94354c3ba846f3503a21"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-person-train-reconciliation-run-20261024.log",
+      "bytes": 6662,
+      "sha256": "491b79eaf6072590864c03186789a750ef57e231b006d0be0634770ff5dc7d87"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\train-candidate-plan-v1.json",
+      "bytes": 313287,
+      "sha256": "4ca214d2180608a520a938936b105ea3668d252bd7faa8764bb2214500a0ebc2"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\train-candidate-plan-v2.json",
+      "bytes": 363368,
+      "sha256": "77fb4a43068e269f428e0e53ef4dcc50ec7c12f39ef34360d8f8cb6975f6f7ae"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\validation-candidate-plan-v2.json",
+      "bytes": 120479,
+      "sha256": "c69830e7b1c5d8e8a1efe4e07ffb4b494c0c7802fafc32165fe098488931b652"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\image-review-plan-v1.json",
+      "bytes": 165394,
+      "sha256": "5e36c701505d1cefa3c54280f9d013eb39bed5786213c16617582425a563c60c"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\source-metadata\\person-miap-20261024\\train-transfer-budget.json",
+      "bytes": 159,
+      "sha256": "ff6c6a74a54fbca2fb0a876288064b9d6bf4ee05f76443d312addf911dbe2952"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\source-metadata\\person-miap-20261024\\miap-train.csv.receipt.json",
+      "bytes": 377,
+      "sha256": "b38153e3d7608a323c68f55933ce3fea0d2cd02f4b430b86878258c320b1a84d"
+    }
+  ]
+}

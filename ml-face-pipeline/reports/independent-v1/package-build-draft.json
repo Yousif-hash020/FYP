@@ -1,0 +1,13 @@
+{
+  "path": ".local/package/neuroproctor_face_pipeline-0.2.0-py3-none-any.whl",
+  "bytes": 34674,
+  "sha256": "5e9b562946de8d481ef0dfff4fd25ced6c7991dcf9cb582e0ef3e694c41fe3c6",
+  "version": "0.2.0",
+  "actual_pip_target_install": true,
+  "install_target": ".local/installed-package-0.2.0",
+  "real_model_import_smoke_passed": true,
+  "dependencies_installed_in_shared_runtime": false,
+  "contains_vendor_license": true,
+  "contains_weights_or_biometric_media": false,
+  "import_smoke": "C:\\Users\\Hamza\\Desktop\\FYP\\ml-face-pipeline\\.local\\installed-package-0.2.0\\neuroproctor_face\\__init__.py\ninstalled-package-real-model-smoke-pass"
+}

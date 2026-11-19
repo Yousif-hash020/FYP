@@ -1,0 +1,21 @@
+{
+  "face_candidate": {
+    "input_size": 960,
+    "threshold": 0.5,
+    "torchscript": true,
+    "device": "cuda",
+    "precision": "float32"
+  },
+  "head_threshold_candidate": {
+    "yaw_threshold": 15.0,
+    "pitch_threshold": 3.0,
+    "roll_threshold": 20.0
+  },
+  "default_profile_unchanged": {
+    "face_input_size": 320,
+    "face_threshold": 0.7
+  },
+  "qualification_inventory": "reports/independent-v1/qualified-model-inventory.json",
+  "application_enablement": false,
+  "warning": "Higher face recall did not improve landmark NME; this is not a qualified combined pipeline profile"
+}

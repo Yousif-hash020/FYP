@@ -1,0 +1,13 @@
+{
+  "image_sha256": "690d914e8ee549d4fe9975c3660dd0f74c2f1207089210ed71341299545ea4b4",
+  "selection": "First8 frozen images, no model outputs or result-dependent exclusions",
+  "observed": "Normalizedxyxy boxes scale to correct visible face locations across wide/portrait images; tiny/difficult/occluded/masked faces remain. One framed-portrait image shows that publisherIsDepiction flags do not perfectly separate live scenes from depictions",
+  "rotation_metadata": {
+    "0.0": 197,
+    "unspecified": 43
+  },
+  "no_nonzero_rotation_in_selected_metadata": true,
+  "unsupported_source_specific_label_policy_not_silently_changed": true,
+  "no_images_removed_or_replaced": true,
+  "qualification_limitation": "Positive-photo external stress evidence, not verified live-exam ground truth or human-count security validation"
+}

@@ -56,10 +56,10 @@ async def list_alerts(
     exam_id: UUID,
     current: Current,
     repo: Repository,
-    status: AlertStatus | None = Query(default=None),
-    severity: AlertSeverity | None = Query(default=None),
-    alert_type: AlertType | None = Query(default=None),
-    since: datetime | None = Query(default=None),
+    status: Annotated[AlertStatus | None, Query()] = None,
+    severity: Annotated[AlertSeverity | None, Query()] = None,
+    alert_type: Annotated[AlertType | None, Query()] = None,
+    since: Annotated[datetime | None, Query()] = None,
     limit: int = Query(default=50, ge=1, le=200),
 ) -> list[InvigilatorAlert]:
     """Retrieve durable alert history or catch up on missed alerts."""
@@ -96,7 +96,7 @@ async def stream_alerts(
     request: Request,
     current: Current,
     repo: Repository,
-    since: datetime | None = Query(default=None),
+    since: Annotated[datetime | None, Query()] = None,
     last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
 ) -> StreamingResponse:
     """Authenticated Server-Sent Events (SSE) feed for assigned invigilators."""

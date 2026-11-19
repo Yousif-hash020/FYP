@@ -1,0 +1,163 @@
+{
+  "wider_tree": {
+    "url": "https://huggingface.co/api/datasets/CUHK-CSE/wider_face/tree/main?recursive=true",
+    "status": 200,
+    "body": [
+      {
+        "type": "directory",
+        "oid": "9c92c6cdda400be2539b2efa876b9a940923b4e0",
+        "size": 0,
+        "path": "data"
+      },
+      {
+        "type": "file",
+        "oid": "957b2579c6ef20995a09efd9a17f8fd90606f5ed",
+        "size": 1174,
+        "path": ".gitattributes"
+      },
+      {
+        "type": "file",
+        "oid": "5c6c1d62ea053f57a5146b70146f149fca2c52d8",
+        "size": 9322,
+        "path": "README.md"
+      },
+      {
+        "type": "file",
+        "oid": "2127bf80c599ba7f41c0bdd9057c147397f93467",
+        "size": 1844140520,
+        "lfs": {
+          "oid": "3b0313e11ea292ec58894b47ac4c0503b230e12540330845d70a7798241f88d3",
+          "size": 1844140520,
+          "pointerSize": 135
+        },
+        "xetHash": "6648a132fd9d241bf721185d252e542f2d62409082065b8527618ee5652cf10e",
+        "path": "data/WIDER_test.zip"
+      },
+      {
+        "type": "file",
+        "oid": "8587ad9d122f594d1f38b7ed470a0217ac09c59c",
+        "size": 1465602149,
+        "lfs": {
+          "oid": "e23b76129c825cafae8be944f65310b2e1ba1c76885afe732f179c41e5ed6d59",
+          "size": 1465602149,
+          "pointerSize": 135
+        },
+        "xetHash": "4d30a6ab1b56eca0f3b5775be3005e7058571a2934f2705a5edb2b6019c5336c",
+        "path": "data/WIDER_train.zip"
+      },
+      {
+        "type": "file",
+        "oid": "d6575c7055a83b437f2fe7e5f94bdae9ce2b5583",
+        "size": 362752168,
+        "lfs": {
+          "oid": "f9efbd09f28c5d2d884be8c0eaef3967158c866a593fc36ab0413e4b2a58a17a",
+          "size": 362752168,
+          "pointerSize": 134
+        },
+        "xetHash": "65879adc7ae68c749c9b8592cd312a2592b29f60d01c02dbd6bd7528bd8e0959",
+        "path": "data/WIDER_val.zip"
+      },
+      {
+        "type": "file",
+        "oid": "5280af60d99524416e33de4064a743f1906d9edb",
+        "size": 3591642,
+        "lfs": {
+          "oid": "c7561e4f5e7a118c249e0a5c5c902b0de90bbf120d7da9fa28d99041f68a8a5c",
+          "size": 3591642,
+          "pointerSize": 132
+        },
+        "xetHash": "7da552e998c6a8bc16f9bf6ee0e7a60318f22d4c572fad59feaace92fa467c4d",
+        "path": "data/wider_face_split.zip"
+      },
+      {
+        "type": "file",
+        "oid": "adc602bd13fd1561b34d073b9ae7d02a8022f99a",
+        "size": 6866,
+        "path": "wider_face.py"
+      }
+    ],
+    "bytes": 1613
+  },
+  "wider_parquet": {
+    "url": "https://datasets-server.huggingface.co/parquet?dataset=CUHK-CSE%2Fwider_face",
+    "status": 501,
+    "body": {
+      "error": "The dataset viewer doesn't support this dataset because it runs arbitrary Python code. You can convert it to a Parquet data-only dataset by using the convert_to_parquet CLI from the datasets library. See: https://huggingface.co/docs/datasets/main/en/cli#convert-to-parquet"
+    },
+    "bytes": 284
+  },
+  "biwi_parquet": {
+    "url": "https://datasets-server.huggingface.co/parquet?dataset=ETHZurich%2Fbiwi_kinect_head_pose",
+    "status": 501,
+    "body": {
+      "error": "The dataset viewer doesn't support this dataset because it runs arbitrary Python code. You can convert it to a Parquet data-only dataset by using the convert_to_parquet CLI from the datasets library. See: https://huggingface.co/docs/datasets/main/en/cli#convert-to-parquet"
+    },
+    "bytes": 284
+  },
+  "biwi_tree": {
+    "url": "https://huggingface.co/api/datasets/ETHZurich/biwi_kinect_head_pose/tree/main?recursive=true",
+    "status": 200,
+    "body": [
+      {
+        "type": "file",
+        "oid": "a770de78287b5353fb380cf8774b1e6caf2881d9",
+        "size": 1566,
+        "path": ".gitattributes"
+      },
+      {
+        "type": "file",
+        "oid": "948b60667f23418ea40d77e8dd93a77ace0118d9",
+        "size": 10110,
+        "path": "README.md"
+      },
+      {
+        "type": "file",
+        "oid": "798c9e1f89ccaf9c99a6aa0717cba93b5ba41b46",
+        "size": 7234,
+        "path": "biwi_kinect_head_pose.py"
+      }
+    ],
+    "bytes": 310
+  },
+  "columbia_search": {
+    "url": "https://huggingface.co/api/datasets?search=columbia%20gaze&limit=10",
+    "status": 200,
+    "body": [],
+    "bytes": 2
+  },
+  "wflw_search": {
+    "url": "https://huggingface.co/api/datasets?search=wflw&limit=10",
+    "status": 200,
+    "body": [
+      {
+        "_id": "676d3dca0076ad5ba1a9f15f",
+        "id": "duongnguy/WFLW_augmented",
+        "author": "duongnguy",
+        "disabled": false,
+        "gated": false,
+        "lastModified": "2025-01-20T09:03:51.000Z",
+        "likes": 0,
+        "trendingScore": 0,
+        "private": false,
+        "sha": "4e6fe5e9355a0b8e0a7a3aad4a46751338b53572",
+        "downloads": 1014,
+        "tags": [
+          "region:us"
+        ],
+        "createdAt": "2024-12-26T11:28:10.000Z",
+        "key": ""
+      }
+    ],
+    "bytes": 341
+  },
+  "pointing04": {
+    "url": "https://www-prima.inrialpes.fr/perso/Gourier/Faces/HPDatabase.html",
+    "error": "ConnectError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www-prima.inrialpes.fr'. (_ssl.c:1010)"
+  },
+  "wflw_page": {
+    "url": "https://wywu.github.io/projects/LAB/LAB.html",
+    "status": 404,
+    "body": "<!DOCTYPE html> <html lang=\"en\"> <head><meta http-equiv=\"refresh\" content=\"3; url=https://wywu.github.io/\"/> <meta name=\"google-site-verification\" content=\"googlea477729bc8866235\"/> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\"> <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"> <title>Page not found | Wayne Wu</title> <meta name=\"author\" content=\"Wayne Wu\"/> <meta name=\"description\" content=\"Looks like there has been a mistake. Nothing exists here.\"/> <meta name=\"keywords\" content=\"jekyll, jekyll-theme, academic-website, portfolio-website\"/> <link href=\"https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css\" rel=\"stylesheet\" integrity=\"sha256-DF7Zhf293AJxJNTmh5zhoYYIMs2oXitRfBjY+9L//AY=\" crossorigin=\"anonymous\"> <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/css/mdb.min.css\" integrity=\"sha256-jpjYvU3G3N6nrrBwXJoVEYI/0zw8htfFnhT9ljN3JJw=\" crossorigin=\"anonymous\"/> <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css\" integrity=\"sha256-mUZM63G8m73Mcidfrv5E+Y61y7a12O5mW4ezU3bxqW4=\" crossorigin=\"anonymous\"> <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/academicons@1.9.1/css/academicons.min.css\" integrity=\"sha256-i1+4qU2G2860dGGIOJscdC30s9beBXjFfzjWLjBRsBg=\" crossorigin=\"anonymous\"> <link rel=\"stylesheet\" type=\"text/css\" href=\"https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons\"> <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/jwarby/jekyll-pygments-themes@master/github.css\" media=\"none\" id=\"highlight_theme_light\"/> <link rel=\"shortcut icon\" href=\"/assets/img/milky-way.png\"/> <link rel=\"stylesheet\" href=\"/assets/css/main.css\"> <link rel=\"canonical\" href=\"https://wywu.github.io/404.html\"> <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/jwarby/jekyll-pygments-themes@master/native.css\" media=\"none\" id=\"highlight_theme_dark\"/> <script src=\"/assets/js/theme.js\"></script> <script src=\"/assets/js/dark_mode.js\"></script> </head> <body class=\"fixed-top-nav \"> <header> <nav id=\"navbar\" class=\"navbar navbar-light navbar-expand-sm fixed-top\"> <div class=\"container\"> <a class=\"navbar-brand title font-weight-lighter\" href=\"https://wywu.github.io/\">Wayne Wu</a> <button class=\"navbar-toggler collapsed ml-auto\" type=\"button\" data-toggle=\"collapse\" data-target=\"#navbarNav\" aria-controls=\"navbarNav\" aria-expanded=\"false\" aria-label=\"Toggle navigation\"> <span class=\"sr-only\">Toggle navigation</span> <span class=\"icon-bar top-bar\"></span> <span class=\"icon-bar middle-bar\"></span> <span class=\"icon-bar bottom-bar\"></span> </button> <div class=\"collapse navbar-collapse text-right\" id=\"navbarNav\"> <ul class=\"navbar-nav ml-auto flex-nowrap\"> <li class=\"nav-item \"> <a class=\"nav-link\" href=\"/\">About</a> </li> <li class=\"nav-item \"> <a class=\"nav-link\" href=\"/publication/\">Publication</a> </li> <li class=\"nav-item \"> <a class=\"nav-link\" href=\"/dataset/\">Dataset</a> </li> <li class=\"nav-item \"> <a class=\"nav-link\" href=\"/software/\">Software</a> </li> <li class=\"nav-item \"> <a class=\"nav-link\" href=\"/Others/\">Misc</a> </li> <div class=\"toggle-container\"> <a id=\"light-toggle\"> <i class=\"fas fa-moon\"></i> <i class=\"fas fa-sun\"></i> </a> </div> </ul> </div> </div> </nav> </header> <div class=\"container mt-5\"> <div class=\"post\"> <header class=\"post-header\"> <h1 class=\"post-title\">Page not found</h1> <p class=\"post-description\">Looks like there has been a mistake. Nothing exists here.</p> </header> <article> <p>You will be redirected to the main page within 3 seconds. If not redirected, please click <a href=\"https://wywu.github.io/\">here</a>.</p> </article> </div> </div> <footer class=\"fixed-bottom\"> <div class=\"container mt-0\"> \u00a9 Copyright 2026 Wayne Wu. Powered by <a href=\"https://jekyllrb.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Jekyll</a> with <a href=\"https://github.com/alshedivat/al-folio\" target=\"_blank\" rel=\"noopener noreferrer\">al-folio</a> theme. Last updated: October 25, 2026. </div> </footer> <script src=\"https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js\" integrity=\"sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=\" crossorigin=\"anonymous\"></script> <script src=\"https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.2/dist/umd/popper.min.js\" integrity=\"sha256-l/1pMF/+J4TThfgARS6KwWrk/egwuVvhRzfLAMQ6Ds4=\" crossorigin=\"anonymous\"></script> <script src=\"https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.min.js\" integrity=\"sha256-SyTu6CwrfOhaznYZPoolVw2rxoY7lKYKQvqbtqN93HI=\" crossorigin=\"anonymous\"></script> <script src=\"https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/js/mdb.min.js\" integrity=\"sha256-NdbiivsvWt7VYCt6hYNT3h/th9vSTL4EDWeGs5SN3DA=\" crossorigin=\"anonymous\"></script> <script defer src=\"https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js\" integrity=\"sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=\" crossorigin=\"anonymous\"></script> <script defer src=\"https://cdn.jsdelivr.net/npm/imagesloaded@4/imagesloaded.pkgd.min.js\"></script> <script defer src=\"/assets/js/masonry.js\" type=\"text/javascript\"></script> <script src=\"https://cdn.jsdelivr.net/npm/medium-zoom@1.0.6/dist/medium-zoom.min.js\" integrity=\"sha256-EdPgYcPk/IIrw7FYeuJQexva49pVRZNmt3LculEr7zM=\" crossorigin=\"anonymous\"></script> <script src=\"/assets/js/zoom.js\"></script> <script src=\"/assets/js/common.js\"></script> <script type=\"text/javascript\">window.MathJax={tex:{tags:\"ams\"}};</script> <script defer type=\"text/javascript\" id=\"MathJax-script\" src=\"https://cdn.jsdelivr.net/npm/mathjax@3.2.0/es5/tex-mml-chtml.js\"></script> <script async src=\"https://www.googletagmanager.com/gtag/js?id=G-4GRHT7MFBP\"></script> <script>function gtag(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],gtag(\"js\",new Date),gtag(\"config\",\"G-4GRHT7MFBP\");</script> </body> </html>",
+    "bytes": 5920
+  }
+}

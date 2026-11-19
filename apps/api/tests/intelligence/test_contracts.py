@@ -20,7 +20,9 @@ def test_generate_summary_request_defaults() -> None:
     assert req.force_regenerate is False
     assert req.preferred_mode == SummaryGenerationMode.DETERMINISTIC_TEMPLATE
 
-    req_custom = GenerateSummaryRequest(force_regenerate=True, preferred_mode=SummaryGenerationMode.MODEL_ASSISTED)
+    req_custom = GenerateSummaryRequest(
+        force_regenerate=True, preferred_mode=SummaryGenerationMode.MODEL_ASSISTED
+    )
     assert req_custom.force_regenerate is True
     assert req_custom.preferred_mode == SummaryGenerationMode.MODEL_ASSISTED
 

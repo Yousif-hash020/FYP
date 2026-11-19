@@ -24,6 +24,8 @@ import LiveMonitoring from "./pages/LiveMonitoring";
 import EvidenceReview from "./pages/EvidenceReview";
 import Enrollment from "./pages/Enrollment";
 import AlertsCenter from "./pages/AlertsCenter";
+import AIAssistantPage from "./pages/AIAssistantPage";
+import AcceptInvitation from "./pages/AcceptInvitation";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { SessionProvider } from "./context/SessionContext";
@@ -37,6 +39,7 @@ function App() {
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/accept-invitation" element={<AcceptInvitation />} />
 
             {/* Protected Routes Wrapper */}
             <Route
@@ -52,6 +55,7 @@ function App() {
                 <Route path="profile" element={<Profile />} />
                 <Route element={<ProtectedRoute />}>
                   <Route path="dashboard" element={<Dashboard />} />
+                  <Route path="assistant" element={<AIAssistantPage />} />
                 </Route>
                 <Route
                   element={

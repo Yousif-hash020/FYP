@@ -1,0 +1,114 @@
+{
+  "inventory": {
+    "face": {
+      "model": "SCRFD10G v0.7",
+      "samples": 196,
+      "faces": 1667,
+      "metric": "microF1@IoU.5, all valid publisher boxes",
+      "value": 0.8229198415117343,
+      "interval": [
+        0.7768150380972068,
+        0.8689352331990654
+      ],
+      "status": "EVALUATION_INCOMPLETE",
+      "point_target_met": true,
+      "reason": "Predeclared lower95 F1>=.80 gate missed; NC research weights, WIDER not exam-domain qualification",
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false
+    },
+    "landmarks": {
+      "model": "2DFAN4 native68",
+      "samples": 507,
+      "metric": "GT-eye-center NME; NME>.1 or unavailable failure",
+      "value": 0.0932005293763631,
+      "failure_rate": 0.33136094674556216,
+      "status": "BELOW_THRESHOLD",
+      "fresh_six_point_only": {
+        "samples": 90,
+        "available": 90,
+        "NME_available": 0.0395934084753497,
+        "failure_rate_including_unavailable": 0.0
+      },
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false
+    },
+    "head": {
+      "model": "6DRepNet300WLP/AFLW2000 deploy",
+      "samples": 276,
+      "metric": "macroF1 over supported nominal directions, neutral references excluded",
+      "value": 0.7759884125558404,
+      "interval": [
+        0.6753996983408748,
+        0.964679089026915
+      ],
+      "status": "BELOW_THRESHOLD",
+      "missing_ground_truth_classes": [
+        "TILTED",
+        "UNKNOWN"
+      ],
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false
+    },
+    "gaze": {
+      "model": "L2CS Gaze360 mirror, provenance not author-verified",
+      "samples": 90,
+      "metric": "supported-class macroF1, controlled fixation camera axes; not pupil-center accuracy",
+      "value": 0.5728513358364105,
+      "interval": [
+        0.43480392156862746,
+        0.6384722222222222
+      ],
+      "status": "BELOW_THRESHOLD",
+      "missing_ground_truth_classes": [
+        "UP",
+        "UNKNOWN"
+      ],
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false
+    },
+    "verification": {
+      "model": "SFace2021dec + SCRFD640 alignment",
+      "samples": {
+        "genuine": 275,
+        "impostor": 550,
+        "final_identities": 3
+      },
+      "metric": "cosine accept >= frozen .30482383182376965",
+      "FAR": 0.0018181818181818182,
+      "FRR": 0.007272727272727273,
+      "TAR_end_to_end": 0.9891304347826086,
+      "pair_descriptive_interval": [
+        0.00032102586905691233,
+        0.01022614196690189
+      ],
+      "point_targets_met": true,
+      "status": "SECURITY_REVIEW_REQUIRED",
+      "reason": "Correlated pairs, three identities; descriptive upper FAR1.0226% and no population/device/attack evidence",
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false
+    },
+    "pad": {
+      "model": "MiniFASNetV2",
+      "samples": null,
+      "APCER": null,
+      "BPCER": null,
+      "ACER": null,
+      "status": "EVALUATION_INCOMPLETE",
+      "application_status": "DISABLED",
+      "reason": "No admitted bona-fide/attack protocol; original functional CPU/CUDA tests only",
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false
+    }
+  },
+  "v1_immutable": true,
+  "regression_tests": 109,
+  "training": false,
+  "application_enabled": false,
+  "benchmark": "gpu-benchmark.json"
+}

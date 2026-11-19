@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 from uuid import UUID, uuid4
 
+import httpx
 import uvicorn
 from fastapi import HTTPException, Request
 from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -46,7 +47,9 @@ def test_native_capture_browser_matrix() -> None:
         async with media_stack(timeout_seconds=1800) as s:
             await seed_profiles(s)
 
-            async def paced_request(method: str, path: str, body: dict[str, object]):
+            async def paced_request(
+                method: str, path: str, body: dict[str, object]
+            ) -> httpx.Response:
                 for retry in range(3):
                     response = await request(s, "exam_admin", method, path, body)
                     if response.status_code != 429:
@@ -61,7 +64,7 @@ def test_native_capture_browser_matrix() -> None:
                 raise AssertionError("Unreachable fixture retry")
 
             fixtures: dict[str, dict[str, str]] = {}
-            names = (
+            names: tuple[str, ...] = (
                 "permissions",
                 "screen",
                 "screen-cancel",
@@ -119,7 +122,7 @@ def test_native_capture_browser_matrix() -> None:
                 }
 
             @s.app.post("/api/__test/native-deadline")
-            async def arm_synthetic_deadline(incoming: Request):
+            async def arm_synthetic_deadline(incoming: Request) -> dict[str, str]:
                 # Only this disposable fixture app owns this route. A fixed
                 # synthetic exam is armed before its UI opens/acquires tracks.
                 if (

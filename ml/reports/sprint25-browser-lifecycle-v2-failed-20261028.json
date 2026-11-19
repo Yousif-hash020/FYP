@@ -1,0 +1,131 @@
+{
+  "scope": "SYNTHETIC_CANVAS_REAL_BROWSER_API_REDIS_POSTGRESQL_SFU",
+  "started_at": "2026-10-28T08:26:06.321298+00:00",
+  "physical_capture": false,
+  "model_inference": false,
+  "models_enabled": false,
+  "cases": [
+    {
+      "case": "fresh_backend_student_camera_invigilator_screen",
+      "passed": true,
+      "details": {
+        "events": [
+          "connected"
+        ],
+        "grantId": "db69ce10-c250-4d9d-8837-5557255df7a3",
+        "localSources": [],
+        "participants": 1,
+        "status": "CONNECTED",
+        "videos": [
+          {
+            "frames": 2,
+            "height": 205,
+            "source": "camera",
+            "width": 320
+          },
+          {
+            "frames": 2,
+            "height": 205,
+            "source": "screen_share",
+            "width": 320
+          }
+        ]
+      },
+      "recorded_at": "2026-10-28T08:26:12.612372+00:00"
+    },
+    {
+      "case": "authorized_camera_worker_persistence_retrieval_dashboard_three_participants",
+      "passed": true,
+      "details": {
+        "state": "PARTICIPANTS",
+        "room_id": "f5c02fe7-8e95-41f7-9ec4-6b09a3d9ba7e",
+        "count": 3,
+        "identities": [
+          "db69ce10-c250-4d9d-8837-5557255df7a3",
+          "7028d3e7-5890-4050-a301-4feef178cac0",
+          "fdb41e63-85e8-4114-a316-5541f19d7383"
+        ]
+      },
+      "recorded_at": "2026-10-28T08:26:13.333385+00:00"
+    },
+    {
+      "case": "active_worker_revocation",
+      "passed": true,
+      "details": {
+        "controller_completed": true
+      },
+      "recorded_at": "2026-10-28T08:26:13.545545+00:00"
+    },
+    {
+      "case": "no_orphans_after_worker_and_browser_cleanup",
+      "passed": true,
+      "details": {
+        "participants": 0
+      },
+      "recorded_at": "2026-10-28T08:26:13.858994+00:00"
+    }
+  ],
+  "passed": false,
+  "failure": {
+    "type": "AssertionError",
+    "message": "Browser state predicate did not pass: {\"events\": [\"connected\", \"disconnected\", \"connected\", \"subscribed:camera\", \"subscribed:screen_share\"], \"grantId\": \"0c510bbe-11a6-47a9-807a-f8a4e72cb496\", \"localSources\": [], \"participants\": 1, \"status\": \"CONNECTED\", \"videos\": [{\"frames\": 0, \"height\": 0, \"source\": \"camera\", \"width\": 0}, {\"frames\": 0, \"height\": 0, \"source\": \"screen_share\", \"width\": 0}, {\"frames\": 58, \"height\": 205, \"source\": \"camera\", \"width\": 320}, {\"frames\": 58, \"height\": 205, \"source\": \"screen_share\", \"width\": 320}]}"
+  },
+  "failure_snapshots": {
+    "student": {
+      "events": [
+        "connected",
+        "disconnected",
+        "connected",
+        "disconnected",
+        "connected"
+      ],
+      "grantId": "66dca475-c89a-4bf2-b400-b01124ee205f",
+      "localSources": [
+        "camera",
+        "screen_share"
+      ],
+      "participants": 1,
+      "status": "CONNECTED",
+      "videos": []
+    },
+    "invigilator": {
+      "events": [
+        "connected",
+        "disconnected",
+        "connected",
+        "subscribed:camera",
+        "subscribed:screen_share"
+      ],
+      "grantId": "0c510bbe-11a6-47a9-807a-f8a4e72cb496",
+      "localSources": [],
+      "participants": 1,
+      "status": "CONNECTED",
+      "videos": [
+        {
+          "frames": 0,
+          "height": 0,
+          "source": "camera",
+          "width": 0
+        },
+        {
+          "frames": 0,
+          "height": 0,
+          "source": "screen_share",
+          "width": 0
+        },
+        {
+          "frames": 60,
+          "height": 205,
+          "source": "camera",
+          "width": 320
+        },
+        {
+          "frames": 60,
+          "height": 205,
+          "source": "screen_share",
+          "width": 320
+        }
+      ]
+    }
+  }
+}

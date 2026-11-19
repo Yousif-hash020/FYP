@@ -1,5 +1,9 @@
 # Final project implementation reference - work in progress
 
+Latest release validation (2026-10-29 Pakistan time): the actual LiveKit subscriber/Chromium recorder, private encrypted SeaweedFS S3 object, manifest hash, invigilator observation component and assigned-reviewer browser playback now pass. Four main lifecycle cases plus a post-SFU-recreation repeat pass; API/frontend/worker counts are 682/113/34. This is synthetic video and unavailable analysis, not qualified AI. Egress is absent, model/target-deployment gates remain blocked, and Sprint 25 stays ACTIVE. [Release record](ai/SPRINT25_RELEASE_VALIDATION.md). Earlier checkpoints below remain history.
+
+Current checkpoint (2026-10-28): Sprint 25 local RTC recovery is verified by ten native SFU recreation cycles and twelve real browser lifecycle/observation-pipeline cases. The Docker NAT loopback-candidate fault is fixed; schema 0026 and the original backup are preserved. Synthetic unavailable observations reach the actual authenticated dashboard component. This does not enable or qualify AI models. Whole API lint, strict typing and all 8 automated capture scenarios now pass; broader release/model acceptance keeps Sprint 25 active. [Current record](progress/SPRINT_25.md), [evidence](progress/evidence/SPRINT_25.json), [RTC root cause](ai/RTC_RELIABILITY.md). Earlier checkpoints below remain historical. Configured SFU/Redis health probes and the optional recording-triggered dispatcher now have focused real-service verification; recorder bytes/model qualification remain open. 
+
 Current checkpoint (2026-10-22): Sprint 13 metadata/API/UI software is verified for the focused scope on bcb7a52/d4057e9: three actual PostgreSQL/API, five core, two settings, five UI/service and four synthetic layout cases, plus independent six-view review. Sprint 14 initial unmounted PAD metadata contracts/orchestration are verified on c0c682d with five main private-port cases and scoped static/security checks. Real models, capture, owning PAD adapters, attack metrics, full Sprints 11-14 and production acceptance remain open. [Resume state](progress/RESUME.md) preserves limits and exact source-bound evidence. Earlier summaries below are historical snapshots.
 
 Current local baseline: VERIFIED COMPLETE01-07 on `fbc64eb9204be1c8a4acf90510fa78c58780085a`; 309API/40web/94PG and actual service/browser/security gates pass. See [current recovery audit](progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md). Sprint08 software is VERIFIED by the full `f44c500` automatic gate (309API/82web/95PG, actual services/browser/security); native acceptance remains blocked; all model and production gates remain open.
@@ -242,13 +246,13 @@ Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED. [Individual record](progress/SPRINT_23.
 
 ### Sprint 24 - Reliability, Telemetry, Recovery and Capacity
 
-Status: NOT STARTED here. [Individual record](progress/SPRINT_24.md).
+Status: FOCUSED_LOCAL_SOFTWARE_ACCEPTED. [Individual record](progress/SPRINT_24.md).
 
 **Objective:** Verify operational reliability under realistic synthetic workloads.
 
 **Implement:** Privacy-redacted structured logs, trace IDs, API/media/AI latency, SFU QoS, queues, auth denials, recorder failures, metrics/alarms, health/live/ready checks, encrypted backups and restore drill, disaster recovery, failure injection, reconnect and idempotency, capacity model for bandwidth/CPU/GPU/storage, bounded load suites and P50/P95 measurements.
 
-**Acceptance gate:** Documented backup restore, fault/reconnect recovery, rate/resource limits, synthetic load-test results, measured bottlenecks and honest concurrency limits. Do not claim support for 100 users without testing on a suitable environment.
+**Acceptance gate:** Documented backup restore, fault/reconnect recovery, rate/resource limits, synthetic load-test results, measured bottlenecks and honest concurrency limits. Verified via migration 0025, 2 forced-RLS tables (`telemetry_idempotency_records`, `telemetry_snapshots`), `TelemetryEngine` with dynamic alarms, deep subsystem probes (`DatabaseSubsystemProbe`, `RedisSubsystemProbe`, `SFUSubsystemProbe`, `StorageSubsystemProbe`), authenticated AES-256-GCM backup/restore failure drill with bit-for-bit restore verification, hardware-grounded capacity model (honest 20-session limit on 4 GB VRAM / GTX 1650 Ti), 26 telemetry unit tests, and 644-test backend regression suite passing.
 
 ### Sprint 25 - Final Hardening, Reproducible Release and FYP Delivery
 

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "Jim_Edmonds_0002.jpg",
+    "shape": [
+      250,
+      250,
+      3
+    ],
+    "faces": 2,
+    "scores": [
+      0.8430843949317932,
+      0.3136327862739563
+    ],
+    "why": "Single authorized face required for verification"
+  },
+  {
+    "id": "Alejandro_Atchugarry_0002.jpg",
+    "shape": [
+      250,
+      250,
+      3
+    ],
+    "faces": 2,
+    "scores": [
+      0.8570235967636108,
+      0.5447826981544495
+    ],
+    "why": "Single authorized face required for verification"
+  },
+  {
+    "id": "Jack_Straw_0011.jpg",
+    "shape": [
+      250,
+      250,
+      3
+    ],
+    "faces": 2,
+    "scores": [
+      0.8392245173454285,
+      0.6284427046775818
+    ],
+    "why": "Single authorized face required for verification"
+  },
+  {
+    "id": "Masum_Turker_0001.jpg",
+    "shape": [
+      250,
+      250,
+      3
+    ],
+    "faces": 2,
+    "scores": [
+      0.7709974050521851,
+      0.38623446226119995
+    ],
+    "why": "Single authorized face required for verification"
+  },
+  {
+    "id": "Mark_Warner_0002.jpg",
+    "shape": [
+      250,
+      250,
+      3
+    ],
+    "faces": 2,
+    "scores": [
+      0.8628281950950623,
+      0.7634744644165039
+    ],
+    "why": "Single authorized face required for verification"
+  },
+  {
+    "id": "Kristen_Breitweiser_0002.jpg",
+    "shape": [
+      250,
+      250,
+      3
+    ],
+    "faces": 2,
+    "scores": [
+      0.8812176585197449,
+      0.44137030839920044
+    ],
+    "why": "Single authorized face required for verification"
+  },
+  {
+    "id": "Kristen_Breitweiser_0003.jpg",
+    "shape": [
+      250,
+      250,
+      3
+    ],
+    "faces": 2,
+    "scores": [
+      0.8767810463905334,
+      0.802080512046814
+    ],
+    "why": "Single authorized face required for verification"
+  },
+  {
+    "id": "Abel_Pacheco_0003.jpg",
+    "shape": [
+      250,
+      250,
+      3
+    ],
+    "faces": 3,
+    "scores": [
+      0.7996990084648132,
+      0.5654167532920837,
+      0.326905220746994
+    ],
+    "why": "Single authorized face required for verification"
+  }
+]

@@ -1,10 +1,13 @@
 import { AxiosError, type AxiosResponse } from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getCurrentSession, loginUrl, signOut } from "./authService";
-import { httpClient } from "./httpClient";
+import { getCurrentSession, loginUrl, loginWithCredentials, signOut } from "./authService";
+import { getCsrfToken, httpClient, setCsrfToken } from "./httpClient";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  setCsrfToken(null);
+});
 
 describe("OIDC browser session adapter", () => {
   it("builds a same-origin login URL and rejects unsafe return targets", () => {
@@ -50,7 +53,8 @@ describe("OIDC browser session adapter", () => {
     await expect(getCurrentSession()).resolves.toBeNull();
   });
 
-  it("obtains a CSRF token before logout", async () => {
+  it("obtains a CSRF token before logout and clears it", async () => {
+    setCsrfToken("initial-csrf");
     const get = vi
       .spyOn(httpClient, "get")
       .mockResolvedValueOnce({ data: { csrf_token: "csrf-value" } });
@@ -62,5 +66,29 @@ describe("OIDC browser session adapter", () => {
     expect(post).toHaveBeenCalledWith("/auth/logout", undefined, {
       headers: { "X-CSRF-Token": "csrf-value" },
     });
+    expect(getCsrfToken()).toBeNull();
+  });
+
+  it("stores CSRF token on successful login and clears on logout", async () => {
+    vi.spyOn(httpClient, "post").mockResolvedValueOnce({
+      data: {
+        status: "authenticated",
+        user: {
+          id: "admin-1",
+          subject: "admin-1",
+          email: "admin@example.com",
+          display_name: "Admin User",
+          role: "university_admin",
+          institution_id: "inst-1",
+          authenticated_at: 100,
+        },
+        expires_at: 200,
+        csrf_token: "login-csrf-token-xyz",
+      },
+    });
+
+    const user = await loginWithCredentials("admin@example.com", "Password#12345");
+    expect(user.id).toBe("admin-1");
+    expect(getCsrfToken()).toBe("login-csrf-token-xyz");
   });
 });

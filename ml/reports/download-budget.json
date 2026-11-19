@@ -1,0 +1,18 @@
+{
+  "approved_bytes": 8589934592,
+  "conservative_failed_uv_torch_charge": 2584508946,
+  "resumable_torch_total_bytes": 2584508946,
+  "existing_metadata_bytes": 3172095376,
+  "other_wheels_metadata_reserve_bytes": 67108864,
+  "image_downloads": 0,
+  "accounting": "Conservative upper bound for cancelled UV torch; resumed bytes are not counted twice. No further bulk metadata acquisition until reconciled.",
+  "reserved_total_bytes": 8587152843,
+  "remaining_unreserved_bytes": 2781749,
+  "completed_train_metadata_resume_bytes": 101536809,
+  "validation_metadata_bytes": 50999808,
+  "pretrained_bytes": 14069355,
+  "pilot_image_cap_bytes": 8388608,
+  "source_investigation_metadata_bytes": 1286969,
+  "person_miap_validation_metadata_bytes": 2649162,
+  "person_metadata_accounting_note": "Actual hierarchy, MIAP validation CSV and data-card transfers charged against original unreserved official-metadata allowance. All prior conservative charges/reserves retained; no MIAP train download authorized."
+}

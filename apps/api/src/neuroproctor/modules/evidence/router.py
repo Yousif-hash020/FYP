@@ -17,6 +17,7 @@ from neuroproctor.modules.evidence.models import (
     RecordingPage,
     ReplayGrant,
 )
+from neuroproctor.modules.evidence.observation_port import RecordingObserver
 from neuroproctor.modules.evidence.repository import RecordingRepository
 
 router = APIRouter(prefix="/api/v1/evidence", tags=["evidence"])
@@ -54,6 +55,9 @@ async def create(
         raise ApiError("RECORDING_NOT_CONFIGURED", "Private recording worker is unavailable", 503)
     row = await repo.create(current, attempt_id, body, request_id(request))
     await dispatcher.start(current, row)
+    camera = cast(RecordingObserver | None, getattr(request.app.state, "camera_dispatcher", None))
+    if camera is not None:
+        await camera.start(current, row)
     return row
 
 
@@ -84,7 +88,11 @@ async def read(
 async def stop(
     recording_id: UUID, body: RecordingCommand, request: Request, current: Current, repo: Repository
 ) -> Recording:
-    return await repo.command(current, recording_id, "stop", body, request_id(request))
+    row = await repo.command(current, recording_id, "stop", body, request_id(request))
+    camera = cast(RecordingObserver | None, getattr(request.app.state, "camera_dispatcher", None))
+    if camera is not None:
+        await camera.stop(row.id)
+    return row
 
 
 @router.post(
@@ -105,6 +113,9 @@ async def delete(
     recording_id: UUID, body: RecordingCommand, request: Request, current: Current, repo: Repository
 ) -> Recording:
     row = await repo.command(current, recording_id, "delete", body, request_id(request))
+    camera = cast(RecordingObserver | None, getattr(request.app.state, "camera_dispatcher", None))
+    if camera is not None:
+        await camera.stop(row.id)
     dispatcher = request.app.state.evidence_dispatcher
     if dispatcher is None:
         raise ApiError("RECORDING_NOT_CONFIGURED", "Private deletion worker is unavailable", 503)

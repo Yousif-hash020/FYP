@@ -227,15 +227,15 @@ def test_actual_synthetic_recording_encrypted_storage_review_replay_and_denials(
                     fresh = await repo.replay(reviewer, recording_id, segments[0].id, uuid4())
                     # Only the disposable DB's operator sets an elapsed retention
                     # fixture; no claim is made that a full retention day elapsed.
-                    async with s.admin.begin() as db:
-                        await db.execute(
+                    async with s.admin.begin() as connection:
+                        await connection.execute(
                             text("ALTER TABLE evidence_recordings DISABLE TRIGGER guard_evidence")
                         )
-                        await db.execute(
+                        await connection.execute(
                             text("UPDATE evidence_recordings SET retention_until=:at WHERE id=:id"),
                             {"at": datetime.now(UTC) - timedelta(seconds=1), "id": recording_id},
                         )
-                        await db.execute(
+                        await connection.execute(
                             text("ALTER TABLE evidence_recordings ENABLE TRIGGER guard_evidence")
                         )
                     assert (

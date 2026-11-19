@@ -61,7 +61,7 @@ def test_sandbox_webhook_signature_verification() -> None:
     # Calculate valid signature
     valid_sig = hmac.new(
         key=CONFIG.client_id.encode("utf-8"),
-        msg=f"{current_ts}.".encode("utf-8") + body,
+        msg=f"{current_ts}.".encode() + body,
         digestmod=hashlib.sha256,
     ).hexdigest()
 
@@ -74,7 +74,7 @@ def test_sandbox_webhook_signature_verification() -> None:
     old_ts = str(int(time.time()) - 305)
     old_sig = hmac.new(
         key=CONFIG.client_id.encode("utf-8"),
-        msg=f"{old_ts}.".encode("utf-8") + body,
+        msg=f"{old_ts}.".encode() + body,
         digestmod=hashlib.sha256,
     ).hexdigest()
     assert provider.validate_webhook(CONFIG, body, old_sig, old_ts) is False

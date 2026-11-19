@@ -1,0 +1,27 @@
+{
+  "source": "Pointing04 publisher subject identities, public research data; no enrollment service",
+  "development_subjects": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "holdout_subjects": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "reference": "Each subject series-2 neutral image, excluded from probes",
+  "genuine": "Every remaining same-subject selected series-2 frame",
+  "impostor": "Every available probe vs every other reference in the same subject-disjoint fold",
+  "threshold_selection": "Development-only empirical maximum TAR under conditional FAR <=.01",
+  "screening_targets": {
+    "conditional_FAR_maximum": 0.01,
+    "conditional_TAR_minimum": 0.95
+  },
+  "abstentions": "Report failure-to-extract separately and count as genuine nonacceptance in end-to-end TAR",
+  "training": false,
+  "application_enabled": false
+}

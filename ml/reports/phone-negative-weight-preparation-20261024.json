@@ -1,0 +1,12 @@
+{
+  "status": "PREPARATION_VERIFIED_NOT_RUN",
+  "config_valid": true,
+  "same_dataset_and_pretrained_digests": true,
+  "only_training_setting_changed": "negative_loss_weight:1.0_to_2.0",
+  "invalid_weight_values_rejected": 6,
+  "config_sha256": "a7b9ef9b906c3601143c4138210aed88468bfb6369707791ff00718d22af6281",
+  "proposal_sha256": "0dbc08e4d9eff71773322531f0b073d84eea073fd926c6078570866fc15122d6",
+  "training_steps_added": 0,
+  "gpu_inference_added": 0,
+  "approval_required": true
+}

@@ -18,13 +18,14 @@ from neuroproctor.common.errors import (
     validation_error_handler,
 )
 from neuroproctor.common.middleware import RequestContextMiddleware
+from neuroproctor.modules.ai_orchestrator.router import demo_router, router as ai_orchestrator_router
 from neuroproctor.modules.alerts.repository import AlertRepository
 from neuroproctor.modules.alerts.router import router as alert_router
 from neuroproctor.modules.analysis.repository import ModelRegistry, SQLAcceptedModelCatalog
 from neuroproctor.modules.analysis.router import router as models_router
 from neuroproctor.modules.appeals.intelligence_access import SQLAppealsIntelligenceAccess
-from neuroproctor.modules.appeals.repository import AppealsRepository
 from neuroproctor.modules.appeals.reports_access import SQLAppealsReportsAccess
+from neuroproctor.modules.appeals.repository import AppealsRepository
 from neuroproctor.modules.appeals.router import router as appeals_router
 from neuroproctor.modules.attempts.alert_access import SQLAttemptAlertAccess
 from neuroproctor.modules.attempts.appeals_access import SQLAttemptAppealsAccess
@@ -34,6 +35,7 @@ from neuroproctor.modules.attempts.intelligence_access import SQLAttemptIntellig
 from neuroproctor.modules.attempts.media_access import SQLAttemptMediaAccess
 from neuroproctor.modules.attempts.observation_access import SQLAttemptObservationAccess
 from neuroproctor.modules.attempts.pad_access import SQLAttemptPadAccess
+from neuroproctor.modules.attempts.privacy_access import SQLAttemptPrivacyAccess
 from neuroproctor.modules.attempts.reports_access import SQLAttemptReportsAccess
 from neuroproctor.modules.attempts.repository import SQLAttemptsRepository
 from neuroproctor.modules.attempts.router import router as attempts_router
@@ -46,16 +48,19 @@ from neuroproctor.modules.authorization.repository import (
 )
 from neuroproctor.modules.authorization.router import router as authorization_router
 from neuroproctor.modules.directory.eligibility import SQLDirectoryEligibility
-from neuroproctor.modules.directory.repository import SQLDirectoryRepository
 from neuroproctor.modules.directory.integration_access import SQLDirectoryIntegrationAccess
+from neuroproctor.modules.directory.privacy_access import SQLDirectoryPrivacyAccess
+from neuroproctor.modules.directory.repository import SQLDirectoryRepository
 from neuroproctor.modules.directory.router import router as directory_router
 from neuroproctor.modules.enrollment.access import SQLEnrollmentAccess
+from neuroproctor.modules.enrollment.privacy_access import SQLEnrollmentPrivacyAccess
 from neuroproctor.modules.enrollment.repository import EnrollmentRepository
 from neuroproctor.modules.enrollment.router import router as enrollment_router
 from neuroproctor.modules.enrollment.verification_access import SQLEnrollmentVerificationAccess
 from neuroproctor.modules.evidence.repository import RecordingRepository
 from neuroproctor.modules.evidence.router import router as evidence_router
 from neuroproctor.modules.evidence.sealing import EvidenceSealer
+from neuroproctor.modules.group_sessions.router import router as group_sessions_router
 from neuroproctor.modules.exams.alert_access import SQLExamAlertAccess
 from neuroproctor.modules.exams.appeals_access import SQLExamAppealsAccess
 from neuroproctor.modules.exams.attempt_access import SQLAttemptExamAccess
@@ -77,6 +82,7 @@ from neuroproctor.modules.integrations.repository import IntegrationRepository
 from neuroproctor.modules.integrations.router import router as integrations_router
 from neuroproctor.modules.intelligence.repository import IntelligenceRepository
 from neuroproctor.modules.intelligence.router import router as intelligence_router
+from neuroproctor.modules.invigilators.router import router as invigilators_router
 from neuroproctor.modules.media.control import LiveKitControl
 from neuroproctor.modules.media.guard import MediaLeaseStore
 from neuroproctor.modules.media.repository import SQLMediaRepository
@@ -84,17 +90,24 @@ from neuroproctor.modules.media.router import router as media_router
 from neuroproctor.modules.media.signaling import SignalingGateway
 from neuroproctor.modules.media.tokens import LiveKitSigner
 from neuroproctor.modules.meta.router import router as meta_router
+from neuroproctor.modules.observations.dispatch import CameraDispatcher, CameraJobRunner
 from neuroproctor.modules.observations.repository import ObservationRepository
 from neuroproctor.modules.observations.router import router as observations_router
 from neuroproctor.modules.presentation_attack.repository import PadRepository
 from neuroproctor.modules.presentation_attack.router import router as pad_router
-from neuroproctor.modules.attempts.privacy_access import SQLAttemptPrivacyAccess
-from neuroproctor.modules.directory.privacy_access import SQLDirectoryPrivacyAccess
-from neuroproctor.modules.enrollment.privacy_access import SQLEnrollmentPrivacyAccess
 from neuroproctor.modules.privacy.repository import PrivacyRepository
 from neuroproctor.modules.privacy.router import router as privacy_router
 from neuroproctor.modules.reports.repository import ReportRepository
 from neuroproctor.modules.reports.router import router as reports_router
+from neuroproctor.modules.telemetry.engine import TelemetryEngine
+from neuroproctor.modules.telemetry.probes import (
+    DatabaseSubsystemProbe,
+    RedisSubsystemProbe,
+    SFUSubsystemProbe,
+    StorageSubsystemProbe,
+)
+from neuroproctor.modules.telemetry.repository import TelemetryRepository
+from neuroproctor.modules.telemetry.router import router as telemetry_router
 from neuroproctor.modules.temporal.repository import TemporalRepository
 from neuroproctor.modules.temporal.router import router as temporal_router
 from neuroproctor.modules.verification.repository import VerificationRepository
@@ -105,8 +118,15 @@ def create_app(
     settings: Settings | None = None,
     identity_service: IdentityService | None = None,
     authorization_repository: AuthorizationRepository | None = None,
+    camera_job_runner: CameraJobRunner | None = None,
 ) -> FastAPI:
     resolved = settings or get_settings()
+    if camera_job_runner is not None and not (
+        resolved.recording_enabled and resolved.media_enabled
+    ):
+        raise ValueError(
+            "Camera dispatch requires configured identity, media and recording authority"
+        )
     logging.basicConfig(level=resolved.log_level, format="%(message)s")
     closers: list[Callable[[], Awaitable[None]]] = []
 
@@ -130,6 +150,7 @@ def create_app(
     app.state.settings = resolved
     app.dependency_overrides[get_settings] = lambda: resolved
     model_catalog = None
+    database = None
     if authorization_repository is None and resolved.authorization_database_url is not None:
         database = create_database(resolved.authorization_database_url.get_secret_value())
         closers.append(database.dispose)
@@ -267,6 +288,40 @@ def create_app(
         if authorization_repository
         else None
     )
+    app.state.camera_authority = None
+    app.state.camera_dispatcher = None
+    if (
+        identity_service is not None
+        and app.state.media_gateway is not None
+        and app.state.evidence_repository is not None
+        and app.state.observation_repository is not None
+    ):
+        from neuroproctor.modules.observations.camera_authority import CameraAuthority
+
+        camera_authority = CameraAuthority(
+            identity_service,
+            app.state.media_repository,
+            app.state.media_control,
+            app.state.media_gateway.leases,
+            app.state.evidence_repository,
+            app.state.observation_repository,
+        )
+        app.state.camera_authority = camera_authority
+        closers.append(camera_authority.close)
+        if camera_job_runner is not None:
+            camera_dispatcher = CameraDispatcher(
+                camera_authority,
+                (resolved.livekit_url or "")
+                .replace("http://", "ws://", 1)
+                .replace("https://", "wss://", 1),
+                camera_job_runner,
+            )
+            app.state.camera_dispatcher = camera_dispatcher
+            closers.append(camera_dispatcher.close)
+    elif camera_job_runner is not None:
+        raise ValueError(
+            "Camera dispatch requires configured identity, media and recording authority"
+        )
     app.state.temporal_repository = (
         TemporalRepository(
             authorization_repository,
@@ -336,16 +391,24 @@ def create_app(
     app.state.privacy_repository = (
         PrivacyRepository(
             authorization_repository,
-            SQLDirectoryPrivacyAccess(
-                getattr(authorization_repository, "session_factory", None)
-            ),
-            SQLAttemptPrivacyAccess(
-                getattr(authorization_repository, "session_factory", None)
-            ),
-            SQLEnrollmentPrivacyAccess(
-                getattr(authorization_repository, "session_factory", None)
-            ),
+            SQLDirectoryPrivacyAccess(getattr(authorization_repository, "session_factory", None)),
+            SQLAttemptPrivacyAccess(getattr(authorization_repository, "session_factory", None)),
+            SQLEnrollmentPrivacyAccess(getattr(authorization_repository, "session_factory", None)),
         )
+        if authorization_repository
+        else None
+    )
+    telemetry_engine = TelemetryEngine()
+    if database is not None:
+        telemetry_engine.register_probe(DatabaseSubsystemProbe(database))
+    telemetry_engine.register_probe(StorageSubsystemProbe())
+    telemetry_engine.register_probe(
+        SFUSubsystemProbe(resolved.livekit_url if resolved.media_enabled else None)
+    )
+    telemetry_engine.register_probe(RedisSubsystemProbe(resolved.redis_url))
+    app.state.telemetry_engine = telemetry_engine
+    app.state.telemetry_repository = (
+        TelemetryRepository(authorization_repository, telemetry_engine)
         if authorization_repository
         else None
     )
@@ -376,6 +439,11 @@ def create_app(
     app.include_router(intelligence_router)
     app.include_router(integrations_router)
     app.include_router(privacy_router)
+    app.include_router(telemetry_router)
+    app.include_router(ai_orchestrator_router)
+    app.include_router(demo_router)
+    app.include_router(invigilators_router)
+    app.include_router(group_sessions_router)
     return app
 
 

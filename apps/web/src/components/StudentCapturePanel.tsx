@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import type { Attempt } from "../services/attemptService";
 import {
   browserCaptureDependencies,
-  captureAllowed,
   StudentCapture,
   type CaptureSnapshot,
   type CaptureSource,
@@ -61,7 +60,6 @@ export default function StudentCapturePanel({
     [controller],
   );
   const state = snapshot ?? controller.snapshot();
-  const context = { attempt, deviceId, ownedLease };
   async function refreshDevices() {
     try {
       setDevices(await controller.devices());
@@ -143,7 +141,7 @@ export default function StudentCapturePanel({
             <button
               className={button}
               disabled={
-                !captureAllowed(context, "camera") ||
+                !controller.allowed("camera") ||
                 !!state.streams.camera ||
                 state.sources.camera === "REQUESTING"
               }
@@ -166,7 +164,7 @@ export default function StudentCapturePanel({
             <button
               className={button}
               disabled={
-                !captureAllowed(context, "screen_share") ||
+                !controller.allowed("screen_share") ||
                 !!state.streams.screen_share ||
                 state.sources.screen_share === "REQUESTING"
               }

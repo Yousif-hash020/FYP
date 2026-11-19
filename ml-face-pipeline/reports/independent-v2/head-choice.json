@@ -1,0 +1,15 @@
+{
+  "margin": 0.15,
+  "axis_signs": [
+    -1,
+    1,
+    1
+  ],
+  "thresholds": {
+    "yaw_threshold": 20,
+    "pitch_threshold": 10,
+    "roll_threshold": 20
+  },
+  "development_f1": 0.8030496187529435,
+  "frozen_before_final": true
+}

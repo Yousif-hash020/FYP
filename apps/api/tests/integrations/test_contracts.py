@@ -7,20 +7,15 @@ import pytest
 from pydantic import ValidationError
 
 from neuroproctor.modules.integrations.contracts import (
-    ConflictResolutionStrategy,
     ExternalPersonRecord,
     ExternalRosterRecord,
     ExternalScheduleRecord,
     GradePassbackCandidate,
     GradePassbackPreviewResponse,
     IntegrationConfigCreate,
-    IntegrationConfigView,
     ProviderType,
-    SyncConflict,
     SyncEntityType,
-    SyncJobView,
     SyncStatus,
-    TriggerSyncRequest,
 )
 
 
@@ -48,7 +43,7 @@ def test_integration_config_create_validation() -> None:
         name="Main Campus Canvas",
         base_url="https://canvas.univ.edu",
         client_id="canvas-prod-01",
-        client_secret="secure-secret-token-12345",
+        client_secret="secure-secret-token-12345",  # noqa: S106 -- synthetic test value, never a credential
         is_active=True,
         grade_passback_enabled=False,
     )
@@ -62,7 +57,7 @@ def test_integration_config_create_validation() -> None:
             name="Moodle",
             base_url="https://moodle.univ.edu",
             client_id="client-01",
-            client_secret="short",
+            client_secret="short",  # noqa: S106 -- synthetic test value, never a credential
         )
 
 

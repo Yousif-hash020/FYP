@@ -1,0 +1,22 @@
+{
+  "status": "ACQUIRED",
+  "charged_bytes": 0,
+  "images": 507,
+  "manual_68_annotation_files": 507,
+  "annotation_revision": "f9af958ce1cf7ce81bd254f4c9180405edbf3fb9",
+  "original_image_license": "CC-BY-4.0 per Caltech publisher API metadata",
+  "annotation_terms": "Author explicitly publishes for 300-W-model benchmark use; no separate license file",
+  "image_source": "https://data.caltech.edu/records/bc0bf-nc666",
+  "annotation_source": "https://github.com/g0lnaz/cofw68-benchmark",
+  "test_mat_sha256": "9410054dde963d3cdcf282e8c81cbe824c93afa4511372fd463a3b1232a2fcc8",
+  "annotation_archive_sha256": "69bb918a567e80c601833c824b452847f4a18f43a1ba06ff2a12f8f84429713d",
+  "selection": "Entire publisher 507-image test set; no test-derived tuning",
+  "training_images_used": false,
+  "ground_truth": "Author manually annotated native 68 xy + visibility",
+  "nme_normalizer": "GT outer eye corner distance 36 to 45 zero-based",
+  "failure_threshold": 0.1,
+  "screening_targets": {
+    "NME_available_only_maximum": 0.08,
+    "failure_rate_including_unavailable_maximum": 0.1
+  }
+}

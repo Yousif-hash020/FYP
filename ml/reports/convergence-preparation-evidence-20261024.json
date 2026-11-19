@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-24",
+  "status": "PREPARED_NOT_APPROVED",
+  "new_training_or_inference_runs": 0,
+  "test_media_access": false,
+  "new_download_bytes": 0,
+  "focused_test_cases_passed": 4,
+  "protected_previous_files_unchanged": 231,
+  "source_config_plan_evidence": [
+    {
+      "path": "ml\\phone_training\\execution_budget.py",
+      "bytes": 3411,
+      "sha256": "884b4d47dd27fa72a4b95de33187b46e73fa14304513d171f3edd868fb20478d"
+    },
+    {
+      "path": "ml\\phone_training\\convergence_audit.py",
+      "bytes": 4934,
+      "sha256": "0a120f44003e857b98c073621c9c36a3cd94ee56694460a9e821ec6a6ca16934"
+    },
+    {
+      "path": "ml\\phone_training\\pilot.py",
+      "bytes": 17714,
+      "sha256": "647f0a85d82d956df1c39f1efd156f27492b0fc85bcdb03d2118c75fe78c3e9d"
+    },
+    {
+      "path": "ml\\tests\\test_convergence_preparation.py",
+      "bytes": 4857,
+      "sha256": "68518884ca56fdec53fe8951fd30c6d824003f4fd8e2885fa2c6151ae1494ab3"
+    },
+    {
+      "path": "ml\\configs\\phone-convergence-v1.json",
+      "bytes": 959,
+      "sha256": "b2910408405c30fa6ebeafbfd6d3e9987cbe7a6b49899caea04566645c7877fa"
+    },
+    {
+      "path": "ml\\configs\\phone-convergence-budget-proposal.json",
+      "bytes": 2868,
+      "sha256": "fe9bbccca71ffbf4de775137e319f0f52728fc28843b57933c54d28cbbb3aaab"
+    },
+    {
+      "path": "ml\\reports\\phone-convergence-audit-20261024.json",
+      "bytes": 5419,
+      "sha256": "bcc3826ff400dd24bc1d9f0febb2b033cfe6a0ff1eb735bdde0383a7a82ce597"
+    },
+    {
+      "path": "ml\\reports\\convergence-preparation-20261024.json",
+      "bytes": 40859,
+      "sha256": "275099ec640ee743ffff58e539a53a89e3ac769406ce19e6fd84eef91b944035"
+    },
+    {
+      "path": "docs\\ml\\PHONE_CONVERGENCE_EXPERIMENT.md",
+      "bytes": 8435,
+      "sha256": "606ef7659f407d230190ab3d7f54f8caea63c1cf874b2281b6d6ad4371fea288"
+    },
+    {
+      "path": "docs\\coordination\\CODEX_ML_STATUS.md",
+      "bytes": 33108,
+      "sha256": "142609bed02b1b576982964c294d5b27ea5ad388313fc9cf34bfb3b5c282fcff"
+    },
+    {
+      "path": "docs\\ai\\TRAINING_EXECUTION.md",
+      "bytes": 14199,
+      "sha256": "c21229f87dcc53473b8a54123f5ec1d8029aab9127b53750906c179dcd4f0ecb"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-convergence-preparation-20261024.xml",
+      "bytes": 848,
+      "sha256": "7fba87adf44cd5906bdf9b020d0d6ec6cf0805eb165dd7467cd9258405444d25"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-convergence-audit-20261024.log",
+      "bytes": 10844,
+      "sha256": "4e8dc384335e8f5dce613b197c76ff1704bf1a128be236639a774090d186f984"
+    },
+    {
+      "path": "artifacts\\test-results\\ml-convergence-approval-refusal-20261024.log",
+      "bytes": 1942,
+      "sha256": "ff44b4db3228b2678d54cc848b338968edfeef283d6cc5dab4e8184820e0217d"
+    }
+  ]
+}

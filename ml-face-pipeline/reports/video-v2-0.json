@@ -1,0 +1,6924 @@
+[
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 1662,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": false,
+      "count": 0,
+      "boxes": [],
+      "quality": "NO_FACE"
+    },
+    "landmarks": {
+      "available": false,
+      "count": 0
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": null,
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 187.60740000288934,
+      "combined": 187.7097999677062
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 1973,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": false,
+      "count": 0,
+      "boxes": [],
+      "quality": "NO_FACE"
+    },
+    "landmarks": {
+      "available": false,
+      "count": 0
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": null,
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 244.00059995241463,
+      "combined": 244.06749999616295
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 2285,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": false,
+      "count": 0,
+      "boxes": [],
+      "quality": "NO_FACE"
+    },
+    "landmarks": {
+      "available": false,
+      "count": 0
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": null,
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.679600019007921,
+      "combined": 14.73609998356551
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 2597,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": false,
+      "count": 0,
+      "boxes": [],
+      "quality": "NO_FACE"
+    },
+    "landmarks": {
+      "available": false,
+      "count": 0
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": null,
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.420700026676059,
+      "combined": 14.552799984812737
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 2908,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": false,
+      "count": 0,
+      "boxes": [],
+      "quality": "NO_FACE"
+    },
+    "landmarks": {
+      "available": false,
+      "count": 0
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": null,
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      }
+    },
+    "observations": [
+      {
+        "kind": "FACE_NOT_VISIBLE",
+        "phase": "START",
+        "start_ms": 1662,
+        "end_ms": 2908,
+        "qualification": "UNVALIDATED_DIAGNOSTIC",
+        "purpose": "HUMAN_REVIEW_ONLY"
+      }
+    ],
+    "timings_ms": {
+      "face_detection": 13.858999940566719,
+      "combined": 13.917900039814413
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 3220,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": false,
+      "count": 0,
+      "boxes": [],
+      "quality": "NO_FACE"
+    },
+    "landmarks": {
+      "available": false,
+      "count": 0
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": null,
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.641899964772165,
+      "combined": 14.693600009195507
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 3532,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            351.85789880752566,
+            243.16805419921874,
+            516.0257943153381,
+            441.3334106445312
+          ],
+          "confidence": 0.9227611422538757,
+          "keypoints": [
+            [
+              395.2758392333984,
+              310.86524963378906
+            ],
+            [
+              467.4236602783203,
+              308.77585754394534
+            ],
+            [
+              433.29785175323485,
+              347.6089553833008
+            ],
+            [
+              403.90211181640626,
+              381.50237731933595
+            ],
+            [
+              466.2656188964844,
+              382.23749084472655
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": [
+        -11.656063059893341,
+        -3.6767450067816414,
+        -3.8149809939518406
+      ],
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false,
+      "reprojection_ratio": 0.030290759757949422,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UNKNOWN"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [
+      {
+        "kind": "FACE_NOT_VISIBLE",
+        "phase": "END",
+        "start_ms": 1662,
+        "end_ms": 3220,
+        "qualification": "UNVALIDATED_DIAGNOSTIC",
+        "purpose": "HUMAN_REVIEW_ONLY"
+      }
+    ],
+    "timings_ms": {
+      "face_detection": 15.176500077359378,
+      "landmarks": 2.1324000554159284,
+      "head_pose": 1.3641000259667635,
+      "eyes": 0.5771999713033438,
+      "combined": 20.22939990274608
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 3843,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            348.2024543762207,
+            243.20565795898438,
+            511.8497200012207,
+            439.25966186523436
+          ],
+          "confidence": 0.9237792491912842,
+          "keypoints": [
+            [
+              390.7518615722656,
+              311.59235229492185
+            ],
+            [
+              463.76112670898436,
+              310.4427001953125
+            ],
+            [
+              427.1871871948242,
+              349.7305362701416
+            ],
+            [
+              397.57404174804685,
+              380.6987548828125
+            ],
+            [
+              459.5046890258789,
+              382.7673400878906
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": [
+        -11.694697244496743,
+        -3.391668233021156,
+        -3.8377584205166926
+      ],
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false,
+      "reprojection_ratio": 0.02834773529055001,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UNKNOWN"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.785200008191168,
+      "landmarks": 2.1247999975457788,
+      "head_pose": 1.038400107063353,
+      "eyes": 0.8199000731110573,
+      "combined": 19.501799950376153
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 4155,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            348.28377571105955,
+            242.80848999023436,
+            512.0847278594971,
+            438.16693725585935
+          ],
+          "confidence": 0.9235329031944275,
+          "keypoints": [
+            [
+              389.7189422607422,
+              311.38975830078124
+            ],
+            [
+              462.37087097167966,
+              310.4664031982422
+            ],
+            [
+              424.88147201538084,
+              349.77047996521
+            ],
+            [
+              396.1761016845703,
+              380.4808410644531
+            ],
+            [
+              458.24118957519534,
+              382.3005096435547
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": [
+        -11.039198056073063,
+        -2.061793409385628,
+        -4.078024270471729
+      ],
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false,
+      "reprojection_ratio": 0.02688936653124292,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UNKNOWN"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.921699999831617,
+      "landmarks": 2.489499980583787,
+      "head_pose": 0.9650998981669545,
+      "eyes": 0.7751000812277198,
+      "combined": 19.815400009974837
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 4467,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            347.32128448486327,
+            242.02457122802736,
+            512.8845779418946,
+            440.19380950927734
+          ],
+          "confidence": 0.9253191947937012,
+          "keypoints": [
+            [
+              387.5793853759766,
+              312.08205261230466
+            ],
+            [
+              461.70757751464845,
+              310.89450988769534
+            ],
+            [
+              423.3261001586914,
+              350.58292350769045
+            ],
+            [
+              395.2133819580078,
+              381.81480102539064
+            ],
+            [
+              458.8947479248047,
+              383.2359619140625
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": [
+        -10.804363838256887,
+        -1.486417199198035,
+        -4.078003963418309
+      ],
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false,
+      "reprojection_ratio": 0.028117680941119143,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UNKNOWN"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.738500001840293,
+      "landmarks": 2.0724000642076135,
+      "head_pose": 1.090700039640069,
+      "eyes": 0.7583999540656805,
+      "combined": 19.325000001117587
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 4778,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            345.9513328552246,
+            244.2704933166504,
+            511.25178451538085,
+            441.08920669555664
+          ],
+          "confidence": 0.9257999062538147,
+          "keypoints": [
+            [
+              386.0645446777344,
+              313.4848571777344
+            ],
+            [
+              460.7738525390625,
+              312.4590698242188
+            ],
+            [
+              421.95709838867185,
+              351.5832183837891
+            ],
+            [
+              393.47594299316404,
+              382.66814575195315
+            ],
+            [
+              457.5977981567383,
+              384.3057006835937
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": [
+        -9.24866995207454,
+        -0.0886858011841255,
+        -4.653806104609424
+      ],
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false,
+      "reprojection_ratio": 0.027770287813263527,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UNKNOWN"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 16.689899959601462,
+      "landmarks": 2.364999963901937,
+      "head_pose": 1.3372000539675355,
+      "eyes": 0.9094999404624104,
+      "combined": 22.063200012780726
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 5090,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            343.75477600097656,
+            244.48238067626954,
+            509.90952453613284,
+            441.74698028564455
+          ],
+          "confidence": 0.9265967011451721,
+          "keypoints": [
+            [
+              384.2050750732422,
+              313.95322875976564
+            ],
+            [
+              459.6225128173828,
+              313.3677032470703
+            ],
+            [
+              420.1581970214844,
+              352.34158515930176
+            ],
+            [
+              391.4009094238281,
+              383.6011474609375
+            ],
+            [
+              455.8987335205078,
+              384.6032287597656
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": [
+        -8.199778535342922,
+        -0.03661549853732996,
+        -4.511820681115388
+      ],
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false,
+      "reprojection_ratio": 0.026159166128322482,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UNKNOWN"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.914399991743267,
+      "landmarks": 2.374399919062853,
+      "head_pose": 1.0345999617129564,
+      "eyes": 0.8381999796256423,
+      "combined": 20.955500076524913
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 5402,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            343.79522094726565,
+            245.1843490600586,
+            509.99750366210935,
+            441.4785385131836
+          ],
+          "confidence": 0.9268398880958557,
+          "keypoints": [
+            [
+              384.18341369628905,
+              314.1149047851562
+            ],
+            [
+              459.34360961914064,
+              313.35340270996096
+            ],
+            [
+              420.0539031982422,
+              352.23141441345217
+            ],
+            [
+              391.4363952636719,
+              383.06678466796876
+            ],
+            [
+              455.45737915039064,
+              384.77074279785154
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": [
+        -9.568990462654082,
+        -1.2130143969312026,
+        -4.41715634763965
+      ],
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false,
+      "reprojection_ratio": 0.02781313043023232,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UNKNOWN"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.832800021395087,
+      "landmarks": 2.0782999927178025,
+      "head_pose": 0.861500040628016,
+      "eyes": 0.735500012524426,
+      "combined": 19.18229996226728
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 5713,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            343.2549995422363,
+            243.91935653686522,
+            510.28821487426757,
+            442.087410736084
+          ],
+          "confidence": 0.9267667531967163,
+          "keypoints": [
+            [
+              383.1108032226563,
+              314.1094268798828
+            ],
+            [
+              459.0653793334961,
+              313.10569152832034
+            ],
+            [
+              419.4287475585937,
+              352.1559904098511
+            ],
+            [
+              390.81214904785156,
+              383.4503143310547
+            ],
+            [
+              455.3634292602539,
+              384.70155944824216
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": [
+        -10.31205905907788,
+        -1.0905594003455652,
+        -5.044991153341137
+      ],
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false,
+      "reprojection_ratio": 0.027308055529313622,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UNKNOWN"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.48570005595684,
+      "landmarks": 2.0720999455079436,
+      "head_pose": 0.8715000003576279,
+      "eyes": 0.7239000406116247,
+      "combined": 18.82809994276613
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 6025,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            345.6509475708008,
+            246.0412139892578,
+            508.194026184082,
+            439.5084503173828
+          ],
+          "confidence": 0.9243329167366028,
+          "keypoints": [
+            [
+              384.1289855957031,
+              314.9557830810547
+            ],
+            [
+              457.67107543945315,
+              314.24867553710936
+            ],
+            [
+              418.45043487548827,
+              352.5408769607544
+            ],
+            [
+              390.96758728027345,
+              381.9471954345703
+            ],
+            [
+              453.67271728515624,
+              384.9715209960938
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "UNKNOWN",
+      "angles": [
+        -11.068272759759685,
+        -2.59341459265117,
+        -4.714513879071269
+      ],
+      "relative_angles": null,
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": false,
+      "reprojection_ratio": 0.027250519984346556,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UNKNOWN"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.415599987842143,
+      "landmarks": 2.1451999200508,
+      "head_pose": 0.8818999631330371,
+      "eyes": 0.7402000483125448,
+      "combined": 18.892299965955317
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 6337,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            343.9675659179687,
+            246.06451263427735,
+            508.35504150390625,
+            440.55284271240237
+          ],
+          "confidence": 0.9263370633125305,
+          "keypoints": [
+            [
+              382.0479431152344,
+              315.0170654296875
+            ],
+            [
+              457.08841400146486,
+              314.3353332519531
+            ],
+            [
+              417.1461715698242,
+              352.6552562713623
+            ],
+            [
+              389.34547424316406,
+              382.7238342285156
+            ],
+            [
+              452.99679107666014,
+              384.67283630371094
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -9.897792494118374,
+        -2.2311853285500916,
+        -4.9113767641945545
+      ],
+      "relative_angles": [
+        -0.08841383192778629,
+        -0.7982274851470197,
+        -0.19140499912215514
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.026608773883666635,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.688399969600141,
+      "landmarks": 2.1259000059217215,
+      "head_pose": 0.9652998996898532,
+      "eyes": 0.6625000387430191,
+      "combined": 19.095600000582635
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 6648,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            344.2235481262207,
+            246.32850341796876,
+            507.7947639465332,
+            440.4652099609375
+          ],
+          "confidence": 0.9260788559913635,
+          "keypoints": [
+            [
+              381.32061157226565,
+              315.2109039306641
+            ],
+            [
+              455.8317901611328,
+              314.5929016113281
+            ],
+            [
+              415.39024353027344,
+              352.8088092803955
+            ],
+            [
+              388.6098907470703,
+              382.88746337890626
+            ],
+            [
+              451.63904876708983,
+              385.2434387207031
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -11.062382658716192,
+        -1.0077457787962303,
+        -4.902804369795106
+      ],
+      "relative_angles": [
+        -0.6707089142266955,
+        -0.18650771027008917,
+        -0.18711880192243058
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.024004829666472136,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.8383000632748,
+      "landmarks": 2.11859995033592,
+      "head_pose": 0.8571000071242452,
+      "eyes": 0.721900025382638,
+      "combined": 19.221400027163327
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 6960,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            343.2753105163574,
+            245.01454849243163,
+            508.9893119812012,
+            441.6062355041504
+          ],
+          "confidence": 0.9259780049324036,
+          "keypoints": [
+            [
+              381.11444091796875,
+              314.5048889160156
+            ],
+            [
+              456.1298431396484,
+              313.56934814453126
+            ],
+            [
+              415.9020233154297,
+              352.30680694580076
+            ],
+            [
+              389.03394470214846,
+              383.2642791748047
+            ],
+            [
+              452.83385162353517,
+              385.26092224121095
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -9.453305237120857,
+        -0.6376809252257869,
+        -5.226712799541624
+      ],
+      "relative_angles": [
+        -0.3284481344612207,
+        0.14075383254570206,
+        -0.2936595461046947
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.028298689750118112,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.642700087279081,
+      "landmarks": 2.115100040100515,
+      "head_pose": 0.925100059248507,
+      "eyes": 0.7310999790206552,
+      "combined": 19.092499976977706
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 7271,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            342.44296798706057,
+            246.47543487548828,
+            507.8725212097168,
+            441.17338409423826
+          ],
+          "confidence": 0.9292731285095215,
+          "keypoints": [
+            [
+              379.7334350585937,
+              314.6191772460937
+            ],
+            [
+              455.9940933227539,
+              313.99541625976565
+            ],
+            [
+              415.11402282714846,
+              352.73040733337405
+            ],
+            [
+              388.034619140625,
+              383.0685180664062
+            ],
+            [
+              453.0144744873047,
+              384.7456085205078
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -9.544543398078737,
+        -0.8497803602665386,
+        -5.4532022352279865
+      ],
+      "relative_angles": [
+        -0.18012728481795293,
+        0.25135974519341,
+        -0.40355227711741826
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.026782044553577893,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.627700020559132,
+      "landmarks": 2.3811999708414078,
+      "head_pose": 1.2538000009953976,
+      "eyes": 0.797600019723177,
+      "combined": 20.83890000358224
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 7583,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            342.2971588134766,
+            240.96199798583984,
+            508.49664611816405,
+            441.68897552490233
+          ],
+          "confidence": 0.9266644716262817,
+          "keypoints": [
+            [
+              378.7772705078125,
+              314.23023681640626
+            ],
+            [
+              454.508984375,
+              313.95415954589845
+            ],
+            [
+              412.93831024169924,
+              353.2088209152222
+            ],
+            [
+              387.21055908203124,
+              383.1986450195312
+            ],
+            [
+              451.77034454345704,
+              385.5890686035156
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -10.34472670056301,
+        -1.8574147073743439,
+        -5.384480092694639
+      ],
+      "relative_angles": [
+        -0.25117143552884613,
+        0.11619642336047353,
+        -0.4557434872183821
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.0317620793325904,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.780200017616153,
+      "landmarks": 2.7230000123381615,
+      "head_pose": 1.0443000355735421,
+      "eyes": 0.8666999638080597,
+      "combined": 21.401400095783174
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 7895,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            346.08679580688477,
+            248.89337005615235,
+            507.3049964904785,
+            438.70471038818357
+          ],
+          "confidence": 0.9290879964828491,
+          "keypoints": [
+            [
+              383.5264038085937,
+              316.68397827148436
+            ],
+            [
+              456.9608413696289,
+              315.874658203125
+            ],
+            [
+              418.0453857421875,
+              353.90119762420653
+            ],
+            [
+              390.54828491210935,
+              382.4417999267578
+            ],
+            [
+              453.26012725830077,
+              384.5255493164062
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -10.202357634513818,
+        -3.180171756805321,
+        -4.782314244993065
+      ],
+      "relative_angles": [
+        -0.31208446360793474,
+        -0.07360086229057239,
+        -0.42993098337808444
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.029024644208268807,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.354099985212088,
+      "landmarks": 2.1059000864624977,
+      "head_pose": 0.952600035816431,
+      "eyes": 0.09760004468262196,
+      "combined": 18.15689995419234
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 8206,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            354.6633546829224,
+            244.1698791503906,
+            517.7191652297973,
+            440.38933715820315
+          ],
+          "confidence": 0.9252309799194336,
+          "keypoints": [
+            [
+              410.0330291748047,
+              315.12218017578124
+            ],
+            [
+              483.8426055908203,
+              312.6040466308594
+            ],
+            [
+              457.91626129150393,
+              352.43449268341067
+            ],
+            [
+              417.7798675537109,
+              381.0083038330078
+            ],
+            [
+              482.56951904296875,
+              383.8429260253906
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -10.185271253068409,
+        -21.29487219540339,
+        -0.9277583258492949
+      ],
+      "relative_angles": [
+        -0.13666218247837847,
+        -4.1310261456120045,
+        0.3650782254110787
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.031248786354963306,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "RIGHT",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "RIGHT"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.563399996608496,
+      "landmarks": 2.6618000119924545,
+      "head_pose": 1.0171999456360936,
+      "eyes": 0.8924000430852175,
+      "combined": 20.866199978627264
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 8518,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            374.3962112426758,
+            234.54075317382814,
+            530.3841873168946,
+            435.89808959960936
+          ],
+          "confidence": 0.9248648881912231,
+          "keypoints": [
+            [
+              451.0250839233398,
+              301.70543098449707
+            ],
+            [
+              513.2216186523438,
+              299.99757690429686
+            ],
+            [
+              503.461962890625,
+              339.7063018798828
+            ],
+            [
+              449.5057678222656,
+              378.5628173828125
+            ],
+            [
+              503.6676361083984,
+              377.13933715820315
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -3.8446191367304765,
+        -44.644954734735556,
+        -1.2324383783645136
+      ],
+      "relative_angles": [
+        0.9850750375996977,
+        -12.932480907513959,
+        1.1639331096464995
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.042464877203430076,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.640900004655123,
+      "landmarks": 2.3861000081524253,
+      "head_pose": 0.9329000022262335,
+      "eyes": 0.012800097465515137,
+      "combined": 19.815400009974837
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 8830,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            376.69113845825194,
+            236.06403198242188,
+            532.4641609191895,
+            440.65130004882815
+          ],
+          "confidence": 0.9288303852081299,
+          "keypoints": [
+            [
+              448.94162673950194,
+              305.6480756759644
+            ],
+            [
+              513.8701721191406,
+              304.14672034978867
+            ],
+            [
+              500.34039306640625,
+              345.2307189941406
+            ],
+            [
+              449.5222053527832,
+              385.4864501953125
+            ],
+            [
+              505.5182403564453,
+              382.2526000976562
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "LEFT",
+      "angles": [
+        -2.8011653371147216,
+        -41.80653646847506,
+        -1.8082068444815205
+      ],
+      "relative_angles": [
+        2.333750649792499,
+        -21.12383212915566,
+        1.8929321877957928
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.039182825941565816,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.623999992385507,
+      "landmarks": 2.5151000590994954,
+      "head_pose": 0.9227999253198504,
+      "eyes": 0.010100076906383038,
+      "combined": 19.882900058291852
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 9141,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            379.3835021972656,
+            236.14793395996094,
+            534.7188171386719,
+            439.32281188964845
+          ],
+          "confidence": 0.9261290431022644,
+          "keypoints": [
+            [
+              451.4570854187012,
+              307.8470489501953
+            ],
+            [
+              514.67900390625,
+              306.3196973800659
+            ],
+            [
+              502.2483306884766,
+              346.81987915039065
+            ],
+            [
+              453.3668922424316,
+              386.53916015625
+            ],
+            [
+              507.47449951171876,
+              382.31231689453125
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "LEFT",
+      "angles": [
+        -2.251008578817336,
+        -43.92304253200208,
+        -1.019080467285767
+      ],
+      "relative_angles": [
+        3.9524942741416353,
+        -29.53695769408121,
+        2.766012112877567
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04790474933938652,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.062800026498735,
+      "landmarks": 2.2549000568687916,
+      "head_pose": 1.0043000802397728,
+      "eyes": 0.009999959729611874,
+      "combined": 19.128500018268824
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 9453,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            376.92226524353026,
+            244.79900512695312,
+            534.6907711029053,
+            451.31731567382815
+          ],
+          "confidence": 0.9268046617507935,
+          "keypoints": [
+            [
+              450.6393814086914,
+              321.127001953125
+            ],
+            [
+              515.3714721679687,
+              319.7098083496094
+            ],
+            [
+              505.5784942626953,
+              361.7512451171875
+            ],
+            [
+              458.09656352996825,
+              397.2538208007812
+            ],
+            [
+              511.474462890625,
+              395.4941650390625
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "LEFT",
+      "angles": [
+        -1.0706802101586024,
+        -45.977802598384635,
+        2.0463877268899555
+      ],
+      "relative_angles": [
+        5.778829759012678,
+        -38.09648386239707,
+        4.131752507254172
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.05146364695927815,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.16720000654459,
+      "landmarks": 2.3846999974921346,
+      "head_pose": 1.1130999773740768,
+      "eyes": 0.011899974197149277,
+      "combined": 19.542599911801517
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 9765,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            378.53075180053713,
+            245.61549377441406,
+            535.5671897888184,
+            449.6176788330078
+          ],
+          "confidence": 0.9266522526741028,
+          "keypoints": [
+            [
+              450.78030319213866,
+              322.0783172607422
+            ],
+            [
+              516.270947265625,
+              320.8585968017578
+            ],
+            [
+              505.80677490234376,
+              362.42808227539064
+            ],
+            [
+              459.7200587272644,
+              396.6915649414062
+            ],
+            [
+              513.1458618164063,
+              394.7107788085938
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "LEFT",
+      "angles": [
+        0.307347717412745,
+        -43.72716239402303,
+        1.4295352091868563
+      ],
+      "relative_angles": [
+        7.877353553108909,
+        -42.582941902121,
+        4.6032112142614015
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04664118124915657,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.089099993929267,
+      "landmarks": 2.288699964992702,
+      "head_pose": 0.9797998936846852,
+      "eyes": 0.010500079952180386,
+      "combined": 19.160500029101968
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 10076,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            378.8455814361572,
+            246.15758361816407,
+            537.1568119049073,
+            450.7988555908203
+          ],
+          "confidence": 0.9267487525939941,
+          "keypoints": [
+            [
+              451.7742431640625,
+              322.5607574462891
+            ],
+            [
+              517.7202331542969,
+              321.69663391113284
+            ],
+            [
+              506.64458618164065,
+              362.9581726074219
+            ],
+            [
+              460.42613208293915,
+              397.42950439453125
+            ],
+            [
+              513.8056884765625,
+              395.2316650390625
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "LEFT",
+      "angles": [
+        -4.285482755851352,
+        -45.38141721279714,
+        3.824120966970884
+      ],
+      "relative_angles": [
+        7.789180829284734,
+        -42.73023439773332,
+        5.614523083328481
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.0460504653394016,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [
+      {
+        "kind": "HEAD_LEFT",
+        "phase": "START",
+        "start_ms": 8830,
+        "end_ms": 10076,
+        "qualification": "UNVALIDATED_DIAGNOSTIC",
+        "purpose": "HUMAN_REVIEW_ONLY"
+      }
+    ],
+    "timings_ms": {
+      "face_detection": 17.648400040343404,
+      "landmarks": 2.2326000034809113,
+      "head_pose": 0.9617999894544482,
+      "eyes": 0.010699965059757233,
+      "combined": 21.5769000351429
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 10388,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            379.88465347290037,
+            244.92340393066405,
+            538.1655860900879,
+            449.94476623535155
+          ],
+          "confidence": 0.9249492883682251,
+          "keypoints": [
+            [
+              452.5025047302246,
+              321.6422744750977
+            ],
+            [
+              519.1205810546875,
+              320.73697052001955
+            ],
+            [
+              507.3480987548828,
+              362.1844543457031
+            ],
+            [
+              461.1078543901443,
+              396.8628234863281
+            ],
+            [
+              514.8699584960938,
+              394.440087890625
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "LEFT",
+      "angles": [
+        -1.163072655535369,
+        -44.96952124719215,
+        2.171041503952503
+      ],
+      "relative_angles": [
+        8.116799365600604,
+        -43.362831353476736,
+        6.410372753015286
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04621275782255863,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.268299961462617,
+      "landmarks": 2.2095999447628856,
+      "head_pose": 0.9323999984189868,
+      "eyes": 0.009999959729611874,
+      "combined": 19.163399934768677
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 10700,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            352.49114017486573,
+            245.6100646972656,
+            515.3334253311157,
+            449.0274963378906
+          ],
+          "confidence": 0.9254382252693176,
+          "keypoints": [
+            [
+              399.1768829345703,
+              323.2954986572266
+            ],
+            [
+              473.9428405761719,
+              321.83408508300784
+            ],
+            [
+              440.5261177062988,
+              360.7813659667969
+            ],
+            [
+              407.20390625,
+              393.16770324707034
+            ],
+            [
+              470.70965576171875,
+              390.94403686523435
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "LEFT",
+      "angles": [
+        -5.115131292782444,
+        -11.635350880114206,
+        -1.4389963165727884
+      ],
+      "relative_angles": [
+        7.5439748228075825,
+        -36.90529302309916,
+        6.326389583157882
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.03750076326876864,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.226999996230006,
+      "landmarks": 2.205000026151538,
+      "head_pose": 1.0953000746667385,
+      "eyes": 0.471399980597198,
+      "combined": 19.686899962835014
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 11011,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            320.37702560424805,
+            252.59125518798828,
+            484.98537521362306,
+            450.99170684814453
+          ],
+          "confidence": 0.917267382144928,
+          "keypoints": [
+            [
+              338.199072265625,
+              324.57643737792966
+            ],
+            [
+              416.3699012756348,
+              321.57184143066405
+            ],
+            [
+              363.9788757324219,
+              361.1240997314453
+            ],
+            [
+              349.67462158203125,
+              396.60338134765624
+            ],
+            [
+              411.834397315979,
+              396.01947021484375
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "LEFT",
+      "angles": [
+        -3.9000314702125385,
+        28.643339607926716,
+        -8.288681158795429
+      ],
+      "relative_angles": [
+        6.978104570796796,
+        -21.98106458183689,
+        4.259375806020804
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04148297466757971,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "RIGHT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 16.00569998845458,
+      "landmarks": 2.2936000023037195,
+      "head_pose": 1.0501999640837312,
+      "eyes": 1.1458999942988157,
+      "combined": 21.276899962686002
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 11323,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            311.9735137939453,
+            262.121542263031,
+            473.7437774658203,
+            450.47343435287473
+          ],
+          "confidence": 0.9068862199783325,
+          "keypoints": [
+            [
+              330.471728515625,
+              331.16297760009763
+            ],
+            [
+              397.388737487793,
+              325.87664794921875
+            ],
+            [
+              351.56798095703124,
+              362.3009063720703
+            ],
+            [
+              348.6467712402344,
+              404.8899291992187
+            ],
+            [
+              402.6641510009766,
+              397.1597198486328
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -1.9755674550086886,
+        30.471600941242173,
+        -7.335690877648661
+      ],
+      "relative_angles": [
+        6.521521536312509,
+        -7.141311914783849,
+        2.506330588653701
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.047221105250787286,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "RIGHT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [
+      {
+        "kind": "HEAD_LEFT",
+        "phase": "END",
+        "start_ms": 8830,
+        "end_ms": 11011,
+        "qualification": "UNVALIDATED_DIAGNOSTIC",
+        "purpose": "HUMAN_REVIEW_ONLY"
+      }
+    ],
+    "timings_ms": {
+      "face_detection": 15.385599923320115,
+      "landmarks": 2.6105999713763595,
+      "head_pose": 1.1690999381244183,
+      "eyes": 0.9581999620422721,
+      "combined": 20.89690009597689
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 11635,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            310.3033279418945,
+            260.724928355217,
+            471.51753692626954,
+            450.449342417717
+          ],
+          "confidence": 0.9065753221511841,
+          "keypoints": [
+            [
+              329.54383544921876,
+              330.5577651977539
+            ],
+            [
+              395.96240081787107,
+              325.8380432128906
+            ],
+            [
+              350.50151977539065,
+              361.98034286499023
+            ],
+            [
+              348.1173400878906,
+              405.58095397949216
+            ],
+            [
+              401.49770431518556,
+              397.2999969482422
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        0.8501649321583058,
+        31.99714716769924,
+        -6.181715680024067
+      ],
+      "relative_angles": [
+        7.54865107391444,
+        8.334400961315428,
+        0.5051632592547115
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04467608847922205,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "RIGHT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.846000005491078,
+      "landmarks": 2.108599990606308,
+      "head_pose": 0.9087000507861376,
+      "eyes": 0.6558001041412354,
+      "combined": 19.17340001091361
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 11946,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            310.94774169921874,
+            261.7363308906555,
+            471.39857177734376,
+            449.881618976593
+          ],
+          "confidence": 0.9071900248527527,
+          "keypoints": [
+            [
+              330.8790344238281,
+              330.9165496826172
+            ],
+            [
+              397.446142578125,
+              325.97630310058594
+            ],
+            [
+              352.88751220703125,
+              362.2337585449219
+            ],
+            [
+              349.56219482421875,
+              405.9904296875
+            ],
+            [
+              403.2692249298096,
+              397.2767822265625
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "RIGHT",
+      "angles": [
+        -1.91268111624539,
+        31.073608759005673,
+        -8.211780546806905
+      ],
+      "relative_angles": [
+        7.398729381772436,
+        23.543026962554997,
+        -1.5714011508971701
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.058497528062041414,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "RIGHT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.779699966311455,
+      "landmarks": 2.835800056345761,
+      "head_pose": 1.1114999651908875,
+      "eyes": 0.8675000863149762,
+      "combined": 20.254199975170195
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 12258,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            309.39417724609376,
+            261.89956922531127,
+            470.671630859375,
+            451.07320203781126
+          ],
+          "confidence": 0.9057048559188843,
+          "keypoints": [
+            [
+              330.3777160644531,
+              331.0467697143555
+            ],
+            [
+              398.60714797973634,
+              326.0397552490234
+            ],
+            [
+              353.66156616210935,
+              362.62397918701174
+            ],
+            [
+              348.60377807617186,
+              406.1647064208984
+            ],
+            [
+              403.75800666809084,
+              397.08860778808594
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "RIGHT",
+      "angles": [
+        -0.1945611397642541,
+        31.531113392352868,
+        -7.005500002792149
+      ],
+      "relative_angles": [
+        8.382843412376074,
+        32.17631981704841,
+        -2.684701888141042
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.039265811108898444,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "RIGHT"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.514899976551533,
+      "landmarks": 2.207699930295348,
+      "head_pose": 0.9493000106886029,
+      "eyes": 0.7631999906152487,
+      "combined": 20.157599938102067
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 12570,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            319.16625518798827,
+            267.1165008544922,
+            482.22978057861326,
+            470.6107147216797
+          ],
+          "confidence": 0.9075298309326172,
+          "keypoints": [
+            [
+              340.40826110839845,
+              350.12659759521483
+            ],
+            [
+              415.7116302490234,
+              348.0620712280273
+            ],
+            [
+              364.86407165527345,
+              390.862255859375
+            ],
+            [
+              352.9896728515625,
+              427.1562255859375
+            ],
+            [
+              413.5063751220703,
+              418.7060791015625
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "RIGHT",
+      "angles": [
+        -0.14196824140618575,
+        27.64029612081679,
+        -9.389058157485353
+      ],
+      "relative_angles": [
+        9.134456058137346,
+        31.975711119626425,
+        -2.9047772878790283
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.058932939793658254,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "RIGHT"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 15.110199921764433,
+      "landmarks": 2.0599999697878957,
+      "head_pose": 0.9414999512955546,
+      "eyes": 0.7051000138744712,
+      "combined": 19.480500021018088
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 12881,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            327.65963287353514,
+            285.81905364990234,
+            496.19519195556643,
+            486.1756820678711
+          ],
+          "confidence": 0.9131671190261841,
+          "keypoints": [
+            [
+              364.15361938476565,
+              367.06920928955077
+            ],
+            [
+              439.16291847229,
+              364.90191650390625
+            ],
+            [
+              397.54660949707034,
+              407.88231201171874
+            ],
+            [
+              377.77716064453125,
+              439.84148559570315
+            ],
+            [
+              438.31145973205565,
+              435.7294494628906
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "RIGHT",
+      "angles": [
+        17.992550847185573,
+        15.81628901281785,
+        -0.8125488216313449
+      ],
+      "relative_angles": [
+        13.128079718576197,
+        29.044648733941557,
+        -1.600148876675565
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04730776749998605,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "DOWN"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.811999979428947,
+      "landmarks": 2.1442000288516283,
+      "head_pose": 0.9910999797284603,
+      "eyes": 0.8863999973982573,
+      "combined": 19.553099991753697
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 13193,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            342.3342994689941,
+            282.5335388183594,
+            505.63681411743164,
+            479.58233032226565
+          ],
+          "confidence": 0.9077282547950745,
+          "keypoints": [
+            [
+              381.9052429199219,
+              366.05962295532225
+            ],
+            [
+              457.66602478027346,
+              364.4145332336426
+            ],
+            [
+              420.33105010986327,
+              407.4012145996094
+            ],
+            [
+              393.5049713134766,
+              434.82081298828126
+            ],
+            [
+              454.1886947631836,
+              431.8025817871094
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "RIGHT",
+      "angles": [
+        19.68011795560302,
+        7.475391674305171,
+        1.3312222323387928
+      ],
+      "relative_angles": [
+        16.89407032326514,
+        24.14029763526274,
+        -0.09756129420299242
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04354467957781961,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "DOWN"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [
+      {
+        "kind": "HEAD_RIGHT",
+        "phase": "START",
+        "start_ms": 11946,
+        "end_ms": 13193,
+        "qualification": "UNVALIDATED_DIAGNOSTIC",
+        "purpose": "HUMAN_REVIEW_ONLY"
+      }
+    ],
+    "timings_ms": {
+      "face_detection": 16.034800093621016,
+      "landmarks": 2.3035999620333314,
+      "head_pose": 0.963500002399087,
+      "eyes": 0.896700075827539,
+      "combined": 21.054500015452504
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 13505,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            347.80089645385743,
+            285.4694000244141,
+            513.5116874694825,
+            486.79266662597655
+          ],
+          "confidence": 0.9098310470581055,
+          "keypoints": [
+            [
+              388.38585510253904,
+              371.2687301635742
+            ],
+            [
+              468.54730834960935,
+              369.74721374511716
+            ],
+            [
+              429.0193447113037,
+              412.52313842773435
+            ],
+            [
+              399.976171875,
+              443.350634765625
+            ],
+            [
+              465.4198852539063,
+              437.4175598144531
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "DOWN",
+      "angles": [
+        24.15522563614479,
+        5.42034910014439,
+        2.1254765357073744
+      ],
+      "relative_angles": [
+        22.107651673743177,
+        19.009645703490484,
+        1.969890122299863
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04756978699533362,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "DOWN"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [
+      {
+        "kind": "HEAD_RIGHT",
+        "phase": "END",
+        "start_ms": 11946,
+        "end_ms": 13193,
+        "qualification": "UNVALIDATED_DIAGNOSTIC",
+        "purpose": "HUMAN_REVIEW_ONLY"
+      }
+    ],
+    "timings_ms": {
+      "face_detection": 14.829699997790158,
+      "landmarks": 2.0745000801980495,
+      "head_pose": 0.8084999863058329,
+      "eyes": 0.7224000291898847,
+      "combined": 19.148899940773845
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 13816,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            348.03149566650393,
+            285.58965454101565,
+            511.21012115478516,
+            484.3931091308594
+          ],
+          "confidence": 0.9103676676750183,
+          "keypoints": [
+            [
+              388.30400390625,
+              370.0154312133789
+            ],
+            [
+              465.93157958984375,
+              368.47715148925784
+            ],
+            [
+              427.85015029907225,
+              410.73749389648435
+            ],
+            [
+              399.81004943847654,
+              440.7361083984375
+            ],
+            [
+              462.8858947753906,
+              434.80462036132815
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "DOWN",
+      "angles": [
+        23.168375366339724,
+        3.9681267054879195,
+        1.9892776280354159
+      ],
+      "relative_angles": [
+        26.78023897496397,
+        13.497048366117497,
+        3.7688456484653763
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04586033088659679,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "DOWN"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 14.906600001268089,
+      "landmarks": 2.092299982905388,
+      "head_pose": 0.8599000284448266,
+      "eyes": 0.7248000474646688,
+      "combined": 19.248099997639656
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 14128,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            345.0525634765625,
+            244.98373718261718,
+            509.1146728515625,
+            445.5601776123047
+          ],
+          "confidence": 0.9274812340736389,
+          "keypoints": [
+            [
+              384.25514831542966,
+              321.5047973632812
+            ],
+            [
+              460.78111267089844,
+              320.166943359375
+            ],
+            [
+              421.93253021240236,
+              359.3365020751953
+            ],
+            [
+              393.164306640625,
+              391.5822235107422
+            ],
+            [
+              458.43137512207034,
+              389.5738037109375
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "DOWN",
+      "angles": [
+        -5.805296019439925,
+        -0.7535189268384707,
+        -1.8357655977317484
+      ],
+      "relative_angles": [
+        25.647573419357222,
+        7.818285356586443,
+        5.2795041604160975
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.03224691415051366,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 16.98790001682937,
+      "landmarks": 2.350799972191453,
+      "head_pose": 1.1650000233203173,
+      "eyes": 0.9352999040856957,
+      "combined": 22.24909991491586
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 14440,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            349.63932609558105,
+            233.53149738311768,
+            508.4125438690186,
+            421.4938386917114
+          ],
+          "confidence": 0.9197955131530762,
+          "keypoints": [
+            [
+              391.9171081542969,
+              298.5273864746094
+            ],
+            [
+              463.48842468261716,
+              297.8941162109375
+            ],
+            [
+              426.8792533874512,
+              334.0574676513672
+            ],
+            [
+              395.75612182617186,
+              368.42543029785156
+            ],
+            [
+              456.6782592773437,
+              365.6013153076172
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "DOWN",
+      "angles": [
+        -20.157789163530637,
+        -3.7059933547288013,
+        -1.836656682761402
+      ],
+      "relative_angles": [
+        18.017505417213982,
+        3.9138288830771133,
+        5.074682588190086
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.04548324418090454,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 18.707600072957575,
+      "landmarks": 2.059800084680319,
+      "head_pose": 0.9533000411465764,
+      "eyes": 0.713899964466691,
+      "combined": 23.089800029993057
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 14751,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            353.3264724731445,
+            235.73311462402344,
+            506.02575225830077,
+            413.3297088623047
+          ],
+          "confidence": 0.9212780594825745,
+          "keypoints": [
+            [
+              395.1609588623047,
+              298.3598693847656
+            ],
+            [
+              463.4467742919922,
+              296.19147033691405
+            ],
+            [
+              430.38455352783205,
+              328.90142154693604
+            ],
+            [
+              400.72577209472655,
+              358.6823425292969
+            ],
+            [
+              458.0691177368164,
+              360.09955444335935
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -23.64227567162094,
+        -9.291063035606118,
+        -1.6158092300169455
+      ],
+      "relative_angles": [
+        9.353026691769191,
+        0.560537941094856,
+        4.485276295718938
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.056323912530447884,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 18.065799959003925,
+      "landmarks": 2.240000059828162,
+      "head_pose": 1.0694999946281314,
+      "eyes": 0.8782000513747334,
+      "combined": 23.084299988113344
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 15063,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            351.70512237548826,
+            234.4435085296631,
+            504.88203887939454,
+            413.96563987731935
+          ],
+          "confidence": 0.9205565452575684,
+          "keypoints": [
+            [
+              393.2550415039062,
+              298.6942901611328
+            ],
+            [
+              462.1051879882813,
+              296.6513153076172
+            ],
+            [
+              428.73888778686523,
+              329.94896845817567
+            ],
+            [
+              399.3324279785156,
+              359.93555908203126
+            ],
+            [
+              457.0628723144531,
+              361.08417358398435
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -23.874196907625276,
+        -9.112856981065075,
+        -1.813112553649862
+      ],
+      "relative_angles": [
+        -0.25285781698482346,
+        -2.3461032751470374,
+        3.697558477847491
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.054546982306195216,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.667200067080557,
+      "landmarks": 2.3497999645769596,
+      "head_pose": 1.0669000912457705,
+      "eyes": 0.7862999336794019,
+      "combined": 22.585099912248552
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 15375,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            351.18647994995115,
+            234.85195922851562,
+            505.8208061218262,
+            410.0222106933594
+          ],
+          "confidence": 0.92216956615448,
+          "keypoints": [
+            [
+              393.17345275878904,
+              294.52109985351564
+            ],
+            [
+              463.5775543212891,
+              292.3587585449219
+            ],
+            [
+              430.11205406188964,
+              325.02835540771486
+            ],
+            [
+              399.78716735839845,
+              356.16978454589844
+            ],
+            [
+              458.3619720458984,
+              356.85194396972656
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -24.35953186472361,
+        -8.092818692514639,
+        -1.710910136651429
+      ],
+      "relative_angles": [
+        -9.75843926319749,
+        -4.7582923547475495,
+        2.9575209249101215
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.051974419501324885,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.352199996821582,
+      "landmarks": 2.117200056090951,
+      "head_pose": 1.2692000018432736,
+      "eyes": 0.7633999921381474,
+      "combined": 22.184299887157977
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 15686,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            351.8247299194336,
+            234.57212142944337,
+            506.9430404663086,
+            411.90722885131834
+          ],
+          "confidence": 0.9208650588989258,
+          "keypoints": [
+            [
+              393.14678955078125,
+              295.7970306396484
+            ],
+            [
+              463.91737365722656,
+              293.93186645507814
+            ],
+            [
+              429.6694702148437,
+              326.58037128448484
+            ],
+            [
+              399.7570037841797,
+              357.5472442626953
+            ],
+            [
+              458.4375061035156,
+              358.8028137207031
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -25.285815091078096,
+        -7.001719548778814,
+        -1.9071552239840672
+      ],
+      "relative_angles": [
+        -13.65454307752512,
+        -6.007932479135618,
+        2.9432429996596583
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.05814075207144509,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UP"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 18.041000002995133,
+      "landmarks": 2.591900061815977,
+      "head_pose": 1.154600060544908,
+      "eyes": 0.8607000345364213,
+      "combined": 23.432400077581406
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 15998,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            352.7727954864502,
+            235.71718826293946,
+            506.74192390441897,
+            410.2543342590332
+          ],
+          "confidence": 0.9197131991386414,
+          "keypoints": [
+            [
+              393.8555389404297,
+              294.2556579589844
+            ],
+            [
+              463.9737487792969,
+              292.5188751220703
+            ],
+            [
+              430.39234161376953,
+              324.2692012786865
+            ],
+            [
+              400.28538818359374,
+              355.46592712402344
+            ],
+            [
+              458.9495681762695,
+              356.65350036621095
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -24.588805642656972,
+        -7.806582122795178,
+        -1.2805764112289004
+      ],
+      "relative_angles": [
+        -14.54074637335039,
+        -6.828050232748893,
+        3.0544590539661582
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.06324447922809784,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.544499947689474,
+      "landmarks": 2.0751000847667456,
+      "head_pose": 0.9628999978303909,
+      "eyes": 0.09860005229711533,
+      "combined": 21.31750003900379
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 16309,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            351.45040702819824,
+            233.87155418395997,
+            506.20236015319824,
+            413.72235984802245
+          ],
+          "confidence": 0.9218336343765259,
+          "keypoints": [
+            [
+              392.3653900146484,
+              296.2023895263672
+            ],
+            [
+              462.98883666992185,
+              294.4871520996094
+            ],
+            [
+              428.2922653198242,
+              327.59287338256837
+            ],
+            [
+              398.30906066894534,
+              358.22556762695314
+            ],
+            [
+              457.3952926635742,
+              359.6396484375
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -25.565179863509623,
+        -7.222765317267701,
+        -1.6539841933976012
+      ],
+      "relative_angles": [
+        -14.92532721172813,
+        -6.414390689081209,
+        3.0468240612900273
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.0609147524962029,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "UP"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.615799908526242,
+      "landmarks": 2.0827000262215734,
+      "head_pose": 1.0059000924229622,
+      "eyes": 0.7081000367179513,
+      "combined": 22.076699999161065
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 16621,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            351.59844970703125,
+            235.597434425354,
+            503.80654296875,
+            420.0923807144165
+          ],
+          "confidence": 0.922974705696106,
+          "keypoints": [
+            [
+              390.1897216796875,
+              296.9505615234375
+            ],
+            [
+              469.1997009277344,
+              296.6482421875
+            ],
+            [
+              427.14849548339845,
+              330.6943093299866
+            ],
+            [
+              393.4225593566895,
+              365.40647277832034
+            ],
+            [
+              460.1399780273438,
+              365.6690612792969
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -21.86657264682583,
+        -6.539336609681137,
+        -2.3637583956535297
+      ],
+      "relative_angles": [
+        -14.523802359568238,
+        -5.8996866148044225,
+        2.9366948928892938
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.05198799997641599,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.37210003193468,
+      "landmarks": 2.0954000065103173,
+      "head_pose": 1.0012999409809709,
+      "eyes": 0.6667000707238913,
+      "combined": 21.78980002645403
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 16933,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            343.7122100830078,
+            247.2382080078125,
+            507.1286651611328,
+            438.0658203125
+          ],
+          "confidence": 0.9301006197929382,
+          "keypoints": [
+            [
+              379.2805908203125,
+              311.3230346679687
+            ],
+            [
+              456.1685272216797,
+              311.2191467285156
+            ],
+            [
+              413.6542739868164,
+              350.1654563903809
+            ],
+            [
+              385.8760498046875,
+              379.1882095336914
+            ],
+            [
+              450.44771881103514,
+              382.1225219726563
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -12.635273322101293,
+        -1.5604115575212258,
+        -3.1153062095077404
+      ],
+      "relative_angles": [
+        -12.17895065104378,
+        -4.59320518780574,
+        2.655815678318031
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.025139532642546397,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "LEFT",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "LEFT"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 19.737199996598065,
+      "landmarks": 3.2402999931946397,
+      "head_pose": 1.5788000309839845,
+      "eyes": 1.298899995163083,
+      "combined": 26.776900049299
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 17244,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            351.6067321777344,
+            235.63159389495848,
+            503.79465942382814,
+            420.094948387146
+          ],
+          "confidence": 0.9229994416236877,
+          "keypoints": [
+            [
+              390.1999847412109,
+              296.9722076416016
+            ],
+            [
+              469.2074279785156,
+              296.6751770019531
+            ],
+            [
+              427.16033630371095,
+              330.71395244598386
+            ],
+            [
+              393.4135063171387,
+              365.4156066894531
+            ],
+            [
+              460.1273132324219,
+              365.6793243408203
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -22.614568342457748,
+        -7.529849998027553,
+        -2.0704684598219183
+      ],
+      "relative_angles": [
+        -11.644701301319705,
+        -4.698831277655486,
+        2.6231530311504616
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.0517393357339177,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 19.758200040087104,
+      "landmarks": 2.4388000601902604,
+      "head_pose": 1.255400013178587,
+      "eyes": 0.9189000120386481,
+      "combined": 25.143899954855442
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 17556,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            343.9597473144531,
+            246.65737075805663,
+            507.46998901367186,
+            438.83630142211916
+          ],
+          "confidence": 0.9310027956962585,
+          "keypoints": [
+            [
+              379.5606262207031,
+              311.32750549316404
+            ],
+            [
+              455.59205322265626,
+              311.4994812011719
+            ],
+            [
+              412.70572357177736,
+              350.0261459350586
+            ],
+            [
+              385.6500946044922,
+              380.60078582763674
+            ],
+            [
+              449.84576721191405,
+              382.7238433837891
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -11.247637203665496,
+        -1.769749199378467,
+        -3.179811373253372
+      ],
+      "relative_angles": [
+        -8.97646761352141,
+        -3.4914646929721442,
+        2.243306038745567
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.033373988943830604,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.618699930608273,
+      "landmarks": 2.1566000068560243,
+      "head_pose": 0.9799000108614564,
+      "eyes": 0.813300022855401,
+      "combined": 22.261900012381375
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 17868,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            342.93925323486326,
+            248.5823486328125,
+            505.12954864501955,
+            441.58427734375
+          ],
+          "confidence": 0.9305667877197266,
+          "keypoints": [
+            [
+              380.3088073730469,
+              318.90082092285155
+            ],
+            [
+              454.07605133056643,
+              318.2057586669922
+            ],
+            [
+              415.35879974365236,
+              355.72555737495424
+            ],
+            [
+              388.404638671875,
+              387.02619018554685
+            ],
+            [
+              450.99234466552736,
+              386.58167724609376
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -6.845287805083583,
+        -1.3238215561117919,
+        -3.0342869746125913
+      ],
+      "relative_angles": [
+        -5.232489201836202,
+        -2.3116759407409635,
+        1.9672454825025691
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.02654442806832642,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 18.089600023813546,
+      "landmarks": 2.5792999658733606,
+      "head_pose": 1.0753999231383204,
+      "eyes": 0.9131999686360359,
+      "combined": 23.694499977864325
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 18179,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            342.51923141479494,
+            248.68779907226562,
+            506.7534721374512,
+            447.9222473144531
+          ],
+          "confidence": 0.9268078207969666,
+          "keypoints": [
+            [
+              379.3887023925781,
+              324.60545959472654
+            ],
+            [
+              455.93914184570315,
+              323.0583770751953
+            ],
+            [
+              415.79495391845705,
+              361.70018844604493
+            ],
+            [
+              388.34641723632814,
+              396.3224273681641
+            ],
+            [
+              453.77210998535156,
+              392.06874084472656
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -2.9999337439160527,
+        -1.0220506523045958,
+        -2.859016781099423
+      ],
+      "relative_angles": [
+        -1.4591614212542474,
+        -1.2082187492656549,
+        1.8681938054133904
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.022600716580830245,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.505600000731647,
+      "landmarks": 2.1114000119268894,
+      "head_pose": 0.9091999381780624,
+      "eyes": 0.7285000756382942,
+      "combined": 22.180299973115325
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 18491,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            344.5825309753418,
+            248.9385093688965,
+            508.2375114440918,
+            447.2747398376465
+          ],
+          "confidence": 0.9284195899963379,
+          "keypoints": [
+            [
+              383.6197998046875,
+              324.292529296875
+            ],
+            [
+              460.1076400756836,
+              322.5060302734375
+            ],
+            [
+              421.59846954345704,
+              360.9059776306152
+            ],
+            [
+              392.74705505371094,
+              394.7408050537109
+            ],
+            [
+              458.6911254882813,
+              390.5959106445313
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -2.1228987266093013,
+        0.9552742590492771,
+        -2.3011814579494505
+      ],
+      "relative_angles": [
+        0.6433134978441526,
+        -0.7050815859515542,
+        2.0310187557250483
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.0251005333786436,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.155200010165572,
+      "landmarks": 2.179000061005354,
+      "head_pose": 0.9510000236332417,
+      "eyes": 0.7670000195503235,
+      "combined": 21.78539999295026
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 18803,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            346.68000717163085,
+            248.9135498046875,
+            508.7617576599121,
+            447.63447265625
+          ],
+          "confidence": 0.9270531535148621,
+          "keypoints": [
+            [
+              387.0174163818359,
+              324.1218597412109
+            ],
+            [
+              462.11156311035154,
+              323.04033203125
+            ],
+            [
+              424.818132019043,
+              361.42371597290037
+            ],
+            [
+              395.70993957519534,
+              394.96766052246096
+            ],
+            [
+              460.3183090209961,
+              391.30942687988284
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -3.145702894864778,
+        -0.5774301140745095,
+        -2.131106627011666
+      ],
+      "relative_angles": [
+        4.537086587362746,
+        0.6854023908390545,
+        2.0188911222870987
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.02469569372356253,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.000199994072318,
+      "landmarks": 2.105899970047176,
+      "head_pose": 1.0300999274477363,
+      "eyes": 1.0300000431016088,
+      "combined": 21.848300006240606
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 19114,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            348.6962635040283,
+            250.4990692138672,
+            511.3207019805908,
+            448.11025085449216
+          ],
+          "confidence": 0.9239654541015625,
+          "keypoints": [
+            [
+              389.4210479736328,
+              325.00824279785155
+            ],
+            [
+              465.6648345947266,
+              323.96506652832034
+            ],
+            [
+              427.95150604248045,
+              362.66621551513674
+            ],
+            [
+              397.8490020751953,
+              395.96201477050784
+            ],
+            [
+              462.8658874511719,
+              392.646044921875
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -2.736067830017051,
+        -2.0101162175609066,
+        -1.2970555496573755
+      ],
+      "relative_angles": [
+        6.239400462092434,
+        0.6373289872025666,
+        2.395442287006298
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.024461761077271063,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.350699985399842,
+      "landmarks": 2.2332000080496073,
+      "head_pose": 0.8885000133886933,
+      "eyes": 0.6843999726697803,
+      "combined": 21.8684000428766
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 19426,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            348.57061195373535,
+            250.6103115081787,
+            511.2684757232666,
+            448.9135829925537
+          ],
+          "confidence": 0.9240081906318665,
+          "keypoints": [
+            [
+              389.6001434326172,
+              325.3056274414063
+            ],
+            [
+              465.9608856201172,
+              324.5383575439453
+            ],
+            [
+              428.2243942260742,
+              363.31641540527346
+            ],
+            [
+              397.9527557373047,
+              396.53130798339845
+            ],
+            [
+              462.9759765625,
+              392.95750122070314
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -2.0622247003614946,
+        -1.7871464762330673,
+        -1.9095820021700185
+      ],
+      "relative_angles": [
+        7.196013083036852,
+        0.5446640031783115,
+        2.6203832814948127
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.02674858107677492,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.469099955633283,
+      "landmarks": 2.1980999736115336,
+      "head_pose": 0.938400044105947,
+      "eyes": 0.6928999209776521,
+      "combined": 22.015900001861155
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 19738,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            347.6061107635498,
+            250.48882217407225,
+            510.28698234558107,
+            448.63599014282227
+          ],
+          "confidence": 0.9251428246498108,
+          "keypoints": [
+            [
+              389.70176391601564,
+              325.2273864746094
+            ],
+            [
+              465.1077606201172,
+              323.5921264648438
+            ],
+            [
+              429.3499988555908,
+              362.52941741943357
+            ],
+            [
+              399.6676849365234,
+              395.71869506835935
+            ],
+            [
+              464.22508239746094,
+              391.92369689941404
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -2.0319949727267885,
+        -5.689724233818083,
+        -1.5149286269165023
+      ],
+      "relative_angles": [
+        7.389600837274704,
+        -0.3888707131243858,
+        2.8892009123313964
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.022858886653297494,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.663300037384033,
+      "landmarks": 2.1984000923112035,
+      "head_pose": 0.8852999890223145,
+      "eyes": 0.8320000488311052,
+      "combined": 22.418900043703616
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 20049,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            346.91894454956054,
+            247.5371551513672,
+            509.44179611206056,
+            447.7937713623047
+          ],
+          "confidence": 0.9274122714996338,
+          "keypoints": [
+            [
+              389.4944702148438,
+              324.5364562988281
+            ],
+            [
+              464.0830078125,
+              323.22381591796875
+            ],
+            [
+              428.5658676147461,
+              361.9930030822754
+            ],
+            [
+              398.31834716796874,
+              394.59425659179686
+            ],
+            [
+              462.3697967529297,
+              391.1539764404297
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -1.333223188080179,
+        -5.443564076893565,
+        -2.074514330303482
+      ],
+      "relative_angles": [
+        7.547535944980529,
+        -1.668638380312955,
+        2.934534337860591
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.022298072970509016,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 18.331600003875792,
+      "landmarks": 2.2034000139683485,
+      "head_pose": 0.9092000545933843,
+      "eyes": 0.7293999660760164,
+      "combined": 23.050299962051213
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 20361,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            352.7882374286652,
+            244.40540771484376,
+            518.0651295185089,
+            444.9077392578125
+          ],
+          "confidence": 0.9273611903190613,
+          "keypoints": [
+            [
+              404.30580749511716,
+              317.27478179931643
+            ],
+            [
+              484.3502990722656,
+              317.16243133544924
+            ],
+            [
+              450.71488189697266,
+              358.2907775878906
+            ],
+            [
+              411.45461120605466,
+              392.84923095703124
+            ],
+            [
+              480.55824890136716,
+              388.0346984863281
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -5.498412448320719,
+        -15.94262884200603,
+        -1.2599745257134456
+      ],
+      "relative_angles": [
+        7.076994034289341,
+        -4.741678125899259,
+        3.1087607581202343
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.029419621226573607,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 18.76579993404448,
+      "landmarks": 2.2724999580532312,
+      "head_pose": 0.9345000144094229,
+      "eyes": 0.7899999618530273,
+      "combined": 23.548000026494265
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 20673,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            355.4086608886719,
+            242.88404998779296,
+            517.1174133300781,
+            438.35738983154295
+          ],
+          "confidence": 0.929887056350708,
+          "keypoints": [
+            [
+              404.5502655029297,
+              316.60170593261716
+            ],
+            [
+              477.40614929199216,
+              314.05161743164064
+            ],
+            [
+              448.1133605957031,
+              353.58704376220703
+            ],
+            [
+              413.98735961914065,
+              380.7313491821289
+            ],
+            [
+              477.4849884033203,
+              383.40528869628906
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -9.229609372360022,
+        -14.485926988342777,
+        -0.9732493279820957
+      ],
+      "relative_angles": [
+        5.778285725820747,
+        -7.236840280055633,
+        3.1735220024552904
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.026310228479812008,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 23.579200031235814,
+      "landmarks": 2.2548999404534698,
+      "head_pose": 0.9486000053584576,
+      "eyes": 0.8137999102473259,
+      "combined": 28.598700067959726
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 20984,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            340.90054244995116,
+            246.4033561706543,
+            506.5008720397949,
+            442.0067253112793
+          ],
+          "confidence": 0.9314578175544739,
+          "keypoints": [
+            [
+              377.500341796875,
+              317.12489013671876
+            ],
+            [
+              453.0403121948242,
+              317.5329132080078
+            ],
+            [
+              410.2862915039062,
+              355.19139735549686
+            ],
+            [
+              383.701171875,
+              386.8972686767578
+            ],
+            [
+              446.97101135253905,
+              387.3941925048828
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -8.668534808657462,
+        5.0843140008513545,
+        -2.198035239379437
+      ],
+      "relative_angles": [
+        4.4570237041615535,
+        -5.862548184638747,
+        3.1158313550134067
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.027314134481626076,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 76.68359996750951,
+      "landmarks": 3.0390999745577574,
+      "head_pose": 1.447599963285029,
+      "eyes": 1.2746000429615378,
+      "combined": 83.43449991662055
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 21296,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            339.9657440185547,
+            243.6193099975586,
+            493.8775115966797,
+            442.3460067749023
+          ],
+          "confidence": 0.9352008700370789,
+          "keypoints": [
+            [
+              367.4404830932617,
+              315.6422058105469
+            ],
+            [
+              439.666259765625,
+              316.81585083007815
+            ],
+            [
+              393.084854888916,
+              354.0816286087036
+            ],
+            [
+              371.3026756286621,
+              382.5174835205078
+            ],
+            [
+              431.9721740722656,
+              385.07347106933594
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -8.283058979213719,
+        13.91464687941614,
+        -3.554514045178584
+      ],
+      "relative_angles": [
+        3.2068109028641665,
+        -1.9416739619919037,
+        2.7079142713609903
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.037098926265036185,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 19.498800043947995,
+      "landmarks": 2.147700055502355,
+      "head_pose": 0.9087000507861376,
+      "eyes": 0.8029999444261193,
+      "combined": 24.096000008285046
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 21608,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            340.0409362792969,
+            244.54015655517577,
+            494.6664123535156,
+            444.09339141845703
+          ],
+          "confidence": 0.9358545541763306,
+          "keypoints": [
+            [
+              367.6271240234375,
+              316.8865936279297
+            ],
+            [
+              441.6756591796875,
+              318.04578857421876
+            ],
+            [
+              394.96214294433594,
+              355.46430308818816
+            ],
+            [
+              372.0732063293457,
+              384.09095153808596
+            ],
+            [
+              433.67579040527346,
+              386.6081298828125
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -6.863307554645865,
+        12.118247964579623,
+        -3.8643162224849497
+      ],
+      "relative_angles": [
+        2.1007940295510306,
+        1.570688446302734,
+        2.3499538929246966
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.033653782732106015,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.148999962955713,
+      "landmarks": 2.107999986037612,
+      "head_pose": 0.9209000272676349,
+      "eyes": 0.762399984523654,
+      "combined": 21.608800045214593
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 21919,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            338.6009826660156,
+            247.42272033691407,
+            494.1478210449219,
+            446.3683258056641
+          ],
+          "confidence": 0.934051513671875,
+          "keypoints": [
+            [
+              368.49139709472655,
+              318.086376953125
+            ],
+            [
+              443.8994201660156,
+              318.8941162109375
+            ],
+            [
+              398.3098342895508,
+              355.46617367267606
+            ],
+            [
+              373.3940673828125,
+              385.84897766113284
+            ],
+            [
+              436.3380493164062,
+              387.42156677246095
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -5.786233670556863,
+        11.003202291724934,
+        -4.14712976995821
+      ],
+      "relative_angles": [
+        2.043229785103801,
+        6.959854673048927,
+        1.772522844075744
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.03174657784441046,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "FORWARD"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.430200008675456,
+      "landmarks": 2.0863000536337495,
+      "head_pose": 0.941299949772656,
+      "eyes": 0.7525000255554914,
+      "combined": 21.886699949391186
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 22231,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            356.63874969482424,
+            241.15610961914064,
+            520.986247253418,
+            447.29143676757815
+          ],
+          "confidence": 0.9266703128814697,
+          "keypoints": [
+            [
+              420.31927185058595,
+              315.5452133178711
+            ],
+            [
+              494.7231903076172,
+              312.81448516845705
+            ],
+            [
+              473.98421173095704,
+              357.2134155273437
+            ],
+            [
+              429.4624908447266,
+              390.5315002441406
+            ],
+            [
+              494.115771484375,
+              390.1211791992188
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -2.707177744991636,
+        -29.782550281629828,
+        -0.5128593802881652
+      ],
+      "relative_angles": [
+        3.3477161105774798,
+        3.9005300143915167,
+        1.8646008336145297
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.042543466257044076,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "CENTER",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "CENTER"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.216600012034178,
+      "landmarks": 2.215599990449846,
+      "head_pose": 0.963500002399087,
+      "eyes": 0.727199949324131,
+      "combined": 22.018899908289313
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 22543,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            370.6840301513672,
+            242.1481475830078,
+            528.0869232177735,
+            443.7635528564453
+          ],
+          "confidence": 0.9309884309768677,
+          "keypoints": [
+            [
+              434.1125030517578,
+              316.6770530700684
+            ],
+            [
+              502.11591186523435,
+              315.1017379760742
+            ],
+            [
+              486.18350982666016,
+              356.5080993652344
+            ],
+            [
+              442.95091400146487,
+              392.1544555664062
+            ],
+            [
+              499.7364776611328,
+              386.57713623046874
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        -1.02479565940609,
+        -35.55369145205616,
+        -1.2495305027334507
+      ],
+      "relative_angles": [
+        4.876463940427753,
+        -4.227071076189986,
+        2.054301780943727
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.039321850516193704,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.150399973616004,
+      "landmarks": 2.1558000007644296,
+      "head_pose": 0.9858000557869673,
+      "eyes": 0.012199976481497288,
+      "combined": 21.017699968069792
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 22854,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            371.001082611084,
+            242.64354553222657,
+            529.0212608337403,
+            444.3915191650391
+          ],
+          "confidence": 0.9295575618743896,
+          "keypoints": [
+            [
+              435.12427978515626,
+              318.24644165039064
+            ],
+            [
+              502.7973937988281,
+              316.31934356689453
+            ],
+            [
+              487.5873321533203,
+              358.32940063476565
+            ],
+            [
+              444.7079574584961,
+              392.5846801757813
+            ],
+            [
+              501.24562683105466,
+              387.4701416015625
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "FORWARD",
+      "angles": [
+        0.3502760395568561,
+        -36.124351276477306,
+        -1.322411313050338
+      ],
+      "relative_angles": [
+        6.603130944181867,
+        -14.234870707368676,
+        2.5007223273693766
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.03984931611983623,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.569200019352138,
+      "landmarks": 2.165699959732592,
+      "head_pose": 0.9249999420717359,
+      "eyes": 0.009599956683814526,
+      "combined": 21.39610005542636
+    },
+    "production_accepted": false
+  },
+  {
+    "session_id": "2ab24fae-ab55-40eb-8f8b-11fae962c531",
+    "timestamp_ms": 23166,
+    "scope": {
+      "institution_id": "ff98eab6-4073-4f7d-8fd5-33aa2c1bce5c",
+      "attempt_id": "b92fe877-80c0-42d4-a1ad-278e6ed990e0",
+      "generation": 1
+    },
+    "face": {
+      "detected": true,
+      "count": 1,
+      "boxes": [
+        {
+          "bbox": [
+            370.8106948852539,
+            242.31564331054688,
+            528.7488662719727,
+            443.22658081054686
+          ],
+          "confidence": 0.9277673959732056,
+          "keypoints": [
+            [
+              435.6220733642578,
+              318.06522369384766
+            ],
+            [
+              503.09128723144534,
+              316.1324974060059
+            ],
+            [
+              487.9787872314453,
+              357.683544921875
+            ],
+            [
+              445.15306091308594,
+              392.6575866699219
+            ],
+            [
+              501.5570037841797,
+              386.8750732421875
+            ]
+          ]
+        }
+      ],
+      "quality": "HEURISTIC_QUALITY_PASSED"
+    },
+    "landmarks": {
+      "available": true,
+      "count": 68
+    },
+    "head_pose": {
+      "direction": "LEFT",
+      "angles": [
+        0.6491614147194019,
+        -35.42454646702848,
+        -0.9633962221566529
+      ],
+      "relative_angles": [
+        8.105624738054921,
+        -23.743429593690294,
+        3.080906327435036
+      ],
+      "confidence": null,
+      "status": "EXPERIMENTAL",
+      "calibrated": true,
+      "reprojection_ratio": 0.040666086929014564,
+      "camera_intrinsics": "APPROXIMATE_MAX_FRAME_DIMENSION_FOCAL",
+      "raw_direction": "LEFT"
+    },
+    "eye_direction": {
+      "direction": "UNKNOWN",
+      "confidence": null,
+      "status": "HEURISTIC_UNVALIDATED",
+      "raw_direction": "UNKNOWN"
+    },
+    "verification": {
+      "status": "DISABLED"
+    },
+    "anti_spoofing": {
+      "status": "DISABLED"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "error": null,
+    "models": {
+      "face": {
+        "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "device": "cuda"
+      },
+      "landmarks": {
+        "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+        "device": "cpu"
+      }
+    },
+    "observations": [],
+    "timings_ms": {
+      "face_detection": 17.62090006377548,
+      "landmarks": 2.177200047299266,
+      "head_pose": 0.9892999660223722,
+      "eyes": 0.009800074622035027,
+      "combined": 21.500800037756562
+    },
+    "production_accepted": false
+  }
+]

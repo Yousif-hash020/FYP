@@ -41,10 +41,20 @@ async function check(id: string, action: () => Promise<void>) {
   await test.step(id, action);
   completed.push(id);
 }
-test.beforeEach(() => {
+test.beforeEach(async ({}, info) => {
   completed = [];
   httpErrors = [];
   nativePermissionUi = [];
+  const fixture = fixtures[info.title];
+  if (lastActorSession === fixture?.session && lastMutationAt) {
+    const wait = Math.max(0, 61000 - (Date.now() - lastMutationAt));
+    if (wait) {
+      console.log(
+        `Pacing ${info.title} before creating its page for the unchanged API mutation budget: ${Math.ceil(wait / 1000)}s`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
 });
 test.afterEach(async ({ page, browser }, info) => {
   const directory = path.resolve(
@@ -87,6 +97,7 @@ test.afterEach(async ({ page, browser }, info) => {
         expectedStatus: info.expectedStatus,
         completedCases: completed,
         browserVersion: browser.version(),
+        headless: info.project.use.headless,
         scope:
           "AUTOMATED_CHROMIUM_NATIVE_APIS_CONTROLLED_DEVICES_REAL_API_POSTGRESQL_SFU",
         physicalHardwareAndOsIndicators: "NOT_ATTESTED_BY_AUTOMATION",
@@ -118,15 +129,6 @@ async function setup(page: Page, context: BrowserContext, name: string) {
         console.log("Native SDK category: " + category);
     }
   });
-  if (lastActorSession === fixture.session && lastMutationAt) {
-    const wait = Math.max(0, 61000 - (Date.now() - lastMutationAt));
-    if (wait) {
-      console.log(
-        `Pacing ${name} for the unchanged API mutation budget: ${Math.ceil(wait / 1000)}s`,
-      );
-      await new Promise((resolve) => setTimeout(resolve, wait));
-    }
-  }
   page.on("request", (request) => {
     if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) {
       lastMutationAt = Date.now();
@@ -307,7 +309,9 @@ async function setup(page: Page, context: BrowserContext, name: string) {
     );
   }
   await command("Begin check-in", "check_in");
-  await page.getByRole("checkbox").check();
+  await page
+    .getByRole("checkbox", { name: /^I have read the current policy/ })
+    .check();
   await command("Acknowledge policy", "acknowledge");
   await command("Mark workflow ready", "ready");
   await command("Start attempt", "start");
@@ -567,8 +571,15 @@ test("logout", async ({ page, context }) => {
   await permission("camera", "granted");
   await start(page, "camera");
   await check("L06-logout", async () => {
-    await page.getByRole("button", { name: "Logout", exact: true }).click();
-    await expect(page).toHaveURL(/\/login$/);
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" && r.url().endsWith("/auth/logout"),
+      ),
+      page.getByRole("button", { name: "Logout", exact: true }).click(),
+    ]);
+    expect(response.status()).toBe(204);
+    await expect(page).toHaveURL((url) => url.pathname === "/login");
     await allEnded(page);
     expect(
       (await context.cookies(origin)).some((c) => c.name === "np_session"),

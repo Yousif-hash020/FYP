@@ -36,7 +36,9 @@ class SQLDirectoryIntegrationAccess(DirectoryIntegrationPort):
                 person.display_name = record.display_name
                 person.revision += 1
                 await tx.session.flush()
-            return SyncedPersonResult(person_id=person.id, is_created=False, reference=record.reference)
+            return SyncedPersonResult(
+                person_id=person.id, is_created=False, reference=record.reference
+            )
 
         # Provision principal through authorization transaction
         principal = await tx.provision_identity("https://sis.univ.edu", record.external_id, uuid4())
@@ -54,7 +56,9 @@ class SQLDirectoryIntegrationAccess(DirectoryIntegrationPort):
         tx.session.add(new_person)
         await tx.session.flush()
 
-        return SyncedPersonResult(person_id=new_person.id, is_created=True, reference=record.reference)
+        return SyncedPersonResult(
+            person_id=new_person.id, is_created=True, reference=record.reference
+        )
 
     async def upsert_roster(
         self,

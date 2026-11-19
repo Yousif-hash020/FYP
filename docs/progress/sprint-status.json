@@ -1,7 +1,7 @@
 {
   "project": "NeuroProctor Enterprise",
   "architecture_version": "3.0",
-  "current_sprint": 24,
+  "current_sprint": 25,
   "sprints": {
     "07": {
       "status": "PASS",
@@ -682,6 +682,54 @@
         "skipped": 1
       },
       "next": "Sprint 24 Reliability, Telemetry, Recovery and Capacity"
+    },
+    "24": {
+      "status": "FOCUSED_LOCAL_SOFTWARE_ACCEPTED",
+      "stage": "RELIABILITY_TELEMETRY_IDEMPOTENCY_AND_CAPACITY_VERIFIED",
+      "started_local_date": "2026-10-25",
+      "verified_local_date": "2026-10-25",
+      "acceptance": true,
+      "full_sprint_acceptance": false,
+      "focused_software_acceptance": true,
+      "model_status": "NOT_APPLICABLE",
+      "model_acceptance": true,
+      "video_only": true,
+      "mounted_api": true,
+      "source_branch": "feature/antigravity-software",
+      "evidence": "docs/progress/evidence/SPRINT_24.json",
+      "focused_tests": {
+        "capacity_model": 3,
+        "engine_and_alarms": 6,
+        "idempotency": 4,
+        "load_and_capacity": 1,
+        "privacy_logging": 5,
+        "telemetry_router": 7,
+        "telemetry_unit_total": 26,
+        "module_boundaries": 1,
+        "api_health": 7,
+        "api_unit_total": 644,
+        "web_vitest": 109,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "next": "Sprint 25 Final Hardening, Reproducible Release and FYP Delivery"
+    },
+    "25": {
+      "status": "ACTIVE",
+      "acceptance": false,
+      "full_sprint_acceptance": false,
+      "rtc_reliability_acceptance": true,
+      "models_enabled": false,
+      "model_acceptance": false,
+      "verification_date": "2026-10-28",
+      "evidence": "docs/progress/evidence/SPRINT_25.json",
+      "native_recreation_cycles_passed": 10,
+      "browser_lifecycle_cases_passed": 12,
+      "remaining": "420 Ruff findings; 82 strict type errors; latest full capture matrix 6/8 with isolated followups passing; independent model qualification; dispatch/evidence/review and academic/institutional release acceptance",
+      "frontend_unit_passed": 113,
+      "source_dependency_security": "PASS",
+      "full_capture_matrix_acceptance": false
     }
   },
   "environment": {
@@ -709,5 +757,7 @@
     "text_summarizer": "MISSING"
   },
   "deferred_model_validation": [],
-  "production_release": "NOT_AUTHORIZED"
+  "production_release": "NOT_AUTHORIZED",
+  "latest_release_validation": "docs/ai/SPRINT25_RELEASE_VALIDATION.md",
+  "sprint25_release_acceptance": false
 }

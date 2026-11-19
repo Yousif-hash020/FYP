@@ -1,0 +1,131 @@
+{
+  "v1_reproduced_from_cached_predictions": true,
+  "tuning_on_v1_holdout": false,
+  "strata": {
+    "size_32to95": {
+      "faces": 500,
+      "hits": 442,
+      "recall": 0.884
+    },
+    "blur_0": {
+      "faces": 406,
+      "hits": 358,
+      "recall": 0.8817733990147784
+    },
+    "illumination_1": {
+      "faces": 110,
+      "hits": 36,
+      "recall": 0.32727272727272727
+    },
+    "occlusion_0": {
+      "faces": 1142,
+      "hits": 772,
+      "recall": 0.6760070052539404
+    },
+    "pose_0": {
+      "faces": 1525,
+      "hits": 876,
+      "recall": 0.5744262295081968
+    },
+    "crowd_2to32": {
+      "faces": 977,
+      "hits": 715,
+      "recall": 0.7318321392016377
+    },
+    "blur_2": {
+      "faces": 633,
+      "hits": 225,
+      "recall": 0.35545023696682465
+    },
+    "illumination_0": {
+      "faces": 1525,
+      "hits": 881,
+      "recall": 0.5777049180327869
+    },
+    "occlusion_2": {
+      "faces": 267,
+      "hits": 69,
+      "recall": 0.25842696629213485
+    },
+    "blur_1": {
+      "faces": 596,
+      "hits": 334,
+      "recall": 0.5604026845637584
+    },
+    "occlusion_1": {
+      "faces": 226,
+      "hits": 76,
+      "recall": 0.336283185840708
+    },
+    "size_under32": {
+      "faces": 1034,
+      "hits": 383,
+      "recall": 0.3704061895551257
+    },
+    "pose_1": {
+      "faces": 110,
+      "hits": 41,
+      "recall": 0.37272727272727274
+    },
+    "crowd_single": {
+      "faces": 65,
+      "hits": 57,
+      "recall": 0.8769230769230769
+    },
+    "size_96plus": {
+      "faces": 101,
+      "hits": 92,
+      "recall": 0.9108910891089109
+    },
+    "crowd_over32": {
+      "faces": 593,
+      "hits": 145,
+      "recall": 0.24451939291736932
+    }
+  },
+  "crowds_exceeding_32": [
+    {
+      "image": "61--Street_Battle/61_Street_Battle_streetfight_61_430.jpg",
+      "faces": 45,
+      "cap_forced_misses": 13
+    },
+    {
+      "image": "11--Meeting/11_Meeting_Meeting_11_Meeting_Meeting_11_574.jpg",
+      "faces": 72,
+      "cap_forced_misses": 40
+    },
+    {
+      "image": "7--Cheering/7_Cheering_Cheering_7_171.jpg",
+      "faces": 246,
+      "cap_forced_misses": 214
+    },
+    {
+      "image": "8--Election_Campain/8_Election_Campain_Election_Campaign_8_84.jpg",
+      "faces": 34,
+      "cap_forced_misses": 2
+    },
+    {
+      "image": "1--Handshaking/1_Handshaking_Handshaking_1_579.jpg",
+      "faces": 196,
+      "cap_forced_misses": 164
+    }
+  ],
+  "cap_minimum_forced_misses": 433,
+  "no_raw_predictions": [],
+  "valid_faces_under4px": 5,
+  "annotated_faces": 1635,
+  "counts": {
+    "true_positives": 917,
+    "false_positives": 133,
+    "false_negatives": 718,
+    "f1": 0.6830540037243947
+  },
+  "label_mapping": "WIDER x,y,w,h,blur,expression,illumination,invalid,occlusion,pose; invalid index7",
+  "coordinate_check": "xywh converted to half-open xyxy; actual CPU/CUDA/OpenCV parity covered by original tests",
+  "visuals": ".local/independent-v2/v1-failure-examples.jpg",
+  "unmeasured_attributes": [
+    "independent motion versus defocus blur",
+    "subject identity",
+    "webcam domain"
+  ]
+}

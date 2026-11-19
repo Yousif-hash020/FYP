@@ -23,6 +23,9 @@ const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
       <div className="flex items-center gap-6">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
+          aria-label={sidebarOpen ? "Collapse navigation" : "Expand navigation"}
+          aria-controls="primary-navigation"
+          aria-expanded={sidebarOpen}
           className="p-2 text-white/50 transition-colors hover:bg-white/10 hover:text-white clip-chamfer"
         >
           <Menu className="w-5 h-5" />

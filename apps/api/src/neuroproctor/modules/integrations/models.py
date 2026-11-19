@@ -44,7 +44,9 @@ class IntegrationConfigRow(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     grade_passback_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     sync_schedule_cron: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=now, onupdate=now, nullable=False
     )
@@ -81,18 +83,25 @@ class IntegrationSyncAuditRow(Base):
     error_details: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     dry_run: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     initiated_by: Mapped[UUID] = mapped_column(Uuid, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     __table_args__ = (
         CheckConstraint(
-            "status IN ('PENDING', 'IN_PROGRESS', 'COMPLETED', 'PARTIAL_SUCCESS', 'FAILED', 'ROLLED_BACK')",
+            (
+                "status IN ('PENDING', 'IN_PROGRESS', 'COMPLETED', "
+                "'PARTIAL_SUCCESS', 'FAILED', 'ROLLED_BACK')"
+            ),
             name="check_integration_sync_status",
         ),
         CheckConstraint(
             "records_processed >= 0 AND records_succeeded >= 0 AND records_failed >= 0",
             name="check_integration_sync_counts_non_negative",
         ),
-        UniqueConstraint("institution_id", "idempotency_key", name="uq_integration_sync_idempotency"),
+        UniqueConstraint(
+            "institution_id", "idempotency_key", name="uq_integration_sync_idempotency"
+        ),
         Index("ix_integration_sync_inst_created", "institution_id", "created_at"),
     )

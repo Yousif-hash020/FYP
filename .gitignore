@@ -32,4 +32,6 @@ model-bundles/**/*.pth
 *.pem
 *.key
 MASTER_CODEX_PROMPT.md.md
+.local_ai_staging/
+models/
 

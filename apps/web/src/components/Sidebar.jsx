@@ -13,6 +13,7 @@ import {
   Bell,
   Shield,
   HandHelping,
+  Sparkles,
 } from "lucide-react";
 import clsx from "clsx";
 import { AuthContext } from "../context/AuthContext";
@@ -46,7 +47,19 @@ const Sidebar = ({ isOpen }) => {
         "student",
       ],
     },
-    { name: "Admin Panel", path: "/app/admin", icon: Users, roles: ["admin"] },
+    {
+      name: "AI Intelligence Hub",
+      path: "/app/assistant",
+      icon: Sparkles,
+      roles: [
+        "university_admin",
+        "exam_admin",
+        "invigilator",
+        "reviewer",
+        "student",
+      ],
+    },
+    { name: "Admin Panel", path: "/app/admin", icon: Users, roles: ["university_admin"] },
     {
       name: "Students",
       path: "/app/admin/students",
@@ -90,7 +103,12 @@ const Sidebar = ({ isOpen }) => {
       icon: Activity,
       roles: ["student", "invigilator", "exam_admin", "university_admin"],
     },
-    { name: "Reports", path: "/app/reports", icon: FileText, roles: ["admin"] },
+    {
+      name: "Reports",
+      path: "/app/reports",
+      icon: FileText,
+      roles: ["reviewer", "exam_admin", "university_admin"],
+    },
     {
       name: "Enrollment",
       path: "/app/enrollment",
@@ -118,12 +136,15 @@ const Sidebar = ({ isOpen }) => {
       (["Institutional Access", "Profile"].includes(item.name) ||
         ([
           "Dashboard",
+          "Admin Panel",
           "Students",
           "Staff Directory",
           "Institution & Rosters",
           "Sessions",
           "Attempts",
           "Live Monitoring",
+          "Alerts",
+          "Reports",
           "Recording evidence",
           "Enrollment",
         ].includes(item.name) &&
@@ -154,7 +175,7 @@ const Sidebar = ({ isOpen }) => {
         </div>
       </div>
 
-      <nav className="flex-1 px-4 py-8 space-y-3 overflow-y-auto">
+      <nav id="primary-navigation" aria-label="Primary" className="flex-1 px-4 py-8 space-y-3 overflow-y-auto">
         <div className="text-[7px] uppercase tracking-[0.5em] text-white/30 mb-4 pl-2 font-mono">
           System // Modules
         </div>
@@ -163,6 +184,8 @@ const Sidebar = ({ isOpen }) => {
           <NavLink
             key={item.name}
             to={item.path}
+            aria-label={item.name}
+            title={isOpen ? undefined : item.name}
             className={({ isActive }) =>
               clsx(
                 "flex items-center px-4 py-3 transition-all duration-200 group relative clip-chamfer",
@@ -198,6 +221,8 @@ const Sidebar = ({ isOpen }) => {
         )}
         <button
           onClick={handleLogout}
+          aria-label="Logout"
+          title={isOpen ? undefined : "Logout"}
           className="flex items-center w-full px-4 py-3 text-white/50 transition-colors hover:bg-red-500/10 hover:text-red-400 clip-chamfer group"
         >
           <LogOut className="w-4 h-4 shrink-0 group-hover:text-red-400" />

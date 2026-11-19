@@ -1,0 +1,1210 @@
+"""Service layer for Group Examination and Session Management."""
+
+from __future__ import annotations
+
+import logging
+import secrets
+from datetime import UTC, datetime
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlalchemy import func, or_, select, String
+from sqlalchemy.orm import Session
+
+from neuroproctor.common.email_service import EmailService
+from neuroproctor.common.errors import ApiError
+from neuroproctor.modules.demo_university.models import (
+    DemoCourseRow,
+    DemoExamRow,
+    DemoGroupSessionAssignmentHistoryRow,
+    DemoGroupSessionRow,
+    DemoInvigilatorRow,
+    DemoSessionParticipantRow,
+    DemoStudentRow,
+    _to_utc,
+)
+from neuroproctor.modules.demo_university.persistence import DatabaseManager
+from neuroproctor.modules.group_sessions.models import (
+    AssignmentHistoryEntry,
+    ConflictCheckRequest,
+    ConflictCheckResponse,
+    CourseSummary,
+    CreateExamRequest,
+    CreateGroupSessionRequest,
+    ExamSummary,
+    GroupSessionResponse,
+    InvigilatorConflictDetail,
+    InvigilatorSummary,
+    ParticipantDetail,
+    StudentConflictDetail,
+    StudentSummary,
+)
+from neuroproctor.modules.invigilators.models import InvigilatorCredentialRow
+
+logger = logging.getLogger("neuroproctor.group_sessions")
+
+
+def _parse_uuid(val: Any) -> UUID | None:
+    if val is None:
+        return None
+    if isinstance(val, UUID):
+        return val
+    try:
+        return UUID(str(val).strip())
+    except Exception:
+        return None
+
+
+class GroupSessionService:
+    """Manages group examinations, participant rosters, scheduling conflict checks,
+
+    and the complete invigilator assignment lifecycle.
+    """
+
+    def __init__(self, db_manager: DatabaseManager | None = None) -> None:
+        self.db_manager = db_manager or DatabaseManager.get_instance()
+        self.email_service = EmailService.get_instance()
+
+    def list_courses(self, institution_id: UUID) -> list[CourseSummary]:
+        with self.db_manager.session_scope() as session:
+            rows = session.scalars(
+                select(DemoCourseRow)
+                .where(DemoCourseRow.institution_id == institution_id)
+                .order_by(DemoCourseRow.code)
+            ).all()
+            return [
+                CourseSummary(
+                    id=r.id,
+                    code=r.code,
+                    name=r.name,
+                    department=r.department,
+                    credits=r.credits,
+                    term=r.term,
+                )
+                for r in rows
+            ]
+
+    def list_exams(
+        self,
+        institution_id: UUID,
+        role: str = "university_admin",
+        user_id: UUID | str | None = None,
+        user_email: str | None = None,
+    ) -> list[ExamSummary]:
+        role_lower = role.lower()
+        if role_lower not in {"university_admin", "exam_admin", "admin", "superadmin", "invigilator"}:
+            raise ApiError(
+                "ACCESS_DENIED",
+                "Students and unauthorized identities cannot access protected examination information.",
+                403,
+            )
+
+        with self.db_manager.session_scope() as session:
+            if role_lower == "invigilator":
+                # Resolve invigilator IDs
+                target_ids: list[UUID] = []
+                invig_cred = session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        InvigilatorCredentialRow.institution_id == institution_id,
+                        or_(
+                            func.lower(InvigilatorCredentialRow.email) == (user_email or "").lower().strip(),
+                            func.cast(InvigilatorCredentialRow.id, String) == str(user_id),
+                        ),
+                    )
+                )
+                if invig_cred:
+                    target_ids.append(invig_cred.id)
+                    if invig_cred.invigilator_id:
+                        target_ids.append(invig_cred.invigilator_id)
+                elif user_id:
+                    parsed = _parse_uuid(user_id)
+                    if parsed:
+                        target_ids.append(parsed)
+
+                if not target_ids:
+                    return []
+
+                # Find exam IDs from group sessions assigned to this invigilator with active assignment
+                assigned_exam_ids = session.scalars(
+                    select(DemoGroupSessionRow.exam_id).where(
+                        DemoGroupSessionRow.institution_id == institution_id,
+                        DemoGroupSessionRow.primary_invigilator_id.in_(target_ids),
+                        DemoGroupSessionRow.assignment_status.in_(["PENDING", "ACCEPTED"]),
+                        DemoGroupSessionRow.status != "CANCELLED",
+                    )
+                ).all()
+
+                if not assigned_exam_ids:
+                    return []
+
+                rows = session.scalars(
+                    select(DemoExamRow)
+                    .where(
+                        DemoExamRow.institution_id == institution_id,
+                        DemoExamRow.id.in_(assigned_exam_ids),
+                    )
+                    .order_by(DemoExamRow.title)
+                ).all()
+
+                # For invigilators: return only necessary examination metadata, redacting administrative ruleset
+                return [
+                    ExamSummary(
+                        id=r.id,
+                        course_id=r.course_id,
+                        course_code=r.course_code,
+                        title=r.title,
+                        duration_minutes=r.duration_minutes,
+                        scheduled_start=_to_utc(r.scheduled_start),
+                        scheduled_end=_to_utc(r.scheduled_end),
+                        status=r.status,
+                        ruleset={},  # Redacted: internal administrative ruleset details not exposed to invigilators
+                    )
+                    for r in rows
+                ]
+
+            rows = session.scalars(
+                select(DemoExamRow)
+                .where(DemoExamRow.institution_id == institution_id)
+                .order_by(DemoExamRow.title)
+            ).all()
+            return [
+                ExamSummary(
+                    id=r.id,
+                    course_id=r.course_id,
+                    course_code=r.course_code,
+                    title=r.title,
+                    duration_minutes=r.duration_minutes,
+                    scheduled_start=_to_utc(r.scheduled_start),
+                    scheduled_end=_to_utc(r.scheduled_end),
+                    status=r.status,
+                    ruleset=r.ruleset or {},
+                )
+                for r in rows
+            ]
+
+    def create_exam(self, institution_id: UUID, req: CreateExamRequest) -> ExamSummary:
+        with self.db_manager.session_scope() as session:
+            course = session.scalar(
+                select(DemoCourseRow).where(
+                    DemoCourseRow.id == req.course_id,
+                    DemoCourseRow.institution_id == institution_id,
+                )
+            )
+            if not course:
+                raise ApiError("COURSE_NOT_FOUND", "Specified course does not exist in institution.", 404)
+
+            # Assign first active invigilator as initial course lead or dummy lead
+            invig = session.scalar(
+                select(DemoInvigilatorRow).where(DemoInvigilatorRow.institution_id == institution_id)
+            )
+            invig_id = invig.id if invig else uuid4()
+            invig_name = invig.full_name if invig else "Staff Office"
+
+            now = datetime.now(UTC)
+            start = req.scheduled_start or now
+            end = req.scheduled_end or (start)
+
+            exam = DemoExamRow(
+                id=uuid4(),
+                institution_id=institution_id,
+                course_id=course.id,
+                course_code=course.code,
+                title=req.title.strip(),
+                duration_minutes=req.duration_minutes,
+                scheduled_start=start,
+                scheduled_end=end,
+                invigilator_id=invig_id,
+                invigilator_name=invig_name,
+                ruleset=req.ruleset or {"camera_required": True, "screen_required": True},
+                status="SCHEDULED",
+                is_demo=True,
+            )
+            session.add(exam)
+            session.flush()
+
+            logger.info(
+                "AUDIT SUCCESS [EXAM_CREATED]: Exam '%s' created for course %s by institution %s",
+                exam.title,
+                exam.course_code,
+                institution_id,
+            )
+            return ExamSummary(
+                id=exam.id,
+                course_id=exam.course_id,
+                course_code=exam.course_code,
+                title=exam.title,
+                duration_minutes=exam.duration_minutes,
+                scheduled_start=_to_utc(exam.scheduled_start),
+                scheduled_end=_to_utc(exam.scheduled_end),
+                status=exam.status,
+                ruleset=exam.ruleset or {},
+            )
+
+    def list_students(
+        self,
+        institution_id: UUID,
+        search: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[StudentSummary]:
+        with self.db_manager.session_scope() as session:
+            stmt = select(DemoStudentRow).where(DemoStudentRow.institution_id == institution_id)
+            if search:
+                term = f"%{search.strip().lower()}%"
+                stmt = stmt.where(
+                    or_(
+                        func.lower(DemoStudentRow.full_name).like(term),
+                        func.lower(DemoStudentRow.student_number).like(term),
+                        func.lower(DemoStudentRow.email).like(term),
+                    )
+                )
+            stmt = stmt.order_by(DemoStudentRow.student_number).offset(offset).limit(limit)
+            rows = session.scalars(stmt).all()
+            return [
+                StudentSummary(
+                    id=r.id,
+                    student_number=r.student_number,
+                    full_name=r.full_name,
+                    email=r.email,
+                    department=r.department,
+                    program=r.program,
+                    year_of_study=r.year_of_study,
+                )
+                for r in rows
+            ]
+
+    def list_invigilators(self, institution_id: UUID, active_only: bool = False) -> list[InvigilatorSummary]:
+        with self.db_manager.session_scope() as session:
+            invigs = session.scalars(
+                select(DemoInvigilatorRow)
+                .where(DemoInvigilatorRow.institution_id == institution_id)
+                .order_by(DemoInvigilatorRow.full_name)
+            ).all()
+
+            # Map credential statuses
+            creds = session.scalars(
+                select(InvigilatorCredentialRow).where(
+                    InvigilatorCredentialRow.institution_id == institution_id
+                )
+            ).all()
+            cred_by_invig_id = {c.invigilator_id: c.status for c in creds if c.invigilator_id}
+            cred_by_email = {c.email.lower(): c.status for c in creds}
+
+            results: list[InvigilatorSummary] = []
+            for i in invigs:
+                status = cred_by_invig_id.get(i.id) or cred_by_email.get(i.email.lower(), "ACTIVE")
+                if active_only and status != "ACTIVE":
+                    continue
+                results.append(
+                    InvigilatorSummary(
+                        id=i.id,
+                        staff_number=i.staff_number,
+                        full_name=i.full_name,
+                        email=i.email,
+                        department=i.department,
+                        status=status,
+                    )
+                )
+            return results
+
+    def check_conflicts(self, institution_id: UUID, req: ConflictCheckRequest) -> ConflictCheckResponse:
+        start = _to_utc(req.scheduled_start)
+        end = _to_utc(req.scheduled_end)
+        if not start or not end or end <= start:
+            raise ApiError("INVALID_SCHEDULE", "scheduled_end must be greater than scheduled_start.", 400)
+
+        student_conflicts: list[StudentConflictDetail] = []
+        invig_conflict: InvigilatorConflictDetail | None = None
+
+        with self.db_manager.session_scope() as session:
+            # 1. Check Student Conflicts
+            if req.student_ids:
+                stmt = (
+                    select(
+                        DemoSessionParticipantRow.student_id,
+                        DemoSessionParticipantRow.student_name,
+                        DemoSessionParticipantRow.student_number,
+                        DemoGroupSessionRow.id.label("session_id"),
+                        DemoGroupSessionRow.session_code,
+                        DemoGroupSessionRow.title,
+                        DemoGroupSessionRow.scheduled_start,
+                        DemoGroupSessionRow.scheduled_end,
+                    )
+                    .join(
+                        DemoGroupSessionRow,
+                        DemoSessionParticipantRow.group_session_id == DemoGroupSessionRow.id,
+                    )
+                    .where(
+                        DemoGroupSessionRow.institution_id == institution_id,
+                        DemoGroupSessionRow.status != "CANCELLED",
+                        DemoSessionParticipantRow.student_id.in_(req.student_ids),
+                        # Time overlap condition: (start < existing_end) and (end > existing_start)
+                        DemoGroupSessionRow.scheduled_start < end,
+                        DemoGroupSessionRow.scheduled_end > start,
+                    )
+                )
+                if req.exclude_session_id:
+                    stmt = stmt.where(DemoGroupSessionRow.id != req.exclude_session_id)
+
+                for row in session.execute(stmt):
+                    student_conflicts.append(
+                        StudentConflictDetail(
+                            student_id=row.student_id,
+                            student_name=row.student_name,
+                            student_number=row.student_number,
+                            conflicting_session_id=row.session_id,
+                            conflicting_session_code=row.session_code,
+                            conflicting_session_title=row.title,
+                            conflict_start=_to_utc(row.scheduled_start),  # type: ignore[arg-type]
+                            conflict_end=_to_utc(row.scheduled_end),  # type: ignore[arg-type]
+                        )
+                    )
+
+            # 2. Check Invigilator Conflicts
+            if req.invigilator_id:
+                # Also resolve linked credential / invigilator id
+                invig_ids = [req.invigilator_id]
+                cred = session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        InvigilatorCredentialRow.institution_id == institution_id,
+                        or_(
+                            InvigilatorCredentialRow.id == req.invigilator_id,
+                            InvigilatorCredentialRow.invigilator_id == req.invigilator_id,
+                        ),
+                    )
+                )
+                if cred:
+                    if cred.invigilator_id and cred.invigilator_id not in invig_ids:
+                        invig_ids.append(cred.invigilator_id)
+                    if cred.id not in invig_ids:
+                        invig_ids.append(cred.id)
+
+                inv_stmt = select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    DemoGroupSessionRow.status != "CANCELLED",
+                    DemoGroupSessionRow.assignment_status != "DECLINED",
+                    DemoGroupSessionRow.primary_invigilator_id.in_(invig_ids),
+                    DemoGroupSessionRow.scheduled_start < end,
+                    DemoGroupSessionRow.scheduled_end > start,
+                )
+                if req.exclude_session_id:
+                    inv_stmt = inv_stmt.where(DemoGroupSessionRow.id != req.exclude_session_id)
+
+                conflicting_session = session.scalar(inv_stmt)
+                if conflicting_session:
+                    invig_conflict = InvigilatorConflictDetail(
+                        invigilator_id=conflicting_session.primary_invigilator_id,
+                        invigilator_name=conflicting_session.primary_invigilator_name,
+                        conflicting_session_id=conflicting_session.id,
+                        conflicting_session_code=conflicting_session.session_code,
+                        conflicting_session_title=conflicting_session.title,
+                        conflict_start=_to_utc(conflicting_session.scheduled_start),  # type: ignore[arg-type]
+                        conflict_end=_to_utc(conflicting_session.scheduled_end),  # type: ignore[arg-type]
+                    )
+
+        has_conflicts = bool(student_conflicts or invig_conflict)
+        return ConflictCheckResponse(
+            has_conflicts=has_conflicts,
+            student_conflicts=student_conflicts,
+            invigilator_conflict=invig_conflict,
+        )
+
+    async def create_group_session(
+        self,
+        institution_id: UUID,
+        admin_id: UUID | None,
+        admin_email: str | None,
+        req: CreateGroupSessionRequest,
+    ) -> GroupSessionResponse:
+        start = _to_utc(req.scheduled_start)
+        end = _to_utc(req.scheduled_end)
+        if not start or not end or end <= start:
+            raise ApiError("INVALID_SCHEDULE", "scheduled_end must be later than scheduled_start.", 400)
+
+        duration = int((end - start).total_seconds() / 60)
+        if duration < 5:
+            raise ApiError("INVALID_DURATION", "Session duration must be at least 5 minutes.", 400)
+
+        now = datetime.now(UTC)
+
+        with self.db_manager.session_scope() as session:
+            # 1. Validate Exam
+            exam = session.scalar(
+                select(DemoExamRow).where(
+                    DemoExamRow.id == req.exam_id,
+                    DemoExamRow.institution_id == institution_id,
+                )
+            )
+            if not exam:
+                raise ApiError("EXAM_NOT_FOUND", "Specified examination does not exist in institution.", 404)
+
+            # 2. Validate Invigilator
+            invig = session.scalar(
+                select(DemoInvigilatorRow).where(
+                    DemoInvigilatorRow.id == req.primary_invigilator_id,
+                    DemoInvigilatorRow.institution_id == institution_id,
+                )
+            )
+            if not invig:
+                raise ApiError("INVIGILATOR_NOT_FOUND", "Specified invigilator does not exist in institution.", 404)
+
+            # Check invigilator active credential status
+            cred = session.scalar(
+                select(InvigilatorCredentialRow).where(
+                    InvigilatorCredentialRow.institution_id == institution_id,
+                    or_(
+                        InvigilatorCredentialRow.invigilator_id == invig.id,
+                        InvigilatorCredentialRow.email == invig.email,
+                    ),
+                )
+            )
+            if cred and cred.status != "ACTIVE":
+                raise ApiError(
+                    "INVIGILATOR_NOT_ACTIVE",
+                    f"Cannot assign invigilator '{invig.full_name}'. Account status is '{cred.status}'.",
+                    400,
+                )
+
+            # 3. Check Scheduling Conflicts
+            conflicts = self.check_conflicts(
+                institution_id,
+                ConflictCheckRequest(
+                    scheduled_start=start,
+                    scheduled_end=end,
+                    student_ids=req.student_ids,
+                    invigilator_id=invig.id,
+                ),
+            )
+            if conflicts.invigilator_conflict:
+                raise ApiError(
+                    "INVIGILATOR_SCHEDULE_CONFLICT",
+                    f"Invigilator '{invig.full_name}' is already assigned to session '{conflicts.invigilator_conflict.conflicting_session_code}' at overlapping time.",
+                    409,
+                )
+            if conflicts.student_conflicts:
+                sc = conflicts.student_conflicts[0]
+                raise ApiError(
+                    "STUDENT_SCHEDULE_CONFLICT",
+                    f"Student '{sc.student_name}' ({sc.student_number}) has an overlapping session '{sc.conflicting_session_code}'.",
+                    409,
+                )
+
+            # 4. Validate all student IDs
+            students = session.scalars(
+                select(DemoStudentRow).where(
+                    DemoStudentRow.institution_id == institution_id,
+                    DemoStudentRow.id.in_(req.student_ids),
+                )
+            ).all()
+            if len(students) != len(req.student_ids):
+                raise ApiError(
+                    "STUDENT_NOT_FOUND",
+                    "One or more selected students do not exist or belong to another institution.",
+                    404,
+                )
+
+            # 5. Atomic Transaction: Create Group Session, Participants, and Initial Assignment
+            session_code = f"GS-{secrets.token_hex(4).upper()}"
+            group_session = DemoGroupSessionRow(
+                id=uuid4(),
+                institution_id=institution_id,
+                session_code=session_code,
+                title=req.title.strip(),
+                exam_id=exam.id,
+                exam_title=exam.title,
+                course_id=exam.course_id,
+                course_code=exam.course_code,
+                primary_invigilator_id=invig.id,
+                primary_invigilator_name=invig.full_name,
+                scheduled_start=start,
+                scheduled_end=end,
+                duration_minutes=duration,
+                actual_start=None,
+                actual_end=None,
+                status="SCHEDULED",
+                assignment_status="PENDING",
+                assigned_at=now,
+                room_location=req.room_location.strip() if req.room_location else None,
+                is_demo=True,
+                created_at=now,
+            )
+            session.add(group_session)
+            session.flush()
+
+            participants: list[ParticipantDetail] = []
+            for st in students:
+                p = DemoSessionParticipantRow(
+                    id=uuid4(),
+                    institution_id=institution_id,
+                    group_session_id=group_session.id,
+                    student_id=st.id,
+                    student_name=st.full_name,
+                    student_number=st.student_number,
+                    attendance_status="SCHEDULED",
+                    individual_monitoring_status="ACTIVE",
+                    compliance_score=1.0,
+                    is_demo=True,
+                )
+                session.add(p)
+                participants.append(
+                    ParticipantDetail(
+                        id=p.id,
+                        student_id=st.id,
+                        student_name=st.full_name,
+                        student_number=st.student_number,
+                        attendance_status="SCHEDULED",
+                        individual_monitoring_status="ACTIVE",
+                    )
+                )
+
+            history_row = DemoGroupSessionAssignmentHistoryRow(
+                id=uuid4(),
+                institution_id=institution_id,
+                group_session_id=group_session.id,
+                invigilator_id=invig.id,
+                invigilator_name=invig.full_name,
+                assigned_by=admin_id,
+                assigned_at=now,
+                status="PENDING",
+                created_at=now,
+            )
+            session.add(history_row)
+            session.flush()
+
+            history = [
+                AssignmentHistoryEntry(
+                    id=history_row.id,
+                    group_session_id=group_session.id,
+                    invigilator_id=invig.id,
+                    invigilator_name=invig.full_name,
+                    assigned_by=admin_id,
+                    assigned_at=now,
+                    status="PENDING",
+                    created_at=now,
+                )
+            ]
+
+            logger.info(
+                "AUDIT SUCCESS [GROUP_SESSION_CREATED]: Session %s ('%s') created with %d students assigned to invigilator %s",
+                group_session.session_code,
+                group_session.title,
+                len(students),
+                invig.full_name,
+            )
+
+            # Snapshot response data before session closes
+            resp = GroupSessionResponse(
+                id=group_session.id,
+                institution_id=group_session.institution_id,
+                session_code=group_session.session_code,
+                title=group_session.title,
+                exam_id=group_session.exam_id,
+                exam_title=group_session.exam_title,
+                course_id=group_session.course_id,
+                course_code=group_session.course_code,
+                primary_invigilator_id=group_session.primary_invigilator_id,
+                primary_invigilator_name=group_session.primary_invigilator_name,
+                primary_invigilator_email=invig.email,
+                scheduled_start=_to_utc(group_session.scheduled_start),  # type: ignore[arg-type]
+                scheduled_end=_to_utc(group_session.scheduled_end),  # type: ignore[arg-type]
+                duration_minutes=group_session.duration_minutes,
+                actual_start=None,
+                actual_end=None,
+                status=group_session.status,
+                assignment_status="PENDING",
+                assigned_at=now,
+                room_location=group_session.room_location,
+                participant_count=len(participants),
+                participants=participants,
+                history=history,
+                created_at=_to_utc(group_session.created_at),  # type: ignore[arg-type]
+            )
+
+        # 6. Dispatch Notification Email Asynchronously
+        try:
+            await self.email_service.send_assignment_notification(
+                to_email=invig.email,
+                recipient_name=invig.full_name,
+                session_title=resp.title,
+                exam_title=resp.exam_title,
+                scheduled_start=start.strftime("%Y-%m-%d %H:%M UTC"),
+                scheduled_end=end.strftime("%Y-%m-%d %H:%M UTC"),
+                student_count=len(participants),
+            )
+        except Exception as exc:
+            logger.warning("Could not dispatch assignment notification email: %s", exc)
+
+        return resp
+
+    def list_group_sessions(
+        self,
+        institution_id: UUID,
+        role: str,
+        user_id: UUID | str | None = None,
+        user_email: str | None = None,
+        status: str | None = None,
+        assignment_status: str | None = None,
+        invigilator_id: UUID | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[GroupSessionResponse]:
+        role_lower = role.lower()
+        if role_lower not in {"university_admin", "exam_admin", "admin", "superadmin", "invigilator"}:
+            raise ApiError(
+                "ACCESS_DENIED",
+                "Students and unauthorized identities cannot access examination sessions.",
+                403,
+            )
+
+        with self.db_manager.session_scope() as session:
+            stmt = select(DemoGroupSessionRow).where(
+                DemoGroupSessionRow.institution_id == institution_id
+            )
+
+            # Role restriction: invigilator sees only their assigned sessions
+            if role.lower() == "invigilator":
+                # Find invigilator IDs for user
+                target_ids: list[UUID] = []
+                invig_cred = session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        InvigilatorCredentialRow.institution_id == institution_id,
+                        or_(
+                            func.lower(InvigilatorCredentialRow.email) == (user_email or "").lower().strip(),
+                            func.cast(InvigilatorCredentialRow.id, String) == str(user_id),
+                        ),
+                    )
+                )
+                if invig_cred:
+                    target_ids.append(invig_cred.id)
+                    if invig_cred.invigilator_id:
+                        target_ids.append(invig_cred.invigilator_id)
+                elif user_id:
+                    try:
+                        target_ids.append(UUID(str(user_id)))
+                    except Exception:
+                        pass
+
+                if target_ids:
+                    stmt = stmt.where(DemoGroupSessionRow.primary_invigilator_id.in_(target_ids))
+                else:
+                    return []
+
+            if status:
+                stmt = stmt.where(DemoGroupSessionRow.status == status.upper())
+            if assignment_status:
+                stmt = stmt.where(DemoGroupSessionRow.assignment_status == assignment_status.upper())
+            if invigilator_id and role.lower() != "invigilator":
+                stmt = stmt.where(DemoGroupSessionRow.primary_invigilator_id == invigilator_id)
+
+            stmt = stmt.order_by(DemoGroupSessionRow.scheduled_start.desc()).offset(offset).limit(limit)
+            sessions = session.scalars(stmt).all()
+
+            results: list[GroupSessionResponse] = []
+            for s in sessions:
+                part_count = session.scalar(
+                    select(func.count(DemoSessionParticipantRow.id)).where(
+                        DemoSessionParticipantRow.group_session_id == s.id
+                    )
+                ) or 0
+
+                results.append(
+                    GroupSessionResponse(
+                        id=s.id,
+                        institution_id=s.institution_id,
+                        session_code=s.session_code,
+                        title=s.title,
+                        exam_id=s.exam_id,
+                        exam_title=s.exam_title,
+                        course_id=s.course_id,
+                        course_code=s.course_code,
+                        primary_invigilator_id=s.primary_invigilator_id,
+                        primary_invigilator_name=s.primary_invigilator_name,
+                        scheduled_start=_to_utc(s.scheduled_start),  # type: ignore[arg-type]
+                        scheduled_end=_to_utc(s.scheduled_end),  # type: ignore[arg-type]
+                        duration_minutes=s.duration_minutes,
+                        actual_start=_to_utc(s.actual_start),
+                        actual_end=_to_utc(s.actual_end),
+                        actual_duration_seconds=(
+                            (s.actual_end - s.actual_start).total_seconds()
+                            if s.actual_start and s.actual_end
+                            else None
+                        ),
+                        status=s.status,
+                        assignment_status=s.assignment_status,  # type: ignore[arg-type]
+                        decline_reason=s.decline_reason,
+                        assigned_at=_to_utc(s.assigned_at),
+                        responded_at=_to_utc(s.responded_at),
+                        room_location=s.room_location,
+                        participant_count=part_count,
+                        created_at=_to_utc(s.created_at),  # type: ignore[arg-type]
+                    )
+                )
+            return results
+
+    def get_group_session(
+        self,
+        institution_id: UUID,
+        session_identifier: str | UUID,
+        role: str,
+        user_id: UUID | str | None = None,
+        user_email: str | None = None,
+    ) -> GroupSessionResponse:
+        role_lower = role.lower()
+        if role_lower not in {"university_admin", "exam_admin", "admin", "superadmin", "invigilator"}:
+            raise ApiError(
+                "ACCESS_DENIED",
+                f"Role '{role}' is not authorized to access examination session details.",
+                403,
+            )
+        sess_str = str(session_identifier).strip()
+        parsed_id = _parse_uuid(sess_str)
+        with self.db_manager.session_scope() as session:
+            gs_conds = [DemoGroupSessionRow.session_code == sess_str]
+            if parsed_id:
+                gs_conds.append(DemoGroupSessionRow.id == parsed_id)
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    or_(*gs_conds),
+                )
+            )
+            if not gs:
+                raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
+
+            # Enforce invigilator assignment check
+            if role.lower() == "invigilator":
+                parsed_user_id = _parse_uuid(user_id)
+                cred_conds = [func.lower(InvigilatorCredentialRow.email) == (user_email or "").lower().strip()]
+                if parsed_user_id:
+                    cred_conds.append(InvigilatorCredentialRow.id == parsed_user_id)
+                    cred_conds.append(InvigilatorCredentialRow.invigilator_id == parsed_user_id)
+
+                invig_cred = session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        InvigilatorCredentialRow.institution_id == institution_id,
+                        or_(*cred_conds),
+                    )
+                )
+                target_ids = []
+                if invig_cred:
+                    target_ids.append(invig_cred.id)
+                    if invig_cred.invigilator_id:
+                        target_ids.append(invig_cred.invigilator_id)
+                elif parsed_user_id:
+                    target_ids.append(parsed_user_id)
+
+                if gs.primary_invigilator_id not in target_ids:
+                    raise ApiError("ACCESS_DENIED", "You are not assigned to this examination session.", 403)
+
+                if gs.assignment_status in ("DECLINED", "REVOKED"):
+                    raise ApiError(
+                        "ACCESS_DENIED",
+                        f"Forbidden: You do not have access to this session because the assignment is {gs.assignment_status.lower()}.",
+                        403,
+                    )
+
+            # Load participants (Redacted if invigilator has not accepted the assignment yet)
+            if role.lower() == "invigilator" and gs.assignment_status != "ACCEPTED":
+                participants = []
+            else:
+                participants = [
+                    ParticipantDetail(
+                        id=p.id,
+                        student_id=p.student_id,
+                        student_name=p.student_name,
+                        student_number=p.student_number,
+                        attendance_status=p.attendance_status,
+                        individual_monitoring_status=p.individual_monitoring_status,
+                        join_time=_to_utc(p.join_time),
+                        leave_time=_to_utc(p.leave_time),
+                        compliance_score=p.compliance_score,
+                        total_events=p.total_events,
+                        critical_events=p.critical_events,
+                    )
+                    for p in session.scalars(
+                        select(DemoSessionParticipantRow)
+                        .where(DemoSessionParticipantRow.group_session_id == gs.id)
+                        .order_by(DemoSessionParticipantRow.student_number)
+                    ).all()
+                ]
+
+            # Load history
+            history = [
+                AssignmentHistoryEntry(
+                    id=h.id,
+                    group_session_id=h.group_session_id,
+                    invigilator_id=h.invigilator_id,
+                    invigilator_name=h.invigilator_name,
+                    assigned_by=h.assigned_by,
+                    assigned_at=_to_utc(h.assigned_at),  # type: ignore[arg-type]
+                    status=h.status,  # type: ignore[arg-type]
+                    responded_at=_to_utc(h.responded_at),
+                    decline_reason=h.decline_reason,
+                    created_at=_to_utc(h.created_at),  # type: ignore[arg-type]
+                )
+                for h in session.scalars(
+                    select(DemoGroupSessionAssignmentHistoryRow)
+                    .where(DemoGroupSessionAssignmentHistoryRow.group_session_id == gs.id)
+                    .order_by(DemoGroupSessionAssignmentHistoryRow.created_at.desc())
+                ).all()
+            ]
+
+            return GroupSessionResponse(
+                id=gs.id,
+                institution_id=gs.institution_id,
+                session_code=gs.session_code,
+                title=gs.title,
+                exam_id=gs.exam_id,
+                exam_title=gs.exam_title,
+                course_id=gs.course_id,
+                course_code=gs.course_code,
+                primary_invigilator_id=gs.primary_invigilator_id,
+                primary_invigilator_name=gs.primary_invigilator_name,
+                scheduled_start=_to_utc(gs.scheduled_start),  # type: ignore[arg-type]
+                scheduled_end=_to_utc(gs.scheduled_end),  # type: ignore[arg-type]
+                duration_minutes=gs.duration_minutes,
+                actual_start=_to_utc(gs.actual_start),
+                actual_end=_to_utc(gs.actual_end),
+                actual_duration_seconds=(
+                    (gs.actual_end - gs.actual_start).total_seconds()
+                    if gs.actual_start and gs.actual_end
+                    else None
+                ),
+                status=gs.status,
+                assignment_status=gs.assignment_status,  # type: ignore[arg-type]
+                decline_reason=gs.decline_reason,
+                assigned_at=_to_utc(gs.assigned_at),
+                responded_at=_to_utc(gs.responded_at),
+                room_location=gs.room_location,
+                participant_count=len(participants),
+                participants=participants,
+                history=history,
+                created_at=_to_utc(gs.created_at),  # type: ignore[arg-type]
+            )
+
+    async def respond_to_assignment(
+        self,
+        institution_id: UUID,
+        session_identifier: str | UUID,
+        user_id: UUID | str,
+        user_email: str | None,
+        action: str,  # ACCEPT or DECLINE
+        decline_reason: str | None = None,
+    ) -> GroupSessionResponse:
+        sess_str = str(session_identifier).strip()
+        parsed_id = _parse_uuid(sess_str)
+        act = action.strip().upper()
+        if act not in ("ACCEPT", "DECLINE"):
+            raise ApiError("INVALID_ACTION", "Action must be ACCEPT or DECLINE.", 400)
+
+        now = datetime.now(UTC)
+
+        with self.db_manager.session_scope() as session:
+            gs_conds = [DemoGroupSessionRow.session_code == sess_str]
+            if parsed_id:
+                gs_conds.append(DemoGroupSessionRow.id == parsed_id)
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    or_(*gs_conds),
+                )
+            )
+            if not gs:
+                raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
+
+            # Resolve invigilator
+            parsed_user_id = _parse_uuid(user_id)
+            cred_conds = [func.lower(InvigilatorCredentialRow.email) == (user_email or "").lower().strip()]
+            if parsed_user_id:
+                cred_conds.append(InvigilatorCredentialRow.id == parsed_user_id)
+                cred_conds.append(InvigilatorCredentialRow.invigilator_id == parsed_user_id)
+
+            invig_cred = session.scalar(
+                select(InvigilatorCredentialRow).where(
+                    InvigilatorCredentialRow.institution_id == institution_id,
+                    or_(*cred_conds),
+                )
+            )
+            target_ids = []
+            if invig_cred:
+                target_ids.append(invig_cred.id)
+                if invig_cred.invigilator_id:
+                    target_ids.append(invig_cred.invigilator_id)
+            elif parsed_user_id:
+                target_ids.append(parsed_user_id)
+
+            if gs.primary_invigilator_id not in target_ids:
+                raise ApiError(
+                    "ACCESS_DENIED",
+                    f"Forbidden: You are not the assigned invigilator for examination session '{sess_str}'.",
+                    403,
+                )
+
+            if gs.status in ("COMPLETED", "CANCELLED"):
+                raise ApiError(
+                    "INVALID_SESSION_STATE",
+                    f"Cannot respond to session in status '{gs.status}'.",
+                    400,
+                )
+
+            if gs.assignment_status != "PENDING":
+                raise ApiError(
+                    "INVALID_ASSIGNMENT_STATE",
+                    f"Assignment is already '{gs.assignment_status}'. Cannot respond again.",
+                    400,
+                )
+
+            if act == "ACCEPT":
+                gs.assignment_status = "ACCEPTED"
+                gs.responded_at = now
+                reason_clean = None
+            else:
+                gs.assignment_status = "DECLINED"
+                reason_clean = decline_reason.strip() if decline_reason else None
+                gs.decline_reason = reason_clean
+                gs.responded_at = now
+
+            final_status = "ACCEPTED" if act == "ACCEPT" else "DECLINED"
+            history_row = DemoGroupSessionAssignmentHistoryRow(
+                id=uuid4(),
+                institution_id=institution_id,
+                group_session_id=gs.id,
+                invigilator_id=gs.primary_invigilator_id,
+                invigilator_name=gs.primary_invigilator_name,
+                assigned_by=None,
+                assigned_at=gs.assigned_at or now,
+                status=final_status,
+                responded_at=now,
+                decline_reason=reason_clean,
+                created_at=now,
+            )
+            session.add(history_row)
+            session.flush()
+
+            session_title = gs.title
+            invig_name = gs.primary_invigilator_name
+
+            logger.info(
+                "AUDIT SUCCESS [ASSIGNMENT_RESPONDED]: Invigilator %s %s assignment for session %s ('%s')",
+                invig_name,
+                final_status,
+                gs.session_code,
+                session_title,
+            )
+
+        # Notify admin of accept or decline
+        try:
+            admin_notify_email = "admin.samina@demo.neuroproctor.edu"
+            if act == "ACCEPT":
+                await self.email_service.send_assignment_accepted_notification(
+                    admin_email=admin_notify_email,
+                    invigilator_name=invig_name,
+                    session_title=session_title,
+                )
+            else:
+                await self.email_service.send_assignment_declined_notification(
+                    admin_email=admin_notify_email,
+                    invigilator_name=invig_name,
+                    session_title=session_title,
+                    decline_reason=reason_clean,
+                )
+        except Exception as exc:
+            logger.warning("Could not dispatch admin assignment response email: %s", exc)
+
+        return self.get_group_session(institution_id, sess_str, role="university_admin")
+
+    async def reassign_group_session(
+        self,
+        institution_id: UUID,
+        session_identifier: str | UUID,
+        admin_id: UUID | None,
+        admin_email: str | None,
+        new_invigilator_id: UUID,
+        reason: str | None = None,
+    ) -> GroupSessionResponse:
+        sess_str = str(session_identifier).strip()
+        parsed_id = _parse_uuid(sess_str)
+        now = datetime.now(UTC)
+
+        with self.db_manager.session_scope() as session:
+            gs_conds = [DemoGroupSessionRow.session_code == sess_str]
+            if parsed_id:
+                gs_conds.append(DemoGroupSessionRow.id == parsed_id)
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    or_(*gs_conds),
+                )
+            )
+            if not gs:
+                raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
+
+            if gs.status in ("COMPLETED", "CANCELLED"):
+                raise ApiError(
+                    "INVALID_SESSION_STATE",
+                    f"Cannot reassign session in status '{gs.status}'.",
+                    400,
+                )
+
+            # Validate new invigilator
+            new_invig = session.scalar(
+                select(DemoInvigilatorRow).where(
+                    DemoInvigilatorRow.id == new_invigilator_id,
+                    DemoInvigilatorRow.institution_id == institution_id,
+                )
+            )
+            if not new_invig:
+                raise ApiError("INVIGILATOR_NOT_FOUND", "New invigilator does not exist in institution.", 404)
+
+            # Check new invigilator active status
+            cred = session.scalar(
+                select(InvigilatorCredentialRow).where(
+                    InvigilatorCredentialRow.institution_id == institution_id,
+                    or_(
+                        InvigilatorCredentialRow.invigilator_id == new_invig.id,
+                        InvigilatorCredentialRow.email == new_invig.email,
+                    ),
+                )
+            )
+            if cred and cred.status != "ACTIVE":
+                raise ApiError(
+                    "INVIGILATOR_NOT_ACTIVE",
+                    f"Cannot reassign to invigilator '{new_invig.full_name}'. Account status is '{cred.status}'.",
+                    400,
+                )
+
+            # Check conflicts for new invigilator
+            conflicts = self.check_conflicts(
+                institution_id,
+                ConflictCheckRequest(
+                    scheduled_start=_to_utc(gs.scheduled_start),  # type: ignore[arg-type]
+                    scheduled_end=_to_utc(gs.scheduled_end),  # type: ignore[arg-type]
+                    invigilator_id=new_invig.id,
+                    exclude_session_id=gs.id,
+                ),
+            )
+            if conflicts.invigilator_conflict:
+                raise ApiError(
+                    "INVIGILATOR_SCHEDULE_CONFLICT",
+                    f"Invigilator '{new_invig.full_name}' has an overlapping session '{conflicts.invigilator_conflict.conflicting_session_code}'.",
+                    409,
+                )
+
+            # Mark any prior pending or accepted assignment history as REVOKED
+            prior_active = session.scalars(
+                select(DemoGroupSessionAssignmentHistoryRow).where(
+                    DemoGroupSessionAssignmentHistoryRow.group_session_id == gs.id,
+                    DemoGroupSessionAssignmentHistoryRow.status.in_(["PENDING", "ACCEPTED"]),
+                )
+            ).all()
+            for p in prior_active:
+                p.status = "REVOKED"
+                p.responded_at = now
+                if reason:
+                    p.notes = f"Revoked for reassignment: {reason}"
+
+            # Update session with new primary invigilator
+            old_invig_name = gs.primary_invigilator_name
+            gs.primary_invigilator_id = new_invig.id
+            gs.primary_invigilator_name = new_invig.full_name
+            gs.assignment_status = "PENDING"
+            gs.decline_reason = None
+            gs.assigned_at = now
+            gs.responded_at = None
+
+            # Add new assignment history entry
+            history_row = DemoGroupSessionAssignmentHistoryRow(
+                id=uuid4(),
+                institution_id=institution_id,
+                group_session_id=gs.id,
+                invigilator_id=new_invig.id,
+                invigilator_name=new_invig.full_name,
+                assigned_by=admin_id,
+                assigned_at=now,
+                status="PENDING",
+                created_at=now,
+            )
+            session.add(history_row)
+            session.flush()
+
+            part_count = session.scalar(
+                select(func.count(DemoSessionParticipantRow.id)).where(
+                    DemoSessionParticipantRow.group_session_id == gs.id
+                )
+            ) or 0
+
+            session_title = gs.title
+            exam_title = gs.exam_title
+            start_fmt = _to_utc(gs.scheduled_start).strftime("%Y-%m-%d %H:%M UTC")  # type: ignore[union-attr]
+            end_fmt = _to_utc(gs.scheduled_end).strftime("%Y-%m-%d %H:%M UTC")  # type: ignore[union-attr]
+
+            logger.info(
+                "AUDIT SUCCESS [GROUP_SESSION_REASSIGNED]: Session %s reassigned from %s to %s by admin %s",
+                gs.session_code,
+                old_invig_name,
+                new_invig.full_name,
+                admin_email or admin_id,
+            )
+
+        # Notify new invigilator
+        try:
+            await self.email_service.send_reassignment_notification(
+                to_email=new_invig.email,
+                recipient_name=new_invig.full_name,
+                session_title=session_title,
+                exam_title=exam_title,
+                scheduled_start=start_fmt,
+                scheduled_end=end_fmt,
+                student_count=part_count,
+            )
+        except Exception as exc:
+            logger.warning("Could not dispatch reassignment email: %s", exc)
+
+        return self.get_group_session(institution_id, sess_str, role="university_admin")
+
+    def cancel_group_session(
+        self,
+        institution_id: UUID,
+        session_identifier: str | UUID,
+        admin_id: UUID | None,
+        reason: str | None = None,
+    ) -> GroupSessionResponse:
+        sess_str = str(session_identifier).strip()
+        parsed_id = _parse_uuid(sess_str)
+        with self.db_manager.session_scope() as session:
+            gs_conds = [DemoGroupSessionRow.session_code == sess_str]
+            if parsed_id:
+                gs_conds.append(DemoGroupSessionRow.id == parsed_id)
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    or_(*gs_conds),
+                )
+            )
+            if not gs:
+                raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
+
+            now = datetime.now(UTC)
+            gs.status = "CANCELLED"
+            gs.assignment_status = "REVOKED"
+
+            prior_active = session.scalars(
+                select(DemoGroupSessionAssignmentHistoryRow).where(
+                    DemoGroupSessionAssignmentHistoryRow.group_session_id == gs.id,
+                    DemoGroupSessionAssignmentHistoryRow.status.in_(["PENDING", "ACCEPTED"]),
+                )
+            ).all()
+            for p in prior_active:
+                p.status = "REVOKED"
+                p.responded_at = now
+                if reason:
+                    p.notes = f"Session cancelled: {reason}"
+
+            logger.info(
+                "AUDIT SUCCESS [GROUP_SESSION_CANCELLED]: Session %s cancelled by admin %s (reason: %s)",
+                gs.session_code,
+                admin_id,
+                reason,
+            )
+
+        return self.get_group_session(institution_id, sess_str, role="university_admin")

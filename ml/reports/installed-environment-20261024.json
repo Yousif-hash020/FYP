@@ -1,0 +1,33 @@
+{
+  "python_environment": "D:/NeuroProctorML/.venv",
+  "installed": {
+    "anyio": "4.15.1",
+    "certifi": "2026.10.23",
+    "colorama": "0.4.6",
+    "filelock": "4.2.4",
+    "fsspec": "2026.9.0",
+    "h11": "0.16.0",
+    "httpcore": "1.0.9",
+    "httpx": "0.28.1",
+    "idna": "3.20",
+    "iniconfig": "2.3.1",
+    "jinja2": "3.1.6",
+    "markupsafe": "3.0.4",
+    "mpmath": "1.3.0",
+    "networkx": "3.7",
+    "numpy": "2.2.6",
+    "packaging": "26.3",
+    "pillow": "12.0.0",
+    "pluggy": "1.7.0",
+    "pygments": "2.21.0",
+    "pytest": "8.4.2",
+    "safetensors": "0.7.0",
+    "setuptools": "84.2.1",
+    "sympy": "1.14.0",
+    "torch": "2.9.1+cu126",
+    "torchvision": "0.24.1+cu126",
+    "typing-extensions": "4.16.0"
+  },
+  "locked_version_mismatches": {},
+  "status": "PASS"
+}

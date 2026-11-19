@@ -46,7 +46,10 @@ def upgrade() -> None:
     execute("CREATE INDEX ix_privacy_policies_inst ON privacy_policies(institution_id, is_active)")
     execute("ALTER TABLE privacy_policies ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE privacy_policies FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON privacy_policies USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON privacy_policies "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
     # 2. privacy_legal_holds
     execute("""
@@ -67,11 +70,19 @@ def upgrade() -> None:
         CHECK (length(trim(reason)) >= 5)
       )
     """)
-    execute("CREATE INDEX ix_privacy_holds_inst_target ON privacy_legal_holds(institution_id, target_type, target_id)")
-    execute("CREATE INDEX ix_privacy_holds_active ON privacy_legal_holds(institution_id, is_active)")
+    execute(
+        "CREATE INDEX ix_privacy_holds_inst_target ON "
+        "privacy_legal_holds(institution_id, target_type, target_id)"
+    )
+    execute(
+        "CREATE INDEX ix_privacy_holds_active ON privacy_legal_holds(institution_id, is_active)"
+    )
     execute("ALTER TABLE privacy_legal_holds ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE privacy_legal_holds FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON privacy_legal_holds USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON privacy_legal_holds "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
     # 3. privacy_dsr_requests
     execute("""
@@ -93,11 +104,17 @@ def upgrade() -> None:
         CHECK (jsonb_typeof(details) = 'object')
       )
     """)
-    execute("CREATE INDEX ix_privacy_dsr_inst_subject ON privacy_dsr_requests(institution_id, subject_id)")
+    execute(
+        "CREATE INDEX ix_privacy_dsr_inst_subject ON "
+        "privacy_dsr_requests(institution_id, subject_id)"
+    )
     execute("CREATE INDEX ix_privacy_dsr_status ON privacy_dsr_requests(institution_id, status)")
     execute("ALTER TABLE privacy_dsr_requests ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE privacy_dsr_requests FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON privacy_dsr_requests USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON privacy_dsr_requests "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
     # 4. privacy_destruction_logs
     execute("""
@@ -112,17 +129,27 @@ def upgrade() -> None:
         actor_id uuid NOT NULL,
         verification_hash varchar(64) NOT NULL,
         destroyed_at timestamptz NOT NULL,
-        CHECK (entity_type IN ('BIOMETRIC_REFERENCE', 'MEDIA_RECORDING', 'ATTEMPT_TELEMETRY', 'ENROLLMENT_EMBEDDING')),
+        CHECK (entity_type IN ('BIOMETRIC_REFERENCE', 'MEDIA_RECORDING', 'ATTEMPT_TELEMETRY',
+          'ENROLLMENT_EMBEDDING')),
         CHECK (destruction_method IN ('CRYPTO_SHREDDING', 'ZEROIZATION', 'TOMBSTONE')),
         CHECK (length(key_fingerprint) = 64),
         CHECK (length(verification_hash) = 64)
       )
     """)
-    execute("CREATE INDEX ix_privacy_destruction_inst ON privacy_destruction_logs(institution_id, destroyed_at DESC)")
-    execute("CREATE INDEX ix_privacy_destruction_entity ON privacy_destruction_logs(institution_id, entity_type, entity_id)")
+    execute(
+        "CREATE INDEX ix_privacy_destruction_inst ON "
+        "privacy_destruction_logs(institution_id, destroyed_at DESC)"
+    )
+    execute(
+        "CREATE INDEX ix_privacy_destruction_entity ON "
+        "privacy_destruction_logs(institution_id, entity_type, entity_id)"
+    )
     execute("ALTER TABLE privacy_destruction_logs ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE privacy_destruction_logs FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON privacy_destruction_logs USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON privacy_destruction_logs "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
 
 def downgrade() -> None:

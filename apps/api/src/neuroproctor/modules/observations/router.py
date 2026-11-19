@@ -14,6 +14,7 @@ from neuroproctor.modules.observations.contracts import (
     ObservationQuery,
     ObservationSessionView,
     ObservationSummaryView,
+    Source,
 )
 from neuroproctor.modules.observations.repository import ObservationRepository
 
@@ -74,6 +75,9 @@ async def list_frames(
     start_pts: int | None = Query(default=None, ge=0),
     end_pts: int | None = Query(default=None, ge=0),
     limit: int = Query(default=100, ge=1, le=500),
+    latest: bool = Query(default=False),
+    source: Annotated[Source | None, Query()] = None,
+    worker_only: bool = Query(default=False),
     min_uncertainty: float | None = Query(default=None, ge=0.0, le=1.0),
 ) -> list[FrameObservation]:
     """Retrieve frame observations within specified time/uncertainty window."""
@@ -81,6 +85,9 @@ async def list_frames(
         start_pts=start_pts,
         end_pts=end_pts,
         limit=limit,
+        latest=latest,
+        source=source,
+        worker_only=worker_only,
         min_uncertainty=min_uncertainty,
     )
     frames = await repo.list_frames(current, attempt_id, query)

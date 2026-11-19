@@ -1,0 +1,9 @@
+{
+  "input_size": 960,
+  "threshold": 0.5,
+  "development_f1": 0.7820895522388059,
+  "selection": "Development-only 960px follow-up after small-face failures; final holdout still unopened",
+  "development_report": "wider-development-960.json",
+  "selection_sha256": "54530ac698fa8eff11163ee656e2a960f95b440f454c98d200b99c35c8b3a166",
+  "runtime_maximum_detections": 32
+}

@@ -10,15 +10,17 @@ from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.authorization.models import Role
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.integrations.contracts import (
-    ConflictResolutionStrategy,
     IntegrationConfigCreate,
-    IntegrationConfigUpdate,
     ProviderType,
     SyncEntityType,
     TriggerSyncRequest,
 )
 from neuroproctor.modules.integrations.models import IntegrationConfigRow, IntegrationSyncAuditRow
-from neuroproctor.modules.integrations.ports import SyncedExamResult, SyncedPersonResult, SyncedRosterResult
+from neuroproctor.modules.integrations.ports import (
+    SyncedExamResult,
+    SyncedPersonResult,
+    SyncedRosterResult,
+)
 from neuroproctor.modules.integrations.repository import IntegrationRepository
 from neuroproctor.modules.integrations.sandbox_provider import SandboxSISProvider
 
@@ -31,7 +33,7 @@ CONFIG_ID = uuid4()
 def user_session(actor_id: UUID = ADMIN_ID, role: Role = Role.UNIVERSITY_ADMIN) -> UserSession:
     return UserSession(
         session_id="test_session",
-        csrf_token="test_csrf",
+        csrf_token="test_csrf",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(actor_id),
         display_name="Admin User",
@@ -41,7 +43,9 @@ def user_session(actor_id: UUID = ADMIN_ID, role: Role = Role.UNIVERSITY_ADMIN) 
     )
 
 
-def build_repo(role: Role = Role.UNIVERSITY_ADMIN) -> tuple[IntegrationRepository, AsyncMock, AsyncMock, AsyncMock]:
+def build_repo(
+    role: Role = Role.UNIVERSITY_ADMIN,
+) -> tuple[IntegrationRepository, AsyncMock, AsyncMock, AsyncMock]:
     access = MagicMock()
     tx = AsyncMock()
     tx.principal.institution_id = INSTITUTION_ID
@@ -57,7 +61,9 @@ def build_repo(role: Role = Role.UNIVERSITY_ADMIN) -> tuple[IntegrationRepositor
     directory_access.upsert_roster.return_value = SyncedRosterResult(uuid4(), "CS101", 3)
 
     exam_access = AsyncMock()
-    exam_access.upsert_exam_schedule.return_value = SyncedExamResult(uuid4(), "Midterm", "CS101", True)
+    exam_access.upsert_exam_schedule.return_value = SyncedExamResult(
+        uuid4(), "Midterm", "CS101", True
+    )
     exam_access.get_enrolled_principal_ids.return_value = []
 
     repo = IntegrationRepository(access, directory_access, exam_access, SandboxSISProvider())
@@ -72,7 +78,7 @@ async def test_create_config_forbidden_for_non_admin() -> None:
         name="Canvas SIS",
         base_url="https://canvas.univ.edu",
         client_id="client-001",
-        client_secret="secret-key-12345",
+        client_secret="secret-key-12345",  # noqa: S106 -- synthetic test value, never a credential
     )
     with pytest.raises(ApiError) as exc:
         await repo.create_config(user_session(role=Role.STUDENT), req)
@@ -87,7 +93,7 @@ async def test_create_config_duplicate_name_rejected() -> None:
         name="Existing Moodle",
         base_url="https://moodle.univ.edu",
         client_id="client-002",
-        client_secret="secret-key-12345",
+        client_secret="secret-key-12345",  # noqa: S106 -- synthetic test value, never a credential
     )
     tx.session.scalar.return_value = MagicMock()  # Simulates existing row
 
@@ -105,7 +111,7 @@ async def test_create_config_success() -> None:
         name="Academic Sandbox",
         base_url="https://sandbox.univ.edu",
         client_id="client-sandbox",
-        client_secret="secret-key-12345",
+        client_secret="secret-key-12345",  # noqa: S106 -- synthetic test value, never a credential
         is_active=True,
         grade_passback_enabled=False,
     )
@@ -175,7 +181,10 @@ async def test_trigger_sync_dry_run_vs_live() -> None:
     )
 
     # 1. Dry run: processes without persisting
-    tx.session.scalar.side_effect = [None, config_row]  # 1st call for idempotency check, 2nd for config
+    tx.session.scalar.side_effect = [
+        None,
+        config_row,
+    ]  # 1st call for idempotency check, 2nd for config
     req_dry = TriggerSyncRequest(
         idempotency_key=idempotency_key,
         dry_run=True,
@@ -194,7 +203,9 @@ async def test_trigger_sync_dry_run_vs_live() -> None:
         dry_run=False,
         entity_types=[SyncEntityType.ROSTERS, SyncEntityType.STUDENTS, SyncEntityType.EXAMS],
     )
-    view_live = await repo.trigger_sync(user_session(role=Role.UNIVERSITY_ADMIN), CONFIG_ID, req_live)
+    view_live = await repo.trigger_sync(
+        user_session(role=Role.UNIVERSITY_ADMIN), CONFIG_ID, req_live
+    )
     assert view_live.dry_run is False
     assert view_live.status == "COMPLETED"
     assert directory_access.upsert_person.called

@@ -52,7 +52,8 @@ def upgrade() -> None:
           REFERENCES attempts_attempts(institution_id, id),
         FOREIGN KEY(institution_id, exam_id)
           REFERENCES exams_exams(institution_id, id),
-        CHECK(rule_type IN ('MULTIPLE_PERSONS', 'CANDIDATE_ABSENT', 'SUSTAINED_GAZE_AWAY', 'PHONE_DETECTED', 'STREAM_INTERRUPTION')),
+        CHECK(rule_type IN ('MULTIPLE_PERSONS', 'CANDIDATE_ABSENT', 'SUSTAINED_GAZE_AWAY',
+          'PHONE_DETECTED', 'STREAM_INTERRUPTION')),
         CHECK(severity IN ('INFO', 'LOW', 'MEDIUM', 'HIGH')),
         CHECK(status IN ('ACTIVE', 'RESOLVED', 'COOLDOWN_SUPPRESSED')),
         CHECK(start_pts >= 0 AND end_pts >= start_pts),

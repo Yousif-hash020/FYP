@@ -3,6 +3,7 @@ import { getAuthorization } from "../services/authorizationService";
 import {
   beginSignIn,
   getCurrentSession,
+  loginWithCredentials,
   signOut,
 } from "../services/authService";
 
@@ -81,13 +82,22 @@ export const AuthProvider = ({ children }) => {
     }, 30000);
     return () => {
       active = false;
-      clearTimeout(expiry);
+      clearInterval(expiry);
       clearInterval(check);
     };
   }, [user]);
 
   const login = (returnTo = "/app/dashboard") => {
     beginSignIn(returnTo);
+  };
+
+  const loginWithPassword = async (email, password) => {
+    const sessionUser = await loginWithCredentials(email, password);
+    setUser(sessionUser);
+    const state = await getAuthorization();
+    setAuthorization(state.context);
+    setAccessStatus(state.status);
+    return sessionUser;
   };
 
   const logout = async () => {
@@ -102,6 +112,7 @@ export const AuthProvider = ({ children }) => {
         loading,
         sessionError,
         login,
+        loginWithPassword,
         logout,
         authorization,
         accessStatus,

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1",
+  "approval_status": "APPROVED",
+  "task": "mobile_phone_detection",
+  "additional_download_bytes": 134217728,
+  "additional_disk_budget_bytes": 2147483648,
+  "new_framework_downloads": false,
+  "new_pretrained_weight_downloads": false,
+  "candidate_images": 315,
+  "target_train_images": 256,
+  "target_validation_images": 59,
+  "held_out_test_images_unchanged": 8,
+  "maximum_training_runs": 1,
+  "maximum_gpu_wall_seconds": 600,
+  "maximum_optimizer_steps": 200,
+  "maximum_epochs": 3,
+  "gpu_allocation_cap_mib": 2048,
+  "minimum_reviewed_train_images": 192,
+  "minimum_reviewed_validation_images": 48,
+  "stop_on": [
+    "annotation_review_incomplete",
+    "dataset_below_minimum",
+    "transfer_budget_exhausted_before_usable_dataset",
+    "nonfinite_loss_or_gradient",
+    "CUDA_OOM",
+    "disk_below_20GiB",
+    "GPU_not_available"
+  ],
+  "independent_acceptance_evaluation": false,
+  "registry_promotion": false,
+  "approval_evidence": "User chat reply: Approve this expansion and bounded run",
+  "approved_date": "2026-10-24"
+}

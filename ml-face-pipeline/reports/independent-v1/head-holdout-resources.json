@@ -1,0 +1,9 @@
+{
+  "process_peak_sampled_rss_bytes": 1098375168,
+  "process_first_sampled_rss_bytes": 672657408,
+  "process_last_sampled_rss_bytes": 1092907008,
+  "whole_device_peak_sampled_used_bytes": 544686080,
+  "whole_device_peak_sampled_gpu_percent": 38,
+  "sampling_interval_ms": 100,
+  "nvml_available": true
+}

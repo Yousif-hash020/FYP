@@ -1,0 +1,111 @@
+{
+  "face": {
+    "decision": "REJECT_DEVELOPMENT_CANDIDATES_KEEP_FINAL_UNTOUCHED",
+    "baseline_development_F1": 0.8528610354223434,
+    "1280_best_F1": 0.8603351955307262,
+    "1536_best_F1": 0.8556005398110662,
+    "scale_switch_F1": 0.8632707774798929,
+    "reason": "Modest same-development improvement, greater computation/VRAM, no new independent confidence evidence; previous final lowerCI remains .7632<.80"
+  },
+  "head": {
+    "decision": "MEASURED_CROSS_IDENTITY_NOT_QUALIFIED",
+    "macro_F1": 0.8310297221894348,
+    "identity_cluster_bootstrap95": [
+      0.6801956150615033,
+      0.9083226628646532
+    ],
+    "original_frozen_pitch5_F1": 0.5926042069549982,
+    "selected_pitch10_before_final": true,
+    "final_probes": 400,
+    "final_identities": 16,
+    "point_target_met_supported_six_classes": true,
+    "five_direction_F1_diagnostic_not_a_new_gate": 0.7972356666273217,
+    "TILTED_support": 1,
+    "UNKNOWN_truth_support": 0,
+    "unavailable_counted_UNKNOWN": 78,
+    "reason": "One TILTED example inflates the six-supported-class average; five common directions only79.72%. Sparse classes, wide identityCI, genuine single-face refusals, still-image reference protocol and unresolved upstream data exposure prevent broad qualification"
+  },
+  "gaze": {
+    "decision": "RETAIN_UNQUALIFIED_DIAGNOSTIC_NO_NEW_WEIGHTS",
+    "reason": "No UP/UNKNOWN truth, camera fixation is not anatomical eye or screen-attention truth; validated normalization and bias trials do not repair cross-person failure"
+  },
+  "verification": {
+    "decision": "FAILED_SECURITY_AND_END_TO_END_GATES_DISABLED",
+    "metrics": {
+      "genuine_pairs": 322,
+      "impostor_pairs": 3864,
+      "threshold": 0.32928342652335696,
+      "TAR": 0.9782608695652174,
+      "FAR": 0.03286749482401656,
+      "FRR": 0.021739130434782608,
+      "genuine_attempts": 400,
+      "genuine_FTE": 0.19499999999999995,
+      "TAR_end_to_end": 0.7875,
+      "FAR_Wilson95_pair_descriptive": [
+        0.02769356487606871,
+        0.03896931713857054
+      ],
+      "FRR_Wilson95_pair_descriptive": [
+        0.010569479401839499,
+        0.0441855504991039
+      ],
+      "identity_bootstrap95": {
+        "FAR": [
+          0.0004998578843302026,
+          0.10518372173938786
+        ],
+        "TAR_end_to_end": [
+          0.6,
+          0.9675
+        ],
+        "warning": "Percentile bootstrap cannot establish rare unseen-error risk when no errors observed"
+      },
+      "impostor_attempts": 6000,
+      "impostor_unavailable": 2136
+    },
+    "frozen_threshold": 0.32928342652335696,
+    "development_threshold_frozen_before_final": true,
+    "no_final_threshold_selection": true,
+    "predeclared_LFW_control_diagnostic_only": {
+      "genuine_pairs": 322,
+      "impostor_pairs": 3864,
+      "threshold": 0.4567063978872122,
+      "TAR": 0.9658385093167702,
+      "FAR": 0.0010351966873706005,
+      "FRR": 0.034161490683229816,
+      "genuine_attempts": 400,
+      "genuine_FTE": 0.19499999999999995,
+      "TAR_end_to_end": 0.7775,
+      "FAR_Wilson95_pair_descriptive": [
+        0.00040263911098785995,
+        0.002658876968914906
+      ],
+      "FRR_Wilson95_pair_descriptive": [
+        0.019180397001214017,
+        0.06012645030489969
+      ]
+    },
+    "failed_reference_identities": [
+      "F04",
+      "M01",
+      "F02"
+    ],
+    "failure_causes": {
+      "ValueError: Single authorized face required for verification": 81
+    },
+    "technical_missing_weight_input_download_runtime_blockers": false,
+    "prior_300_identity_LFW_failure_retained": true
+  },
+  "pad": {
+    "decision": "DISABLED_NO_APPROVED_NUMERIC_GATES",
+    "weights_and_research_data_available": true,
+    "scope_mandate_conditional_unconfirmed": true,
+    "reason": "Cached print-only9-ID diagnosis cannot qualify replay/mask/unseen-device security;39/136 frames unavailable and numeric gates absent"
+  },
+  "qualified_models": [],
+  "promoted_models": [],
+  "package_version": "0.3.0",
+  "new_wheel": false,
+  "application_enabled": false,
+  "limitations": "Locally subject-disjoint independent measurements do not prove upstream training independence or exam-domain representativeness"
+}

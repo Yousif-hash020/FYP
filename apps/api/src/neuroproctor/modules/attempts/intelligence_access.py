@@ -62,7 +62,14 @@ class SQLAttemptIntelligenceAccess(AttemptSessionAccessPort):
         )
         facts: list[ContinuityFact] = []
         for e in events:
-            if e.to_state in {"DISCONNECTED", "INTERRUPTED", "CHECK_IN", "ACTIVE", "ENDED", "SUBMITTED"}:
+            if e.to_state in {
+                "DISCONNECTED",
+                "INTERRUPTED",
+                "CHECK_IN",
+                "ACTIVE",
+                "ENDED",
+                "SUBMITTED",
+            }:
                 facts.append(
                     ContinuityFact(
                         stream_id=str(attempt_id),

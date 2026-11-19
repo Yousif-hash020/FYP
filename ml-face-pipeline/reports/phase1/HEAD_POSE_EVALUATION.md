@@ -1,0 +1,13 @@
+# Head pose evaluation
+
+Client date: 2026-10-30. Hardware: ASUS TUF Gaming F15 FX506LI, i5-10300H (4C/8T), ~32 GiB RAM, GTX 1650 Ti 4 GiB, driver 617.42, torch 2.9.1+cu126. Artifacts/hashes: [manifest](../model_cards/artifacts.json). No training or application promotion was performed.
+
+Independent geometric adapter, OpenCV solvePnP, six dlib correspondences (nose, chin, eye corners, mouth corners) and a generic 3D reference. Uses actual frame dimensions and approximate focal length max(width,height). The helper accepts known camera intrinsics/distortion, but the unified pipeline currently uses the approximate default. Camera axes: x right, y down, z forward, following [OpenCV PnP conventions](https://docs.opencv.org/4.13.0/d5/d1f/calib3d_solvePnP.html). Output angles are pitch/yaw/roll; LEFT/RIGHT are image-axis labels.
+
+Per-scope neutral calibration explicitly requests five stable valid samples (maximum angle standard deviation 3 degrees). Five-frame smoothing; yaw 20, pitch 15, roll 20 degree thresholds. Degenerate landmarks, bad reprojection, unstable calibration, missing/multiple faces or expired state abstain or clear calibration. Thresholds are not evidence of 80% F1. Calibration state cannot cross tenant/attempt/session/generation.
+
+Twenty-one analytic projection tests cover forward, left, right, up, down and both tilt signs across 320x240, 640x480 and 1280x720. They recover supplied geometric angles within 0.01 degree. This is synthetic coordinate/sign correctness with the same generic geometry, not human pose accuracy or an independent benchmark. Missing/invalid/unstable calibration and state isolation are separately exercised.
+
+Final head-video distribution: `{'UNKNOWN': 15, 'FORWARD': 37, 'LEFT': 9, 'RIGHT': 5, 'DOWN': 4}`; gaze-video distribution: `{'UNKNOWN': 17, 'FORWARD': 53}`. Both sessions end calibrated after one explicit offline request, not an inferred ground-truth neutral label. Head known-to-known transitions decrease from 10 raw to 6 smoothed. This stability measure cannot establish correct direction and may include smoothing lag. v1's gaze clip remained UNKNOWN because its calibration request preceded a visible face; v2 corrects only the offline trigger timing.
+
+Head computation P50/P95 is 0.965/1.327 ms on the head clip and 1.251/1.459 on gaze, CPU only. Human directional precision/recall/F1/confusion matrix, mean angle error, neutral stability across subjects and lighting are **unmeasured**. EYEDIAP/BIWI were not acquired. Status: FUNCTIONAL_TEST_PASSED, EVALUATION_INCOMPLETE, PRODUCTION_NOT_ACCEPTED. No fine-tuning; label/data acquisition must precede it.

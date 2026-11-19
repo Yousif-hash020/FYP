@@ -1,24 +1,24 @@
-"""Repository orchestrating SIS/LMS integrations, sync jobs, conflict resolution, and grade gating."""
+(
+    """Repository orchestrating SIS/LMS integrations, """
+    """sync jobs, conflict resolution, and grade gating."""
+)
 
 from __future__ import annotations
 
 import hashlib
 from datetime import UTC, datetime
-from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
 
 from neuroproctor.common.errors import ApiError
-from neuroproctor.modules.authorization.models import Role
-from neuroproctor.modules.authorization.repository import AuthorizationRepository, AuthorizationTransaction
+from neuroproctor.modules.authorization.repository import (
+    AuthorizationRepository,
+    AuthorizationTransaction,
+)
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.integrations.contracts import (
-    ConflictResolutionRequest,
     ConflictResolutionStrategy,
-    ExternalPersonRecord,
-    ExternalRosterRecord,
-    ExternalScheduleRecord,
     GradePassbackCandidate,
     GradePassbackPreviewResponse,
     IntegrationConfigCreate,
@@ -49,7 +49,10 @@ def hash_secret(secret: str) -> str:
 
 
 class IntegrationRepository:
-    """Manages integration configurations, data synchronizations, conflict reconciliation, and grade gating."""
+    (
+        """Manages integration configurations, data """
+        """synchronizations, conflict reconciliation, and grade gating."""
+    )
 
     def __init__(
         self,
@@ -87,10 +90,12 @@ class IntegrationRepository:
 
     def _is_staff(self, tx: AuthorizationTransaction) -> bool:
         return any(
-            role in {"university_admin", "admin", "exam_admin", "invigilator", "proctor", "reviewer"}
+            role
+            in {"university_admin", "admin", "exam_admin", "invigilator", "proctor", "reviewer"}
             for role in (str(getattr(tx.principal, "role", "")),)
         ) or any(
-            str(getattr(a, "role", "")) in {"university_admin", "admin", "exam_admin", "invigilator", "proctor", "reviewer"}
+            str(getattr(a, "role", ""))
+            in {"university_admin", "admin", "exam_admin", "invigilator", "proctor", "reviewer"}
             for a in getattr(tx, "assignments", [])
         )
 
@@ -99,7 +104,9 @@ class IntegrationRepository:
     ) -> IntegrationConfigView:
         async with self.access.transaction(current) as tx:
             if not self._is_university_admin(tx):
-                raise ApiError("FORBIDDEN", "Only university administrators can configure integrations", 403)
+                raise ApiError(
+                    "FORBIDDEN", "Only university administrators can configure integrations", 403
+                )
 
             existing = await tx.session.scalar(
                 select(IntegrationConfigRow).where(
@@ -108,7 +115,9 @@ class IntegrationRepository:
                 )
             )
             if existing is not None:
-                raise ApiError("DUPLICATE_NAME", "An integration config with this name already exists", 409)
+                raise ApiError(
+                    "DUPLICATE_NAME", "An integration config with this name already exists", 409
+                )
 
             row = IntegrationConfigRow(
                 id=uuid4(),
@@ -132,7 +141,9 @@ class IntegrationRepository:
     async def list_configs(self, current: UserSession) -> list[IntegrationConfigView]:
         async with self.access.transaction(current) as tx:
             if not self._is_admin(tx):
-                raise ApiError("FORBIDDEN", "Not authorized to view integration configurations", 403)
+                raise ApiError(
+                    "FORBIDDEN", "Not authorized to view integration configurations", 403
+                )
 
             rows = list(
                 await tx.session.scalars(
@@ -146,7 +157,9 @@ class IntegrationRepository:
     async def get_config(self, current: UserSession, config_id: UUID) -> IntegrationConfigView:
         async with self.access.transaction(current) as tx:
             if not self._is_admin(tx):
-                raise ApiError("FORBIDDEN", "Not authorized to view this integration configuration", 403)
+                raise ApiError(
+                    "FORBIDDEN", "Not authorized to view this integration configuration", 403
+                )
 
             row = await tx.session.scalar(
                 select(IntegrationConfigRow).where(
@@ -164,7 +177,11 @@ class IntegrationRepository:
     ) -> IntegrationConfigView:
         async with self.access.transaction(current) as tx:
             if not self._is_university_admin(tx):
-                raise ApiError("FORBIDDEN", "Only university administrators can update integration configs", 403)
+                raise ApiError(
+                    "FORBIDDEN",
+                    "Only university administrators can update integration configs",
+                    403,
+                )
 
             row = await tx.session.scalar(
                 select(IntegrationConfigRow).where(
@@ -183,7 +200,9 @@ class IntegrationRepository:
                     )
                 )
                 if dup is not None:
-                    raise ApiError("DUPLICATE_NAME", "An integration config with this name already exists", 409)
+                    raise ApiError(
+                        "DUPLICATE_NAME", "An integration config with this name already exists", 409
+                    )
                 row.name = req.name
 
             if req.base_url is not None:
@@ -211,7 +230,8 @@ class IntegrationRepository:
             if not self._is_admin(tx):
                 raise ApiError("FORBIDDEN", "Not authorized to trigger integration sync", 403)
 
-            # Idempotency check: if sync with this idempotency key already executed, return cached view
+            # Idempotency check: if sync with this idempotency key already executed,
+            # return cached view
             cached_audit = await tx.session.scalar(
                 select(IntegrationSyncAuditRow).where(
                     IntegrationSyncAuditRow.institution_id == tx.principal.institution_id,
@@ -230,7 +250,9 @@ class IntegrationRepository:
             if config is None:
                 raise ApiError("NOT_FOUND", "Integration config not found", 404)
             if not config.is_active:
-                raise ApiError("CONFIG_INACTIVE", "Cannot sync with an inactive integration config", 409)
+                raise ApiError(
+                    "CONFIG_INACTIVE", "Cannot sync with an inactive integration config", 409
+                )
 
             sync_id = uuid4()
             started_at = now()
@@ -243,7 +265,10 @@ class IntegrationRepository:
             records_failed = 0
 
             # Step 1: Sync Rosters and Students
-            if SyncEntityType.ROSTERS in req.entity_types or SyncEntityType.STUDENTS in req.entity_types:
+            if (
+                SyncEntityType.ROSTERS in req.entity_types
+                or SyncEntityType.STUDENTS in req.entity_types
+            ):
                 try:
                     rosters = await provider.fetch_rosters(config_view)
                     for r in rosters:
@@ -278,7 +303,9 @@ class IntegrationRepository:
                             records_succeeded += 1
 
                         if not req.dry_run and SyncEntityType.ROSTERS in req.entity_types:
-                            await self._directory_access.upsert_roster(tx, r.course_name, member_ids)
+                            await self._directory_access.upsert_roster(
+                                tx, r.course_name, member_ids
+                            )
                         records_succeeded += 1
                 except Exception as ex:
                     records_failed += 1
@@ -455,7 +482,10 @@ class IntegrationRepository:
             notice = (
                 "Grade passback is permitted for verified candidates by institutional policy."
                 if passback_allowed
-                else "Grade passback is strictly DISABLED by institutional policy. Automated score writing to SIS/LMS is prohibited."
+                else (
+                    "Grade passback is strictly DISABLED by institutional "
+                    "policy. Automated score writing to SIS/LMS is prohibited."
+                )
             )
 
             return GradePassbackPreviewResponse(

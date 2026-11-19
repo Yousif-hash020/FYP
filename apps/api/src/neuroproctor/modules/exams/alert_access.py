@@ -17,7 +17,10 @@ from neuroproctor.modules.identity.models import UserSession
 
 
 class SQLExamAlertAccess(ExamAlertAccessPort):
-    """Verifies that an invigilator is assigned to the exam or has institutional administrative rights."""
+    (
+        """Verifies that an invigilator is assigned to the """
+        """exam or has institutional administrative rights."""
+    )
 
     async def authorize_exam(
         self,
@@ -38,8 +41,7 @@ class SQLExamAlertAccess(ExamAlertAccessPort):
 
         # 2. Check administrative roles
         is_admin = any(
-            str(a.role) in {"exam_admin", "university_admin"}
-            for a in access.assignments
+            str(a.role) in {"exam_admin", "university_admin"} for a in access.assignments
         )
 
         # 3. Check invigilator assignment

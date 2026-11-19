@@ -113,8 +113,7 @@ export default function LiveMonitoring() {
             Live Monitoring
           </h1>
           <p className="text-white/65 mt-2">
-            Assigned examination sessions · Live media · No AI analysis or
-            recording
+            Assigned examination sessions · Live media · Reviewable AI observations
           </p>
         </div>
       </header>

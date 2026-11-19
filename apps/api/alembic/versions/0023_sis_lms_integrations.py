@@ -39,10 +39,16 @@ def upgrade() -> None:
         CONSTRAINT uq_integration_config_inst_name UNIQUE (institution_id, name)
       )
     """)
-    execute("CREATE INDEX ix_integration_configs_inst_provider ON integration_configs(institution_id, provider_type)")
+    execute(
+        "CREATE INDEX ix_integration_configs_inst_provider "
+        "ON integration_configs(institution_id, provider_type)"
+    )
     execute("ALTER TABLE integration_configs ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE integration_configs FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON integration_configs USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON integration_configs "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
     # 2. integration_sync_audits
     execute("""
@@ -62,18 +68,28 @@ def upgrade() -> None:
         initiated_by uuid NOT NULL,
         created_at timestamptz NOT NULL,
         completed_at timestamptz,
-        CHECK (status IN ('PENDING', 'IN_PROGRESS', 'COMPLETED', 'PARTIAL_SUCCESS', 'FAILED', 'ROLLED_BACK')),
+        CHECK (status IN ('PENDING', 'IN_PROGRESS', 'COMPLETED', 'PARTIAL_SUCCESS', 'FAILED',
+          'ROLLED_BACK')),
         CHECK (records_processed >= 0 AND records_succeeded >= 0 AND records_failed >= 0),
         CHECK (jsonb_typeof(entity_types) = 'array'),
         CHECK (jsonb_typeof(conflicts) = 'array'),
         CONSTRAINT uq_integration_sync_idempotency UNIQUE (institution_id, idempotency_key)
       )
     """)
-    execute("CREATE INDEX ix_integration_sync_inst_created ON integration_sync_audits(institution_id, created_at DESC)")
-    execute("CREATE INDEX ix_integration_sync_config ON integration_sync_audits(institution_id, config_id)")
+    execute(
+        "CREATE INDEX ix_integration_sync_inst_created ON "
+        "integration_sync_audits(institution_id, created_at DESC)"
+    )
+    execute(
+        "CREATE INDEX ix_integration_sync_config ON "
+        "integration_sync_audits(institution_id, config_id)"
+    )
     execute("ALTER TABLE integration_sync_audits ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE integration_sync_audits FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON integration_sync_audits USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON integration_sync_audits "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
 
 def downgrade() -> None:

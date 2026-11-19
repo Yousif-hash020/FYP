@@ -1,0 +1,9 @@
+{
+  "genuine_pairs": 56,
+  "impostor_pairs": 593,
+  "threshold": 0.4567063978872122,
+  "TAR": 1.0,
+  "FAR": 0.0,
+  "FRR": 0.0,
+  "frozen_before_final_inference": true
+}

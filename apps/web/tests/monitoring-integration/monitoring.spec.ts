@@ -172,7 +172,9 @@ test("assigned grid receives isolated camera/screen feeds and loses revoked acce
         name: `Live attempt ${students[i].attemptId}`,
         exact: true,
       });
-      await expect(tile.getByRole("status")).toHaveText("LIVE");
+      await expect(
+        tile.getByRole("status", { name: "Media connection" }),
+      ).toHaveText("LIVE");
       const video = tile.locator("video");
       await expect
         .poll(
@@ -198,7 +200,9 @@ test("assigned grid receives isolated camera/screen feeds and loses revoked acce
         .toBeGreaterThan(0);
     }
     await viewer.getByLabel("Low bandwidth").uncheck();
-    await expect(viewer.getByRole("status")).toHaveCount(2);
+    await expect(
+      viewer.getByRole("status", { name: "Media connection" }),
+    ).toHaveCount(2);
     admin = await open(browser, process.env.NP_MEDIA_ADMIN_SESSION!, urls);
     const revoked = await admin.evaluate(async (scope) => {
       const csrf = await fetch("/api/v1/auth/csrf").then((r) => r.json());
@@ -211,9 +215,15 @@ test("assigned grid receives isolated camera/screen feeds and loses revoked acce
     }, process.env.NP_MEDIA_SCOPE_ID!);
     expect(revoked).toBe(204);
     await expect
-      .poll(() => viewer!.getByRole("status").allTextContents(), {
-        timeout: 10000,
-      })
+      .poll(
+        () =>
+          viewer!
+            .getByRole("status", { name: "Media connection" })
+            .allTextContents(),
+        {
+          timeout: 10000,
+        },
+      )
       .not.toContain("LIVE");
     for (const publisher of publishers)
       expect(

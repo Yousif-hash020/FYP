@@ -1,0 +1,25 @@
+{
+  "source_url": "https://zenodo.org/records/14606173/files/Dataset_Students_Behavior_Online_Exam_Org.zip?download=1",
+  "scope": "ZIP_CENTRAL_DIRECTORY_ONLY_NO_IMAGE_EXTRACTION",
+  "transfer_bytes": 1286731,
+  "entries": 11079,
+  "file_count": 11071,
+  "extensions": {
+    ".txt": 5495,
+    ".yaml": 1,
+    ".jpg": 5575
+  },
+  "uncompressed_bytes": 842838774,
+  "top_level_groups": {
+    "dataset_Students_Behavior_Online_Exam_org": 11071
+  },
+  "small_metadata_files": [
+    "dataset_Students_Behavior_Online_Exam_org/classes.txt",
+    "dataset_Students_Behavior_Online_Exam_org/data.yaml"
+  ],
+  "archive_integrity": "FULL_ARCHIVE_MD5_NOT_CHECKED",
+  "license": "CC-BY-4.0 per official Zenodo API",
+  "subject_session_groups": "NOT_VERIFIED",
+  "consent_scope": "NOT_VERIFIED",
+  "training_ready": false
+}

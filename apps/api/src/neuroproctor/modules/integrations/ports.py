@@ -11,7 +11,6 @@ from neuroproctor.modules.integrations.contracts import (
     ExternalPersonRecord,
     ExternalRosterRecord,
     ExternalScheduleRecord,
-    GradePassbackCandidate,
     IntegrationConfigView,
 )
 

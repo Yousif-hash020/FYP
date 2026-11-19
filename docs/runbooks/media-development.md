@@ -26,17 +26,19 @@ permission integration in Sprint 08. Synthetic canvas tests need no hardware.
 
 ## Diagnosis and verification
 
+For the Windows **host API/native RTC** topology, run `apps/api/.venv/Scripts/python.exe scripts/prepare_windows_media.py --start`, then `apps/api/.venv/Scripts/python.exe scripts/serve_local_api.py`. The helper resolves the private WSL virtual interface and uses the additional `media-windows.yml` override. Signaling stays on loopback; ICE/TURN also map that exact private interface. Duplicate loopback candidates must stay disabled under Docker NAT. No firewall, physical-LAN mapping or database migration is performed. See [current RTC investigation and results](../ai/RTC_RELIABILITY.md). The all-loopback mapping described above remains the generic browser/container fixture.
+
 ```powershell
 docker compose --env-file .env -f infrastructure/compose/compose.yml -f infrastructure/compose/media.yml --profile infra --profile media up -d postgres livekit
-uv run --project apps/api python scripts/authorization_integration.py --mode media
+uv run --project apps/api python scripts/authorization_integration.py --mode media --preserve
 # Optional narrower diagnostic; not a substitute for full 07 regression:
-uv run --project apps/api python scripts/authorization_integration.py --mode media-browser
+uv run --project apps/api python scripts/authorization_integration.py --mode media-browser --preserve
 python scripts/tasks.py test-security
 python scripts/tasks.py test-images
 ```
 
-Fixtures create only fresh UUID-prefixed synthetic test databases, rehearse migration
-0001–0008 up/down/up, then remove only those databases. They spawn an independent
+With `--preserve`, fixtures create fresh UUID-prefixed synthetic test databases,
+upgrade only and retain them. Do not omit this flag under the current no-destructive-database instruction. They spawn an independent
 guard process in a private temporary directory and run actual browser/SFU tests.
 No synthetic SDK/HTTP mocks count as real media evidence. SDK native build contracts
 are a separate mandatory `npm run test:media-sdk` gate. Native SDK dependency drift

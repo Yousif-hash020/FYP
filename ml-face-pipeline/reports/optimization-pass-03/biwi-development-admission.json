@@ -1,0 +1,11 @@
+{
+  "allowed_to_open_final_once": true,
+  "review": "12 development images visually inspected; pose/image pairing and pitch/yaw direction convention consistent with published matrix transformation",
+  "review_image_sha256": "ce204d919195e892fe5b17ea0988adbfbd0983e1f084b423333443bff12caaed",
+  "subject_map_checked": true,
+  "refs_and_probes_disjoint": true,
+  "known_problem": "M03 contains background people and its chosen reference has3 detections. All25 probes kept asUNKNOWN when reference fails; no bypass or model-based reference reselection. Final availability failures must also remain.",
+  "weights_model_crops_signs_frozen": true,
+  "selected_pitch_threshold": 10,
+  "no_final_model_inference_yet": true
+}

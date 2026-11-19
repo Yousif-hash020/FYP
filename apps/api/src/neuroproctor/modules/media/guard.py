@@ -119,6 +119,24 @@ class MediaLeaseStore:
                 (str(grant_id),),
             )
 
+    def require_active(self, grant_id: UUID, room_id: UUID) -> None:
+        """Private dependent-worker check; expiry/removal never grants authority."""
+        self.ready()
+        with self.connection() as db:
+            row = db.execute(
+                "SELECT room_id, expires_at, requested, removed_at FROM connections "
+                "WHERE grant_id=?",
+                (str(grant_id),),
+            ).fetchone()
+        if (
+            row is None
+            or row[0] != str(room_id)
+            or row[1] <= time.time()
+            or row[2]
+            or row[3] is not None
+        ):
+            raise ApiError("MEDIA_CONNECTION_ENDED", "Media connection authority has ended", 403)
+
     def pending(self) -> list[Removal]:
         with self.connection() as db:
             rows = db.execute(

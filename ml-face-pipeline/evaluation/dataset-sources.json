@@ -1,0 +1,60 @@
+{
+  "client_date": "2026-10-30",
+  "sources": [
+    {
+      "id": "SANIA_LOCAL_DEMOS",
+      "url": "https://github.com/Sania-hasann/Cheating-Surveillance-System",
+      "revision": "9da40d98785234db98fe16889844514afd564400",
+      "access": "EXISTING_LOCAL_SNAPSHOT",
+      "admitted_for_independent_acceptance": false,
+      "reason": "Screen recordings, one apparent subject, no head/eye/identity/PAD truth, unresolved media rights",
+      "media": {
+        "headpose-detection.mp4": {
+          "sha256": "9f00d3fa09899d26363c149c6e481fca452bf8284a93b5ae2a7eabdbc205228b",
+          "bytes": 5991720
+        },
+        "gaze-detection.mp4": {
+          "sha256": "495c69c7dd205f14c3eb3524e63fc908b8b0a8bd5266edddf87b99ae6fc63b51",
+          "bytes": 5348637
+        }
+      }
+    },
+    {
+      "id": "EYEDIAP",
+      "url": "https://www.idiap.ch/en/dataset/eyediap",
+      "download_record": "https://zenodo.org/records/4467455",
+      "access": "RESTRICTED_EULA_INSTITUTIONAL_SIGNATORY",
+      "downloaded": false,
+      "admitted_for_independent_acceptance": false,
+      "reason": "Official linked record requires permanent-position signatory and institutional email; no access request sent"
+    },
+    {
+      "id": "COLUMBIA_GAZE",
+      "url": "https://www.cs.columbia.edu/CAVE/databases/columbia_gaze/",
+      "access": "OFFICIAL_PAGE_DOWNLOAD_LINK_MISSING_IN_PARSED_SECTION",
+      "downloaded": false,
+      "declared_terms": "Non-commercial use with citation",
+      "admitted_for_independent_acceptance": false,
+      "reason": "Download section says here but exposes no dataset link; no verified local dataset"
+    },
+    {
+      "id": "BIWI",
+      "url": "https://data.vision.ee.ethz.ch/cvl/gfanelli/head_pose/head_forest.html",
+      "access": "OFFICIAL_PAGE_HTTP_403",
+      "downloaded": false,
+      "publisher_loader": "https://huggingface.co/datasets/ETHZurich/biwi_kinect_head_pose/blob/main/biwi_kinect_head_pose.py",
+      "admitted_for_independent_acceptance": false,
+      "reason": "No bounded, rights-reviewed local image/pose subset; sequences must be grouped by person, not treated as independent subjects"
+    },
+    {
+      "id": "OULU_NPU",
+      "url": "https://sites.google.com/site/oulunpudatabase/welcome",
+      "access": "EULA_AND_INSTITUTIONAL_REQUEST_REQUIRED",
+      "downloaded": false,
+      "admitted_for_independent_acceptance": false,
+      "reason": "Official procedure requires permanent institutional signatory and academic email; no request sent"
+    }
+  ],
+  "independent_acceptance_samples": 0,
+  "training_samples": 0
+}

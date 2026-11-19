@@ -1,5 +1,9 @@
 # NeuroProctor Enterprise
 
+Latest release validation (2026-10-29 Pakistan time): real private recording, encrypted S3 evidence and protected browser playback pass with optional camera dispatch. Four lifecycle scenarios pass together, plus a completion repeat after SFU recreation. Regression results: 682 API / 113 frontend / 34 worker passes; the Windows symlink skip passes separately on Linux. All models and default dispatch remain disabled. LiveKit Egress is not implemented; independent model qualification and release approval remain open. [Release decision](docs/ai/SPRINT25_RELEASE_VALIDATION.md). Earlier checkpoints below are historical.
+
+Current checkpoint (2026-10-28): Sprint 25 local RTC reliability is verified by ten native SFU recreation cycles and twelve real browser lifecycle/pipeline cases. Whole API lint/strict typing and the full automated video capture matrix now pass. Models remain disabled. Full sprint/release acceptance is pending the model/release gates recorded in [Sprint 25](docs/progress/SPRINT_25.md). Earlier checkpoints below are historical. Configured SFU/Redis health probes and opt-in bounded camera dispatch are implemented; default host startup keeps the optional camera-worker adapter disabled. 
+
 Current development checkpoint (2026-10-22): Sprint 13 metadata/UI software has focused verification on backend bcb7a52 and frontend d4057e9, with independent desktop/mobile review. Current Sprint 14 has an initial private PAD metadata foundation verified on c0c682d; actual owning adapters and real PAD/model evaluation remain open. [Resume state](docs/progress/RESUME.md) and [Sprint 14 evidence](docs/progress/evidence/SPRINT_14.json) record exact scope. Real capture/models, full Sprints 11-14 and production acceptance remain open. No data/model/framework acquisition or training occurred; Sprint 10 retains its October 11 cached-scanner limit.
 
 NeuroProctor Enterprise is a privacy-conscious, self-hostable remote examination monitoring platform under staged development. AI outputs are observations for human review, never proof of misconduct and never an automatic sanction.
@@ -9,6 +13,17 @@ The controlling plan is the latest [consolidated user handover](docs/specificati
 Recovery audit: [completed-sprint health](docs/progress/COMPLETED_SPRINTS_HEALTH_AUDIT.md), [dependency inventory](docs/progress/DEPENDENCY_AND_SOFTWARE_REQUIREMENTS.md), [25-sprint reconciliation](docs/progress/SPRINT_RECONCILIATION_MATRIX.md), [development sequence](docs/progress/UPDATED_DEVELOPMENT_ROADMAP.md) and [AI work packages](docs/progress/AI_SPRINT_INTEGRATION_PLAN.md). Historical baseline and Sprint 08 verification remain recorded separately. Sprint 09 and 10 have focused local acceptance under the later instruction to test main components and progress. No AI dataset/model is accepted; Sprint 11 is incomplete.
 
 ## Local development
+
+For the existing Windows checkout with its private `.env`, migrated database and cached images, use the corrected host startup:
+
+```powershell
+apps/api/.venv/Scripts/python.exe scripts/prepare_windows_media.py --start
+apps/api/.venv/Scripts/python.exe scripts/serve_local_api.py
+# Separate terminal, in apps/web:
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+`start_local.bat` uses these helpers. They preserve the database and environment file, use the limited API database role, and prepare the private WSL-interface ICE/TURN mapping. Signaling stays on loopback. See [RTC diagnosis, evidence and limits](docs/ai/RTC_RELIABILITY.md). Use `--preserve` for authorization-integration verification under the current no-destructive-database instruction. The bootstrap instructions below are for preparing a development environment, not a reason to regenerate existing credentials.
 
 Prerequisites: Node.js 24+, managed Python 3.12.14 (apps/api/.python-version; pinned Bandit is incompatible with Python3.14), `uv`, and Docker Desktop/Engine with Compose v2.
 

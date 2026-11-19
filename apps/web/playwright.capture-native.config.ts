@@ -38,6 +38,9 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     baseURL: "http://127.0.0.1:4175",
+    // The installed Windows headless shell rejects both allowed and denied
+    // getUserMedia calls with NotSupportedError; headed Chromium supports them.
+    // Permission choices still use CDP, with no manual interaction required.
     headless: false,
     launchOptions: {
       args: nativeDeviceArgs,

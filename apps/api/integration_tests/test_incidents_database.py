@@ -1,9 +1,13 @@
-"""Real PostgreSQL and API integration tests for incident lifecycle and cryptographic chain of custody."""
+(
+    """Real PostgreSQL and API integration tests for """
+    """incident lifecycle and cryptographic chain of custody."""
+)
 
 from __future__ import annotations
 
 import asyncio
 from typing import Any
+from uuid import UUID
 
 import httpx
 import pytest
@@ -49,19 +53,21 @@ def test_incidents_database_rls_immutability_and_chain_of_custody() -> None:
         async with stack() as s:
             exam, attempt = await setup_attempt(s)
             aid = attempt["id"]
-            eid = exam["id"]
 
             # 1. Verify RLS enabled and forced on incidents and incident_actions
             async with s.admin.connect() as db:
                 for table in ("incidents", "incident_actions"):
                     row = await db.execute(
                         text(
-                            "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname=:name"
+                            "SELECT relrowsecurity, relforcerowsecurity "
+                            "FROM pg_class WHERE relname=:name"
                         ),
                         {"name": table},
                     )
                     rls = row.fetchone()
-                    assert rls is not None and rls[0] is True and rls[1] is True, f"RLS not forced on {table}"
+                    assert rls is not None and rls[0] is True and rls[1] is True, (
+                        f"RLS not forced on {table}"
+                    )
 
             # 2. Student cannot create an incident (staff only)
             student_create = await api_request(
@@ -88,7 +94,10 @@ def test_incidents_database_rls_immutability_and_chain_of_custody() -> None:
                     "incident_type": "PHONE_DETECTED",
                     "severity": "HIGH",
                     "title": "Suspected unauthorized mobile phone detected",
-                    "summary": "Visual detector observed device in lower screen boundary with UNKNOWN_OWNERSHIP.",
+                    "summary": (
+                        "Visual detector observed device in lower "
+                        "screen boundary with UNKNOWN_OWNERSHIP."
+                    ),
                     "start_pts": 1000,
                     "end_pts": 2500,
                     "evidence_data": {"device_type": "phone", "confidence": 0.88},
@@ -136,7 +145,9 @@ def test_incidents_database_rls_immutability_and_chain_of_custody() -> None:
                 method="POST",
                 body={
                     "action_type": "ADD_NOTE",
-                    "notes": "Reviewed audio/video stream segment: device reflection clearly visible.",
+                    "notes": (
+                        "Reviewed audio/video stream segment: device reflection clearly visible."
+                    ),
                 },
             )
             assert action2_resp.status_code == 200, action2_resp.text
@@ -154,7 +165,9 @@ def test_incidents_database_rls_immutability_and_chain_of_custody() -> None:
                 body={
                     "action_type": "STATUS_CHANGE",
                     "to_status": "VERIFIED_ANOMALY",
-                    "notes": "Proctor confirmed unauthorized communication device usage; hold applied.",
+                    "notes": (
+                        "Proctor confirmed unauthorized communication device usage; hold applied."
+                    ),
                 },
             )
             assert action3_resp.status_code == 200, action3_resp.text
@@ -192,7 +205,8 @@ def test_incidents_database_rls_immutability_and_chain_of_custody() -> None:
             assert verification["broken_at_action_id"] is None
             assert "verified successfully" in verification["details"]
 
-            # 9. Verify Action Immutability: direct SQL UPDATE or DELETE on incident_actions is blocked
+            # 9. Verify Action Immutability: direct SQL UPDATE or DELETE on
+            # incident_actions is blocked
             async with async_sessionmaker(s.admin)() as db:
                 with pytest.raises(DBAPIError, match="Incident.*actions are immutable"):
                     async with db.begin():
@@ -202,7 +216,8 @@ def test_incidents_database_rls_immutability_and_chain_of_custody() -> None:
                 with pytest.raises(DBAPIError, match="Incident.*actions are immutable"):
                     async with db.begin():
                         await db.execute(
-                            text(f"DELETE FROM incident_actions WHERE incident_id = '{incident_id}'")
+                            text("DELETE FROM incident_actions WHERE incident_id = :incident_id"),
+                            {"incident_id": UUID(str(incident_id))},
                         )
 
             # 10. List incidents with filters

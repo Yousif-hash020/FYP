@@ -33,13 +33,14 @@ class SQLAttemptAppealsAccess(StudentAppealAdmissionPort):
             raise ApiError("RESOURCE_NOT_FOUND", "Attempt not found", 404)
 
         is_admin = any(
-            str(a.role) in {"university_admin", "exam_admin"}
-            for a in access.assignments
+            str(a.role) in {"university_admin", "exam_admin"} for a in access.assignments
         )
         is_student = row.student_id == access.principal.id
 
         if not is_student and not is_admin:
-            raise ApiError("AUTHORIZATION_DENIED", "Access is restricted to the exam candidate", 403)
+            raise ApiError(
+                "AUTHORIZATION_DENIED", "Access is restricted to the exam candidate", 403
+            )
 
         return StudentAppealAdmission(
             institution_id=row.institution_id,

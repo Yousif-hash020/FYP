@@ -1,0 +1,5234 @@
+{
+  "split": "development",
+  "results": [
+    {
+      "margin": 0.15,
+      "raw_records": [
+        {
+          "id": "person05206-60-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -15,
+          "path": "pointing04/person05206-60-15.jpg",
+          "sha256": "e3dbf9f3e4d02682e9de021a981154eb5fad1f8fa16fda1e458adadfb5f72478",
+          "angles": [
+            -22.816903630922795,
+            -8.9992307133118,
+            0.3427013600861756
+          ]
+        },
+        {
+          "id": "person05204-60-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -45,
+          "path": "pointing04/person05204-60-45.jpg",
+          "sha256": "38bfa8bf3706e65ef95a8499acca3fe3f96d2aacf2ea6e7223836f4a0087dba9",
+          "angles": [
+            -24.978460798011305,
+            -36.04790440488724,
+            16.340116209941947
+          ]
+        },
+        {
+          "id": "person05272+30+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 0,
+          "path": "pointing04/person05272+30+0.jpg",
+          "sha256": "9e0abe41309ea5fb49cd34cc54423a244f7ec88eba6c11c61075e3c22f2880a6",
+          "angles": [
+            21.53785959222653,
+            7.031175201110201,
+            -0.41766467758305853
+          ]
+        },
+        {
+          "id": "person05291+60+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 90,
+          "path": "pointing04/person05291+60+90.jpg",
+          "sha256": "3e02435c14730018d43486fb55f61a6e9e62933bf81ed93415b785abef82e020",
+          "angles": [
+            43.02719943180841,
+            50.144169057435334,
+            39.36894747627246
+          ]
+        },
+        {
+          "id": "person05278+30+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 90,
+          "path": "pointing04/person05278+30+90.jpg",
+          "sha256": "f200a7c9080905996dd18f3ab639576c6f8b83c1f0fe681c06beec0b7c2a628a",
+          "angles": [
+            35.6911466121833,
+            57.83093770627048,
+            28.215509090800154
+          ]
+        },
+        {
+          "id": "person05285+60+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 0,
+          "path": "pointing04/person05285+60+0.jpg",
+          "sha256": "42dd9956931a92dc51a018a40b2253f9cd77a381406a0bf20be37110a2bb8e07",
+          "angles": [
+            32.909294376802606,
+            6.7701218419081375,
+            3.8990902628851476
+          ]
+        },
+        {
+          "id": "person05222-30+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 30,
+          "path": "pointing04/person05222-30+30.jpg",
+          "sha256": "88a94dfee48b7b83d136523cdd3159030898d6dcc2fc82467ccca10b6e4ee195",
+          "angles": [
+            -20.235960891938547,
+            42.428919751073366,
+            -14.397403673137886
+          ]
+        },
+        {
+          "id": "person05236-15+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 45,
+          "path": "pointing04/person05236-15+45.jpg",
+          "sha256": "5139d70a14c63ef1c4a9800cf2d30b51bf1de4022743f251dd20acc9d62ed5c2",
+          "angles": [
+            -16.422177053699,
+            41.31702045130993,
+            -11.79143533059788
+          ]
+        },
+        {
+          "id": "person05253+15-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -90,
+          "path": "pointing04/person05253+15-90.jpg",
+          "sha256": "620612b970a983b6a8aa0348aa2c45d5318f73a47a32e062d2cdeba5a560ab2a",
+          "angles": [
+            24.4134951935229,
+            -65.932758673499,
+            -26.622409011282336
+          ]
+        },
+        {
+          "id": "person05208-60+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 15,
+          "path": "pointing04/person05208-60+15.jpg",
+          "sha256": "310543810699bf51f13c5a3d460c672676b76c394c5263e47ecdded6ed64c990",
+          "angles": [
+            -23.437657485800568,
+            18.05335261721915,
+            -8.1308822240027
+          ]
+        },
+        {
+          "id": "person05212-60+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 75,
+          "path": "pointing04/person05212-60+75.jpg",
+          "sha256": "cd62023b86a46aba01791ceb687fbaf5945c66cff22cf3f2188eedc41e44f2b7",
+          "angles": [
+            -38.50795767582089,
+            51.18537201730965,
+            -31.08505564151683
+          ]
+        },
+        {
+          "id": "person05202-60-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -75,
+          "path": "pointing04/person05202-60-75.jpg",
+          "sha256": "071f75d5db4e27299bf0410fd76c0c22c58038f6828a79f0fe6d63a51059d3b6",
+          "angles": [
+            -35.442959470623094,
+            -62.218005126158964,
+            22.35528911372216
+          ]
+        },
+        {
+          "id": "person05266+30-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -90,
+          "path": "pointing04/person05266+30-90.jpg",
+          "sha256": "d42124790b1b9d3869e6519e04c6023019edeb33fa3d460ca35782f24bf96bdf",
+          "angles": [
+            38.62357185798953,
+            -54.667886455956534,
+            -39.21929299494443
+          ]
+        },
+        {
+          "id": "person05267+30-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -75,
+          "path": "pointing04/person05267+30-75.jpg",
+          "sha256": "a6635bc6cd805ac6037822447f7e11fd50c5d0ae4adda01e7b02c3a8db52f35f",
+          "angles": [
+            36.31132176662828,
+            -49.256223740232045,
+            -35.71272698271889
+          ]
+        },
+        {
+          "id": "person05225-30+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 75,
+          "path": "pointing04/person05225-30+75.jpg",
+          "sha256": "d7ef09fb5998ac089e6fbfe6592f333e5be616845fdfc4b11e5ce6f6aac5f4f7",
+          "angles": [
+            -34.72872171181155,
+            59.821632218956566,
+            -38.5608531929699
+          ]
+        },
+        {
+          "id": "person05246+0+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 0,
+          "path": "pointing04/person05246+0+0.jpg",
+          "sha256": "c368fc8ede8df15b2c0a63ad24a466b48fbd3728242aa65b117483a3d3503af3",
+          "angles": [
+            -1.0697928387806197,
+            5.344218021084857,
+            -5.178637428222959
+          ]
+        },
+        {
+          "id": "person05286+60+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 15,
+          "path": "pointing04/person05286+60+15.jpg",
+          "sha256": "7554a51e816744b964681b63fc3e2292fc49d4f2302ba156a926902cef5868b0",
+          "angles": [
+            32.668185995663016,
+            19.81115017689403,
+            20.964499214741735
+          ]
+        },
+        {
+          "id": "person05254+15-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -75,
+          "path": "pointing04/person05254+15-75.jpg",
+          "sha256": "248a69160cd85dce18b7ae87694e41b1cbeb6cdb209012f886b36c4e6fef79c8",
+          "angles": [
+            20.63700926840027,
+            -55.29672548935153,
+            -26.45994674910264
+          ]
+        },
+        {
+          "id": "person05282+60-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -45,
+          "path": "pointing04/person05282+60-45.jpg",
+          "sha256": "72aa62d1fa11acbcc24b37af928c2d1fade0059dabe561a9e2b09832aadd3f80",
+          "angles": [
+            33.986481096982025,
+            -20.091946481838487,
+            -23.035975593071143
+          ]
+        },
+        {
+          "id": "person05234-15+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 15,
+          "path": "pointing04/person05234-15+15.jpg",
+          "sha256": "1e53f5da651eb3e193148c1f6ecf5da8ff97a25dd3bff31d5714af2d13234298",
+          "angles": [
+            -11.804345253234105,
+            21.444779945216652,
+            -11.21070343283244
+          ]
+        },
+        {
+          "id": "person05275+30+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 45,
+          "path": "pointing04/person05275+30+45.jpg",
+          "sha256": "c9efdfb19896e7830e05f8ebe20f3fba9d8772a689866fbf8c69efb723b69274",
+          "angles": [
+            24.861001963901103,
+            36.983615288330355,
+            23.13653311131986
+          ]
+        },
+        {
+          "id": "person05230-15-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -45,
+          "path": "pointing04/person05230-15-45.jpg",
+          "sha256": "594da8d1718ac79baca781b7a69475af0e38fc7b14563136e72eca0cc5802383",
+          "angles": [
+            -2.4171184440656828,
+            -31.07547179923467,
+            -9.460792571295423
+          ]
+        },
+        {
+          "id": "person05227-15-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -90,
+          "path": "pointing04/person05227-15-90.jpg",
+          "sha256": "29162c2d7fd006a4932abe84230b77df4d7d3121e3be97f0103077cbb3078a13",
+          "angles": [
+            -4.739897464860187,
+            -71.42907095873856,
+            0.119014877728954
+          ]
+        },
+        {
+          "id": "person05244+0-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -30,
+          "path": "pointing04/person05244+0-30.jpg",
+          "sha256": "ddfc90809492be9490a068e5a82bd3589b42ac3db379c6e3f32a03f8f67065d5",
+          "angles": [
+            0.8311408873606666,
+            -23.085983010787352,
+            -11.808336094135667
+          ]
+        },
+        {
+          "id": "person05224-30+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 60,
+          "path": "pointing04/person05224-30+60.jpg",
+          "sha256": "b41aed7f426052862137dfb4b584b7c4eb51e69fc1ade2373e9dbbc2be2779b8",
+          "angles": [
+            -34.87206854264199,
+            54.66708382899691,
+            -35.37849763057021
+          ]
+        },
+        {
+          "id": "person05261+15+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 30,
+          "path": "pointing04/person05261+15+30.jpg",
+          "sha256": "82e1beea8ea443d7a8b10114b180c4dfd2fffaefd0826ee7a07a198704a4385a",
+          "angles": [
+            5.086285577353523,
+            27.493328134153668,
+            3.983843918187806
+          ]
+        },
+        {
+          "id": "person05279+60-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -90,
+          "path": "pointing04/person05279+60-90.jpg",
+          "sha256": "e7e7d764654f306d2a873462de9c39ea65c8bc874339ebf86f83ebf6302ff65a",
+          "angles": [
+            42.72519336344549,
+            -40.51806529175361,
+            -34.07252450998615
+          ]
+        },
+        {
+          "id": "person05247+0+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 15,
+          "path": "pointing04/person05247+0+15.jpg",
+          "sha256": "b9a42d60d019e5bddda45a9c83ac4ccd371415873630136fc12e02b3efadcd73",
+          "angles": [
+            -3.8630467241640916,
+            19.106764233435886,
+            -3.880491884862647
+          ]
+        },
+        {
+          "id": "person05215-30-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -75,
+          "path": "pointing04/person05215-30-75.jpg",
+          "sha256": "2dc801f21e34f2f1e5a2519ce63ceb8cb8746ba858a2500e37f0d4c86e666e74",
+          "angles": [
+            -13.248757171549203,
+            -69.3541983887718,
+            6.600628450204822
+          ]
+        },
+        {
+          "id": "person05220-30+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 0,
+          "path": "pointing04/person05220-30+0.jpg",
+          "sha256": "d389de612187d80f663d6c7f839968e907c389bb5092bbc02775bc6eaec708e6",
+          "angles": [
+            -15.303557895727115,
+            4.148691123034159,
+            -8.492293814248377
+          ]
+        },
+        {
+          "id": "person05233-15+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 0,
+          "path": "pointing04/person05233-15+0.jpg",
+          "sha256": "612124423c1224dbd76702a2c294b153b607d02c959035ce5d0bc36992c9d0b9",
+          "angles": [
+            -5.886953258386377,
+            3.5362094021093005,
+            -8.196228047178858
+          ]
+        },
+        {
+          "id": "person05288+60+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 45,
+          "path": "pointing04/person05288+60+45.jpg",
+          "sha256": "42f04eeab5d70815a503a545930392c4ec4cc7346b1c2139c6381c6e75d4b299",
+          "angles": [
+            39.152383018608255,
+            38.407065471186286,
+            34.93356601567607
+          ]
+        },
+        {
+          "id": "person05251+0+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 75,
+          "path": "pointing04/person05251+0+75.jpg",
+          "sha256": "b1e838f627e0fcc4fe61915d6eda2416990b604223b9219b534f8c025419a7c1",
+          "angles": [
+            -8.627448492445186,
+            60.041893274410455,
+            -12.98205248139166
+          ]
+        },
+        {
+          "id": "person05232-15-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -15,
+          "path": "pointing04/person05232-15-15.jpg",
+          "sha256": "f6e6eba200959eab922faccc56377d5e821655341d87b28b4675592eef5fef65",
+          "angles": [
+            -0.8058982062013264,
+            -4.314110850999843,
+            -11.628750966025855
+          ]
+        },
+        {
+          "id": "person05249+0+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 45,
+          "path": "pointing04/person05249+0+45.jpg",
+          "sha256": "5acb95cd07fc96ce5cd670aca253554215e13e22591aab002908dcc538091618",
+          "angles": [
+            -5.009903995036529,
+            45.40612396767827,
+            -1.5097110034151016
+          ]
+        },
+        {
+          "id": "person05252+0+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 90,
+          "path": "pointing04/person05252+0+90.jpg",
+          "sha256": "c67fb01ab311f8f7a4726ea966f009fafff9ac04d7ba7c01040d2257bd4fd8f7",
+          "angles": [
+            -14.781082004265235,
+            65.88189883066978,
+            -21.558811428186523
+          ]
+        },
+        {
+          "id": "person05243+0-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -45,
+          "path": "pointing04/person05243+0-45.jpg",
+          "sha256": "ff0b74216a3e443a7339d9020360ff8eafee0f93f9c5e517b50ca62df34233ef",
+          "angles": [
+            1.4370165350060842,
+            -34.092100790823075,
+            -12.53951218049135
+          ]
+        },
+        {
+          "id": "person05221-30+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 15,
+          "path": "pointing04/person05221-30+15.jpg",
+          "sha256": "a391e8ffeec97d73c316fc6ce47c162ccd9b8ba88eb85d82d3afa2ac935572b4",
+          "angles": [
+            -18.648049133298738,
+            19.38001179606202,
+            -10.227352986656276
+          ]
+        },
+        {
+          "id": "person05207-60+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 0,
+          "path": "pointing04/person05207-60+0.jpg",
+          "sha256": "1d3fcfed8c747dbd703a085bb110ee89936c8008c3fd0114f50fdf9567a29247",
+          "angles": [
+            -22.609432337538593,
+            6.808757056442899,
+            -4.135461109601747
+          ]
+        },
+        {
+          "id": "person05228-15-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -75,
+          "path": "pointing04/person05228-15-75.jpg",
+          "sha256": "72d8ca1f4efb9f20d135c165d6f22af7abb1784b29e107f1e932197425b39081",
+          "angles": [
+            -3.431905040684157,
+            -59.678769827766985,
+            -5.531154645563962
+          ]
+        },
+        {
+          "id": "person05226-30+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 90,
+          "path": "pointing04/person05226-30+90.jpg",
+          "sha256": "cb68b6ba716eb4c1b56acf58e7f8d73c9a12668837e6ca2ad5077c9c110498c3",
+          "angles": [
+            -12.785301077058836,
+            59.0693237534017,
+            -6.515336633985642
+          ]
+        },
+        {
+          "id": "person05201-60-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -90,
+          "path": "pointing04/person05201-60-90.jpg",
+          "sha256": "475b33061b3828c25453f901bb1a7cf37aa2e0b2b204d853e2441e507adee823",
+          "angles": [
+            -44.86632668638337,
+            -72.6145257623353,
+            36.59518500888229
+          ]
+        },
+        {
+          "id": "person05287+60+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 30,
+          "path": "pointing04/person05287+60+30.jpg",
+          "sha256": "f40ac9eb5b8c0ba8bde7a7d69e433d9746b31ee4bb117646b1700b08789e6377",
+          "angles": [
+            36.64625629931449,
+            29.48523182384087,
+            30.137910602667425
+          ]
+        },
+        {
+          "id": "person05281+60-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -60,
+          "path": "pointing04/person05281+60-60.jpg",
+          "sha256": "ee43961b7ced2b404a5ef96e9596d583051d355ea64a31c1248a085b79feb8a4",
+          "angles": [
+            37.332970902021884,
+            -26.07428145612757,
+            -30.550225423667733
+          ]
+        },
+        {
+          "id": "person05290+60+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 75,
+          "path": "pointing04/person05290+60+75.jpg",
+          "sha256": "0ff0b6dd64b648300d40a2a1f4f5d7a9c7a15d5830167ca1b045bd1e64207dbf",
+          "angles": [
+            39.05869538002068,
+            45.02324692558017,
+            41.68716417866057
+          ]
+        },
+        {
+          "id": "person05245+0-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -15,
+          "path": "pointing04/person05245+0-15.jpg",
+          "sha256": "6307e25474a8d2dc22310ec6158da9b08fedd80724605c31fa226a42b5de3313",
+          "angles": [
+            0.042787410850675896,
+            -14.630060353054386,
+            -6.929612505504527
+          ]
+        },
+        {
+          "id": "person05271+30-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -15,
+          "path": "pointing04/person05271+30-15.jpg",
+          "sha256": "a92cd61257a0b66cfc3a5aeeb04e41b7d5da7677c1cc6788789573827cd0611d",
+          "angles": [
+            21.778154787626693,
+            -5.936691627260247,
+            -4.009273435803558
+          ]
+        },
+        {
+          "id": "person05276+30+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 60,
+          "path": "pointing04/person05276+30+60.jpg",
+          "sha256": "ffe4895ef76ff37da7944cdd451ad8ab0583bde4c5917fec55ee2ea8abae0bbc",
+          "angles": [
+            29.23181797805069,
+            46.077483836575524,
+            27.146114814426046
+          ]
+        },
+        {
+          "id": "person05238-15+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 75,
+          "path": "pointing04/person05238-15+75.jpg",
+          "sha256": "dde82663a29a520f78989f7e5d18bb0f637633347472b186b6a194997d8dd437",
+          "angles": [
+            -30.459581671934615,
+            58.31837715603527,
+            -28.63950139546271
+          ]
+        },
+        {
+          "id": "person05280+60-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -75,
+          "path": "pointing04/person05280+60-75.jpg",
+          "sha256": "91943bc4b8aa4685e4d6ea470be5c4f1c17524c8444913c804bba70080fcb379",
+          "angles": [
+            38.8190424427008,
+            -34.96528478005841,
+            -34.70726476839367
+          ]
+        },
+        {
+          "id": "person05264+15+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 75,
+          "path": "pointing04/person05264+15+75.jpg",
+          "sha256": "463a49cca04dbdde88c2d343f62e248e017d320cf34ed8c3186c63be667b2742",
+          "angles": [
+            16.219936226007103,
+            61.90050851630676,
+            13.232476474397712
+          ]
+        },
+        {
+          "id": "person05205-60-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -30,
+          "path": "pointing04/person05205-60-30.jpg",
+          "sha256": "92773c06e71407952789feb8d8376d53ae0764e77df9da343228813ffffc12b7",
+          "angles": [
+            -22.326520878550024,
+            -19.897619965853764,
+            7.476548591173533
+          ]
+        },
+        {
+          "id": "person05235-15+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 30,
+          "path": "pointing04/person05235-15+30.jpg",
+          "sha256": "d343487ea4ae638e2ae22f30d48535b18a9c97c9004b5da9a8c99d536b991dcd",
+          "angles": [
+            -13.321331661755739,
+            32.282920381481304,
+            -9.719513945761948
+          ]
+        },
+        {
+          "id": "person05248+0+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 30,
+          "path": "pointing04/person05248+0+30.jpg",
+          "sha256": "727a94a3c894511bdb0089893f9423a449b5f1f204332b48028623fb098c453c",
+          "angles": [
+            -4.498661353830259,
+            31.013733783501895,
+            -2.0977831175567743
+          ]
+        },
+        {
+          "id": "person05200-90+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -90,
+          "pan": 0,
+          "path": "pointing04/person05200-90+0.jpg",
+          "sha256": "949ccb5677d892a8b9c8d0ce16afe3662b6d4bbe74b56f1c918d95d420910d58",
+          "angles": null
+        },
+        {
+          "id": "person05242+0-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -60,
+          "path": "pointing04/person05242+0-60.jpg",
+          "sha256": "4bdeecb6b89101cebcde783803a4cd1dd717dc835d86a6ffeac8a621f5610505",
+          "angles": [
+            3.2652350774460848,
+            -46.2669887933533,
+            -10.141101661051271
+          ]
+        },
+        {
+          "id": "person05268+30-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -60,
+          "path": "pointing04/person05268+30-60.jpg",
+          "sha256": "835b725cc2c0017ee873b351616e825c85f003db5f4552020f0d68fd2ba8277d",
+          "angles": [
+            35.49106920050031,
+            -42.673478375819364,
+            -29.33522206371714
+          ]
+        },
+        {
+          "id": "person05219-30-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -15,
+          "path": "pointing04/person05219-30-15.jpg",
+          "sha256": "197e596245f4231b2e083d67c02aee43787260e34f04ad1f456e4e6512b9545a",
+          "angles": [
+            -12.983607304508379,
+            -10.848958721554938,
+            -8.340516859228481
+          ]
+        },
+        {
+          "id": "person05211-60+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 60,
+          "path": "pointing04/person05211-60+60.jpg",
+          "sha256": "9e583adca6e5ed1ee0eda0383b9835f77e0f45840d8fd3de7f9eb2fa7ff8e306",
+          "angles": [
+            -34.47345481772981,
+            46.63373220439509,
+            -27.30746281098611
+          ]
+        },
+        {
+          "id": "person05203-60-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -60,
+          "path": "pointing04/person05203-60-60.jpg",
+          "sha256": "0ffd20df5a4675edc904d9d4b3a61dfecc2c4b5c9c8d26cda6c94c6f12337af2",
+          "angles": [
+            -32.70953279151955,
+            -49.089749837092,
+            22.071503545027248
+          ]
+        },
+        {
+          "id": "person05239-15+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 90,
+          "path": "pointing04/person05239-15+90.jpg",
+          "sha256": "5226609d4fd02041cfa9b2b740b65906f0d94695100a492b51245acba456b290",
+          "angles": [
+            -27.31831785444888,
+            62.332757834434055,
+            -30.654342108151702
+          ]
+        },
+        {
+          "id": "person05258+15-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -15,
+          "path": "pointing04/person05258+15-15.jpg",
+          "sha256": "f37d62b344cfbbe30e838f058327ffc6fef826d797659bef1f727f8d08c51d71",
+          "angles": [
+            8.853297366192974,
+            -9.511271296482775,
+            -6.69221740216814
+          ]
+        },
+        {
+          "id": "person05237-15+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 60,
+          "path": "pointing04/person05237-15+60.jpg",
+          "sha256": "189c57cf5fd51693f414cbf29ff545fc3a8108bb5c379b2dcf5b0df925dd1cf6",
+          "angles": [
+            -19.803291430723938,
+            48.56917868320293,
+            -15.26790032946497
+          ]
+        },
+        {
+          "id": "person05217-30-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -45,
+          "path": "pointing04/person05217-30-45.jpg",
+          "sha256": "0796465fc2d656e1c45d5eac8a97f5434d3d9ee8f4f651498b3d203c330d9eb4",
+          "angles": [
+            -9.813565390949703,
+            -38.38621804906633,
+            -6.097061802464592
+          ]
+        },
+        {
+          "id": "person05270+30-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -30,
+          "path": "pointing04/person05270+30-30.jpg",
+          "sha256": "eb02bd123548e4f9713216b9b3a991f4c4f5c6a414edd008cd5b771005375895",
+          "angles": [
+            25.838872076220785,
+            -16.502476249158267,
+            -10.34149636372692
+          ]
+        },
+        {
+          "id": "person05240+0-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -90,
+          "path": "pointing04/person05240+0-90.jpg",
+          "sha256": "13a33700134317387dab198c3325ea07d8497f9e9f8b6d5d07b77365a8c7cd44",
+          "angles": [
+            10.307259333300467,
+            -70.17125508344611,
+            -16.46047321412673
+          ]
+        },
+        {
+          "id": "person05284+60-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -15,
+          "path": "pointing04/person05284+60-15.jpg",
+          "sha256": "75b5ac8f81db03e2d7a7c53bad2cbb97af1b969c60dc40b260cbe810081177df",
+          "angles": [
+            33.31365740539366,
+            -6.4408260308981955,
+            -14.618676848955605
+          ]
+        },
+        {
+          "id": "person05213-60+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 90,
+          "path": "pointing04/person05213-60+90.jpg",
+          "sha256": "e2816904944ed357d610ec379ec4c8e159a1d1aa16abfafc399d46ccbd4cfd1a",
+          "angles": [
+            -45.57881784035493,
+            59.51913906852849,
+            -43.36752277951735
+          ]
+        },
+        {
+          "id": "person05263+15+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 60,
+          "path": "pointing04/person05263+15+60.jpg",
+          "sha256": "e215af37feda4f5fed26cc1d73dadbbbf3151fcef26b76e6fdac654b51266400",
+          "angles": [
+            11.212245081204964,
+            55.13855541127876,
+            7.266848898691998
+          ]
+        },
+        {
+          "id": "person05256+15-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -45,
+          "path": "pointing04/person05256+15-45.jpg",
+          "sha256": "eca4585a39b862365521e57366d3d0baddaac1b736509e710acbbbbe75e3cb37",
+          "angles": [
+            13.683667599261073,
+            -33.31836247507507,
+            -15.580841140532378
+          ]
+        },
+        {
+          "id": "person05255+15-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -60,
+          "path": "pointing04/person05255+15-60.jpg",
+          "sha256": "52d6937403cbef4ea08a0d52b0759463ee67ab1038b9c3127b8d3070a9205f23",
+          "angles": [
+            19.056416437226094,
+            -44.99570699460488,
+            -21.806375408968492
+          ]
+        },
+        {
+          "id": "person05292+90+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 90,
+          "pan": 0,
+          "path": "pointing04/person05292+90+0.jpg",
+          "sha256": "7dca29e56013ea61f9962104ba3c3981e027fe25dce5a09437f29324d054ac5b",
+          "angles": [
+            48.76784000676826,
+            -0.200332594637646,
+            -2.9325342477502767
+          ]
+        },
+        {
+          "id": "person05265+15+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 90,
+          "path": "pointing04/person05265+15+90.jpg",
+          "sha256": "6a7aeb5549675c49fab012d85c6685dd8d83c595ecaf1413c13de1d8b9025e01",
+          "angles": [
+            20.549951511307885,
+            66.76042631718987,
+            12.172490932185971
+          ]
+        },
+        {
+          "id": "person05274+30+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 30,
+          "path": "pointing04/person05274+30+30.jpg",
+          "sha256": "620ac34e6474fe4524037177535b8f0660c9ae65b1460632ec760c1656b5ef9c",
+          "angles": [
+            25.390725814457834,
+            29.526310379036506,
+            17.22550872231099
+          ]
+        },
+        {
+          "id": "person05231-15-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -30,
+          "path": "pointing04/person05231-15-30.jpg",
+          "sha256": "766e981923ddb093f4cf5d8f0c123e826d95e6a13dee8fe40de4e842f0d42b0a",
+          "angles": [
+            -1.1317866067350473,
+            -16.820284036615245,
+            -8.618868953615484
+          ]
+        },
+        {
+          "id": "person05289+60+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 60,
+          "path": "pointing04/person05289+60+60.jpg",
+          "sha256": "64ded84a9a31b2ac3514a53fe493ce0bbf8bc66a90de5963a834b5271f6a4126",
+          "angles": [
+            41.00301224432956,
+            44.039806744217444,
+            37.89966405759304
+          ]
+        },
+        {
+          "id": "person05214-30-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -90,
+          "path": "pointing04/person05214-30-90.jpg",
+          "sha256": "cfef873f9c6d2463a388ef91005cbf33d6a0236d5636babb8859f73100c2eab6",
+          "angles": [
+            -21.14720948572763,
+            -77.57521628110668,
+            22.117567651564425
+          ]
+        },
+        {
+          "id": "person05259+15+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 0,
+          "path": "pointing04/person05259+15+0.jpg",
+          "sha256": "f728a4ebeef25b8345a926624d2519649e92976b8d24500343b84a22f283f7d5",
+          "angles": [
+            7.508934581271771,
+            1.1243262732608714,
+            -6.2765670969779395
+          ]
+        },
+        {
+          "id": "person05260+15+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 15,
+          "path": "pointing04/person05260+15+15.jpg",
+          "sha256": "aa8d7f048b4f9e4219f4db4d41432793a12c89a46a32056f49180374b0b833e5",
+          "angles": [
+            5.003088125978578,
+            15.174268928616955,
+            -3.949670893048366
+          ]
+        },
+        {
+          "id": "person05277+30+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 75,
+          "path": "pointing04/person05277+30+75.jpg",
+          "sha256": "f19a1f72b2f487553865f004d709df03c9288d096ff0c04cecf55dcea9fd2194",
+          "angles": [
+            34.208006715109946,
+            52.55933615449534,
+            29.16410879941585
+          ]
+        },
+        {
+          "id": "person05241+0-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -75,
+          "path": "pointing04/person05241+0-75.jpg",
+          "sha256": "e9b3ec7a17400dadd16c92f4c7ece92b7ca8d8472a0263def4976411609211b0",
+          "angles": [
+            5.130401333832689,
+            -58.70173979605947,
+            -13.903468548974764
+          ]
+        },
+        {
+          "id": "person05262+15+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 45,
+          "path": "pointing04/person05262+15+45.jpg",
+          "sha256": "cc661aef2aeb7163b6510faca495c3476f7298132acef3b1294b5c639d83e2c5",
+          "angles": [
+            4.819752187814646,
+            42.87447993169454,
+            6.523482361346995
+          ]
+        },
+        {
+          "id": "person05257+15-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -30,
+          "path": "pointing04/person05257+15-30.jpg",
+          "sha256": "49b05bb0ec3df6025f11b0d0202be33bc3e044a10eb22fcb5199b37f851dbaa4",
+          "angles": [
+            9.062483629612553,
+            -21.35383081014482,
+            -10.700947565053015
+          ]
+        },
+        {
+          "id": "person05218-30-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -30,
+          "path": "pointing04/person05218-30-30.jpg",
+          "sha256": "6be339e870991748ce9f4bc653d17cc99d77fe27068ae76c0149d37e9f205509",
+          "angles": [
+            -11.905878025097671,
+            -24.901100280095246,
+            -7.111980837070301
+          ]
+        },
+        {
+          "id": "person05273+30+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 15,
+          "path": "pointing04/person05273+30+15.jpg",
+          "sha256": "9c6051242c2972a3726080ace112a2a82258b38e3f974bd8261cf2621e969ec3",
+          "angles": [
+            23.5545037656551,
+            22.417106584062648,
+            11.90701272801001
+          ]
+        },
+        {
+          "id": "person05283+60-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -30,
+          "path": "pointing04/person05283+60-30.jpg",
+          "sha256": "7f89738d54267ef82cdabf1469c7932140f45d5fcc4ab26bfb536ba885503f61",
+          "angles": [
+            33.67285025671819,
+            -13.353596249345534,
+            -17.92946931976783
+          ]
+        },
+        {
+          "id": "person05209-60+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 30,
+          "path": "pointing04/person05209-60+30.jpg",
+          "sha256": "cd1434e0b748836350e6f45c8f8f5925898542688ebcbc1ca730340a76f59c81",
+          "angles": [
+            -25.407087342637134,
+            27.99553292628597,
+            -11.738200962403882
+          ]
+        },
+        {
+          "id": "person05210-60+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 45,
+          "path": "pointing04/person05210-60+45.jpg",
+          "sha256": "97427937d6d67f1d665bcfded6af7f21a1b49431114eb2d9a096c6be0a5d6e72",
+          "angles": [
+            -28.996604279101025,
+            42.523882763887066,
+            -19.407319763957464
+          ]
+        },
+        {
+          "id": "person05223-30+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 45,
+          "path": "pointing04/person05223-30+45.jpg",
+          "sha256": "775bf59325394bc11b8e82de2213de293dccad3bf85221fbd49ea976edd7744a",
+          "angles": [
+            -28.059873348590376,
+            49.880901090597874,
+            -24.705428526140985
+          ]
+        },
+        {
+          "id": "person05269+30-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -45,
+          "path": "pointing04/person05269+30-45.jpg",
+          "sha256": "22ae96d9be1b246676596d18f332da62d210374c10bf461d37d540da071c34f2",
+          "angles": [
+            30.18901786668437,
+            -31.494713033630024,
+            -18.02352226136059
+          ]
+        },
+        {
+          "id": "person05216-30-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -60,
+          "path": "pointing04/person05216-30-60.jpg",
+          "sha256": "bdf3638cff0c6d438724d231fd6f1240c0da1a737a87881508b43ffa28e80036",
+          "angles": [
+            -10.370483445003622,
+            -57.59261098419622,
+            -2.572858041490859
+          ]
+        },
+        {
+          "id": "person05229-15-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -60,
+          "path": "pointing04/person05229-15-60.jpg",
+          "sha256": "5c7fc3fdf30c1db5999f0604491b40a65bb4ac5d2cf634e3cbd70ffe78dec50d",
+          "angles": [
+            0.4870618645140072,
+            -47.950436751668,
+            -12.375908025480266
+          ]
+        },
+        {
+          "id": "person05250+0+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 60,
+          "path": "pointing04/person05250+0+60.jpg",
+          "sha256": "bfe60541e514361ea0ada51e8a3e40caafdc2655a78dc9d7929c6f0e961b6faf",
+          "angles": [
+            -7.092684418567275,
+            53.20229429739551,
+            -8.743315015243512
+          ]
+        },
+        {
+          "id": "person06273+30+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 15,
+          "path": "pointing04/person06273+30+15.jpg",
+          "sha256": "8db9ace242e662c6ad820419b5200a4fa8bdb326f08a096a708a0da98a58d734",
+          "angles": [
+            29.477717249704202,
+            19.28449942975524,
+            7.304949917625801
+          ]
+        },
+        {
+          "id": "person06211-60+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 60,
+          "path": "pointing04/person06211-60+60.jpg",
+          "sha256": "30a09238a6e7a2210e37ba54840f0f9bc13cad79ba14d57c7c9d341468d3699a",
+          "angles": [
+            -43.521695560627556,
+            48.20725213580008,
+            -29.3923123834799
+          ]
+        },
+        {
+          "id": "person06268+30-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -60,
+          "path": "pointing04/person06268+30-60.jpg",
+          "sha256": "25c4bde97056d882c939d2033500417c5d50780b63706e663c6e3c2a4a77bb03",
+          "angles": [
+            27.581135235599852,
+            -43.899667821903925,
+            -22.955592792902802
+          ]
+        },
+        {
+          "id": "person06274+30+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 30,
+          "path": "pointing04/person06274+30+30.jpg",
+          "sha256": "0fdf259d0a539086272cbf086b19d8bdf0db48e0545e559691ba7759b0b9f465",
+          "angles": [
+            29.01666181101507,
+            24.803258778904762,
+            10.389411528198199
+          ]
+        },
+        {
+          "id": "person06233-15+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 0,
+          "path": "pointing04/person06233-15+0.jpg",
+          "sha256": "350ce3d4bfc815c8afd1d5723962af112f4330f17086cefc88adebd832ee09a7",
+          "angles": [
+            -5.554690597946232,
+            -5.905393216853257,
+            1.2415942491608403
+          ]
+        },
+        {
+          "id": "person06280+60-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -75,
+          "path": "pointing04/person06280+60-75.jpg",
+          "sha256": "1a027e504e60fa9ca9201d6c8a6268b61cb5d66f7d3b78a3ddcd72a84649620d",
+          "angles": [
+            24.18056990061878,
+            -53.017511967668014,
+            -11.282550062110309
+          ]
+        },
+        {
+          "id": "person06230-15-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -45,
+          "path": "pointing04/person06230-15-45.jpg",
+          "sha256": "c432904eda565b15ea7e1348d12a2d6b2a599656220bbceb32cbf106eaf36199",
+          "angles": [
+            -14.080437211196449,
+            -39.558585222372855,
+            7.677556060971483
+          ]
+        },
+        {
+          "id": "person06226-30+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 90,
+          "path": "pointing04/person06226-30+90.jpg",
+          "sha256": "efdc6795ce92f797cce8cd088013e69d1b8b8b9836da7561e1c4feec46c97318",
+          "angles": [
+            -42.99180099031684,
+            60.21228723792954,
+            -35.35236786287227
+          ]
+        },
+        {
+          "id": "person06229-15-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -60,
+          "path": "pointing04/person06229-15-60.jpg",
+          "sha256": "5ac4bad06da27b10f50188db51af009b690021f7a3ceb15fd8664cebfa3e07ff",
+          "angles": [
+            -20.920087198989975,
+            -53.84754812148236,
+            12.158308912287342
+          ]
+        },
+        {
+          "id": "person06260+15+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 15,
+          "path": "pointing04/person06260+15+15.jpg",
+          "sha256": "0b491b725f3ee1a031fb3118ee20c59921d2d494a4eb56c1e9931bc0cc5cf28a",
+          "angles": [
+            17.21858560145749,
+            12.255890264761527,
+            3.0904103985096683
+          ]
+        },
+        {
+          "id": "person06270+30-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -30,
+          "path": "pointing04/person06270+30-30.jpg",
+          "sha256": "b49e629af0df40a602dfc389b5178c16737529707d78ca2a2d501eabcec07961",
+          "angles": [
+            22.894320543684437,
+            -25.140191718679613,
+            -11.91291123461655
+          ]
+        },
+        {
+          "id": "person06245+0-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -15,
+          "path": "pointing04/person06245+0-15.jpg",
+          "sha256": "7b96309e87b9ccabb8e30912a6f1506d76d244a80ee2ee5e939479186bcac54d",
+          "angles": [
+            7.869704445938572,
+            -14.370274876167466,
+            -2.3345440450629984
+          ]
+        },
+        {
+          "id": "person06202-60-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -75,
+          "path": "pointing04/person06202-60-75.jpg",
+          "sha256": "e3ffa291fc6b198ea314c1879f592cd2430f382f2b01d240777aab88a90f57e8",
+          "angles": [
+            -49.84189051007075,
+            -40.32327175299736,
+            38.011030111430934
+          ]
+        },
+        {
+          "id": "person06291+60+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 90,
+          "path": "pointing04/person06291+60+90.jpg",
+          "sha256": "d6dd312f4f21874815a25f7a0f79b33bdc1d9b8acb0c1d7e78603011ffaaf773",
+          "angles": [
+            37.643932808496984,
+            40.61068021820076,
+            23.26943252827073
+          ]
+        },
+        {
+          "id": "person06262+15+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 45,
+          "path": "pointing04/person06262+15+45.jpg",
+          "sha256": "c74a6969ae1f6fb5fbf44ce7813fc21422931518ef025eab487b830e37f6d0ab",
+          "angles": [
+            16.83382612502857,
+            37.41779024156203,
+            10.333239482861645
+          ]
+        },
+        {
+          "id": "person06209-60+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 30,
+          "path": "pointing04/person06209-60+30.jpg",
+          "sha256": "98108f7c5ca5563aed8ae001b243ff882100b0e62aa4f3c3778623208dbe4510",
+          "angles": [
+            -35.05991361862299,
+            29.08117409182455,
+            -14.423317415230503
+          ]
+        },
+        {
+          "id": "person06220-30+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 0,
+          "path": "pointing04/person06220-30+0.jpg",
+          "sha256": "86c74bd3a765deb4374a45f6ad53209a108fd7dbc8c2d9e6a1ed8a84a7d54cd3",
+          "angles": [
+            -18.327514319861326,
+            -0.20625037008297967,
+            1.997791256322296
+          ]
+        },
+        {
+          "id": "person06264+15+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 75,
+          "path": "pointing04/person06264+15+75.jpg",
+          "sha256": "b888aef15a4c68a5021beb9104a015a8e49215abcb3e8b9a79308be85715958f",
+          "angles": [
+            20.655891726341377,
+            53.507235194346904,
+            19.3819826112666
+          ]
+        },
+        {
+          "id": "person06222-30+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 30,
+          "path": "pointing04/person06222-30+30.jpg",
+          "sha256": "041cabfd5f9e1dac2a5c4e46114481855f4ee61cde6ffca71459419b98e6d7e9",
+          "angles": [
+            -19.900918871477156,
+            33.577777704885946,
+            -11.273863635430624
+          ]
+        },
+        {
+          "id": "person06243+0-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -45,
+          "path": "pointing04/person06243+0-45.jpg",
+          "sha256": "5b6302f32e179402417507421048903ae475ce47f3ebc287a7daaa9907dc9646",
+          "angles": [
+            5.0931927560672765,
+            -36.239811089014076,
+            -5.215844138237922
+          ]
+        },
+        {
+          "id": "person06258+15-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -15,
+          "path": "pointing04/person06258+15-15.jpg",
+          "sha256": "7dad8540280774780c3a079b41a340a7cce951c1f89f2baf6b282caefbd109cf",
+          "angles": [
+            16.39685029342402,
+            -16.698545274091092,
+            -5.708095606160941
+          ]
+        },
+        {
+          "id": "person06284+60-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -15,
+          "path": "pointing04/person06284+60-15.jpg",
+          "sha256": "da426198bb2c3a3f3d5b24192339b6720aa54b3efc1f23e308fa1c27920198f4",
+          "angles": [
+            37.593036093045264,
+            -19.98646097507831,
+            -11.569011489627897
+          ]
+        },
+        {
+          "id": "person06200-90+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -90,
+          "pan": 0,
+          "path": "pointing04/person06200-90+0.jpg",
+          "sha256": "45bac7f3c48803ee8ad2dc7a090d260b1ba5288bb7cd3926f1efbf41f62026f9",
+          "angles": [
+            -59.39726605858713,
+            22.777851728872985,
+            4.901439787245848
+          ]
+        },
+        {
+          "id": "person06250+0+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 60,
+          "path": "pointing04/person06250+0+60.jpg",
+          "sha256": "db9493531a6fe3c23f71f6276edfa0416d677e463a0ebae5b19c03fc569ec392",
+          "angles": [
+            4.32073494105251,
+            48.20671107570464,
+            5.0780731771162175
+          ]
+        },
+        {
+          "id": "person06253+15-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -90,
+          "path": "pointing04/person06253+15-90.jpg",
+          "sha256": "3cee167bc4a7339f399f4f924de4116ce80dc8abbb970731d483cdfbf58e4a1a",
+          "angles": [
+            20.92215540403517,
+            -63.58946296753659,
+            -24.111258349541455
+          ]
+        },
+        {
+          "id": "person06279+60-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -90,
+          "path": "pointing04/person06279+60-90.jpg",
+          "sha256": "b464ac227f5c4ad34d727243f5e733deae15f562ed94babed28cf1cfe5dc5168",
+          "angles": [
+            27.60301795660399,
+            -50.92183624956805,
+            -12.534165851887956
+          ]
+        },
+        {
+          "id": "person06213-60+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 90,
+          "path": "pointing04/person06213-60+90.jpg",
+          "sha256": "898e577cd155f619bbb84176dca1b1ff112abbb53dca649c76ec93beea38f3be",
+          "angles": [
+            -45.448320983243384,
+            51.84457250403584,
+            -39.62326552238014
+          ]
+        },
+        {
+          "id": "person06277+30+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 75,
+          "path": "pointing04/person06277+30+75.jpg",
+          "sha256": "04506e4651a37d13371ecd435da2c74c5d862bd31cce4608bcc5b51af04d5b83",
+          "angles": [
+            35.43502997362318,
+            51.333986336356176,
+            25.763366833286145
+          ]
+        },
+        {
+          "id": "person06290+60+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 75,
+          "path": "pointing04/person06290+60+75.jpg",
+          "sha256": "0b5d0d693865d4982ad948f711563267d4706b26d918097ebac087e59f11de2c",
+          "angles": [
+            34.731477816731484,
+            32.78220793903923,
+            18.65418303748121
+          ]
+        },
+        {
+          "id": "person06257+15-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -30,
+          "path": "pointing04/person06257+15-30.jpg",
+          "sha256": "51f5854b12ee103b10dcb3e324ef71f17b803ac488a00736f06d9dd73e88216e",
+          "angles": [
+            13.302059716347182,
+            -29.96884819102494,
+            -7.6384176033535836
+          ]
+        },
+        {
+          "id": "person06225-30+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 75,
+          "path": "pointing04/person06225-30+75.jpg",
+          "sha256": "d0d124cf142c84a571af39e8bd99315bca225dcfb74cb60ae67bd9bd79266716",
+          "angles": [
+            -40.37417549352307,
+            60.19352967232325,
+            -30.96168985033936
+          ]
+        },
+        {
+          "id": "person06266+30-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -90,
+          "path": "pointing04/person06266+30-90.jpg",
+          "sha256": "99d7ff7eab14939822371d75dcfb3ad319dfea8d66a23649199c4b49f82ca4fb",
+          "angles": [
+            34.67126731786206,
+            -54.73718591602315,
+            -32.94917554342504
+          ]
+        },
+        {
+          "id": "person06272+30+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 0,
+          "path": "pointing04/person06272+30+0.jpg",
+          "sha256": "3375328949642caf1be1a5a2242cc899080607145f02af917f0698f03a56eccc",
+          "angles": [
+            27.053550780993596,
+            2.0018614452906345,
+            -1.0861637516849763
+          ]
+        },
+        {
+          "id": "person06203-60-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -60,
+          "path": "pointing04/person06203-60-60.jpg",
+          "sha256": "f69706e442fc9d8a77e0a0c86844c2b7a397625e154436ff0c6c33dff14db5ec",
+          "angles": [
+            -47.073178103844754,
+            -29.597733299296234,
+            30.901636328116815
+          ]
+        },
+        {
+          "id": "person06265+15+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 90,
+          "path": "pointing04/person06265+15+90.jpg",
+          "sha256": "5222b12e45c9ea01d795486aa81eea553a248cd612f9840e827dcce21cd0a6b8",
+          "angles": [
+            26.592481490806925,
+            59.41861693296885,
+            19.587156137500504
+          ]
+        },
+        {
+          "id": "person06201-60-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -90,
+          "path": "pointing04/person06201-60-90.jpg",
+          "sha256": "40d1da23188683633e14904b369e9ca904373ac7a96697a8c5e84495403baf01",
+          "angles": [
+            -52.72466699255887,
+            -39.08269766623274,
+            35.417821285515245
+          ]
+        },
+        {
+          "id": "person06218-30-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -30,
+          "path": "pointing04/person06218-30-30.jpg",
+          "sha256": "17a37655109ae8cfb30e4d766a2dc3e24e419f2b85557b79cb2ace7854d7f7f8",
+          "angles": [
+            -17.9675870179047,
+            -26.681752691784695,
+            9.158295162083352
+          ]
+        },
+        {
+          "id": "person06219-30-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -15,
+          "path": "pointing04/person06219-30-15.jpg",
+          "sha256": "93bd31c11c4d2e416a2a5e16955334b5bedab466620ad45b887313dd125fa5df",
+          "angles": [
+            -17.075189445990645,
+            -13.106115924796818,
+            4.969376993587904
+          ]
+        },
+        {
+          "id": "person06214-30-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -90,
+          "path": "pointing04/person06214-30-90.jpg",
+          "sha256": "ef1f37d1fb6c5f9288202d1afe4e894c83056d178a9237442c50d05ba7a9fb15",
+          "angles": [
+            -36.72217129399925,
+            -65.99440457737472,
+            30.591698767450556
+          ]
+        },
+        {
+          "id": "person06261+15+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 30,
+          "path": "pointing04/person06261+15+30.jpg",
+          "sha256": "c57f58abf4868880d400230b5a3f4003b59a5457f594f408ee2fdf79705e93c7",
+          "angles": [
+            18.529279519061976,
+            22.885107363757918,
+            7.339419792213116
+          ]
+        },
+        {
+          "id": "person06227-15-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -90,
+          "path": "pointing04/person06227-15-90.jpg",
+          "sha256": "0bd74a2771596e627970412948d76e0d4dae4cfe5e7c9417170f404b9829e177",
+          "angles": [
+            -30.870413550120137,
+            -68.29714182125778,
+            23.70910698549625
+          ]
+        },
+        {
+          "id": "person06224-30+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 60,
+          "path": "pointing04/person06224-30+60.jpg",
+          "sha256": "7438164d6bd82b8cf3e6e9444df739568fa8192bd0a72674c21e2481f35185b0",
+          "angles": [
+            -37.32648284615351,
+            52.951276511238504,
+            -23.243774796917826
+          ]
+        },
+        {
+          "id": "person06283+60-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -30,
+          "path": "pointing04/person06283+60-30.jpg",
+          "sha256": "9f426685c6e4a940ddfa66ba31a488805efc5804f881234b06437e5030cf14e0",
+          "angles": [
+            30.20450399421472,
+            -31.137462910290036,
+            -12.981382817397217
+          ]
+        },
+        {
+          "id": "person06207-60+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 0,
+          "path": "pointing04/person06207-60+0.jpg",
+          "sha256": "36053681666972b64bf1c67282386949fb68bcbe3f2815c82f248f0839343dc2",
+          "angles": [
+            -39.03491674546615,
+            1.8200948042174774,
+            3.619523686902933
+          ]
+        },
+        {
+          "id": "person06212-60+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 75,
+          "path": "pointing04/person06212-60+75.jpg",
+          "sha256": "2c85aecb3be1d9b5fe32436f0f508736e4edab925d259234980c597d4cd5150d",
+          "angles": [
+            -43.48594958302273,
+            49.62872684402355,
+            -37.79132400704812
+          ]
+        },
+        {
+          "id": "person06271+30-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -15,
+          "path": "pointing04/person06271+30-15.jpg",
+          "sha256": "f2f219aa1688f0811fa49b59be085ddb6b98d52244f24f7a240b645394abfa63",
+          "angles": [
+            27.210331533610518,
+            -12.785108631887175,
+            -7.262079044847289
+          ]
+        },
+        {
+          "id": "person06208-60+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 15,
+          "path": "pointing04/person06208-60+15.jpg",
+          "sha256": "c82757e70d4b5446654b5e27693a8c019e674148206f54c10263dcf19e152e14",
+          "angles": [
+            -33.711079247672785,
+            11.947225684656042,
+            -3.464784294530116
+          ]
+        },
+        {
+          "id": "person06281+60-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -60,
+          "path": "pointing04/person06281+60-60.jpg",
+          "sha256": "ae22875525a298bd946984922ce37d56a22e0f1ed052eaa68f22531f48eef74d",
+          "angles": [
+            27.7356768272232,
+            -49.88288796257952,
+            -14.124246665113873
+          ]
+        },
+        {
+          "id": "person06267+30-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -75,
+          "path": "pointing04/person06267+30-75.jpg",
+          "sha256": "5d3cbae2857f3f1b6beccc09e923cf441cfda06730934f34eea774ae57bf93db",
+          "angles": [
+            32.33987469923091,
+            -51.165920205718386,
+            -28.14315779837681
+          ]
+        },
+        {
+          "id": "person06216-30-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -60,
+          "path": "pointing04/person06216-30-60.jpg",
+          "sha256": "1872c73ef83de53cd71584f6d0297a70adefaa20651f97d4a120c0360a5a2210",
+          "angles": [
+            -28.050100925070996,
+            -50.07730924583107,
+            19.768442883144896
+          ]
+        },
+        {
+          "id": "person06282+60-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -45,
+          "path": "pointing04/person06282+60-45.jpg",
+          "sha256": "78eb1b9864f8f866b8efe2393b1599d9324fb3799f290f34fb0bad77e8b7eaca",
+          "angles": [
+            25.12763920076717,
+            -42.01291276914995,
+            -8.404129982453354
+          ]
+        },
+        {
+          "id": "person06210-60+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 45,
+          "path": "pointing04/person06210-60+45.jpg",
+          "sha256": "5c32fd1e91b713a8e04539467d0468ec665a5c5a3516701b5373b6b7af270265",
+          "angles": [
+            -43.14198312054873,
+            40.594743659291666,
+            -23.491962308788814
+          ]
+        },
+        {
+          "id": "person06249+0+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 45,
+          "path": "pointing04/person06249+0+45.jpg",
+          "sha256": "7fce76e41028314c1e48b44368f152a738ecb188522918fb614d27e321230b0e",
+          "angles": [
+            3.5993749118296408,
+            39.04973979718726,
+            3.2625903425488247
+          ]
+        },
+        {
+          "id": "person06287+60+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 30,
+          "path": "pointing04/person06287+60+30.jpg",
+          "sha256": "2a6c5f6ea86dc2a1a7037b0e63d47084501588ea7b3e809f7bf3987f70aa0643",
+          "angles": null
+        },
+        {
+          "id": "person06254+15-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -75,
+          "path": "pointing04/person06254+15-75.jpg",
+          "sha256": "957cfe466e0adf0e7d05e76f95c388a1ca147a7b66e3095f43a20bc5550c4677",
+          "angles": [
+            21.545634651838796,
+            -58.70130454156922,
+            -25.054098524051355
+          ]
+        },
+        {
+          "id": "person06285+60+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 0,
+          "path": "pointing04/person06285+60+0.jpg",
+          "sha256": "0b7f44581bd8e20d9d1ffb74f93136b84ebaf02516a32f7689efea15e693cd39",
+          "angles": [
+            37.291775582102034,
+            -9.443715688313628,
+            -5.897550930893086
+          ]
+        },
+        {
+          "id": "person06292+90+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 90,
+          "pan": 0,
+          "path": "pointing04/person06292+90+0.jpg",
+          "sha256": "7f407a4ac80d730c37380312f46b21a1a07431c21d566aaaa385bfe92757d0e2",
+          "angles": [
+            59.41089858298427,
+            -9.131956187818346,
+            -2.698364169223665
+          ]
+        },
+        {
+          "id": "person06217-30-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -45,
+          "path": "pointing04/person06217-30-45.jpg",
+          "sha256": "bfa97884873b68497f9e52d06bb7f2256b2632d2c924aa0091645396fd2c26a3",
+          "angles": [
+            -20.37387646921721,
+            -36.60366785587698,
+            14.377292299624965
+          ]
+        },
+        {
+          "id": "person06259+15+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 0,
+          "path": "pointing04/person06259+15+0.jpg",
+          "sha256": "cf991576e903b670bbe653354576ad099ab22f3fcc506805f8c5a40b63f96727",
+          "angles": [
+            18.48628562395039,
+            -0.9003848504245058,
+            -0.4023406619921993
+          ]
+        },
+        {
+          "id": "person06205-60-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -30,
+          "path": "pointing04/person06205-60-30.jpg",
+          "sha256": "f02bd0a9c75e12563f3e1901a752856f700a6606dee45d7c30a22286484fd7db",
+          "angles": [
+            -38.347039902069746,
+            -19.67084623756616,
+            21.30982289150716
+          ]
+        },
+        {
+          "id": "person06238-15+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 75,
+          "path": "pointing04/person06238-15+75.jpg",
+          "sha256": "1d568ddf80266ab3876740a95c7c322db971892e38275fa5af746583d16335b6",
+          "angles": [
+            -17.64384684131711,
+            63.86686304328023,
+            -17.787653738518678
+          ]
+        },
+        {
+          "id": "person06232-15-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -15,
+          "path": "pointing04/person06232-15-15.jpg",
+          "sha256": "7f7b08b73bb043fa1514727abce398ec4c637b74ccf6abea4a3426fa50913d7e",
+          "angles": [
+            -7.993027801249603,
+            -17.145754930327158,
+            2.0526672942444466
+          ]
+        },
+        {
+          "id": "person06289+60+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 60,
+          "path": "pointing04/person06289+60+60.jpg",
+          "sha256": "f8ad28d67cf28afba7a09a8affe8cb6bcc959ebcc4d4b7b89c914bff68666840",
+          "angles": [
+            38.47481927109265,
+            32.75195629075939,
+            23.952921001847244
+          ]
+        },
+        {
+          "id": "person06248+0+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 30,
+          "path": "pointing04/person06248+0+30.jpg",
+          "sha256": "e6bbb0d2c5eb8fc91a8dd6bfe4db2284706fbbf1dc9f48d6fa6ed47b5cabfaf4",
+          "angles": [
+            3.8534031777601294,
+            21.157456824956114,
+            3.395188589966423
+          ]
+        },
+        {
+          "id": "person06251+0+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 75,
+          "path": "pointing04/person06251+0+75.jpg",
+          "sha256": "cd25a1b986c1321af8be4517254a55514edb10a0c8ecc5afcbd3aa7ab88dcfb0",
+          "angles": [
+            5.742779137708658,
+            57.53186147927397,
+            5.501486905152291
+          ]
+        },
+        {
+          "id": "person06235-15+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 30,
+          "path": "pointing04/person06235-15+30.jpg",
+          "sha256": "30db0ac5c2fbe44991080e1baca3257c6f5d17f54a72552a9c8ff6e0ffbbc112",
+          "angles": [
+            -5.340698790627756,
+            24.674445028037827,
+            -1.1098327708907287
+          ]
+        },
+        {
+          "id": "person06244+0-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -30,
+          "path": "pointing04/person06244+0-30.jpg",
+          "sha256": "5cfeb2813f9453a6753825659e03b1e9b7addb82c321824fddcbb391df0b079e",
+          "angles": [
+            6.278236030040601,
+            -23.690518704058352,
+            -3.1917612775666044
+          ]
+        },
+        {
+          "id": "person06255+15-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -60,
+          "path": "pointing04/person06255+15-60.jpg",
+          "sha256": "2e9b82ebafeef6a1eae73cc4b03f096b9c04af16e78e158bacae95571aac5660",
+          "angles": [
+            20.939658944522154,
+            -54.34576150041426,
+            -23.772201043377457
+          ]
+        },
+        {
+          "id": "person06278+30+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 90,
+          "path": "pointing04/person06278+30+90.jpg",
+          "sha256": "f526cd8c8f23a50dfe97bd94e3fc014923f742985eb756704dfe2b30a54506c6",
+          "angles": [
+            41.36575730375986,
+            57.95429787476401,
+            32.599844905397696
+          ]
+        },
+        {
+          "id": "person06256+15-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -45,
+          "path": "pointing04/person06256+15-45.jpg",
+          "sha256": "b3f8ff96b911daa222ae6601f9631d1ae93883233db18ce94420f3adafae4aae",
+          "angles": [
+            18.34552946001554,
+            -45.24994771932541,
+            -18.20379342917915
+          ]
+        },
+        {
+          "id": "person06236-15+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 45,
+          "path": "pointing04/person06236-15+45.jpg",
+          "sha256": "886398a2c3fed2d84f666f5be2ce58d0dfcf2155ce6690e7eb056bb17a88b910",
+          "angles": [
+            -6.892736263388159,
+            42.09032276886663,
+            -1.8240916826809273
+          ]
+        },
+        {
+          "id": "person06269+30-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -45,
+          "path": "pointing04/person06269+30-45.jpg",
+          "sha256": "cff25f9f6588e59096d2a9cca5f3ffaa7472fec33b5623f5ca1eff40b704c65b",
+          "angles": [
+            26.695951184036623,
+            -35.65539312698782,
+            -16.623071522983963
+          ]
+        },
+        {
+          "id": "person06240+0-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -90,
+          "path": "pointing04/person06240+0-90.jpg",
+          "sha256": "52c0b7db69cced603a7ce4dd5277a370b1219dd29d65bb4cde6c5759a0435268",
+          "angles": [
+            8.070354471522261,
+            -64.74660757334729,
+            -12.086734544564298
+          ]
+        },
+        {
+          "id": "person06275+30+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 45,
+          "path": "pointing04/person06275+30+45.jpg",
+          "sha256": "062b0ea14348dd43563c02504ed677401c054cc36b4d585daf0f2f1b5701607c",
+          "angles": [
+            29.01469599380448,
+            34.96623182913011,
+            17.538732090709118
+          ]
+        },
+        {
+          "id": "person06206-60-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -15,
+          "path": "pointing04/person06206-60-15.jpg",
+          "sha256": "610d928cbd07ac6c58dcb12200a859cf88a552e9248d99f068eb041d6a1d4f0f",
+          "angles": [
+            -38.78279697842775,
+            -11.13916684077239,
+            14.088317925050033
+          ]
+        },
+        {
+          "id": "person06246+0+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 0,
+          "path": "pointing04/person06246+0+0.jpg",
+          "sha256": "8496ff2397eb30bf03447b4d80663a6711e425930d286aeb228299062eaf0d29",
+          "angles": [
+            8.654633550642137,
+            -1.5954434087745037,
+            0.3133196732724552
+          ]
+        },
+        {
+          "id": "person06223-30+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 45,
+          "path": "pointing04/person06223-30+45.jpg",
+          "sha256": "61f629011654146515c71c53e429953722e6cb5633f75ba20c4e0eb0c8598748",
+          "angles": [
+            -28.43878171371743,
+            42.88509247555595,
+            -15.07522744048534
+          ]
+        },
+        {
+          "id": "person06247+0+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 15,
+          "path": "pointing04/person06247+0+15.jpg",
+          "sha256": "c62e98ba78e96d4b1af0498f665b6571b3b421d538db0a5f896775a33f86f888",
+          "angles": [
+            6.179835641013703,
+            8.832492128830337,
+            1.3482377756852533
+          ]
+        },
+        {
+          "id": "person06252+0+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 90,
+          "path": "pointing04/person06252+0+90.jpg",
+          "sha256": "4c01f85801e8f54eef44c11726be1dbd436badf8d21426a8cc134e96cecee79e",
+          "angles": [
+            7.7213156438822095,
+            61.116020243837994,
+            6.573035792889126
+          ]
+        },
+        {
+          "id": "person06237-15+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 60,
+          "path": "pointing04/person06237-15+60.jpg",
+          "sha256": "224c7e13ff7e57083a0fb19fe50fab5c72af2788c635576791866938d436259b",
+          "angles": [
+            -15.263720409267046,
+            54.10964766569359,
+            -7.6726192818559715
+          ]
+        },
+        {
+          "id": "person06231-15-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -30,
+          "path": "pointing04/person06231-15-30.jpg",
+          "sha256": "6f8e3899ac58474b686fa87ccbf7111c71c1112aef55929a224eb27a943f9817",
+          "angles": [
+            -11.827034623287254,
+            -29.85775632250577,
+            6.146464845208752
+          ]
+        },
+        {
+          "id": "person06263+15+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 60,
+          "path": "pointing04/person06263+15+60.jpg",
+          "sha256": "65fd45079400b07b046e4bc0fda4ec7026ee5540534902f85f5d1601a7e8de47",
+          "angles": [
+            20.507389669018433,
+            48.05510056285162,
+            15.048715966051372
+          ]
+        },
+        {
+          "id": "person06221-30+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 15,
+          "path": "pointing04/person06221-30+15.jpg",
+          "sha256": "3963b4b3787881e2e1c58d912d44e85bca595d4d4e4dded6a11eea059752fc93",
+          "angles": [
+            -19.212004508244792,
+            19.370007569587827,
+            -3.486710823587306
+          ]
+        },
+        {
+          "id": "person06239-15+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 90,
+          "path": "pointing04/person06239-15+90.jpg",
+          "sha256": "1188d2d07444fc0d3956963f50f9231363a7b345b08f7319148517f25457a0d8",
+          "angles": [
+            -28.25546405425088,
+            72.4047785082797,
+            -25.28158644925065
+          ]
+        },
+        {
+          "id": "person06228-15-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -75,
+          "path": "pointing04/person06228-15-75.jpg",
+          "sha256": "d289a17bacd4d7eeafbc7a88f64e998c16b2b8e7f9ddfd3bd3e6fe46a398b876",
+          "angles": [
+            -27.909426010869645,
+            -63.76951291422741,
+            19.721696090677753
+          ]
+        },
+        {
+          "id": "person06241+0-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -75,
+          "path": "pointing04/person06241+0-75.jpg",
+          "sha256": "cec1dd4aae3aad0f48935709df7a21c8fa9d2aa40d7711f3943264b31a620211",
+          "angles": [
+            6.076917690617337,
+            -58.47898249239631,
+            -13.61171059486067
+          ]
+        },
+        {
+          "id": "person06288+60+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 45,
+          "path": "pointing04/person06288+60+45.jpg",
+          "sha256": "98ca0f65b0abab9918798aa60baf245f2e2260eed3bfc75e3586fb91edcc6fed",
+          "angles": [
+            35.62291174044746,
+            34.643331693562814,
+            15.466900253587035
+          ]
+        },
+        {
+          "id": "person06286+60+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 15,
+          "path": "pointing04/person06286+60+15.jpg",
+          "sha256": "d303f7ac39e583036883d520f9021082d6860bf9c2a52919846f996ac7a992e4",
+          "angles": [
+            41.00783408275065,
+            8.923261216273021,
+            4.8085077057816115
+          ]
+        },
+        {
+          "id": "person06204-60-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -45,
+          "path": "pointing04/person06204-60-45.jpg",
+          "sha256": "aecec5fa0e97e731371454b438db862f5a8f2ced142153ccceb728988670495f",
+          "angles": [
+            -42.16792692360552,
+            -26.05167307803897,
+            27.28638516653641
+          ]
+        },
+        {
+          "id": "person06276+30+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 60,
+          "path": "pointing04/person06276+30+60.jpg",
+          "sha256": "ac8da9209fc038a6390d9b775a75347f8ce0fb70e626a8594b8ff0add1d55e9d",
+          "angles": [
+            34.70274508542648,
+            48.58836614995886,
+            24.857575454375723
+          ]
+        },
+        {
+          "id": "person06242+0-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -60,
+          "path": "pointing04/person06242+0-60.jpg",
+          "sha256": "ddd7eed52295832fe288f66ad3555117a610e8b806e46144600021919a96237b",
+          "angles": [
+            3.9321825067203964,
+            -50.38468152066683,
+            -8.717040834931906
+          ]
+        },
+        {
+          "id": "person06234-15+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 15,
+          "path": "pointing04/person06234-15+15.jpg",
+          "sha256": "f1bc3d1ab427c3d4c921c1a5d80eeb3670e9283214f3f9695e98aa61223d7c74",
+          "angles": [
+            -4.893421436064665,
+            21.406322431673296,
+            0.048176677279098044
+          ]
+        },
+        {
+          "id": "person06215-30-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -75,
+          "path": "pointing04/person06215-30-75.jpg",
+          "sha256": "74bd4dc7c5d798ba680118ed17a0a2e7b68787af01cd78671e9d0f467c8b7296",
+          "angles": [
+            -31.25480587629426,
+            -60.522592968701424,
+            20.467952297745207
+          ]
+        }
+      ],
+      "latency": {
+        "samples": 186,
+        "mean_ms": 48.55708010564808,
+        "p50_ms": 38.858049956616014,
+        "p95_ms": 47.04242502339184,
+        "fps_inverse_mean": 20.594319053457284
+      },
+      "startup_ms": 4413.088700035587
+    },
+    {
+      "margin": 0.3,
+      "raw_records": [
+        {
+          "id": "person05206-60-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -15,
+          "path": "pointing04/person05206-60-15.jpg",
+          "sha256": "e3dbf9f3e4d02682e9de021a981154eb5fad1f8fa16fda1e458adadfb5f72478",
+          "angles": [
+            -25.36446698965839,
+            -9.175255796180979,
+            1.0779950716100466
+          ]
+        },
+        {
+          "id": "person05204-60-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -45,
+          "path": "pointing04/person05204-60-45.jpg",
+          "sha256": "38bfa8bf3706e65ef95a8499acca3fe3f96d2aacf2ea6e7223836f4a0087dba9",
+          "angles": [
+            -26.492273498362678,
+            -36.19634318835568,
+            16.104166557537752
+          ]
+        },
+        {
+          "id": "person05272+30+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 0,
+          "path": "pointing04/person05272+30+0.jpg",
+          "sha256": "9e0abe41309ea5fb49cd34cc54423a244f7ec88eba6c11c61075e3c22f2880a6",
+          "angles": [
+            19.47646433639221,
+            6.306506831095432,
+            -0.9631907736598031
+          ]
+        },
+        {
+          "id": "person05291+60+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 90,
+          "path": "pointing04/person05291+60+90.jpg",
+          "sha256": "3e02435c14730018d43486fb55f61a6e9e62933bf81ed93415b785abef82e020",
+          "angles": [
+            43.20471155003648,
+            49.17037786427903,
+            38.76120176013512
+          ]
+        },
+        {
+          "id": "person05278+30+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 90,
+          "path": "pointing04/person05278+30+90.jpg",
+          "sha256": "f200a7c9080905996dd18f3ab639576c6f8b83c1f0fe681c06beec0b7c2a628a",
+          "angles": [
+            36.18473196624422,
+            57.838054669252436,
+            28.311700373401887
+          ]
+        },
+        {
+          "id": "person05285+60+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 0,
+          "path": "pointing04/person05285+60+0.jpg",
+          "sha256": "42dd9956931a92dc51a018a40b2253f9cd77a381406a0bf20be37110a2bb8e07",
+          "angles": [
+            32.31931764460379,
+            6.1516030389796565,
+            3.522604866868238
+          ]
+        },
+        {
+          "id": "person05222-30+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 30,
+          "path": "pointing04/person05222-30+30.jpg",
+          "sha256": "88a94dfee48b7b83d136523cdd3159030898d6dcc2fc82467ccca10b6e4ee195",
+          "angles": [
+            -20.644536047731613,
+            41.68785099103934,
+            -14.287817008313864
+          ]
+        },
+        {
+          "id": "person05236-15+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 45,
+          "path": "pointing04/person05236-15+45.jpg",
+          "sha256": "5139d70a14c63ef1c4a9800cf2d30b51bf1de4022743f251dd20acc9d62ed5c2",
+          "angles": [
+            -15.887493664976265,
+            41.28812192020369,
+            -11.141807332155611
+          ]
+        },
+        {
+          "id": "person05253+15-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -90,
+          "path": "pointing04/person05253+15-90.jpg",
+          "sha256": "620612b970a983b6a8aa0348aa2c45d5318f73a47a32e062d2cdeba5a560ab2a",
+          "angles": [
+            24.755392321773613,
+            -66.19105793836995,
+            -28.902759507698786
+          ]
+        },
+        {
+          "id": "person05208-60+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 15,
+          "path": "pointing04/person05208-60+15.jpg",
+          "sha256": "310543810699bf51f13c5a3d460c672676b76c394c5263e47ecdded6ed64c990",
+          "angles": [
+            -24.460876824948087,
+            17.097073283979693,
+            -7.90560573030704
+          ]
+        },
+        {
+          "id": "person05212-60+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 75,
+          "path": "pointing04/person05212-60+75.jpg",
+          "sha256": "cd62023b86a46aba01791ceb687fbaf5945c66cff22cf3f2188eedc41e44f2b7",
+          "angles": [
+            -38.27071678013124,
+            51.09197808731468,
+            -30.517240224332856
+          ]
+        },
+        {
+          "id": "person05202-60-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -75,
+          "path": "pointing04/person05202-60-75.jpg",
+          "sha256": "071f75d5db4e27299bf0410fd76c0c22c58038f6828a79f0fe6d63a51059d3b6",
+          "angles": [
+            -35.50602434666442,
+            -61.874616004918195,
+            22.382077624527014
+          ]
+        },
+        {
+          "id": "person05266+30-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -90,
+          "path": "pointing04/person05266+30-90.jpg",
+          "sha256": "d42124790b1b9d3869e6519e04c6023019edeb33fa3d460ca35782f24bf96bdf",
+          "angles": [
+            35.37998769502046,
+            -55.88672344760165,
+            -37.826365006974704
+          ]
+        },
+        {
+          "id": "person05267+30-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -75,
+          "path": "pointing04/person05267+30-75.jpg",
+          "sha256": "a6635bc6cd805ac6037822447f7e11fd50c5d0ae4adda01e7b02c3a8db52f35f",
+          "angles": [
+            35.77857234503621,
+            -49.894149496371845,
+            -36.906889992132754
+          ]
+        },
+        {
+          "id": "person05225-30+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 75,
+          "path": "pointing04/person05225-30+75.jpg",
+          "sha256": "d7ef09fb5998ac089e6fbfe6592f333e5be616845fdfc4b11e5ce6f6aac5f4f7",
+          "angles": [
+            -37.01777592867155,
+            59.159685757814096,
+            -40.38679383592499
+          ]
+        },
+        {
+          "id": "person05246+0+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 0,
+          "path": "pointing04/person05246+0+0.jpg",
+          "sha256": "c368fc8ede8df15b2c0a63ad24a466b48fbd3728242aa65b117483a3d3503af3",
+          "angles": [
+            -1.4738065381530412,
+            5.217089945989755,
+            -5.04234213300009
+          ]
+        },
+        {
+          "id": "person05286+60+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 15,
+          "path": "pointing04/person05286+60+15.jpg",
+          "sha256": "7554a51e816744b964681b63fc3e2292fc49d4f2302ba156a926902cef5868b0",
+          "angles": [
+            33.97803576755794,
+            20.34734154319476,
+            21.82197625114933
+          ]
+        },
+        {
+          "id": "person05254+15-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -75,
+          "path": "pointing04/person05254+15-75.jpg",
+          "sha256": "248a69160cd85dce18b7ae87694e41b1cbeb6cdb209012f886b36c4e6fef79c8",
+          "angles": [
+            20.406918454989153,
+            -56.121686876372216,
+            -28.000486433926284
+          ]
+        },
+        {
+          "id": "person05282+60-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -45,
+          "path": "pointing04/person05282+60-45.jpg",
+          "sha256": "72aa62d1fa11acbcc24b37af928c2d1fade0059dabe561a9e2b09832aadd3f80",
+          "angles": [
+            34.431875849571554,
+            -19.883150038338954,
+            -24.12048176621284
+          ]
+        },
+        {
+          "id": "person05234-15+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 15,
+          "path": "pointing04/person05234-15+15.jpg",
+          "sha256": "1e53f5da651eb3e193148c1f6ecf5da8ff97a25dd3bff31d5714af2d13234298",
+          "angles": [
+            -12.106393010716747,
+            21.78432710577371,
+            -11.185356295317241
+          ]
+        },
+        {
+          "id": "person05275+30+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 45,
+          "path": "pointing04/person05275+30+45.jpg",
+          "sha256": "c9efdfb19896e7830e05f8ebe20f3fba9d8772a689866fbf8c69efb723b69274",
+          "angles": [
+            26.967806579596473,
+            36.71493096765975,
+            24.643403066888233
+          ]
+        },
+        {
+          "id": "person05230-15-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -45,
+          "path": "pointing04/person05230-15-45.jpg",
+          "sha256": "594da8d1718ac79baca781b7a69475af0e38fc7b14563136e72eca0cc5802383",
+          "angles": [
+            -3.1783938329797494,
+            -31.39010498827995,
+            -9.289174315154227
+          ]
+        },
+        {
+          "id": "person05227-15-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -90,
+          "path": "pointing04/person05227-15-90.jpg",
+          "sha256": "29162c2d7fd006a4932abe84230b77df4d7d3121e3be97f0103077cbb3078a13",
+          "angles": [
+            -4.875520217143978,
+            -71.35131496739695,
+            -0.9345818822046051
+          ]
+        },
+        {
+          "id": "person05244+0-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -30,
+          "path": "pointing04/person05244+0-30.jpg",
+          "sha256": "ddfc90809492be9490a068e5a82bd3589b42ac3db379c6e3f32a03f8f67065d5",
+          "angles": [
+            0.8559841967547526,
+            -24.01245758941627,
+            -11.628360295311653
+          ]
+        },
+        {
+          "id": "person05224-30+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 60,
+          "path": "pointing04/person05224-30+60.jpg",
+          "sha256": "b41aed7f426052862137dfb4b584b7c4eb51e69fc1ade2373e9dbbc2be2779b8",
+          "angles": [
+            -35.90734910257537,
+            54.3512933751799,
+            -36.29095231850124
+          ]
+        },
+        {
+          "id": "person05261+15+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 30,
+          "path": "pointing04/person05261+15+30.jpg",
+          "sha256": "82e1beea8ea443d7a8b10114b180c4dfd2fffaefd0826ee7a07a198704a4385a",
+          "angles": [
+            4.028064660874532,
+            27.65149729210664,
+            3.4791712537581474
+          ]
+        },
+        {
+          "id": "person05279+60-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -90,
+          "path": "pointing04/person05279+60-90.jpg",
+          "sha256": "e7e7d764654f306d2a873462de9c39ea65c8bc874339ebf86f83ebf6302ff65a",
+          "angles": [
+            42.99792746793213,
+            -40.915532087325424,
+            -35.622196364612584
+          ]
+        },
+        {
+          "id": "person05247+0+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 15,
+          "path": "pointing04/person05247+0+15.jpg",
+          "sha256": "b9a42d60d019e5bddda45a9c83ac4ccd371415873630136fc12e02b3efadcd73",
+          "angles": [
+            -4.22056074744942,
+            18.739960767043947,
+            -3.844301331764035
+          ]
+        },
+        {
+          "id": "person05215-30-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -75,
+          "path": "pointing04/person05215-30-75.jpg",
+          "sha256": "2dc801f21e34f2f1e5a2519ce63ceb8cb8746ba858a2500e37f0d4c86e666e74",
+          "angles": [
+            -14.422199874227038,
+            -68.89719504879076,
+            7.443320345946726
+          ]
+        },
+        {
+          "id": "person05220-30+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 0,
+          "path": "pointing04/person05220-30+0.jpg",
+          "sha256": "d389de612187d80f663d6c7f839968e907c389bb5092bbc02775bc6eaec708e6",
+          "angles": [
+            -14.268203484491071,
+            3.7348397107910576,
+            -7.893640506778511
+          ]
+        },
+        {
+          "id": "person05233-15+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 0,
+          "path": "pointing04/person05233-15+0.jpg",
+          "sha256": "612124423c1224dbd76702a2c294b153b607d02c959035ce5d0bc36992c9d0b9",
+          "angles": [
+            -5.345255410256075,
+            3.3745321704540006,
+            -7.994546508227373
+          ]
+        },
+        {
+          "id": "person05288+60+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 45,
+          "path": "pointing04/person05288+60+45.jpg",
+          "sha256": "42f04eeab5d70815a503a545930392c4ec4cc7346b1c2139c6381c6e75d4b299",
+          "angles": [
+            39.38088914001708,
+            37.96851930007412,
+            35.89894061873695
+          ]
+        },
+        {
+          "id": "person05251+0+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 75,
+          "path": "pointing04/person05251+0+75.jpg",
+          "sha256": "b1e838f627e0fcc4fe61915d6eda2416990b604223b9219b534f8c025419a7c1",
+          "angles": [
+            -10.066555856852824,
+            60.68508854691878,
+            -13.960566038695438
+          ]
+        },
+        {
+          "id": "person05232-15-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -15,
+          "path": "pointing04/person05232-15-15.jpg",
+          "sha256": "f6e6eba200959eab922faccc56377d5e821655341d87b28b4675592eef5fef65",
+          "angles": [
+            -2.20362677301758,
+            -4.701898092410794,
+            -11.478362614121519
+          ]
+        },
+        {
+          "id": "person05249+0+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 45,
+          "path": "pointing04/person05249+0+45.jpg",
+          "sha256": "5acb95cd07fc96ce5cd670aca253554215e13e22591aab002908dcc538091618",
+          "angles": [
+            -3.873475566932356,
+            44.90910727862781,
+            -0.725774231541507
+          ]
+        },
+        {
+          "id": "person05252+0+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 90,
+          "path": "pointing04/person05252+0+90.jpg",
+          "sha256": "c67fb01ab311f8f7a4726ea966f009fafff9ac04d7ba7c01040d2257bd4fd8f7",
+          "angles": [
+            -15.86660005559856,
+            66.93439188135345,
+            -23.403003941776163
+          ]
+        },
+        {
+          "id": "person05243+0-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -45,
+          "path": "pointing04/person05243+0-45.jpg",
+          "sha256": "ff0b74216a3e443a7339d9020360ff8eafee0f93f9c5e517b50ca62df34233ef",
+          "angles": [
+            1.8403802899058923,
+            -34.05558844384138,
+            -12.726928455490901
+          ]
+        },
+        {
+          "id": "person05221-30+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 15,
+          "path": "pointing04/person05221-30+15.jpg",
+          "sha256": "a391e8ffeec97d73c316fc6ce47c162ccd9b8ba88eb85d82d3afa2ac935572b4",
+          "angles": [
+            -19.404229005018895,
+            19.151808232294524,
+            -9.760243873548198
+          ]
+        },
+        {
+          "id": "person05207-60+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 0,
+          "path": "pointing04/person05207-60+0.jpg",
+          "sha256": "1d3fcfed8c747dbd703a085bb110ee89936c8008c3fd0114f50fdf9567a29247",
+          "angles": [
+            -24.538883741979053,
+            6.407035880934275,
+            -4.088831835382048
+          ]
+        },
+        {
+          "id": "person05228-15-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -75,
+          "path": "pointing04/person05228-15-75.jpg",
+          "sha256": "72d8ca1f4efb9f20d135c165d6f22af7abb1784b29e107f1e932197425b39081",
+          "angles": [
+            -2.3959073200512013,
+            -59.90814717478237,
+            -6.906216399938254
+          ]
+        },
+        {
+          "id": "person05226-30+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 90,
+          "path": "pointing04/person05226-30+90.jpg",
+          "sha256": "cb68b6ba716eb4c1b56acf58e7f8d73c9a12668837e6ca2ad5077c9c110498c3",
+          "angles": [
+            -9.858460350033615,
+            59.53588331095043,
+            -4.803022501215411
+          ]
+        },
+        {
+          "id": "person05201-60-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -90,
+          "path": "pointing04/person05201-60-90.jpg",
+          "sha256": "475b33061b3828c25453f901bb1a7cf37aa2e0b2b204d853e2441e507adee823",
+          "angles": [
+            -47.40341203134886,
+            -72.54549940262986,
+            37.721886819725114
+          ]
+        },
+        {
+          "id": "person05287+60+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 30,
+          "path": "pointing04/person05287+60+30.jpg",
+          "sha256": "f40ac9eb5b8c0ba8bde7a7d69e433d9746b31ee4bb117646b1700b08789e6377",
+          "angles": [
+            36.65196134293669,
+            30.36004607444381,
+            31.811438623263726
+          ]
+        },
+        {
+          "id": "person05281+60-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -60,
+          "path": "pointing04/person05281+60-60.jpg",
+          "sha256": "ee43961b7ced2b404a5ef96e9596d583051d355ea64a31c1248a085b79feb8a4",
+          "angles": [
+            37.28226431467883,
+            -27.419819935369148,
+            -30.381214623580508
+          ]
+        },
+        {
+          "id": "person05290+60+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 75,
+          "path": "pointing04/person05290+60+75.jpg",
+          "sha256": "0ff0b6dd64b648300d40a2a1f4f5d7a9c7a15d5830167ca1b045bd1e64207dbf",
+          "angles": [
+            41.9407572478393,
+            42.08874065739692,
+            42.52478180450919
+          ]
+        },
+        {
+          "id": "person05245+0-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -15,
+          "path": "pointing04/person05245+0-15.jpg",
+          "sha256": "6307e25474a8d2dc22310ec6158da9b08fedd80724605c31fa226a42b5de3313",
+          "angles": [
+            -0.07895077244430836,
+            -15.148151860561939,
+            -6.8871919736230645
+          ]
+        },
+        {
+          "id": "person05271+30-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -15,
+          "path": "pointing04/person05271+30-15.jpg",
+          "sha256": "a92cd61257a0b66cfc3a5aeeb04e41b7d5da7677c1cc6788789573827cd0611d",
+          "angles": [
+            22.013919688068754,
+            -5.891479667581503,
+            -4.536860047026281
+          ]
+        },
+        {
+          "id": "person05276+30+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 60,
+          "path": "pointing04/person05276+30+60.jpg",
+          "sha256": "ffe4895ef76ff37da7944cdd451ad8ab0583bde4c5917fec55ee2ea8abae0bbc",
+          "angles": [
+            31.68406830570736,
+            45.088588078186554,
+            29.11507756531583
+          ]
+        },
+        {
+          "id": "person05238-15+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 75,
+          "path": "pointing04/person05238-15+75.jpg",
+          "sha256": "dde82663a29a520f78989f7e5d18bb0f637633347472b186b6a194997d8dd437",
+          "angles": [
+            -28.88576151117281,
+            59.0417426433277,
+            -27.981572552373528
+          ]
+        },
+        {
+          "id": "person05280+60-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -75,
+          "path": "pointing04/person05280+60-75.jpg",
+          "sha256": "91943bc4b8aa4685e4d6ea470be5c4f1c17524c8444913c804bba70080fcb379",
+          "angles": [
+            38.394810205656746,
+            -36.14917359264975,
+            -35.61915348654995
+          ]
+        },
+        {
+          "id": "person05264+15+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 75,
+          "path": "pointing04/person05264+15+75.jpg",
+          "sha256": "463a49cca04dbdde88c2d343f62e248e017d320cf34ed8c3186c63be667b2742",
+          "angles": [
+            15.165781080290499,
+            61.654682322078266,
+            12.087109650914405
+          ]
+        },
+        {
+          "id": "person05205-60-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -30,
+          "path": "pointing04/person05205-60-30.jpg",
+          "sha256": "92773c06e71407952789feb8d8376d53ae0764e77df9da343228813ffffc12b7",
+          "angles": [
+            -25.53787732065065,
+            -20.212346082767734,
+            8.468089175504465
+          ]
+        },
+        {
+          "id": "person05235-15+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 30,
+          "path": "pointing04/person05235-15+30.jpg",
+          "sha256": "d343487ea4ae638e2ae22f30d48535b18a9c97c9004b5da9a8c99d536b991dcd",
+          "angles": [
+            -14.235797829301584,
+            31.852982946077606,
+            -9.178380738317019
+          ]
+        },
+        {
+          "id": "person05248+0+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 30,
+          "path": "pointing04/person05248+0+30.jpg",
+          "sha256": "727a94a3c894511bdb0089893f9423a449b5f1f204332b48028623fb098c453c",
+          "angles": [
+            -5.112296208385665,
+            31.175389437847638,
+            -1.9054979358681394
+          ]
+        },
+        {
+          "id": "person05200-90+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -90,
+          "pan": 0,
+          "path": "pointing04/person05200-90+0.jpg",
+          "sha256": "949ccb5677d892a8b9c8d0ce16afe3662b6d4bbe74b56f1c918d95d420910d58",
+          "angles": null
+        },
+        {
+          "id": "person05242+0-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -60,
+          "path": "pointing04/person05242+0-60.jpg",
+          "sha256": "4bdeecb6b89101cebcde783803a4cd1dd717dc835d86a6ffeac8a621f5610505",
+          "angles": [
+            3.2073815686056455,
+            -46.14713538347981,
+            -10.528642254405144
+          ]
+        },
+        {
+          "id": "person05268+30-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -60,
+          "path": "pointing04/person05268+30-60.jpg",
+          "sha256": "835b725cc2c0017ee873b351616e825c85f003db5f4552020f0d68fd2ba8277d",
+          "angles": [
+            33.83905663315155,
+            -42.84216119442274,
+            -30.08367281211029
+          ]
+        },
+        {
+          "id": "person05219-30-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -15,
+          "path": "pointing04/person05219-30-15.jpg",
+          "sha256": "197e596245f4231b2e083d67c02aee43787260e34f04ad1f456e4e6512b9545a",
+          "angles": [
+            -13.472842262741924,
+            -11.708323167250196,
+            -8.539152036234073
+          ]
+        },
+        {
+          "id": "person05211-60+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 60,
+          "path": "pointing04/person05211-60+60.jpg",
+          "sha256": "9e583adca6e5ed1ee0eda0383b9835f77e0f45840d8fd3de7f9eb2fa7ff8e306",
+          "angles": [
+            -34.73776816987518,
+            46.347889875576364,
+            -27.02924775740677
+          ]
+        },
+        {
+          "id": "person05203-60-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": -60,
+          "path": "pointing04/person05203-60-60.jpg",
+          "sha256": "0ffd20df5a4675edc904d9d4b3a61dfecc2c4b5c9c8d26cda6c94c6f12337af2",
+          "angles": [
+            -32.014908167309436,
+            -49.875061154905,
+            19.95196061229153
+          ]
+        },
+        {
+          "id": "person05239-15+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 90,
+          "path": "pointing04/person05239-15+90.jpg",
+          "sha256": "5226609d4fd02041cfa9b2b740b65906f0d94695100a492b51245acba456b290",
+          "angles": [
+            -27.446593973404383,
+            63.276084818693306,
+            -31.26918978115175
+          ]
+        },
+        {
+          "id": "person05258+15-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -15,
+          "path": "pointing04/person05258+15-15.jpg",
+          "sha256": "f37d62b344cfbbe30e838f058327ffc6fef826d797659bef1f727f8d08c51d71",
+          "angles": [
+            8.541171488000181,
+            -10.295957378291542,
+            -6.359527102067728
+          ]
+        },
+        {
+          "id": "person05237-15+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": 60,
+          "path": "pointing04/person05237-15+60.jpg",
+          "sha256": "189c57cf5fd51693f414cbf29ff545fc3a8108bb5c379b2dcf5b0df925dd1cf6",
+          "angles": [
+            -19.10326273079306,
+            49.06403943766802,
+            -14.907816611863858
+          ]
+        },
+        {
+          "id": "person05217-30-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -45,
+          "path": "pointing04/person05217-30-45.jpg",
+          "sha256": "0796465fc2d656e1c45d5eac8a97f5434d3d9ee8f4f651498b3d203c330d9eb4",
+          "angles": [
+            -10.425434078169301,
+            -38.33912739749306,
+            -6.270962086397607
+          ]
+        },
+        {
+          "id": "person05270+30-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -30,
+          "path": "pointing04/person05270+30-30.jpg",
+          "sha256": "eb02bd123548e4f9713216b9b3a991f4c4f5c6a414edd008cd5b771005375895",
+          "angles": [
+            23.860841065310925,
+            -16.911682578758672,
+            -10.152084260062814
+          ]
+        },
+        {
+          "id": "person05240+0-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -90,
+          "path": "pointing04/person05240+0-90.jpg",
+          "sha256": "13a33700134317387dab198c3325ea07d8497f9e9f8b6d5d07b77365a8c7cd44",
+          "angles": [
+            9.625322507323663,
+            -71.19429207480663,
+            -16.381505071246576
+          ]
+        },
+        {
+          "id": "person05284+60-15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -15,
+          "path": "pointing04/person05284+60-15.jpg",
+          "sha256": "75b5ac8f81db03e2d7a7c53bad2cbb97af1b969c60dc40b260cbe810081177df",
+          "angles": [
+            32.65215472231866,
+            -5.927386555423333,
+            -14.507436483976372
+          ]
+        },
+        {
+          "id": "person05213-60+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 90,
+          "path": "pointing04/person05213-60+90.jpg",
+          "sha256": "e2816904944ed357d610ec379ec4c8e159a1d1aa16abfafc399d46ccbd4cfd1a",
+          "angles": [
+            -45.82042311407305,
+            58.621172143843,
+            -43.44842404163918
+          ]
+        },
+        {
+          "id": "person05263+15+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 60,
+          "path": "pointing04/person05263+15+60.jpg",
+          "sha256": "e215af37feda4f5fed26cc1d73dadbbbf3151fcef26b76e6fdac654b51266400",
+          "angles": [
+            9.598735267437032,
+            56.08967621382049,
+            6.040085451172867
+          ]
+        },
+        {
+          "id": "person05256+15-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -45,
+          "path": "pointing04/person05256+15-45.jpg",
+          "sha256": "eca4585a39b862365521e57366d3d0baddaac1b736509e710acbbbbe75e3cb37",
+          "angles": [
+            12.477741308161654,
+            -33.78111288367461,
+            -15.467238290709002
+          ]
+        },
+        {
+          "id": "person05255+15-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -60,
+          "path": "pointing04/person05255+15-60.jpg",
+          "sha256": "52d6937403cbef4ea08a0d52b0759463ee67ab1038b9c3127b8d3070a9205f23",
+          "angles": [
+            16.525493625689872,
+            -46.17188635379442,
+            -20.683490751859186
+          ]
+        },
+        {
+          "id": "person05292+90+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 90,
+          "pan": 0,
+          "path": "pointing04/person05292+90+0.jpg",
+          "sha256": "7dca29e56013ea61f9962104ba3c3981e027fe25dce5a09437f29324d054ac5b",
+          "angles": [
+            50.4193696559453,
+            0.36484297406048205,
+            -2.700669674441726
+          ]
+        },
+        {
+          "id": "person05265+15+90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 90,
+          "path": "pointing04/person05265+15+90.jpg",
+          "sha256": "6a7aeb5549675c49fab012d85c6685dd8d83c595ecaf1413c13de1d8b9025e01",
+          "angles": [
+            18.7208169866243,
+            66.24647724718717,
+            10.770921712310535
+          ]
+        },
+        {
+          "id": "person05274+30+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 30,
+          "path": "pointing04/person05274+30+30.jpg",
+          "sha256": "620ac34e6474fe4524037177535b8f0660c9ae65b1460632ec760c1656b5ef9c",
+          "angles": [
+            25.007116243324464,
+            28.96483185510217,
+            17.461858430236763
+          ]
+        },
+        {
+          "id": "person05231-15-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -30,
+          "path": "pointing04/person05231-15-30.jpg",
+          "sha256": "766e981923ddb093f4cf5d8f0c123e826d95e6a13dee8fe40de4e842f0d42b0a",
+          "angles": [
+            -1.2932737053807333,
+            -17.224770850956503,
+            -8.38003538424362
+          ]
+        },
+        {
+          "id": "person05289+60+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": 60,
+          "path": "pointing04/person05289+60+60.jpg",
+          "sha256": "64ded84a9a31b2ac3514a53fe493ce0bbf8bc66a90de5963a834b5271f6a4126",
+          "angles": [
+            41.79498403980982,
+            41.25507642850533,
+            38.21853001692333
+          ]
+        },
+        {
+          "id": "person05214-30-90.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -90,
+          "path": "pointing04/person05214-30-90.jpg",
+          "sha256": "cfef873f9c6d2463a388ef91005cbf33d6a0236d5636babb8859f73100c2eab6",
+          "angles": [
+            -21.798746660181397,
+            -77.18450288850936,
+            21.964387102005297
+          ]
+        },
+        {
+          "id": "person05259+15+0.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 0,
+          "path": "pointing04/person05259+15+0.jpg",
+          "sha256": "f728a4ebeef25b8345a926624d2519649e92976b8d24500343b84a22f283f7d5",
+          "angles": [
+            6.66439276207236,
+            0.845333833604936,
+            -6.7254104104902215
+          ]
+        },
+        {
+          "id": "person05260+15+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 15,
+          "path": "pointing04/person05260+15+15.jpg",
+          "sha256": "aa8d7f048b4f9e4219f4db4d41432793a12c89a46a32056f49180374b0b833e5",
+          "angles": [
+            4.029455716695546,
+            15.606164976594126,
+            -4.337288932417425
+          ]
+        },
+        {
+          "id": "person05277+30+75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 75,
+          "path": "pointing04/person05277+30+75.jpg",
+          "sha256": "f19a1f72b2f487553865f004d709df03c9288d096ff0c04cecf55dcea9fd2194",
+          "angles": [
+            33.55062815783217,
+            52.49322944383987,
+            28.652256558336536
+          ]
+        },
+        {
+          "id": "person05241+0-75.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": -75,
+          "path": "pointing04/person05241+0-75.jpg",
+          "sha256": "e9b3ec7a17400dadd16c92f4c7ece92b7ca8d8472a0263def4976411609211b0",
+          "angles": [
+            5.9820436073741785,
+            -59.471111968185994,
+            -14.898232972009566
+          ]
+        },
+        {
+          "id": "person05262+15+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": 45,
+          "path": "pointing04/person05262+15+45.jpg",
+          "sha256": "cc661aef2aeb7163b6510faca495c3476f7298132acef3b1294b5c639d83e2c5",
+          "angles": [
+            4.488601930385422,
+            43.366286646368025,
+            6.661260199750544
+          ]
+        },
+        {
+          "id": "person05257+15-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 15,
+          "pan": -30,
+          "path": "pointing04/person05257+15-30.jpg",
+          "sha256": "49b05bb0ec3df6025f11b0d0202be33bc3e044a10eb22fcb5199b37f851dbaa4",
+          "angles": [
+            9.269185346771454,
+            -22.1589404681727,
+            -11.281757324178624
+          ]
+        },
+        {
+          "id": "person05218-30-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -30,
+          "path": "pointing04/person05218-30-30.jpg",
+          "sha256": "6be339e870991748ce9f4bc653d17cc99d77fe27068ae76c0149d37e9f205509",
+          "angles": [
+            -12.528087110338864,
+            -25.575465561754694,
+            -6.736512028329183
+          ]
+        },
+        {
+          "id": "person05273+30+15.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": 15,
+          "path": "pointing04/person05273+30+15.jpg",
+          "sha256": "9c6051242c2972a3726080ace112a2a82258b38e3f974bd8261cf2621e969ec3",
+          "angles": [
+            22.624353137478607,
+            22.406619981169456,
+            12.004728430424276
+          ]
+        },
+        {
+          "id": "person05283+60-30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 60,
+          "pan": -30,
+          "path": "pointing04/person05283+60-30.jpg",
+          "sha256": "7f89738d54267ef82cdabf1469c7932140f45d5fcc4ab26bfb536ba885503f61",
+          "angles": [
+            32.7183644052891,
+            -13.143134777194508,
+            -17.79846521579331
+          ]
+        },
+        {
+          "id": "person05209-60+30.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 30,
+          "path": "pointing04/person05209-60+30.jpg",
+          "sha256": "cd1434e0b748836350e6f45c8f8f5925898542688ebcbc1ca730340a76f59c81",
+          "angles": [
+            -25.76871282886553,
+            28.222592780940534,
+            -12.037169988363676
+          ]
+        },
+        {
+          "id": "person05210-60+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -60,
+          "pan": 45,
+          "path": "pointing04/person05210-60+45.jpg",
+          "sha256": "97427937d6d67f1d665bcfded6af7f21a1b49431114eb2d9a096c6be0a5d6e72",
+          "angles": [
+            -28.610298811900254,
+            41.648233776530695,
+            -18.981912719443365
+          ]
+        },
+        {
+          "id": "person05223-30+45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": 45,
+          "path": "pointing04/person05223-30+45.jpg",
+          "sha256": "775bf59325394bc11b8e82de2213de293dccad3bf85221fbd49ea976edd7744a",
+          "angles": [
+            -28.391018608950596,
+            49.66152917285636,
+            -23.80804227336553
+          ]
+        },
+        {
+          "id": "person05269+30-45.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 30,
+          "pan": -45,
+          "path": "pointing04/person05269+30-45.jpg",
+          "sha256": "22ae96d9be1b246676596d18f332da62d210374c10bf461d37d540da071c34f2",
+          "angles": [
+            28.20561310035773,
+            -31.8277660817982,
+            -17.948717690377155
+          ]
+        },
+        {
+          "id": "person05216-30-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -30,
+          "pan": -60,
+          "path": "pointing04/person05216-30-60.jpg",
+          "sha256": "bdf3638cff0c6d438724d231fd6f1240c0da1a737a87881508b43ffa28e80036",
+          "angles": [
+            -10.45174706433025,
+            -57.52725727280939,
+            -4.007082368340776
+          ]
+        },
+        {
+          "id": "person05229-15-60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": -15,
+          "pan": -60,
+          "path": "pointing04/person05229-15-60.jpg",
+          "sha256": "5c7fc3fdf30c1db5999f0604491b40a65bb4ac5d2cf634e3cbd70ffe78dec50d",
+          "angles": [
+            0.2595973279107054,
+            -47.71180342417107,
+            -12.701766157715973
+          ]
+        },
+        {
+          "id": "person05250+0+60.jpg",
+          "subject": 5,
+          "split": "development",
+          "tilt": 0,
+          "pan": 60,
+          "path": "pointing04/person05250+0+60.jpg",
+          "sha256": "bfe60541e514361ea0ada51e8a3e40caafdc2655a78dc9d7929c6f0e961b6faf",
+          "angles": [
+            -7.195758502262546,
+            53.6543371014665,
+            -8.776116168946285
+          ]
+        },
+        {
+          "id": "person06273+30+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 15,
+          "path": "pointing04/person06273+30+15.jpg",
+          "sha256": "8db9ace242e662c6ad820419b5200a4fa8bdb326f08a096a708a0da98a58d734",
+          "angles": [
+            29.43753556710041,
+            18.78735385612154,
+            8.491066197524239
+          ]
+        },
+        {
+          "id": "person06211-60+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 60,
+          "path": "pointing04/person06211-60+60.jpg",
+          "sha256": "30a09238a6e7a2210e37ba54840f0f9bc13cad79ba14d57c7c9d341468d3699a",
+          "angles": [
+            -45.842229680748105,
+            50.16747299132972,
+            -33.01583372189841
+          ]
+        },
+        {
+          "id": "person06268+30-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -60,
+          "path": "pointing04/person06268+30-60.jpg",
+          "sha256": "25c4bde97056d882c939d2033500417c5d50780b63706e663c6e3c2a4a77bb03",
+          "angles": [
+            28.86733634371463,
+            -44.71580493976727,
+            -24.388630717881576
+          ]
+        },
+        {
+          "id": "person06274+30+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 30,
+          "path": "pointing04/person06274+30+30.jpg",
+          "sha256": "0fdf259d0a539086272cbf086b19d8bdf0db48e0545e559691ba7759b0b9f465",
+          "angles": [
+            30.20929264672766,
+            24.588376628376295,
+            11.444693564221872
+          ]
+        },
+        {
+          "id": "person06233-15+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 0,
+          "path": "pointing04/person06233-15+0.jpg",
+          "sha256": "350ce3d4bfc815c8afd1d5723962af112f4330f17086cefc88adebd832ee09a7",
+          "angles": [
+            -5.78254397163285,
+            -5.478675054944456,
+            1.3135268077250084
+          ]
+        },
+        {
+          "id": "person06280+60-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -75,
+          "path": "pointing04/person06280+60-75.jpg",
+          "sha256": "1a027e504e60fa9ca9201d6c8a6268b61cb5d66f7d3b78a3ddcd72a84649620d",
+          "angles": [
+            31.297095629825627,
+            -42.608275056007706,
+            -18.67490576508356
+          ]
+        },
+        {
+          "id": "person06230-15-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -45,
+          "path": "pointing04/person06230-15-45.jpg",
+          "sha256": "c432904eda565b15ea7e1348d12a2d6b2a599656220bbceb32cbf106eaf36199",
+          "angles": [
+            -14.632719392348138,
+            -39.995470719781885,
+            8.295163175939951
+          ]
+        },
+        {
+          "id": "person06226-30+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 90,
+          "path": "pointing04/person06226-30+90.jpg",
+          "sha256": "efdc6795ce92f797cce8cd088013e69d1b8b8b9836da7561e1c4feec46c97318",
+          "angles": [
+            -46.31528713795788,
+            60.859012791640865,
+            -38.73387907037857
+          ]
+        },
+        {
+          "id": "person06229-15-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -60,
+          "path": "pointing04/person06229-15-60.jpg",
+          "sha256": "5ac4bad06da27b10f50188db51af009b690021f7a3ceb15fd8664cebfa3e07ff",
+          "angles": [
+            -21.849169608916537,
+            -54.87330002535488,
+            11.773273898407362
+          ]
+        },
+        {
+          "id": "person06260+15+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 15,
+          "path": "pointing04/person06260+15+15.jpg",
+          "sha256": "0b491b725f3ee1a031fb3118ee20c59921d2d494a4eb56c1e9931bc0cc5cf28a",
+          "angles": [
+            16.023990747593956,
+            12.319586247956655,
+            3.698674246075046
+          ]
+        },
+        {
+          "id": "person06270+30-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -30,
+          "path": "pointing04/person06270+30-30.jpg",
+          "sha256": "b49e629af0df40a602dfc389b5178c16737529707d78ca2a2d501eabcec07961",
+          "angles": [
+            24.324333450352093,
+            -24.49732971677172,
+            -12.475846930487275
+          ]
+        },
+        {
+          "id": "person06245+0-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -15,
+          "path": "pointing04/person06245+0-15.jpg",
+          "sha256": "7b96309e87b9ccabb8e30912a6f1506d76d244a80ee2ee5e939479186bcac54d",
+          "angles": [
+            7.11070579227832,
+            -14.794121971645978,
+            -2.382783183427591
+          ]
+        },
+        {
+          "id": "person06202-60-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -75,
+          "path": "pointing04/person06202-60-75.jpg",
+          "sha256": "e3ffa291fc6b198ea314c1879f592cd2430f382f2b01d240777aab88a90f57e8",
+          "angles": [
+            -53.09896865075949,
+            -37.22040347201573,
+            37.889477726148925
+          ]
+        },
+        {
+          "id": "person06291+60+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 90,
+          "path": "pointing04/person06291+60+90.jpg",
+          "sha256": "d6dd312f4f21874815a25f7a0f79b33bdc1d9b8acb0c1d7e78603011ffaaf773",
+          "angles": [
+            41.289354909422194,
+            39.252208690090214,
+            28.9252014144563
+          ]
+        },
+        {
+          "id": "person06262+15+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 45,
+          "path": "pointing04/person06262+15+45.jpg",
+          "sha256": "c74a6969ae1f6fb5fbf44ce7813fc21422931518ef025eab487b830e37f6d0ab",
+          "angles": [
+            16.6248554867581,
+            37.35006517109307,
+            9.523953069015567
+          ]
+        },
+        {
+          "id": "person06209-60+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 30,
+          "path": "pointing04/person06209-60+30.jpg",
+          "sha256": "98108f7c5ca5563aed8ae001b243ff882100b0e62aa4f3c3778623208dbe4510",
+          "angles": [
+            -32.814787515125786,
+            29.791613813550104,
+            -14.809475011735813
+          ]
+        },
+        {
+          "id": "person06220-30+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 0,
+          "path": "pointing04/person06220-30+0.jpg",
+          "sha256": "86c74bd3a765deb4374a45f6ad53209a108fd7dbc8c2d9e6a1ed8a84a7d54cd3",
+          "angles": [
+            -17.850006577335936,
+            -0.5874419888342685,
+            1.9052392081361074
+          ]
+        },
+        {
+          "id": "person06264+15+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 75,
+          "path": "pointing04/person06264+15+75.jpg",
+          "sha256": "b888aef15a4c68a5021beb9104a015a8e49215abcb3e8b9a79308be85715958f",
+          "angles": [
+            20.645489717088722,
+            53.23154456286686,
+            18.42350449108387
+          ]
+        },
+        {
+          "id": "person06222-30+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 30,
+          "path": "pointing04/person06222-30+30.jpg",
+          "sha256": "041cabfd5f9e1dac2a5c4e46114481855f4ee61cde6ffca71459419b98e6d7e9",
+          "angles": [
+            -20.693904911021093,
+            33.02045537611205,
+            -11.087717617101328
+          ]
+        },
+        {
+          "id": "person06243+0-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -45,
+          "path": "pointing04/person06243+0-45.jpg",
+          "sha256": "5b6302f32e179402417507421048903ae475ce47f3ebc287a7daaa9907dc9646",
+          "angles": [
+            4.765366759545364,
+            -36.436956464966336,
+            -5.739419440180603
+          ]
+        },
+        {
+          "id": "person06258+15-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -15,
+          "path": "pointing04/person06258+15-15.jpg",
+          "sha256": "7dad8540280774780c3a079b41a340a7cce951c1f89f2baf6b282caefbd109cf",
+          "angles": [
+            15.050483698874846,
+            -17.351800410142086,
+            -5.481587235062644
+          ]
+        },
+        {
+          "id": "person06284+60-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -15,
+          "path": "pointing04/person06284+60-15.jpg",
+          "sha256": "da426198bb2c3a3f3d5b24192339b6720aa54b3efc1f23e308fa1c27920198f4",
+          "angles": [
+            41.44979427617524,
+            -16.845979455293023,
+            -10.844353163411293
+          ]
+        },
+        {
+          "id": "person06200-90+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -90,
+          "pan": 0,
+          "path": "pointing04/person06200-90+0.jpg",
+          "sha256": "45bac7f3c48803ee8ad2dc7a090d260b1ba5288bb7cd3926f1efbf41f62026f9",
+          "angles": [
+            -60.67465058429653,
+            -5.206599728235997,
+            7.289014006041229
+          ]
+        },
+        {
+          "id": "person06250+0+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 60,
+          "path": "pointing04/person06250+0+60.jpg",
+          "sha256": "db9493531a6fe3c23f71f6276edfa0416d677e463a0ebae5b19c03fc569ec392",
+          "angles": [
+            3.0972989716516954,
+            47.4551866112311,
+            4.73511243366003
+          ]
+        },
+        {
+          "id": "person06253+15-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -90,
+          "path": "pointing04/person06253+15-90.jpg",
+          "sha256": "3cee167bc4a7339f399f4f924de4116ce80dc8abbb970731d483cdfbf58e4a1a",
+          "angles": [
+            19.77669881290246,
+            -63.01665992141106,
+            -23.4857168222382
+          ]
+        },
+        {
+          "id": "person06279+60-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -90,
+          "path": "pointing04/person06279+60-90.jpg",
+          "sha256": "b464ac227f5c4ad34d727243f5e733deae15f562ed94babed28cf1cfe5dc5168",
+          "angles": [
+            32.78389589086765,
+            -43.315104482715036,
+            -17.28105795963585
+          ]
+        },
+        {
+          "id": "person06213-60+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 90,
+          "path": "pointing04/person06213-60+90.jpg",
+          "sha256": "898e577cd155f619bbb84176dca1b1ff112abbb53dca649c76ec93beea38f3be",
+          "angles": [
+            -47.3745825286154,
+            53.113921872492625,
+            -42.10030714489429
+          ]
+        },
+        {
+          "id": "person06277+30+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 75,
+          "path": "pointing04/person06277+30+75.jpg",
+          "sha256": "04506e4651a37d13371ecd435da2c74c5d862bd31cce4608bcc5b51af04d5b83",
+          "angles": [
+            38.306295771462246,
+            51.12307232823212,
+            28.779723283806184
+          ]
+        },
+        {
+          "id": "person06290+60+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 75,
+          "path": "pointing04/person06290+60+75.jpg",
+          "sha256": "0b5d0d693865d4982ad948f711563267d4706b26d918097ebac087e59f11de2c",
+          "angles": [
+            38.75962121878063,
+            35.26198143169825,
+            21.85872112732629
+          ]
+        },
+        {
+          "id": "person06257+15-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -30,
+          "path": "pointing04/person06257+15-30.jpg",
+          "sha256": "51f5854b12ee103b10dcb3e324ef71f17b803ac488a00736f06d9dd73e88216e",
+          "angles": [
+            12.68642821719771,
+            -30.170955287798485,
+            -7.536999660723046
+          ]
+        },
+        {
+          "id": "person06225-30+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 75,
+          "path": "pointing04/person06225-30+75.jpg",
+          "sha256": "d0d124cf142c84a571af39e8bd99315bca225dcfb74cb60ae67bd9bd79266716",
+          "angles": [
+            -42.69990423463069,
+            59.73612373537284,
+            -32.94788073738624
+          ]
+        },
+        {
+          "id": "person06266+30-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -90,
+          "path": "pointing04/person06266+30-90.jpg",
+          "sha256": "99d7ff7eab14939822371d75dcfb3ad319dfea8d66a23649199c4b49f82ca4fb",
+          "angles": [
+            35.77699696860131,
+            -54.628170582810824,
+            -34.2069726542316
+          ]
+        },
+        {
+          "id": "person06272+30+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 0,
+          "path": "pointing04/person06272+30+0.jpg",
+          "sha256": "3375328949642caf1be1a5a2242cc899080607145f02af917f0698f03a56eccc",
+          "angles": [
+            29.724274255973814,
+            1.723652790632121,
+            -1.4567062448173214
+          ]
+        },
+        {
+          "id": "person06203-60-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -60,
+          "path": "pointing04/person06203-60-60.jpg",
+          "sha256": "f69706e442fc9d8a77e0a0c86844c2b7a397625e154436ff0c6c33dff14db5ec",
+          "angles": [
+            -48.53485267671078,
+            -28.05345863708078,
+            32.35425921725555
+          ]
+        },
+        {
+          "id": "person06265+15+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 90,
+          "path": "pointing04/person06265+15+90.jpg",
+          "sha256": "5222b12e45c9ea01d795486aa81eea553a248cd612f9840e827dcce21cd0a6b8",
+          "angles": [
+            25.533487385871926,
+            58.11490411120368,
+            19.343508876518097
+          ]
+        },
+        {
+          "id": "person06201-60-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -90,
+          "path": "pointing04/person06201-60-90.jpg",
+          "sha256": "40d1da23188683633e14904b369e9ca904373ac7a96697a8c5e84495403baf01",
+          "angles": [
+            -54.96083197901169,
+            -30.037914633338318,
+            32.84312303244533
+          ]
+        },
+        {
+          "id": "person06218-30-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -30,
+          "path": "pointing04/person06218-30-30.jpg",
+          "sha256": "17a37655109ae8cfb30e4d766a2dc3e24e419f2b85557b79cb2ace7854d7f7f8",
+          "angles": [
+            -18.115298392738737,
+            -27.123573693096674,
+            10.303058747649866
+          ]
+        },
+        {
+          "id": "person06219-30-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -15,
+          "path": "pointing04/person06219-30-15.jpg",
+          "sha256": "93bd31c11c4d2e416a2a5e16955334b5bedab466620ad45b887313dd125fa5df",
+          "angles": [
+            -18.983310639146456,
+            -13.339699992358277,
+            5.910566897099704
+          ]
+        },
+        {
+          "id": "person06214-30-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -90,
+          "path": "pointing04/person06214-30-90.jpg",
+          "sha256": "ef1f37d1fb6c5f9288202d1afe4e894c83056d178a9237442c50d05ba7a9fb15",
+          "angles": [
+            -38.05927752005309,
+            -67.5728406590605,
+            33.067913780479934
+          ]
+        },
+        {
+          "id": "person06261+15+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 30,
+          "path": "pointing04/person06261+15+30.jpg",
+          "sha256": "c57f58abf4868880d400230b5a3f4003b59a5457f594f408ee2fdf79705e93c7",
+          "angles": [
+            17.192775589364693,
+            22.31066007252154,
+            6.638771203573488
+          ]
+        },
+        {
+          "id": "person06227-15-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -90,
+          "path": "pointing04/person06227-15-90.jpg",
+          "sha256": "0bd74a2771596e627970412948d76e0d4dae4cfe5e7c9417170f404b9829e177",
+          "angles": [
+            -32.46998619262814,
+            -68.38481252066134,
+            25.72848137218107
+          ]
+        },
+        {
+          "id": "person06224-30+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 60,
+          "path": "pointing04/person06224-30+60.jpg",
+          "sha256": "7438164d6bd82b8cf3e6e9444df739568fa8192bd0a72674c21e2481f35185b0",
+          "angles": [
+            -39.64857789352997,
+            53.61812850749388,
+            -25.45494089766351
+          ]
+        },
+        {
+          "id": "person06283+60-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -30,
+          "path": "pointing04/person06283+60-30.jpg",
+          "sha256": "9f426685c6e4a940ddfa66ba31a488805efc5804f881234b06437e5030cf14e0",
+          "angles": [
+            36.122252198527654,
+            -24.414225365112138,
+            -13.559078024251795
+          ]
+        },
+        {
+          "id": "person06207-60+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 0,
+          "path": "pointing04/person06207-60+0.jpg",
+          "sha256": "36053681666972b64bf1c67282386949fb68bcbe3f2815c82f248f0839343dc2",
+          "angles": [
+            -37.27035498371952,
+            2.1008644907046525,
+            4.155128307689681
+          ]
+        },
+        {
+          "id": "person06212-60+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 75,
+          "path": "pointing04/person06212-60+75.jpg",
+          "sha256": "2c85aecb3be1d9b5fe32436f0f508736e4edab925d259234980c597d4cd5150d",
+          "angles": [
+            -45.57484459254778,
+            50.33431449626535,
+            -38.54686501621002
+          ]
+        },
+        {
+          "id": "person06271+30-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -15,
+          "path": "pointing04/person06271+30-15.jpg",
+          "sha256": "f2f219aa1688f0811fa49b59be085ddb6b98d52244f24f7a240b645394abfa63",
+          "angles": [
+            28.274004263669358,
+            -12.855351886905607,
+            -8.609771768781053
+          ]
+        },
+        {
+          "id": "person06208-60+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 15,
+          "path": "pointing04/person06208-60+15.jpg",
+          "sha256": "c82757e70d4b5446654b5e27693a8c019e674148206f54c10263dcf19e152e14",
+          "angles": [
+            -35.57294886855262,
+            10.817468818582427,
+            -3.56005328116512
+          ]
+        },
+        {
+          "id": "person06281+60-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -60,
+          "path": "pointing04/person06281+60-60.jpg",
+          "sha256": "ae22875525a298bd946984922ce37d56a22e0f1ed052eaa68f22531f48eef74d",
+          "angles": [
+            32.988743496057396,
+            -41.651836677923306,
+            -19.10579071290511
+          ]
+        },
+        {
+          "id": "person06267+30-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -75,
+          "path": "pointing04/person06267+30-75.jpg",
+          "sha256": "5d3cbae2857f3f1b6beccc09e923cf441cfda06730934f34eea774ae57bf93db",
+          "angles": [
+            33.148714719009995,
+            -50.08627327455132,
+            -30.089400325929304
+          ]
+        },
+        {
+          "id": "person06216-30-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -60,
+          "path": "pointing04/person06216-30-60.jpg",
+          "sha256": "1872c73ef83de53cd71584f6d0297a70adefaa20651f97d4a120c0360a5a2210",
+          "angles": [
+            -28.76038397523768,
+            -50.74209864354576,
+            20.782612821672448
+          ]
+        },
+        {
+          "id": "person06282+60-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": -45,
+          "path": "pointing04/person06282+60-45.jpg",
+          "sha256": "78eb1b9864f8f866b8efe2393b1599d9324fb3799f290f34fb0bad77e8b7eaca",
+          "angles": [
+            33.000397937331826,
+            -37.38485292195856,
+            -14.360647756166784
+          ]
+        },
+        {
+          "id": "person06210-60+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": 45,
+          "path": "pointing04/person06210-60+45.jpg",
+          "sha256": "5c32fd1e91b713a8e04539467d0468ec665a5c5a3516701b5373b6b7af270265",
+          "angles": [
+            -42.28729491108509,
+            40.846853499866135,
+            -24.406770704154425
+          ]
+        },
+        {
+          "id": "person06249+0+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 45,
+          "path": "pointing04/person06249+0+45.jpg",
+          "sha256": "7fce76e41028314c1e48b44368f152a738ecb188522918fb614d27e321230b0e",
+          "angles": [
+            2.777120919157024,
+            37.72099230701595,
+            2.831950305673266
+          ]
+        },
+        {
+          "id": "person06287+60+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 30,
+          "path": "pointing04/person06287+60+30.jpg",
+          "sha256": "2a6c5f6ea86dc2a1a7037b0e63d47084501588ea7b3e809f7bf3987f70aa0643",
+          "angles": null
+        },
+        {
+          "id": "person06254+15-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -75,
+          "path": "pointing04/person06254+15-75.jpg",
+          "sha256": "957cfe466e0adf0e7d05e76f95c388a1ca147a7b66e3095f43a20bc5550c4677",
+          "angles": [
+            21.3598952001972,
+            -59.88750923374222,
+            -24.700965884394417
+          ]
+        },
+        {
+          "id": "person06285+60+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 0,
+          "path": "pointing04/person06285+60+0.jpg",
+          "sha256": "0b7f44581bd8e20d9d1ffb74f93136b84ebaf02516a32f7689efea15e693cd39",
+          "angles": [
+            41.20069182471243,
+            -8.113628017080195,
+            -6.037867602919957
+          ]
+        },
+        {
+          "id": "person06292+90+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 90,
+          "pan": 0,
+          "path": "pointing04/person06292+90+0.jpg",
+          "sha256": "7f407a4ac80d730c37380312f46b21a1a07431c21d566aaaa385bfe92757d0e2",
+          "angles": [
+            57.58107369442797,
+            -9.936038667308724,
+            -2.9976078913743853
+          ]
+        },
+        {
+          "id": "person06217-30-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -45,
+          "path": "pointing04/person06217-30-45.jpg",
+          "sha256": "bfa97884873b68497f9e52d06bb7f2256b2632d2c924aa0091645396fd2c26a3",
+          "angles": [
+            -20.9597245089738,
+            -37.096374860036626,
+            14.853720211458377
+          ]
+        },
+        {
+          "id": "person06259+15+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 0,
+          "path": "pointing04/person06259+15+0.jpg",
+          "sha256": "cf991576e903b670bbe653354576ad099ab22f3fcc506805f8c5a40b63f96727",
+          "angles": [
+            18.852280604367945,
+            -0.9270899897819136,
+            -0.06685190056274698
+          ]
+        },
+        {
+          "id": "person06205-60-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -30,
+          "path": "pointing04/person06205-60-30.jpg",
+          "sha256": "f02bd0a9c75e12563f3e1901a752856f700a6606dee45d7c30a22286484fd7db",
+          "angles": [
+            -37.83070105468172,
+            -18.627087001019337,
+            22.563083956613568
+          ]
+        },
+        {
+          "id": "person06238-15+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 75,
+          "path": "pointing04/person06238-15+75.jpg",
+          "sha256": "1d568ddf80266ab3876740a95c7c322db971892e38275fa5af746583d16335b6",
+          "angles": [
+            -24.075133649678435,
+            63.892881746081464,
+            -22.782904591814212
+          ]
+        },
+        {
+          "id": "person06232-15-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -15,
+          "path": "pointing04/person06232-15-15.jpg",
+          "sha256": "7f7b08b73bb043fa1514727abce398ec4c637b74ccf6abea4a3426fa50913d7e",
+          "angles": [
+            -8.339564569051896,
+            -17.575078376180354,
+            2.2979955781217978
+          ]
+        },
+        {
+          "id": "person06289+60+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 60,
+          "path": "pointing04/person06289+60+60.jpg",
+          "sha256": "f8ad28d67cf28afba7a09a8affe8cb6bcc959ebcc4d4b7b89c914bff68666840",
+          "angles": [
+            38.72544526478689,
+            34.07344201293583,
+            25.610212089398466
+          ]
+        },
+        {
+          "id": "person06248+0+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 30,
+          "path": "pointing04/person06248+0+30.jpg",
+          "sha256": "e6bbb0d2c5eb8fc91a8dd6bfe4db2284706fbbf1dc9f48d6fa6ed47b5cabfaf4",
+          "angles": [
+            2.5634902603424012,
+            21.25885969957733,
+            3.2996873784071927
+          ]
+        },
+        {
+          "id": "person06251+0+75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 75,
+          "path": "pointing04/person06251+0+75.jpg",
+          "sha256": "cd25a1b986c1321af8be4517254a55514edb10a0c8ecc5afcbd3aa7ab88dcfb0",
+          "angles": [
+            2.408384825306195,
+            56.63983489148591,
+            4.170924298053448
+          ]
+        },
+        {
+          "id": "person06235-15+30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 30,
+          "path": "pointing04/person06235-15+30.jpg",
+          "sha256": "30db0ac5c2fbe44991080e1baca3257c6f5d17f54a72552a9c8ff6e0ffbbc112",
+          "angles": [
+            -5.835277778198748,
+            24.817230964028028,
+            -1.5388055223269415
+          ]
+        },
+        {
+          "id": "person06244+0-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -30,
+          "path": "pointing04/person06244+0-30.jpg",
+          "sha256": "5cfeb2813f9453a6753825659e03b1e9b7addb82c321824fddcbb391df0b079e",
+          "angles": [
+            6.073955250975724,
+            -23.785737211145275,
+            -3.4031490339243775
+          ]
+        },
+        {
+          "id": "person06255+15-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -60,
+          "path": "pointing04/person06255+15-60.jpg",
+          "sha256": "2e9b82ebafeef6a1eae73cc4b03f096b9c04af16e78e158bacae95571aac5660",
+          "angles": [
+            20.505621994045395,
+            -55.03160067496174,
+            -24.012622086625054
+          ]
+        },
+        {
+          "id": "person06278+30+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 90,
+          "path": "pointing04/person06278+30+90.jpg",
+          "sha256": "f526cd8c8f23a50dfe97bd94e3fc014923f742985eb756704dfe2b30a54506c6",
+          "angles": [
+            41.11588272217135,
+            58.06345883556018,
+            33.65812907194749
+          ]
+        },
+        {
+          "id": "person06256+15-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": -45,
+          "path": "pointing04/person06256+15-45.jpg",
+          "sha256": "b3f8ff96b911daa222ae6601f9631d1ae93883233db18ce94420f3adafae4aae",
+          "angles": [
+            17.86710458512419,
+            -46.22556331471793,
+            -18.69304395291925
+          ]
+        },
+        {
+          "id": "person06236-15+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 45,
+          "path": "pointing04/person06236-15+45.jpg",
+          "sha256": "886398a2c3fed2d84f666f5be2ce58d0dfcf2155ce6690e7eb056bb17a88b910",
+          "angles": [
+            -7.855793336417155,
+            42.56178466824146,
+            -2.7970351952228434
+          ]
+        },
+        {
+          "id": "person06269+30-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": -45,
+          "path": "pointing04/person06269+30-45.jpg",
+          "sha256": "cff25f9f6588e59096d2a9cca5f3ffaa7472fec33b5623f5ca1eff40b704c65b",
+          "angles": [
+            27.24063105862606,
+            -34.98703999424345,
+            -17.734745419144232
+          ]
+        },
+        {
+          "id": "person06240+0-90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -90,
+          "path": "pointing04/person06240+0-90.jpg",
+          "sha256": "52c0b7db69cced603a7ce4dd5277a370b1219dd29d65bb4cde6c5759a0435268",
+          "angles": [
+            7.469872563339016,
+            -66.26290625859758,
+            -13.58188271761662
+          ]
+        },
+        {
+          "id": "person06275+30+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 45,
+          "path": "pointing04/person06275+30+45.jpg",
+          "sha256": "062b0ea14348dd43563c02504ed677401c054cc36b4d585daf0f2f1b5701607c",
+          "angles": [
+            30.47364174434031,
+            36.17931882060326,
+            18.40260417736005
+          ]
+        },
+        {
+          "id": "person06206-60-15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -15,
+          "path": "pointing04/person06206-60-15.jpg",
+          "sha256": "610d928cbd07ac6c58dcb12200a859cf88a552e9248d99f068eb041d6a1d4f0f",
+          "angles": [
+            -38.22280172778666,
+            -11.47707738164236,
+            15.194941917949777
+          ]
+        },
+        {
+          "id": "person06246+0+0.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 0,
+          "path": "pointing04/person06246+0+0.jpg",
+          "sha256": "8496ff2397eb30bf03447b4d80663a6711e425930d286aeb228299062eaf0d29",
+          "angles": [
+            9.03265582278727,
+            -1.4060699184279597,
+            0.369884344757963
+          ]
+        },
+        {
+          "id": "person06223-30+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 45,
+          "path": "pointing04/person06223-30+45.jpg",
+          "sha256": "61f629011654146515c71c53e429953722e6cb5633f75ba20c4e0eb0c8598748",
+          "angles": [
+            -27.446256053198823,
+            44.27889482735595,
+            -15.414799063826184
+          ]
+        },
+        {
+          "id": "person06247+0+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 15,
+          "path": "pointing04/person06247+0+15.jpg",
+          "sha256": "c62e98ba78e96d4b1af0498f665b6571b3b421d538db0a5f896775a33f86f888",
+          "angles": [
+            6.070943016196369,
+            9.101544760132288,
+            1.5027988604180003
+          ]
+        },
+        {
+          "id": "person06252+0+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": 90,
+          "path": "pointing04/person06252+0+90.jpg",
+          "sha256": "4c01f85801e8f54eef44c11726be1dbd436badf8d21426a8cc134e96cecee79e",
+          "angles": [
+            3.2590908174500592,
+            60.68869090016633,
+            4.474844962409234
+          ]
+        },
+        {
+          "id": "person06237-15+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 60,
+          "path": "pointing04/person06237-15+60.jpg",
+          "sha256": "224c7e13ff7e57083a0fb19fe50fab5c72af2788c635576791866938d436259b",
+          "angles": [
+            -15.578885038040157,
+            54.110505546348634,
+            -7.4232010482744215
+          ]
+        },
+        {
+          "id": "person06231-15-30.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -30,
+          "path": "pointing04/person06231-15-30.jpg",
+          "sha256": "6f8e3899ac58474b686fa87ccbf7111c71c1112aef55929a224eb27a943f9817",
+          "angles": [
+            -11.749797758248098,
+            -30.38235391401352,
+            6.322955076105162
+          ]
+        },
+        {
+          "id": "person06263+15+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 15,
+          "pan": 60,
+          "path": "pointing04/person06263+15+60.jpg",
+          "sha256": "65fd45079400b07b046e4bc0fda4ec7026ee5540534902f85f5d1601a7e8de47",
+          "angles": [
+            19.198652525670457,
+            47.52599963940322,
+            14.93758275060373
+          ]
+        },
+        {
+          "id": "person06221-30+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": 15,
+          "path": "pointing04/person06221-30+15.jpg",
+          "sha256": "3963b4b3787881e2e1c58d912d44e85bca595d4d4e4dded6a11eea059752fc93",
+          "angles": [
+            -19.787069765435973,
+            19.444000485412612,
+            -4.033316077896309
+          ]
+        },
+        {
+          "id": "person06239-15+90.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 90,
+          "path": "pointing04/person06239-15+90.jpg",
+          "sha256": "1188d2d07444fc0d3956963f50f9231363a7b345b08f7319148517f25457a0d8",
+          "angles": [
+            -32.50178013426018,
+            73.39237119448318,
+            -30.021496014710188
+          ]
+        },
+        {
+          "id": "person06228-15-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": -75,
+          "path": "pointing04/person06228-15-75.jpg",
+          "sha256": "d289a17bacd4d7eeafbc7a88f64e998c16b2b8e7f9ddfd3bd3e6fe46a398b876",
+          "angles": [
+            -27.89269835268955,
+            -64.86913468178376,
+            20.057193901673685
+          ]
+        },
+        {
+          "id": "person06241+0-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -75,
+          "path": "pointing04/person06241+0-75.jpg",
+          "sha256": "cec1dd4aae3aad0f48935709df7a21c8fa9d2aa40d7711f3943264b31a620211",
+          "angles": [
+            5.635259618944573,
+            -59.18970491972008,
+            -15.124932699757887
+          ]
+        },
+        {
+          "id": "person06288+60+45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 45,
+          "path": "pointing04/person06288+60+45.jpg",
+          "sha256": "98ca0f65b0abab9918798aa60baf245f2e2260eed3bfc75e3586fb91edcc6fed",
+          "angles": [
+            37.53208710486958,
+            28.427906916532606,
+            21.57343975009981
+          ]
+        },
+        {
+          "id": "person06286+60+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 60,
+          "pan": 15,
+          "path": "pointing04/person06286+60+15.jpg",
+          "sha256": "d303f7ac39e583036883d520f9021082d6860bf9c2a52919846f996ac7a992e4",
+          "angles": [
+            43.5699114069175,
+            7.40818199901814,
+            5.248651113761919
+          ]
+        },
+        {
+          "id": "person06204-60-45.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -60,
+          "pan": -45,
+          "path": "pointing04/person06204-60-45.jpg",
+          "sha256": "aecec5fa0e97e731371454b438db862f5a8f2ced142153ccceb728988670495f",
+          "angles": [
+            -45.08864741576261,
+            -24.300514258526324,
+            29.26864668280834
+          ]
+        },
+        {
+          "id": "person06276+30+60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 30,
+          "pan": 60,
+          "path": "pointing04/person06276+30+60.jpg",
+          "sha256": "ac8da9209fc038a6390d9b775a75347f8ce0fb70e626a8594b8ff0add1d55e9d",
+          "angles": [
+            36.26001880555284,
+            48.645588638889926,
+            26.18270607886814
+          ]
+        },
+        {
+          "id": "person06242+0-60.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": 0,
+          "pan": -60,
+          "path": "pointing04/person06242+0-60.jpg",
+          "sha256": "ddd7eed52295832fe288f66ad3555117a610e8b806e46144600021919a96237b",
+          "angles": [
+            3.342522325339901,
+            -51.25358050736589,
+            -8.695774851670558
+          ]
+        },
+        {
+          "id": "person06234-15+15.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -15,
+          "pan": 15,
+          "path": "pointing04/person06234-15+15.jpg",
+          "sha256": "f1bc3d1ab427c3d4c921c1a5d80eeb3670e9283214f3f9695e98aa61223d7c74",
+          "angles": [
+            -5.480785998734658,
+            21.79603849942032,
+            -0.3388522592844883
+          ]
+        },
+        {
+          "id": "person06215-30-75.jpg",
+          "subject": 6,
+          "split": "development",
+          "tilt": -30,
+          "pan": -75,
+          "path": "pointing04/person06215-30-75.jpg",
+          "sha256": "74bd4dc7c5d798ba680118ed17a0a2e7b68787af01cd78671e9d0f467c8b7296",
+          "angles": [
+            -33.58068315942077,
+            -61.749780616736786,
+            23.271047544255993
+          ]
+        }
+      ],
+      "latency": {
+        "samples": 186,
+        "mean_ms": 40.01315752662698,
+        "p50_ms": 39.63549993932247,
+        "p95_ms": 44.79097499279305,
+        "fps_inverse_mean": 24.99177924997657
+      },
+      "startup_ms": 1342.9435000289232
+    }
+  ],
+  "resources": {
+    "process_peak_sampled_rss_bytes": 1662820352,
+    "process_first_sampled_rss_bytes": 1011736576,
+    "process_last_sampled_rss_bytes": 1395802112,
+    "whole_device_peak_sampled_used_bytes": 1149296640,
+    "whole_device_peak_sampled_gpu_percent": 54,
+    "sampling_interval_ms": 100,
+    "nvml_available": true
+  },
+  "model_sha256": "9bdcd0e072df0d21e92288b40ea1d1b3cf7173c44728ab9c45c4d673f361e018",
+  "production_accepted": false
+}

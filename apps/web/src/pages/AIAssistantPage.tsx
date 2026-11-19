@@ -1,0 +1,411 @@
+import React, { useState, useEffect, useContext } from 'react';
+import {
+  Sparkles,
+  Bot,
+  Send,
+  Video,
+  FileText,
+  ShieldAlert,
+  HelpCircle,
+  Activity,
+  Layers,
+  Clock,
+  RefreshCw,
+  Sliders,
+  CheckCircle2,
+  AlertTriangle,
+  Download,
+} from 'lucide-react';
+import { AuthContext } from '../context/AuthContext';
+import {
+  chatWithAI,
+  getAIDiagnostics,
+  getDemoStats,
+  generate15PointReport,
+  getReportCSVUrl,
+  AIDiagnostics,
+  DemoStats,
+  AIChatResponse,
+} from '../services/aiService';
+
+export default function AIAssistantPage() {
+  const auth = useContext(AuthContext);
+  const userRole = (auth?.user as any)?.role || 'invigilator';
+
+  const [activeTab, setActiveTab] = useState<'session' | 'system' | 'reports' | 'support'>('session');
+  const [selectedSession, setSelectedSession] = useState('SESS-2026-001');
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [diagnostics, setDiagnostics] = useState<AIDiagnostics | null>(null);
+  const [demoStats, setDemoStats] = useState<DemoStats | null>(null);
+  const [reportData, setReportData] = useState<any | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [chatHistory, setChatHistory] = useState<Array<{ role: 'user' | 'assistant'; text: string; data?: AIChatResponse }>>([
+    {
+      role: 'assistant',
+      text: 'Welcome to the NeuroProctor AI Intelligence Hub. How can I assist you with session investigation, platform architecture, or invigilator reports today?',
+    },
+  ]);
+
+  useEffect(() => {
+    void getAIDiagnostics().then(setDiagnostics).catch(() => {});
+    void getDemoStats().then(setDemoStats).catch(() => {});
+  }, []);
+
+  const handleSend = async (queryText?: string) => {
+    const text = (queryText || input).trim();
+    if (!text || loading) return;
+
+    setInput('');
+    setChatHistory((prev) => [...prev, { role: 'user', text }]);
+    setLoading(true);
+
+    try {
+      const res = await chatWithAI(text, [], selectedSession, userRole);
+      setChatHistory((prev) => [...prev, { role: 'assistant', text: res.answer, data: res }]);
+    } catch (err: any) {
+      setChatHistory((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: `Error communicating with NeuroProctor AI: ${err.message}. Please check connection.`,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGenerateReport = async () => {
+    setReportLoading(true);
+    try {
+      const rep = await generate15PointReport(selectedSession);
+      setReportData(rep);
+    } catch (err: any) {
+      alert(`Report generation failed: ${err.message}`);
+    } finally {
+      setReportLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Top Header & Diagnostics Bar */}
+      <div className="glass-panel p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-white/10">
+        <div>
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+            <Sparkles className="w-6 h-6 text-amber-400" />
+            NeuroProctor AI Intelligence Hub
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Official Gemini 3.5 Flash & 3.1 Flash-Lite Multimodal Examination Intelligence
+          </p>
+        </div>
+
+        {diagnostics && (
+          <div className="flex flex-wrap items-center gap-3 text-xs bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+            <div className="flex items-center gap-1.5">
+              <span className={`w-2.5 h-2.5 rounded-full ${diagnostics.status.includes('HEALTHY') ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span className="font-semibold text-slate-200">{diagnostics.status}</span>
+            </div>
+            <span className="text-slate-600">|</span>
+            <div className="text-slate-300">
+              Model: <span className="font-mono text-blue-400">{diagnostics.chat_model.replace('models/', '')}</span>
+            </div>
+            <span className="text-slate-600">|</span>
+            <div className="text-slate-300">
+              p50 Latency: <span className="font-mono text-emerald-400">{diagnostics.metrics.p50_latency_ms}ms</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Main Grid: Left Controls & Right AI Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column: Capabilities & Sessions */}
+        <div className="space-y-4">
+          {/* Capability Selector */}
+          <div className="glass-panel p-4 rounded-xl border border-white/10 space-y-2">
+            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-2">
+              AI Intelligence Modules
+            </h3>
+            <button
+              onClick={() => setActiveTab('session')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition ${
+                activeTab === 'session'
+                  ? 'bg-blue-600/30 text-blue-400 border border-blue-500/40'
+                  : 'text-slate-300 hover:bg-slate-800/60'
+              }`}
+            >
+              <Video className="w-4 h-4 text-blue-400" />
+              Session Intelligence AI
+            </button>
+            <button
+              onClick={() => setActiveTab('system')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition ${
+                activeTab === 'system'
+                  ? 'bg-emerald-600/30 text-emerald-400 border border-emerald-500/40'
+                  : 'text-slate-300 hover:bg-slate-800/60'
+              }`}
+            >
+              <Layers className="w-4 h-4 text-emerald-400" />
+              Main System Knowledge (RAG)
+            </button>
+            <button
+              onClick={() => setActiveTab('reports')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition ${
+                activeTab === 'reports'
+                  ? 'bg-purple-600/30 text-purple-400 border border-purple-500/40'
+                  : 'text-slate-300 hover:bg-slate-800/60'
+              }`}
+            >
+              <FileText className="w-4 h-4 text-purple-400" />
+              15-Point Report Intelligence
+            </button>
+            <button
+              onClick={() => setActiveTab('support')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition ${
+                activeTab === 'support'
+                  ? 'bg-amber-600/30 text-amber-400 border border-amber-500/40'
+                  : 'text-slate-300 hover:bg-slate-800/60'
+              }`}
+            >
+              <HelpCircle className="w-4 h-4 text-amber-400" />
+              Role-Based Support AI
+            </button>
+          </div>
+
+          {/* Session Selector & Demo University Quick Stats */}
+          <div className="glass-panel p-4 rounded-xl border border-white/10 space-y-3">
+            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+              Examination Target
+            </h3>
+            <div>
+              <label className="text-xs text-slate-400 block mb-1">Target Examination Session</label>
+              <select
+                value={selectedSession}
+                onChange={(e) => setSelectedSession(e.target.value)}
+                className="w-full bg-slate-900/90 text-sm text-slate-200 border border-slate-700 rounded-lg p-2 focus:outline-none focus:border-blue-500"
+              >
+                {Array.from({ length: 15 }, (_, i) => {
+                  const code = `SESS-2026-${String(i + 1).padStart(3, '0')}`;
+                  return (
+                    <option key={code} value={code}>
+                      {code} (Demo Session #{i + 1})
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+
+            {demoStats && (
+              <div className="mt-3 pt-3 border-t border-slate-700/60 grid grid-cols-2 gap-2 text-xs">
+                <div className="bg-slate-900/40 p-2 rounded border border-slate-800">
+                  <span className="text-slate-400 block">Total Sessions</span>
+                  <span className="text-white font-bold">{demoStats.sessions}</span>
+                </div>
+                <div className="bg-slate-900/40 p-2 rounded border border-slate-800">
+                  <span className="text-slate-400 block">Total Events</span>
+                  <span className="text-white font-bold">{demoStats.events}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right 2 Columns: Chat or Report Content */}
+        <div className="lg:col-span-2 space-y-4">
+          {activeTab !== 'reports' ? (
+            /* Conversational Workspace */
+            <div className="glass-panel rounded-2xl border border-white/10 flex flex-col h-[640px] overflow-hidden">
+              {/* Chat Thread */}
+              <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                {chatHistory.map((m, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    {m.role === 'assistant' && (
+                      <div className="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center shrink-0">
+                        <Sparkles className="w-4 h-4" />
+                      </div>
+                    )}
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                        m.role === 'user'
+                          ? 'bg-blue-600 text-white rounded-br-none shadow-md'
+                          : 'bg-slate-800/90 text-slate-200 border border-slate-700/50 rounded-bl-none shadow-sm'
+                      }`}
+                    >
+                      <p className="whitespace-pre-wrap">{m.text}</p>
+
+                      {/* Video Citations */}
+                      {m.data?.event_citations && m.data.event_citations.length > 0 && (
+                        <div className="mt-3 pt-2 border-t border-slate-700/60 space-y-1">
+                          <span className="text-xs text-slate-400 font-semibold block">Relevant Video Timecodes:</span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {m.data.event_citations.map((c, cIdx) => (
+                              <span
+                                key={cIdx}
+                                className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-mono"
+                              >
+                                {c.timecode} ({c.event_code})
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Document Citations */}
+                      {m.data?.citations && m.data.citations.length > 0 && (
+                        <div className="mt-2.5 pt-2 border-t border-slate-700/50 space-y-1">
+                          <span className="text-xs text-slate-400 font-semibold block">Grounding Citations:</span>
+                          {m.data.citations.slice(0, 2).map((d, dIdx) => (
+                            <div key={dIdx} className="p-1.5 rounded bg-slate-900/60 text-xs text-slate-300">
+                              [{d.doc_id}] {d.title}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {loading && (
+                  <div className="flex gap-2 items-center text-slate-400 text-sm">
+                    <RefreshCw className="w-4 h-4 animate-spin text-blue-400" />
+                    <span>NeuroProctor AI is generating response...</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Input Form */}
+              <div className="p-4 border-t border-slate-700/60 bg-slate-900/50">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSend();
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder={
+                      activeTab === 'session'
+                        ? `Ask anything about ${selectedSession} (e.g. phone alerts, multiple people)...`
+                        : 'Ask about platform architecture, models, or student rules...'
+                    }
+                    className="flex-1 bg-slate-800/80 text-sm text-slate-200 placeholder-slate-500 px-4 py-3 rounded-xl border border-slate-700 focus:outline-none focus:border-blue-500"
+                    disabled={loading}
+                  />
+                  <button
+                    type="submit"
+                    disabled={loading || !input.trim()}
+                    className="px-5 py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-medium rounded-xl transition shadow-md flex items-center gap-1.5"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Send</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          ) : (
+            /* 15-Point Report Viewer Workspace */
+            <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-700/60">
+                <div>
+                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-purple-400" />
+                    Authoritative 15-Point Invigilator Report
+                  </h2>
+                  <p className="text-xs text-slate-400">Target Session: {selectedSession}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleGenerateReport}
+                    disabled={reportLoading}
+                    className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${reportLoading ? 'animate-spin' : ''}`} />
+                    Generate Report
+                  </button>
+                  <a
+                    href={getReportCSVUrl(selectedSession)}
+                    download
+                    className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition border border-slate-700"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Export CSV
+                  </a>
+                </div>
+              </div>
+
+              {reportData ? (
+                <div className="space-y-4 max-h-[520px] overflow-y-auto pr-2">
+                  {/* Summary Callout */}
+                  <div className="p-4 rounded-xl bg-purple-950/30 border border-purple-500/30 text-purple-200 text-sm">
+                    <h4 className="font-bold text-purple-300 mb-1">AI Executive Summary</h4>
+                    <p className="text-xs leading-relaxed">{reportData.ai_generated_summary}</p>
+                  </div>
+
+                  {/* 15 Point Sections Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">1. Student Information</h5>
+                      <p className="text-slate-400 mt-1">{reportData.student_info.full_name} ({reportData.student_info.student_number})</p>
+                    </div>
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">2. Examination Information</h5>
+                      <p className="text-slate-400 mt-1">{reportData.exam_info.exam_title} ({reportData.exam_info.course_code})</p>
+                    </div>
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">3. Identity Verification (ArcFace)</h5>
+                      <p className="text-emerald-400 mt-1 font-semibold">{reportData.identity_verification.status} ({(reportData.identity_verification.mean_cosine_similarity * 100).toFixed(1)}% match)</p>
+                    </div>
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">4. Face Presence Tracking (SCRFD)</h5>
+                      <p className="text-slate-400 mt-1">Rate: {reportData.face_presence.tracking_rate_percent}% • Absences: {reportData.face_presence.face_absent_incidents_count}</p>
+                    </div>
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">5. Multiple Persons Detection (YOLO11n)</h5>
+                      <p className={`${reportData.multiple_person_detection.detected ? 'text-red-400 font-semibold' : 'text-slate-400'} mt-1`}>
+                        {reportData.multiple_person_detection.detected ? `FLAGGED (${reportData.multiple_person_detection.incident_count} incidents)` : 'None detected'}
+                      </p>
+                    </div>
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">6. Cell Phone Detection (YOLO11n)</h5>
+                      <p className={`${reportData.phone_detection.detected ? 'text-red-400 font-semibold' : 'text-slate-400'} mt-1`}>
+                        {reportData.phone_detection.detected ? `FLAGGED (${reportData.phone_detection.incident_count} incidents)` : 'None detected'}
+                      </p>
+                    </div>
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">7. Head Pose Analysis (6DRepNet)</h5>
+                      <p className="text-slate-400 mt-1">Deviations: {reportData.head_pose_analysis.deviations_count}</p>
+                    </div>
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">8. Gaze Monitoring (L2CS-Net)</h5>
+                      <p className="text-slate-400 mt-1">Screen Focus: {reportData.gaze_monitoring.screen_focus_percent}%</p>
+                    </div>
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">9. Anti-Spoofing (Dual-Branch PAD)</h5>
+                      <p className="text-emerald-400 mt-1 font-semibold">{reportData.anti_spoofing_results.status}</p>
+                    </div>
+                    <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
+                      <h5 className="font-semibold text-slate-300">14. Human Review & Decision</h5>
+                      <p className="text-blue-400 mt-1 font-semibold">{reportData.human_review_status}</p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-12 text-center text-slate-400 text-sm">
+                  Click "Generate Report" above to compile the full 15-point invigilator intelligence report for {selectedSession}.
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

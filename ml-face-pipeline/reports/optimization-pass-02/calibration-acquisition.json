@@ -1,0 +1,18 @@
+{
+  "files": [
+    {
+      "subject": "p02",
+      "path": "p02-Camera.mat",
+      "sha256": "79b9ffab86e82990a825f74399cdda883bff2311a058ec66b7438702f09897db",
+      "bytes": 5178
+    },
+    {
+      "subject": "p03",
+      "path": "p03-Camera.mat",
+      "sha256": "4dcca375a27ce65dd3bb3f2d67e7d58f1cce2c1c190f53649851226c9c75a24b",
+      "bytes": 5189
+    }
+  ],
+  "charged_bytes": 3946418,
+  "development_only": true
+}

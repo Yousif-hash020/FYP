@@ -1,0 +1,69 @@
+{
+  "schema_version": "1",
+  "status": "CANDIDATES_ONLY_NOT_A_TRAINING_DATASET",
+  "task": "person_objects",
+  "label": "person",
+  "publisher_class": "/m/01g317",
+  "publisher_split_preserved": "validation",
+  "source_evidence": {
+    "classes": {
+      "path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\metadata\\classes.csv",
+      "sha256": "1839e0e7e84130ae281f7f67413768601b031581c0c42e7fc17527b8e2a99aa9",
+      "url": "https://storage.googleapis.com/openimages/v7/oidv7-class-descriptions-boxable.csv"
+    },
+    "validation_boxes": {
+      "path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\metadata\\validation_boxes.csv",
+      "sha256": "d8bbd59410af14835d7733165a7bb8a3f0213981b22dd5077b0b9f7878991ff2",
+      "url": "https://storage.googleapis.com/openimages/v5/validation-annotations-bbox.csv"
+    },
+    "validation_labels": {
+      "path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\metadata\\validation_labels.csv",
+      "sha256": "d5ff236d3cdbba36dac1ee6f7fdf9a26934205cbec5b933b0872722e2b6d3417",
+      "url": "https://storage.googleapis.com/openimages/v5/validation-annotations-human-imagelabels-boxable.csv"
+    },
+    "validation_images": {
+      "path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\metadata\\validation_images.csv",
+      "sha256": "ed93a0e121fe345effdfc7359b848dbc64a1ff6778c8c73563157cb500b33a17",
+      "url": "https://storage.googleapis.com/openimages/2018_04/validation/validation-images-with-rotation.csv"
+    }
+  },
+  "selected_categories": {
+    "human_absence_pending_hierarchy_review": 16,
+    "one_direct_box": 24,
+    "multiple_direct_boxes": 24
+  },
+  "metadata_eligible_categories": {
+    "human_absence_pending_hierarchy_review": 4857,
+    "one_direct_box": 2135,
+    "multiple_direct_boxes": 1671
+  },
+  "rejections": {
+    "Group or depiction cannot establish individual person counts": 2581,
+    "rights_source_or_rotation_pending": 1407,
+    "reserved_phone_image_or_author": 383,
+    "Missing person annotations cannot establish absence": 47
+  },
+  "phone_reserved_ids": 304,
+  "image_bytes_downloaded": 0,
+  "images_opened": 0,
+  "test_media_access": false,
+  "training_runs": 0,
+  "ready_for_training": false,
+  "ready_for_integration": false,
+  "blocked_on": [
+    "Exhaustive person labels/hierarchy and MIAP assessment",
+    "Per-image rights and visual annotation review",
+    "Fresh publisher-train cohort and leakage/duplicate checks",
+    "Representative independently grouped webcam-video data"
+  ],
+  "scope_limits": [
+    "Direct Person boxes can omit other people and subclass boxes",
+    "Author proxy is not a verified subject or session",
+    "Human absence candidates still need hierarchy/visual review",
+    "No camera collection, identity embeddings or demographic classification"
+  ],
+  "candidate_plan": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\validation-candidate-plan-v1.json",
+  "candidate_plan_sha256": "c5ffea585232aa3bc3bf79ef4416c58839486295f6bb46a42c5cabdb2e47f794",
+  "selected_candidate_count": 64,
+  "source_sha256": "17f598b1c7d216bb7cc6af43df8456985e0cd7d50af865870d00c7d16fc21266"
+}

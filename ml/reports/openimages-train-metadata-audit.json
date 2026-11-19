@@ -1,0 +1,20 @@
+{
+  "scope": "OFFICIAL_TRAIN_METADATA_ONLY_NO_IMAGES_OR_TRAINING",
+  "phone_class": "/m/050k8",
+  "phone_boxes": 6365,
+  "phone_box_images": 4312,
+  "flags": {
+    "IsOccluded": 3008,
+    "IsTruncated": 1468,
+    "IsGroupOf": 25,
+    "IsDepiction": 793
+  },
+  "human_label_counts": {
+    "verification:0": 1025,
+    "verification:1": 4329
+  },
+  "negative_images": 1025,
+  "contradictory_negative_box_images": 0,
+  "elapsed_seconds": 65.40599999995902,
+  "model_acceptance": "NOT_TRAINED"
+}

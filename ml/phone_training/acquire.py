@@ -17,6 +17,7 @@ from pathlib import Path
 import httpx
 
 from phone_training.data import CC_BY, canonical_hash, digest, phone_label, prepare
+from phone_training.transfer_budget import TransferBudget
 
 BASE = "https://storage.googleapis.com/openimages/"
 SOURCES = {
@@ -34,7 +35,15 @@ SOURCES = {
 HARD_NEGATIVES = {"Book", "Coffee cup", "Mug", "Drink", "Box", "Wallet", "Paper towel"}
 
 
-def download(client: httpx.Client, url: str, path: Path, *, cap: int, disk_floor: int) -> dict:
+def download(
+    client: httpx.Client,
+    url: str,
+    path: Path,
+    *,
+    cap: int,
+    disk_floor: int,
+    budget: TransferBudget | None = None,
+) -> dict:
     """ETag-bound range resume; independently check publisher Content-MD5 when present."""
     path.parent.mkdir(parents=True, exist_ok=True)
     evidence = path.with_suffix(path.suffix + ".receipt.json")
@@ -59,25 +68,38 @@ def download(client: httpx.Client, url: str, path: Path, *, cap: int, disk_floor
         identity.write_text(json.dumps(binding), encoding="utf-8")
     if offset > size:
         raise ValueError("Partial download exceeds source size")
-    if offset < size:
-        headers = {"Range": f"bytes={offset}-", "If-Range": binding["etag"]} if offset else {}
-        started = time.monotonic()
-        with client.stream("GET", url, headers=headers) as response:
-            response.raise_for_status()
-            if offset and (response.status_code != 206 or not response.headers.get(
-                "content-range", ""
-            ).startswith(f"bytes {offset}-")):
-                raise ValueError("Server did not honor exact range resume")
-            with part.open("ab" if offset else "wb") as stream:
-                for chunk in response.iter_bytes(1024 * 1024):
-                    if offset + len(chunk) > size or time.monotonic() - started > 1800:
-                        raise ValueError("Download size/time bound exceeded")
-                    stream.write(chunk)
-                    offset += len(chunk)
-                    if offset // (64 * 1024 * 1024) != (offset - len(chunk)) // (64 * 1024 * 1024):
-                        print(json.dumps({"download": path.name, "bytes": offset, "total": size}), flush=True)
-        if offset != size:
-            raise ValueError("Truncated download retained for bounded resume")
+    reservation = budget.reserve(size - offset) if budget is not None else None
+    try:
+        if offset < size:
+            headers = {"Range": f"bytes={offset}-", "If-Range": binding["etag"]} if offset else {}
+            started = time.monotonic()
+            with client.stream("GET", url, headers=headers) as response:
+                response.raise_for_status()
+                if offset and (
+                    response.status_code != 206
+                    or not response.headers.get("content-range", "").startswith(f"bytes {offset}-")
+                ):
+                    raise ValueError("Server did not honor exact range resume")
+                with part.open("ab" if offset else "wb") as stream:
+                    for chunk in response.iter_bytes(1024 * 1024):
+                        if offset + len(chunk) > size or time.monotonic() - started > 1800:
+                            raise ValueError("Download size/time bound exceeded")
+                        if budget is not None:
+                            budget.charge(len(chunk), reservation=reservation)
+                        stream.write(chunk)
+                        offset += len(chunk)
+                        if offset // (64 * 1024 * 1024) != (offset - len(chunk)) // (
+                            64 * 1024 * 1024
+                        ):
+                            print(
+                                json.dumps({"download": path.name, "bytes": offset, "total": size}),
+                                flush=True,
+                            )
+            if offset != size:
+                raise ValueError("Truncated download retained for bounded resume")
+    finally:
+        if budget is not None:
+            budget.release(reservation)
     md5 = hashlib.md5(usedforsecurity=False)
     with part.open("rb") as stream:
         while chunk := stream.read(1024 * 1024):
@@ -89,8 +111,13 @@ def download(client: httpx.Client, url: str, path: Path, *, cap: int, disk_floor
             advertised = value.strip()[4:]
     if advertised and advertised != md5_value:
         raise ValueError("Publisher MD5 transport-integrity mismatch")
-    receipt = {**binding, "sha256": digest(part), "bytes": size,
-               "publisher_md5_matched": bool(advertised), "acquired_at_unix": time.time()}
+    receipt = {
+        **binding,
+        "sha256": digest(part),
+        "bytes": size,
+        "publisher_md5_matched": bool(advertised),
+        "acquired_at_unix": time.time(),
+    }
     # Publish receipt before final path, so an interruption never creates an unbound cache file.
     evidence.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     part.replace(path)
@@ -103,7 +130,9 @@ def rows(path: Path):
         yield from csv.DictReader(stream)
 
 
-def candidates(metadata: Path, split: str, phone_mid: str, hard_mids: set[str], seed: str, cap: int):
+def candidates(
+    metadata: Path, split: str, phone_mid: str, hard_mids: set[str], seed: str, cap: int
+):
     boxes: dict[str, list] = defaultdict(list)
     hard = set()
     for row in rows(metadata / f"{split}_boxes.csv"):
@@ -125,13 +154,18 @@ def candidates(metadata: Path, split: str, phone_mid: str, hard_mids: set[str], 
     result = []
     for presence in (True, False):
         pool = [row for row in selected if row["presence"] is presence]
-        pool.sort(key=lambda row: (
-            not row["hard_negative"] if not presence else False,
-            hashlib.sha256(f"{seed}/{row['id']}".encode()).hexdigest(),
-        ))
-        result.extend(pool[:cap // 2])
-    return result, {"phone_candidates": len(selected), "selected": len(result),
-                    "hard_negative_candidates": sum(r["hard_negative"] and not r["presence"] for r in selected)}
+        pool.sort(
+            key=lambda row: (
+                not row["hard_negative"] if not presence else False,
+                hashlib.sha256(f"{seed}/{row['id']}".encode()).hexdigest(),
+            )
+        )
+        result.extend(pool[: cap // 2])
+    return result, {
+        "phone_candidates": len(selected),
+        "selected": len(result),
+        "hard_negative_candidates": sum(r["hard_negative"] and not r["presence"] for r in selected),
+    }
 
 
 def acquire(root: Path, config: dict) -> Path:
@@ -140,8 +174,11 @@ def acquire(root: Path, config: dict) -> Path:
     metadata.mkdir(exist_ok=True)
     if (root / "raw-records.json").exists():
         return root / "raw-records.json"
-    with httpx.Client(timeout=httpx.Timeout(60, connect=20), follow_redirects=False,
-                      headers={"Accept-Encoding": "identity"}) as client:
+    with httpx.Client(
+        timeout=httpx.Timeout(60, connect=20),
+        follow_redirects=False,
+        headers={"Accept-Encoding": "identity"},
+    ) as client:
         # HEAD the complete exact source list before downloading any large metadata.
         sizes = {}
         for key, url in SOURCES.items():
@@ -152,8 +189,13 @@ def acquire(root: Path, config: dict) -> Path:
             raise ValueError("Full metadata plan exceeds approved byte envelope")
         receipts = {}
         for key, url in SOURCES.items():
-            receipts[key] = download(client, url, metadata / f"{key}.csv", cap=sizes[key],
-                                     disk_floor=config["minimum_free_disk_bytes"])
+            receipts[key] = download(
+                client,
+                url,
+                metadata / f"{key}.csv",
+                cap=sizes[key],
+                disk_floor=config["minimum_free_disk_bytes"],
+            )
         with (metadata / "classes.csv").open(encoding="utf-8", newline="") as stream:
             classes = {name: mid for mid, name in csv.reader(stream)}
         phone_mid = classes[config["positive_class"]]
@@ -164,16 +206,27 @@ def acquire(root: Path, config: dict) -> Path:
         image_bytes = 0
         for split in ("train", "validation", "test"):
             selected, distributions[split] = candidates(
-                metadata, split, phone_mid, hard_mids, config["seed"], config["max_candidates_per_split"]
+                metadata,
+                split,
+                phone_mid,
+                hard_mids,
+                config["seed"],
+                config["max_candidates_per_split"],
             )
             wanted = {row["id"]: row for row in selected}
-            attrs = {row["ImageID"]: row for row in rows(metadata / f"{split}_images.csv")
-                     if row["ImageID"] in wanted}
+            attrs = {
+                row["ImageID"]: row
+                for row in rows(metadata / f"{split}_images.csv")
+                if row["ImageID"] in wanted
+            }
             target = config[f"target_{split}"]
             counts = {True: 0, False: 0}
             for image_id, label in wanted.items():
                 # Take an audit reserve, bounded by candidate and byte envelopes.
-                if counts[label["presence"]] >= target["positive" if label["presence"] else "negative"] * 2:
+                if (
+                    counts[label["presence"]]
+                    >= target["positive" if label["presence"] else "negative"] * 2
+                ):
                     continue
                 attr = attrs.get(image_id)
                 if not attr or attr.get("License", "").replace("http://", "https://") != CC_BY:
@@ -192,22 +245,40 @@ def acquire(root: Path, config: dict) -> Path:
                     raise ValueError("Acquired image bytes exhausted approved budget")
                 url = f"https://open-images-dataset.s3.amazonaws.com/{split}/{image_id}.jpg"
                 try:
-                    receipt = download(client, url, root / relative,
-                                       cap=min(config["max_image_bytes"], remaining),
-                                       disk_floor=config["minimum_free_disk_bytes"])
+                    receipt = download(
+                        client,
+                        url,
+                        root / relative,
+                        cap=min(config["max_image_bytes"], remaining),
+                        disk_floor=config["minimum_free_disk_bytes"],
+                    )
                 except (ValueError, httpx.HTTPError) as exc:
                     failures.append({"id": image_id, "reason": type(exc).__name__})
                     continue
                 image_bytes += receipt["bytes"]
                 counts[label["presence"]] += 1
-                output.append({**label, "official_split": split, "split": split,
-                               "relative_path": relative, "author_id": attr["AuthorProfileURL"],
-                               "source_url": attr["OriginalLandingURL"], "attribution": attr,
-                               "license_url": CC_BY, "rights_evidence_sha256": canonical_hash(attr),
-                               "license_check": "OFFICIAL_PER_IMAGE_RECORD_ORIGIN_NOT_RECHECKED",
-                               "acquisition": receipt})
-    report = {"metadata": receipts, "image_bytes": image_bytes, "distributions": distributions,
-              "failures": failures, "model_acceptance": "NOT_EVALUATED"}
+                output.append(
+                    {
+                        **label,
+                        "official_split": split,
+                        "split": split,
+                        "relative_path": relative,
+                        "author_id": attr["AuthorProfileURL"],
+                        "source_url": attr["OriginalLandingURL"],
+                        "attribution": attr,
+                        "license_url": CC_BY,
+                        "rights_evidence_sha256": canonical_hash(attr),
+                        "license_check": "OFFICIAL_PER_IMAGE_RECORD_ORIGIN_NOT_RECHECKED",
+                        "acquisition": receipt,
+                    }
+                )
+    report = {
+        "metadata": receipts,
+        "image_bytes": image_bytes,
+        "distributions": distributions,
+        "failures": failures,
+        "model_acceptance": "NOT_EVALUATED",
+    }
     (root / "acquisition.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     raw = root / "raw-records.json"
     raw.write_text(json.dumps(output, indent=2), encoding="utf-8")

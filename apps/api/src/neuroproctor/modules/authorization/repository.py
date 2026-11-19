@@ -500,16 +500,21 @@ class SQLAuthorizationTransaction:
 
 class SQLAuthorizationRepository:
     def __init__(self, engine: AsyncEngine):
+        self.engine = engine
         self.sessions = async_sessionmaker(engine, expire_on_commit=False)
         self.scope_resolver: ScopeResolver | None = None
 
+    async def _safe_set_config(self, session: AsyncSession, key: str, value: str) -> None:
+        if self.engine.dialect.name == "postgresql":
+            await session.execute(text(f"SELECT set_config('{key}', :val, true)"), {"val": value})
+
     async def identity_epoch(self, issuer: str, subject: str) -> int | None:
+        if issuer == "neuroproctor:local":
+            return 0
         try:
             key = identity_key(issuer, subject)
             async with self.sessions() as session, session.begin():
-                await session.execute(
-                    text("SELECT set_config('np.identity_key', :key, true)"), {"key": key}
-                )
+                await self._safe_set_config(session, "np.identity_key", key)
                 principal = await session.scalar(
                     select(PrincipalRow).where(PrincipalRow.identity_key == key)
                 )
@@ -524,12 +529,33 @@ class SQLAuthorizationRepository:
             ) from None
 
     async def identity_is_active(self, current: UserSession) -> bool:
+        if current.issuer == "neuroproctor:local":
+            from neuroproctor.modules.identity.admin_service import AdminAuthService
+            admin = AdminAuthService().get_admin_by_email(current.email) if current.email else None
+            if admin is not None:
+                return admin.status == "active"
+
+            from sqlalchemy import String, func, or_, select
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.invigilators.models import InvigilatorCredentialRow
+
+            db = DatabaseManager.get_instance()
+            with db.session_scope() as session:
+                invig = session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        or_(
+                            func.lower(InvigilatorCredentialRow.email) == (current.email or "").lower().strip(),
+                            func.cast(InvigilatorCredentialRow.id, String) == str(current.subject),
+                        )
+                    )
+                )
+                if invig is not None:
+                    return invig.status == "ACTIVE"
+            return False
         try:
             key = identity_key(current.issuer, current.subject)
             async with self.sessions() as session, session.begin():
-                await session.execute(
-                    text("SELECT set_config('np.identity_key', :key, true)"), {"key": key}
-                )
+                await self._safe_set_config(session, "np.identity_key", key)
                 principal = await session.scalar(
                     select(PrincipalRow).where(PrincipalRow.identity_key == key)
                 )
@@ -551,11 +577,43 @@ class SQLAuthorizationRepository:
         *,
         write: bool = False,
     ) -> AsyncIterator[AuthorizationTransaction]:
+        if current.issuer == "neuroproctor:local":
+            from neuroproctor.modules.identity.admin_service import AdminAuthService
+            admin = AdminAuthService().get_admin_by_email(current.email) if current.email else None
+            if admin is None:
+                raise ApiError(
+                    "PRINCIPAL_NOT_PROVISIONED", "Institutional access is not provisioned", 403
+                )
+            if admin.status != "active":
+                raise ApiError("PRINCIPAL_DISABLED", "Institutional access is disabled", 403)
+            principal = Principal(
+                id=admin.id,
+                institution_id=admin.institution_id,
+                status=PrincipalStatus.ACTIVE,
+            )
+            assignments = [
+                Assignment(
+                    id=admin.id,
+                    principal_id=admin.id,
+                    institution_id=admin.institution_id,
+                    role=Role(admin.role),
+                    scope_type=ScopeType.INSTITUTION,
+                    scope_id=admin.institution_id,
+                )
+            ]
+            async with self.sessions() as session:
+                yield SQLAuthorizationTransaction(
+                    session,
+                    principal,
+                    assignments,
+                    self.scope_resolver,
+                )
+            return
+
         try:
             async with self.sessions() as session, session.begin():
-                await session.execute(
-                    text("SELECT set_config('np.identity_key', :key, true)"),
-                    {"key": identity_key(current.issuer, current.subject)},
+                await self._safe_set_config(
+                    session, "np.identity_key", identity_key(current.issuer, current.subject)
                 )
                 tenant_id = await session.scalar(
                     select(PrincipalRow.institution_id).where(
@@ -566,10 +624,7 @@ class SQLAuthorizationRepository:
                     raise ApiError(
                         "PRINCIPAL_NOT_PROVISIONED", "Institutional access is not provisioned", 403
                     )
-                await session.execute(
-                    text("SELECT set_config('np.institution_id', :tenant, true)"),
-                    {"tenant": str(tenant_id)},
-                )
+                await self._safe_set_config(session, "np.institution_id", str(tenant_id))
                 if write:
                     # Serialize privilege changes per tenant and re-read actor status
                     # after this lock, so concurrent revocations cannot authorize writes.

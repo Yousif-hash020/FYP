@@ -1,187 +1,1222 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, PlayCircle, StopCircle, Pencil, X, Check } from 'lucide-react';
-import axios from 'axios';
-import clsx from 'clsx';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  CalendarClock,
+  Check,
+  CheckCircle2,
+  Clock,
+  Eye,
+  FileText,
+  GraduationCap,
+  Plus,
+  RefreshCw,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  UserCheck,
+  UserCog,
+  Users,
+  UserX,
+  X,
+  XCircle,
+} from "lucide-react";
+import {
+  cancelGroupSession,
+  checkConflicts,
+  createExam,
+  createGroupSession,
+  listCourses,
+  listExams,
+  listGroupSessions,
+  listInvigilators,
+  listStudents,
+  reassignGroupSession,
+} from "../../services/groupSessionService";
+import { apiErrorMessage } from "../../services/httpClient";
+
+const inputStyle =
+  "bg-black border border-white/20 px-3 py-2 text-white text-xs font-mono w-full focus:outline-none focus:border-white/60";
+
+const fmt = (d) =>
+  d
+    ? new Date(d).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "—";
 
 const toInput = (d) => {
-  if (!d) return '';
+  if (!d) return "";
   const date = new Date(d);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-const fmt = (d) => d ? new Date(d).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-
-const AdminSessions = () => {
+export default function AdminSessions() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [editSession, setEditSession] = useState(null);
-  const [editForm, setEditForm] = useState({ title: '', startTime: '', endTime: '' });
+  const [filterTab, setFilterTab] = useState("ALL");
+  const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
 
-  const token = useMemo(() => localStorage.getItem('token'), []);
+  // Ancillary data for wizards
+  const [exams, setExams] = useState([]);
+  const [courses, setCourses] = useState([]);
+  const [invigilators, setInvigilators] = useState([]);
+  const [students, setStudents] = useState([]);
 
-  const fetchSessions = async () => {
+  // Modals
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [wizardStep, setWizardStep] = useState(1);
+  const [creating, setCreating] = useState(false);
+
+  // Create wizard state
+  const [selectedExamId, setSelectedExamId] = useState("");
+  const [sessionTitle, setSessionTitle] = useState("");
+  const [selectedStudentIds, setSelectedStudentIds] = useState([]);
+  const [studentSearch, setStudentSearch] = useState("");
+  const [scheduledStart, setScheduledStart] = useState("");
+  const [scheduledEnd, setScheduledEnd] = useState("");
+  const [roomLocation, setRoomLocation] = useState("");
+  const [selectedInvigilatorId, setSelectedInvigilatorId] = useState("");
+  const [conflicts, setConflicts] = useState(null);
+  const [checkingConflicts, setCheckingConflicts] = useState(false);
+
+  // Reassignment Modal state
+  const [reassignSession, setReassignSession] = useState(null);
+  const [reassignInvigilatorId, setReassignInvigilatorId] = useState("");
+  const [reassignReason, setReassignReason] = useState("");
+  const [reassigning, setReassigning] = useState(false);
+
+  // Cancel Modal state
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+
+  // View Details Modal state
+  const [viewSession, setViewSession] = useState(null);
+
+  // Create Exam Modal state
+  const [showExamModal, setShowExamModal] = useState(false);
+  const [newExamCourseId, setNewExamCourseId] = useState("");
+  const [newExamTitle, setNewExamTitle] = useState("");
+  const [newExamDuration, setNewExamDuration] = useState(90);
+  const [creatingExam, setCreatingExam] = useState(false);
+
+  const fetchAllData = useCallback(async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get('http://localhost:5000/api/sessions', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setSessions(data.data || []);
+      setError("");
+      const [sessData, examData, courseData, invigData, studentData] =
+        await Promise.all([
+          listGroupSessions(),
+          listExams(),
+          listCourses(),
+          listInvigilators(true),
+          listStudents("", 200, 0),
+        ]);
+      setSessions(sessData || []);
+      setExams(examData || []);
+      setCourses(courseData || []);
+      setInvigilators(invigData || []);
+      setStudents(studentData || []);
     } catch (err) {
-      console.error('Failed to load sessions', err.message);
+      setError(apiErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchSessions(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    fetchAllData();
+  }, [fetchAllData]);
 
-  const updateStatus = async (id, status) => {
+  // Filtered sessions
+  const filteredSessions = useMemo(() => {
+    if (filterTab === "PENDING") {
+      return sessions.filter((s) => s.assignment_status === "PENDING");
+    }
+    if (filterTab === "ACCEPTED") {
+      return sessions.filter((s) => s.assignment_status === "ACCEPTED");
+    }
+    if (filterTab === "DECLINED") {
+      return sessions.filter((s) => s.assignment_status === "DECLINED");
+    }
+    if (filterTab === "CANCELLED") {
+      return sessions.filter((s) => s.status === "CANCELLED");
+    }
+    return sessions;
+  }, [sessions, filterTab]);
+
+  // Conflict checking in create wizard
+  const runConflictCheck = useCallback(async () => {
+    if (!scheduledStart || !scheduledEnd) return;
     try {
-      const { data } = await axios.put(`http://localhost:5000/api/sessions/${id}/status`, { status }, {
-        headers: { Authorization: `Bearer ${token}` }
+      setCheckingConflicts(true);
+      const res = await checkConflicts({
+        scheduled_start: new Date(scheduledStart).toISOString(),
+        scheduled_end: new Date(scheduledEnd).toISOString(),
+        student_ids: selectedStudentIds,
+        invigilator_id: selectedInvigilatorId || undefined,
       });
-      setSessions(prev => prev.map(s => s._id === id ? data.data : s));
+      setConflicts(res);
     } catch (err) {
-      alert(err.response?.data?.message || 'Status update failed');
+      console.warn("Conflict check error:", err);
+    } finally {
+      setCheckingConflicts(false);
+    }
+  }, [scheduledStart, scheduledEnd, selectedStudentIds, selectedInvigilatorId]);
+
+  useEffect(() => {
+    if (scheduledStart && scheduledEnd) {
+      runConflictCheck();
+    }
+  }, [scheduledStart, scheduledEnd, selectedStudentIds, selectedInvigilatorId, runConflictCheck]);
+
+  // Handle Create Group Session
+  const handleCreateGroupSession = async () => {
+    try {
+      setCreating(true);
+      setError("");
+      await createGroupSession({
+        exam_id: selectedExamId,
+        title: sessionTitle,
+        primary_invigilator_id: selectedInvigilatorId,
+        scheduled_start: new Date(scheduledStart).toISOString(),
+        scheduled_end: new Date(scheduledEnd).toISOString(),
+        student_ids: selectedStudentIds,
+        room_location: roomLocation || undefined,
+      });
+      setSuccessMsg("Group examination session scheduled successfully! Invigilator notified.");
+      setShowCreateModal(false);
+      resetWizard();
+      fetchAllData();
+    } catch (err) {
+      setError(apiErrorMessage(err));
+    } finally {
+      setCreating(false);
     }
   };
 
-  const openEdit = (s) => {
-    setEditSession(s);
-    setEditForm({ title: s.title || '', startTime: toInput(s.startTime), endTime: toInput(s.endTime) });
+  const resetWizard = () => {
+    setWizardStep(1);
+    setSelectedExamId("");
+    setSessionTitle("");
+    setSelectedStudentIds([]);
+    setStudentSearch("");
+    setScheduledStart("");
+    setScheduledEnd("");
+    setRoomLocation("");
+    setSelectedInvigilatorId("");
+    setConflicts(null);
   };
 
-  const saveEdit = async () => {
+  // Handle Reassignment
+  const handleReassign = async () => {
+    if (!reassignSession || !reassignInvigilatorId) return;
     try {
-      const payload = {
-        title: editForm.title,
-        startTime: editForm.startTime ? new Date(editForm.startTime) : null,
-        endTime: editForm.endTime ? new Date(editForm.endTime) : null,
-      };
-      const { data } = await axios.put(`http://localhost:5000/api/sessions/${editSession._id}`, payload, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setSessions(prev => prev.map(s => s._id === editSession._id ? data.data : s));
-      setEditSession(null);
+      setReassigning(true);
+      setError("");
+      await reassignGroupSession(
+        reassignSession.id,
+        reassignInvigilatorId,
+        reassignReason || undefined
+      );
+      setSuccessMsg("Session reassigned successfully! New invigilator notified.");
+      setReassignSession(null);
+      setReassignInvigilatorId("");
+      setReassignReason("");
+      fetchAllData();
     } catch (err) {
-      alert(err.response?.data?.message || 'Update failed');
+      setError(apiErrorMessage(err));
+    } finally {
+      setReassigning(false);
     }
+  };
+
+  // Handle Cancel
+  const handleCancelSession = async () => {
+    if (!cancelTarget) return;
+    try {
+      setCancelling(true);
+      setError("");
+      await cancelGroupSession(cancelTarget.id, cancelReason || undefined);
+      setSuccessMsg("Session cancelled successfully.");
+      setCancelTarget(null);
+      setCancelReason("");
+      fetchAllData();
+    } catch (err) {
+      setError(apiErrorMessage(err));
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  // Handle Create Exam
+  const handleCreateExam = async (e) => {
+    e.preventDefault();
+    try {
+      setCreatingExam(true);
+      setError("");
+      await createExam({
+        course_id: newExamCourseId,
+        title: newExamTitle,
+        duration_minutes: Number(newExamDuration),
+      });
+      setSuccessMsg("Examination created successfully.");
+      setShowExamModal(false);
+      setNewExamTitle("");
+      fetchAllData();
+    } catch (err) {
+      setError(apiErrorMessage(err));
+    } finally {
+      setCreatingExam(false);
+    }
+  };
+
+  const filteredStudents = useMemo(() => {
+    if (!studentSearch.trim()) return students;
+    const q = studentSearch.toLowerCase();
+    return students.filter(
+      (s) =>
+        s.full_name.toLowerCase().includes(q) ||
+        s.student_number.toLowerCase().includes(q) ||
+        s.department.toLowerCase().includes(q)
+    );
+  }, [students, studentSearch]);
+
+  const toggleStudent = (id) => {
+    setSelectedStudentIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const selectAllFiltered = () => {
+    const ids = filteredStudents.map((s) => s.id);
+    setSelectedStudentIds((prev) => Array.from(new Set([...prev, ...ids])));
+  };
+
+  const clearSelection = () => {
+    setSelectedStudentIds([]);
   };
 
   return (
-    <div className="space-y-6 h-[calc(100vh-100px)] flex flex-col">
+    <div className="space-y-6 flex flex-col min-h-[calc(100vh-120px)]">
+      {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-widest uppercase flex items-center gap-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            <CalendarClock className="w-6 h-6 text-white/70" /> Session Control (Admin)
+          <h1
+            className="text-2xl font-bold text-white tracking-widest uppercase flex items-center gap-3"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            <CalendarClock className="w-6 h-6 text-blue-400" /> Group Examination & Session Control
           </h1>
-          <p className="text-xs text-gray-400 tracking-[0.2em] uppercase mt-1">View status, activate/deactivate, manage schedule</p>
+          <p className="text-xs text-gray-400 tracking-[0.2em] uppercase mt-1">
+            Schedule group sessions, assign invigilators, manage acceptance & reassignments
+          </p>
         </div>
-        <button onClick={fetchSessions} className="px-4 py-2 border border-white/10 text-white/50 hover:text-white hover:bg-white/5 text-[10px] uppercase tracking-widest clip-chamfer">
-          Refresh
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowExamModal(true)}
+            className="px-3 py-2 bg-white/5 border border-white/20 text-white/80 hover:text-white hover:bg-white/10 text-xs uppercase tracking-widest flex items-center gap-2"
+          >
+            <Plus className="w-3.5 h-3.5 text-blue-400" /> New Exam
+          </button>
+          <button
+            onClick={() => {
+              resetWizard();
+              setShowCreateModal(true);
+            }}
+            className="px-4 py-2 bg-blue-600/30 border border-blue-500 text-white text-xs uppercase tracking-widest font-bold flex items-center gap-2 hover:bg-blue-600/50"
+          >
+            <CalendarClock className="w-4 h-4 text-blue-400" /> Schedule Group Session
+          </button>
+          <button
+            onClick={fetchAllData}
+            disabled={loading}
+            className="p-2 border border-white/10 text-white/50 hover:text-white hover:bg-white/5"
+            title="Refresh"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto pr-2 pb-4">
-        {loading && <p className="text-white/30 font-mono text-xs uppercase tracking-widest animate-pulse">Loading sessions...</p>}
+      {/* Notifications */}
+      {error && (
+        <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center justify-between">
+          <span>{error}</span>
+          <button onClick={() => setError("")}><X className="w-4 h-4" /></button>
+        </div>
+      )}
+      {successMsg && (
+        <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
+          <span>{successMsg}</span>
+          <button onClick={() => setSuccessMsg("")}><X className="w-4 h-4" /></button>
+        </div>
+      )}
 
-        {!loading && sessions.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-48 border border-white/10 border-dashed clip-chamfer text-white/20 font-mono text-[10px] uppercase tracking-widest gap-3">
-            No sessions found
+      {/* Filter Tabs */}
+      <div className="flex border-b border-white/10 text-xs font-mono uppercase tracking-widest">
+        {[
+          { key: "ALL", label: `All Sessions (${sessions.length})` },
+          {
+            key: "PENDING",
+            label: `Pending Assignment (${sessions.filter((s) => s.assignment_status === "PENDING").length})`,
+          },
+          {
+            key: "ACCEPTED",
+            label: `Accepted (${sessions.filter((s) => s.assignment_status === "ACCEPTED").length})`,
+          },
+          {
+            key: "DECLINED",
+            label: `Declined (${sessions.filter((s) => s.assignment_status === "DECLINED").length})`,
+          },
+          {
+            key: "CANCELLED",
+            label: `Cancelled (${sessions.filter((s) => s.status === "CANCELLED").length})`,
+          },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setFilterTab(tab.key)}
+            className={`px-4 py-3 border-b-2 font-bold transition-colors ${
+              filterTab === tab.key
+                ? "border-blue-500 text-blue-400 bg-white/5"
+                : "border-transparent text-white/40 hover:text-white/80"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Session Cards List */}
+      <div className="flex-1 overflow-y-auto">
+        {loading && (
+          <div className="p-12 text-center text-white/40 font-mono text-xs uppercase tracking-widest animate-pulse">
+            Loading group sessions...
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {sessions.map((s) => (
-            <div key={s._id} className="glass-panel p-5 border-white/5 relative overflow-hidden">
-              <div className="flex items-start justify-between mb-3">
+        {!loading && filteredSessions.length === 0 && (
+          <div className="p-12 text-center border border-white/10 border-dashed text-white/30 font-mono text-xs uppercase tracking-widest">
+            No group examination sessions match the selected filter.
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pb-6">
+          {filteredSessions.map((s) => {
+            const isDeclined = s.assignment_status === "DECLINED";
+            const isPending = s.assignment_status === "PENDING";
+            const isAccepted = s.assignment_status === "ACCEPTED";
+            const isCancelled = s.status === "CANCELLED";
+
+            return (
+              <div
+                key={s.id}
+                className={`glass-panel p-5 border relative overflow-hidden flex flex-col justify-between ${
+                  isDeclined
+                    ? "border-red-500/40 bg-red-950/10"
+                    : isPending
+                    ? "border-yellow-500/30"
+                    : "border-white/10"
+                }`}
+              >
                 <div>
-                  <h3 className="text-sm font-bold tracking-widest uppercase text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                    {s.title}
-                  </h3>
-                  <div className="text-[9px] text-white/40 font-mono tracking-widest mt-0.5">
-                    Invigilator: {s.invigilatorId?.name || '—'}
+                  {/* Card Header */}
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-white/10 border border-white/20 text-white/80 uppercase">
+                        {s.session_code}
+                      </span>
+                      <h3
+                        className="text-sm font-bold tracking-wider uppercase text-white mt-2"
+                        style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                      >
+                        {s.title}
+                      </h3>
+                      <div className="text-[10px] text-blue-400 font-mono mt-0.5">
+                        {s.course_code} · {s.exam_title}
+                      </div>
+                    </div>
+                    {/* Status Badges */}
+                    <div className="flex flex-col items-end gap-1">
+                      <span
+                        className={`px-2 py-0.5 text-[9px] uppercase tracking-widest font-bold border ${
+                          isCancelled
+                            ? "border-gray-500 text-gray-400 bg-gray-500/10"
+                            : s.status === "IN_PROGRESS"
+                            ? "border-emerald-500 text-emerald-400 bg-emerald-500/10 animate-pulse"
+                            : "border-blue-500/50 text-blue-400 bg-blue-500/10"
+                        }`}
+                      >
+                        {s.status}
+                      </span>
+
+                      <span
+                        className={`px-2 py-0.5 text-[9px] uppercase tracking-widest font-bold border flex items-center gap-1 ${
+                          isAccepted
+                            ? "border-emerald-500/50 text-emerald-400 bg-emerald-500/10"
+                            : isDeclined
+                            ? "border-red-500 text-red-300 bg-red-500/20"
+                            : isPending
+                            ? "border-yellow-500/50 text-yellow-300 bg-yellow-500/10"
+                            : "border-white/10 text-white/40"
+                        }`}
+                      >
+                        {isAccepted && <Check className="w-3 h-3" />}
+                        {isDeclined && <XCircle className="w-3 h-3" />}
+                        {isPending && <Clock className="w-3 h-3" />}
+                        ASSIGNMENT: {s.assignment_status}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Declined Notice Alert */}
+                  {isDeclined && (
+                    <div className="my-3 p-2.5 bg-red-500/20 border border-red-500/50 text-red-200 text-xs font-mono">
+                      <div className="font-bold flex items-center gap-1 text-red-300">
+                        <ShieldAlert className="w-3.5 h-3.5 text-red-400" /> Invigilator Declined Assignment
+                      </div>
+                      <div className="mt-1 text-[11px] text-white/80">
+                        Reason: {s.decline_reason || "No decline reason specified."}
+                      </div>
+                      <div className="mt-1 text-[9px] text-red-300">
+                        Action required: Reassign to an active invigilator below.
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Session Details */}
+                  <div className="space-y-1.5 my-3 text-[11px] text-white/60 font-mono border-t border-b border-white/5 py-2.5">
+                    <div className="flex justify-between">
+                      <span className="text-white/40">Scheduled:</span>
+                      <span className="text-white/80">{fmt(s.scheduled_start)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-white/40">Duration:</span>
+                      <span className="text-white/80">{s.duration_minutes} mins</span>
+                    </div>
+                    {s.room_location && (
+                      <div className="flex justify-between">
+                        <span className="text-white/40">Location:</span>
+                        <span className="text-white/80">{s.room_location}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-white/40">Primary Invigilator:</span>
+                      <span className="text-blue-300 font-bold">{s.primary_invigilator_name}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-white/40">Enrolled Students:</span>
+                      <span className="text-white/90 font-bold flex items-center gap-1">
+                        <Users className="w-3 h-3 text-white/50" /> {s.participant_count}
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <span className={clsx(
-                  "px-2 py-1 text-[9px] uppercase tracking-widest font-bold rounded-sm border whitespace-nowrap",
-                  s.status === 'active' ? "border-blue-500/50 text-blue-400 bg-blue-500/10" :
-                  s.status === 'scheduled' ? "border-yellow-500/50 text-yellow-400 bg-yellow-500/10" :
-                  "border-white/10 text-gray-500"
-                )}>
-                  {s.status}
-                </span>
-              </div>
 
-              <div className="space-y-1.5 mb-4 text-[10px] text-white/50 font-mono">
-                <div>Start: {fmt(s.startTime)}</div>
-                <div>End: {fmt(s.endTime)}</div>
-              </div>
+                {/* Card Actions */}
+                <div className="pt-2 flex items-center gap-2 border-t border-white/10">
+                  <button
+                    onClick={() => setViewSession(s)}
+                    className="flex-1 py-1.5 bg-white/5 hover:bg-white/10 text-white/80 text-[10px] uppercase tracking-widest font-bold border border-white/10 flex items-center justify-center gap-1"
+                  >
+                    <Eye className="w-3 h-3 text-white/60" /> Details
+                  </button>
 
-              <div className="flex items-center gap-2 pt-3 border-t border-white/10">
-                {s.status === 'active' ? (
-                  <button onClick={() => updateStatus(s._id, 'completed')} className="flex-1 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-lg text-[10px] uppercase tracking-widest font-bold transition-colors flex items-center justify-center gap-2">
-                    <StopCircle className="w-3.5 h-3.5" /> Deactivate
-                  </button>
-                ) : (
-                  <button onClick={() => updateStatus(s._id, 'active')} className="flex-1 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-lg text-[10px] uppercase tracking-widest font-bold transition-colors flex items-center justify-center gap-2">
-                    <PlayCircle className="w-3.5 h-3.5" /> Activate
-                  </button>
-                )}
-                <button onClick={() => openEdit(s)} className="p-2 border border-white/10 text-white/50 hover:bg-white/10 hover:text-white rounded-lg transition-colors" title="Edit schedule">
-                  <Pencil className="w-3.5 h-3.5" />
-                </button>
+                  {!isCancelled && (
+                    <button
+                      onClick={() => {
+                        setReassignSession(s);
+                        setReassignInvigilatorId("");
+                        setReassignReason("");
+                      }}
+                      className={`px-3 py-1.5 text-[10px] uppercase tracking-widest font-bold border flex items-center gap-1 ${
+                        isDeclined
+                          ? "bg-red-600/30 hover:bg-red-600/50 border-red-500 text-white"
+                          : "bg-blue-600/20 hover:bg-blue-600/30 border-blue-500/40 text-blue-300"
+                      }`}
+                    >
+                      <UserCog className="w-3 h-3" /> Reassign
+                    </button>
+                  )}
+
+                  {!isCancelled && s.status === "SCHEDULED" && (
+                    <button
+                      onClick={() => {
+                        setCancelTarget(s);
+                        setCancelReason("");
+                      }}
+                      className="p-1.5 text-white/40 hover:text-red-400 border border-white/10 hover:border-red-500/40"
+                      title="Cancel session"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
-      {editSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="glass-panel w-full max-w-lg p-6 border-white/10">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xs font-bold tracking-[0.2em] uppercase text-white/70">Edit Session Schedule</h3>
-              <button onClick={() => setEditSession(null)} className="text-white/50 hover:text-white"><X className="w-5 h-5" /></button>
+      {/* ======================================================================
+          CREATE GROUP SESSION WIZARD MODAL
+      ====================================================================== */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="glass-panel w-full max-w-2xl p-6 border-white/20 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+              <div>
+                <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+                  <CalendarClock className="w-4 h-4 text-blue-400" /> Schedule Group Examination Session
+                </h3>
+                <p className="text-[10px] text-white/40 font-mono tracking-widest uppercase mt-0.5">
+                  Step {wizardStep} of 4:{" "}
+                  {wizardStep === 1
+                    ? "Select Examination & Title"
+                    : wizardStep === 2
+                    ? "Select Student Participants"
+                    : wizardStep === 3
+                    ? "Schedule, Duration & Location"
+                    : "Assign Primary Invigilator & Confirm"}
+                </p>
+              </div>
+              <button onClick={() => setShowCreateModal(false)} className="text-white/40 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <div className="space-y-3">
+
+            {/* Wizard Body */}
+            <div className="flex-1 overflow-y-auto py-4 space-y-4">
+              {/* STEP 1: Exam & Title */}
+              {wizardStep === 1 && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                      Select Examination *
+                    </label>
+                    <select
+                      value={selectedExamId}
+                      onChange={(e) => {
+                        setSelectedExamId(e.target.value);
+                        const exam = exams.find((x) => x.id === e.target.value);
+                        if (exam && !sessionTitle) {
+                          setSessionTitle(`${exam.course_code} - ${exam.title} (Main Cohort)`);
+                        }
+                      }}
+                      className={inputStyle}
+                    >
+                      <option value="">-- Choose an examination --</option>
+                      {exams.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {ex.course_code} · {ex.title} ({ex.duration_minutes} mins)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                      Group Session Title *
+                    </label>
+                    <input
+                      value={sessionTitle}
+                      onChange={(e) => setSessionTitle(e.target.value)}
+                      placeholder="e.g. CS-301 Operating Systems - Final Group Session"
+                      className={inputStyle}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 2: Multi-Student Selector */}
+              {wizardStep === 2 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="text-white/80">
+                      Selected:{" "}
+                      <strong className="text-blue-400 font-bold">{selectedStudentIds.length}</strong> students
+                    </span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={selectAllFiltered}
+                        className="px-2 py-1 bg-white/5 border border-white/20 text-[10px] text-white/70 hover:text-white uppercase"
+                      >
+                        Select All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={clearSelection}
+                        className="px-2 py-1 bg-white/5 border border-white/20 text-[10px] text-white/70 hover:text-white uppercase"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="relative">
+                    <Search className="w-4 h-4 absolute left-3 top-2.5 text-white/30" />
+                    <input
+                      value={studentSearch}
+                      onChange={(e) => setStudentSearch(e.target.value)}
+                      placeholder="Filter students by name, ID number, or program..."
+                      className={`${inputStyle} pl-9`}
+                    />
+                  </div>
+
+                  <div className="max-h-64 overflow-y-auto border border-white/10 divide-y divide-white/5">
+                    {filteredStudents.map((st) => {
+                      const isSelected = selectedStudentIds.includes(st.id);
+                      return (
+                        <div
+                          key={st.id}
+                          onClick={() => toggleStudent(st.id)}
+                          className={`p-2.5 flex items-center justify-between cursor-pointer transition-colors text-xs font-mono ${
+                            isSelected ? "bg-blue-600/20 text-white" : "hover:bg-white/5 text-white/70"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => {}} // handled by parent onClick
+                              className="rounded border-white/30"
+                            />
+                            <div>
+                              <div className="font-bold">{st.full_name}</div>
+                              <div className="text-[10px] text-white/40">
+                                {st.student_number} · {st.department} · {st.program}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 3: Timing & Location */}
+              {wizardStep === 3 && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                        Scheduled Start *
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={scheduledStart}
+                        onChange={(e) => {
+                          setScheduledStart(e.target.value);
+                          if (e.target.value && selectedExamId) {
+                            const exam = exams.find((x) => x.id === selectedExamId);
+                            const dur = exam?.duration_minutes || 90;
+                            const d = new Date(e.target.value);
+                            d.setMinutes(d.getMinutes() + dur);
+                            setScheduledEnd(toInput(d));
+                          }
+                        }}
+                        className={`${inputStyle} scheme-dark`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                        Scheduled End *
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={scheduledEnd}
+                        onChange={(e) => setScheduledEnd(e.target.value)}
+                        className={`${inputStyle} scheme-dark`}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                      Room / Examination Hall (Optional)
+                    </label>
+                    <input
+                      value={roomLocation}
+                      onChange={(e) => setRoomLocation(e.target.value)}
+                      placeholder="e.g. Hall A, Lab 3, or Online SFU Video"
+                      className={inputStyle}
+                    />
+                  </div>
+
+                  {/* Conflict Check Output */}
+                  {checkingConflicts && (
+                    <div className="p-2 text-xs font-mono text-blue-400 animate-pulse">
+                      Checking scheduling availability...
+                    </div>
+                  )}
+
+                  {conflicts && conflicts.has_conflicts && (
+                    <div className="p-3 bg-red-500/20 border border-red-500 text-xs text-red-200 space-y-1 font-mono">
+                      <div className="font-bold flex items-center gap-1.5 text-red-300">
+                        <ShieldAlert className="w-4 h-4 text-red-400" /> Scheduling Conflicts Detected:
+                      </div>
+                      {conflicts.student_conflicts.map((c, i) => (
+                        <div key={i} className="text-[11px]">
+                          • Student <strong>{c.student_name}</strong> ({c.student_number}) is in overlapping session{" "}
+                          <strong>{c.conflicting_session_code}</strong> ({fmt(c.conflict_start)} - {fmt(c.conflict_end)})
+                        </div>
+                      ))}
+                      {conflicts.invigilator_conflict && (
+                        <div className="text-[11px] text-yellow-300">
+                          • Invigilator <strong>{conflicts.invigilator_conflict.invigilator_name}</strong> is already
+                          assigned to session <strong>{conflicts.invigilator_conflict.conflicting_session_code}</strong>.
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* STEP 4: Invigilator & Confirmation */}
+              {wizardStep === 4 && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                      Assign Primary Invigilator *
+                    </label>
+                    <select
+                      value={selectedInvigilatorId}
+                      onChange={(e) => setSelectedInvigilatorId(e.target.value)}
+                      className={inputStyle}
+                    >
+                      <option value="">-- Choose active invigilator --</option>
+                      {invigilators.map((inv) => (
+                        <option key={inv.id} value={inv.id}>
+                          {inv.full_name} ({inv.staff_number}) · {inv.department}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Summary Box */}
+                  <div className="p-4 bg-white/5 border border-white/10 space-y-2 text-xs font-mono">
+                    <div className="text-[10px] uppercase font-bold text-white/40 tracking-widest pb-1 border-b border-white/10">
+                      Summary of Group Session
+                    </div>
+                    <div>
+                      <span className="text-white/40">Title:</span> {sessionTitle}
+                    </div>
+                    <div>
+                      <span className="text-white/40">Scheduled Time:</span> {fmt(scheduledStart)} to {fmt(scheduledEnd)}
+                    </div>
+                    <div>
+                      <span className="text-white/40">Student Participants:</span>{" "}
+                      <strong className="text-blue-400">{selectedStudentIds.length}</strong> students enrolled
+                    </div>
+                    <div>
+                      <span className="text-white/40">Assigned Invigilator:</span>{" "}
+                      <strong className="text-emerald-400">
+                        {invigilators.find((i) => i.id === selectedInvigilatorId)?.full_name || "None selected"}
+                      </strong>
+                    </div>
+                    <div className="pt-2 text-[10px] text-yellow-300">
+                      Note: Initial assignment status will be <strong>PENDING</strong>. The invigilator must accept the
+                      assignment before they are granted session monitoring access.
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Wizard Navigation Footer */}
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between shrink-0">
+              <button
+                type="button"
+                disabled={wizardStep === 1}
+                onClick={() => setWizardStep((prev) => prev - 1)}
+                className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white disabled:opacity-20"
+              >
+                Back
+              </button>
+
+              {wizardStep < 4 ? (
+                <button
+                  type="button"
+                  disabled={
+                    (wizardStep === 1 && (!selectedExamId || !sessionTitle.trim())) ||
+                    (wizardStep === 2 && selectedStudentIds.length === 0) ||
+                    (wizardStep === 3 && (!scheduledStart || !scheduledEnd))
+                  }
+                  onClick={() => setWizardStep((prev) => prev + 1)}
+                  className="px-4 py-2 bg-blue-600/30 border border-blue-500 text-xs uppercase tracking-widest text-white font-bold hover:bg-blue-600/50 disabled:opacity-30"
+                >
+                  Next Step
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={creating || !selectedInvigilatorId}
+                  onClick={handleCreateGroupSession}
+                  className="px-6 py-2 bg-emerald-600/30 border border-emerald-500 text-white text-xs uppercase tracking-widest font-bold hover:bg-emerald-600/50 flex items-center gap-2 disabled:opacity-30"
+                >
+                  {creating ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                  Schedule & Assign
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          REASSIGNMENT MODAL
+      ====================================================================== */}
+      {reassignSession && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="glass-panel w-full max-w-lg p-6 border-white/20 space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-white/10">
+              <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+                <UserCog className="w-4 h-4 text-blue-400" /> Reassign Examination Invigilator
+              </h3>
+              <button onClick={() => setReassignSession(null)} className="text-white/40 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="text-xs font-mono space-y-1.5 p-3 bg-white/5 border border-white/10">
               <div>
-                <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-white/60 mb-1">Title</label>
-                <input
-                  value={editForm.title}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, title: e.target.value }))}
-                  className="w-full bg-black/50 border border-white/20 clip-chamfer py-3 px-4 text-[11px] tracking-widest text-white focus:outline-none focus:border-white transition-all font-mono"
-                />
+                <span className="text-white/40">Session:</span> {reassignSession.session_code} -{" "}
+                {reassignSession.title}
               </div>
               <div>
-                <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-white/60 mb-1">Start</label>
-                <input
-                  type="datetime-local"
-                  value={editForm.startTime}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, startTime: e.target.value }))}
-                  className="w-full bg-black/50 border border-white/20 clip-chamfer py-3 px-4 text-[11px] tracking-widest text-white focus:outline-none focus:border-white transition-all font-mono scheme-dark"
-                />
+                <span className="text-white/40">Current Invigilator:</span>{" "}
+                <span className="text-red-300 font-bold">{reassignSession.primary_invigilator_name}</span> (
+                {reassignSession.assignment_status})
               </div>
+              {reassignSession.decline_reason && (
+                <div className="text-red-300">
+                  <span className="text-white/40">Decline Reason:</span> {reassignSession.decline_reason}
+                </div>
+              )}
               <div>
-                <label className="block text-[10px] font-bold tracking-[0.2em] uppercase text-white/60 mb-1">End</label>
-                <input
-                  type="datetime-local"
-                  value={editForm.endTime}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, endTime: e.target.value }))}
-                  className="w-full bg-black/50 border border-white/20 clip-chamfer py-3 px-4 text-[11px] tracking-widest text-white focus:outline-none focus:border-white transition-all font-mono scheme-dark"
-                />
+                <span className="text-white/40">Scheduled Time:</span> {fmt(reassignSession.scheduled_start)} -{" "}
+                {fmt(reassignSession.scheduled_end)}
               </div>
-              <button onClick={saveEdit} className="glass-button px-6 py-3 flex items-center gap-2 text-white bg-blue-600/20 border-blue-500/50 hover:bg-blue-600/30 text-[10px] tracking-widest uppercase font-bold">
-                <Check className="w-4 h-4" /> Save
+            </div>
+
+            <div>
+              <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                Select New Primary Invigilator *
+              </label>
+              <select
+                value={reassignInvigilatorId}
+                onChange={(e) => setReassignInvigilatorId(e.target.value)}
+                className={inputStyle}
+              >
+                <option value="">-- Choose active invigilator --</option>
+                {invigilators
+                  .filter((i) => i.id !== reassignSession.primary_invigilator_id)
+                  .map((inv) => (
+                    <option key={inv.id} value={inv.id}>
+                      {inv.full_name} ({inv.staff_number}) · {inv.department}
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                Reassignment Reason / Administrative Note
+              </label>
+              <textarea
+                value={reassignReason}
+                onChange={(e) => setReassignReason(e.target.value)}
+                placeholder="Optional reason for audit trail..."
+                rows={2}
+                className={inputStyle}
+              />
+            </div>
+
+            <div className="pt-2 border-t border-white/10 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setReassignSession(null)}
+                className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={reassigning || !reassignInvigilatorId}
+                onClick={handleReassign}
+                className="px-5 py-2 bg-blue-600/30 border border-blue-500 text-white text-xs uppercase tracking-widest font-bold hover:bg-blue-600/50 flex items-center gap-2 disabled:opacity-30"
+              >
+                {reassigning ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <UserCheck className="w-3.5 h-3.5" />}
+                Confirm Reassignment
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {/* ======================================================================
+          CANCEL SESSION MODAL
+      ====================================================================== */}
+      {cancelTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="glass-panel w-full max-w-md p-6 border-white/20 space-y-4">
+            <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+              <XCircle className="w-4 h-4 text-red-400" /> Cancel Examination Session
+            </h3>
+            <p className="text-xs text-white/70 font-mono">
+              Are you sure you want to cancel session <strong>{cancelTarget.session_code}</strong>?
+            </p>
+            <div>
+              <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                Cancellation Reason
+              </label>
+              <input
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                placeholder="e.g. Rescheduled by university examinations board"
+                className={inputStyle}
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setCancelTarget(null)}
+                className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
+              >
+                Dismiss
+              </button>
+              <button
+                type="button"
+                disabled={cancelling}
+                onClick={handleCancelSession}
+                className="px-5 py-2 bg-red-600/30 border border-red-500 text-white text-xs uppercase tracking-widest font-bold hover:bg-red-600/50 disabled:opacity-30"
+              >
+                {cancelling ? "Cancelling..." : "Confirm Cancellation"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          VIEW DETAILS & PARTICIPANTS MODAL
+      ====================================================================== */}
+      {viewSession && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="glass-panel w-full max-w-2xl p-6 border-white/20 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+              <div>
+                <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-blue-400" /> Session Details: {viewSession.session_code}
+                </h3>
+                <p className="text-[10px] text-white/40 font-mono tracking-widest uppercase mt-0.5">
+                  {viewSession.course_code} · {viewSession.exam_title}
+                </p>
+              </div>
+              <button onClick={() => setViewSession(null)} className="text-white/40 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto py-4 space-y-4">
+              <div className="grid grid-cols-2 gap-3 p-3 bg-white/5 border border-white/10 text-xs font-mono">
+                <div>
+                  <span className="text-white/40">Title:</span> {viewSession.title}
+                </div>
+                <div>
+                  <span className="text-white/40">Status:</span> {viewSession.status}
+                </div>
+                <div>
+                  <span className="text-white/40">Scheduled Start:</span> {fmt(viewSession.scheduled_start)}
+                </div>
+                <div>
+                  <span className="text-white/40">Scheduled End:</span> {fmt(viewSession.scheduled_end)}
+                </div>
+                <div>
+                  <span className="text-white/40">Assigned Invigilator:</span>{" "}
+                  <strong className="text-blue-300">{viewSession.primary_invigilator_name}</strong>
+                </div>
+                <div>
+                  <span className="text-white/40">Assignment Status:</span>{" "}
+                  <span
+                    className={`font-bold ${
+                      viewSession.assignment_status === "ACCEPTED"
+                        ? "text-emerald-400"
+                        : viewSession.assignment_status === "DECLINED"
+                        ? "text-red-400"
+                        : "text-yellow-400"
+                    }`}
+                  >
+                    {viewSession.assignment_status}
+                  </span>
+                </div>
+                {viewSession.decline_reason && (
+                  <div className="col-span-2 text-red-300">
+                    <span className="text-white/40">Decline Reason:</span> {viewSession.decline_reason}
+                  </div>
+                )}
+              </div>
+
+              {/* Participants Roster */}
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-widest text-white/70 mb-2 flex items-center gap-2">
+                  <Users className="w-3.5 h-3.5 text-blue-400" /> Enrolled Student Participants (
+                  {viewSession.participants?.length || viewSession.participant_count})
+                </h4>
+                <div className="max-h-56 overflow-y-auto border border-white/10 divide-y divide-white/5">
+                  {(viewSession.participants || []).map((p) => (
+                    <div key={p.id} className="p-2.5 flex items-center justify-between text-xs font-mono">
+                      <div>
+                        <div className="font-bold text-white">{p.student_name}</div>
+                        <div className="text-[10px] text-white/40">{p.student_number}</div>
+                      </div>
+                      <span className="px-2 py-0.5 text-[9px] uppercase border border-white/20 text-white/60">
+                        {p.attendance_status}
+                      </span>
+                    </div>
+                  ))}
+                  {(!viewSession.participants || viewSession.participants.length === 0) && (
+                    <div className="p-4 text-center text-white/30 text-xs font-mono">
+                      {viewSession.participant_count} student records enrolled in this session.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Assignment Audit History */}
+              {viewSession.history && viewSession.history.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-white/70 mb-2">
+                    Assignment History Audit Trail
+                  </h4>
+                  <div className="space-y-1.5 text-xs font-mono">
+                    {viewSession.history.map((h) => (
+                      <div key={h.id} className="p-2 bg-white/5 border border-white/5 flex items-center justify-between">
+                        <div>
+                          <span className="font-bold text-white">{h.invigilator_name}</span>{" "}
+                          <span className="text-white/40">({h.status})</span>
+                          {h.decline_reason && (
+                            <span className="text-red-300 ml-2">Reason: {h.decline_reason}</span>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-white/40">{fmt(h.created_at)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-white/10 flex justify-end">
+              <button
+                onClick={() => setViewSession(null)}
+                className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          CREATE EXAM MODAL
+      ====================================================================== */}
+      {showExamModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <form
+            onSubmit={handleCreateExam}
+            className="glass-panel w-full max-w-md p-6 border-white/20 space-y-4"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-white/10">
+              <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+                <GraduationCap className="w-4 h-4 text-blue-400" /> Create New Examination
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowExamModal(false)}
+                className="text-white/40 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                Course *
+              </label>
+              <select
+                required
+                value={newExamCourseId}
+                onChange={(e) => setNewExamCourseId(e.target.value)}
+                className={inputStyle}
+              >
+                <option value="">-- Choose course --</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code} - {c.name} ({c.department})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                Examination Title *
+              </label>
+              <input
+                required
+                value={newExamTitle}
+                onChange={(e) => setNewExamTitle(e.target.value)}
+                placeholder="e.g. Midterm Examination Fall 2026"
+                className={inputStyle}
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                Duration (Minutes) *
+              </label>
+              <input
+                type="number"
+                required
+                min={15}
+                max={480}
+                value={newExamDuration}
+                onChange={(e) => setNewExamDuration(e.target.value)}
+                className={inputStyle}
+              />
+            </div>
+
+            <div className="pt-2 border-t border-white/10 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowExamModal(false)}
+                className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={creatingExam}
+                className="px-5 py-2 bg-blue-600/30 border border-blue-500 text-white text-xs uppercase tracking-widest font-bold hover:bg-blue-600/50 disabled:opacity-30"
+              >
+                {creatingExam ? "Creating..." : "Create Examination"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
-};
-
-export default AdminSessions;
-
+}

@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-24",
+  "scope": "PRIMARY_SOURCE_METADATA_SURVEY_ONLY",
+  "media_downloaded": false,
+  "model_training_or_inference_run": false,
+  "independent_video_evaluation": "NOT_PERFORMED",
+  "ready_for_independent_evaluation_sources": 0,
+  "sources": [
+    {
+      "id": "msu_oep",
+      "url": "https://www.cvlab.cse.msu.edu/project-OEP.html",
+      "evidence": "Primary university indexed page excerpt; repeated live page fetches timed out",
+      "publisher_description": "Webcam and wearable-camera exam data from 24 subjects",
+      "license": "NOT_VERIFIED",
+      "download_size_bytes": null,
+      "subject_session_mapping": "NOT_INSPECTED",
+      "phone_box_and_interval_labels": "NOT_INSPECTED",
+      "decision": "FOLLOW_UP_OFFICIAL_ACCESS_AND_TERMS; NO_DOWNLOAD",
+      "caveat": "Page availability and complete raw media release not verified; visual-only usage required"
+    },
+    {
+      "id": "roboflow_online_proctoring",
+      "url": "https://universe.roboflow.com/online-exam-cheating-detection-kvdul/online-proctoring-system-x27ou-e7abr/dataset/1",
+      "overview_url": "https://universe.roboflow.com/online-exam-cheating-detection-kvdul/online-proctoring-system-x27ou-e7abr",
+      "license_as_displayed": "CC-BY-4.0",
+      "version": "1",
+      "publisher_counts": {
+        "overview_images": 10213,
+        "version_images": 25173,
+        "description_images": 15489
+      },
+      "classes": [
+        "book",
+        "cell phone",
+        "headphone",
+        "laptop",
+        "person",
+        "tv"
+      ],
+      "format": "image object detection; raw video availability not established",
+      "subject_session_mapping": "NOT_VERIFIED",
+      "consent_and_original_source_rights": "NOT_VERIFIED",
+      "decision": "PROMISING_DEVELOPMENT_IMAGE_CANDIDATE; NOT_INDEPENDENT_VIDEO_EVIDENCE",
+      "caveat": "Counts may reflect different original/augmented inventories; inspect export before treating them as unique images. Do not randomly split adjacent frames or assume publisher split is independent."
+    },
+    {
+      "id": "fpi_det",
+      "url": "https://github.com/KvCgRv/FPI-Det",
+      "license_url": "https://github.com/KvCgRv/FPI-Det/blob/main/LICENSE",
+      "license_as_readme_declares": "MIT for dataset; LICENSE text covers Software",
+      "publisher_images": 22879,
+      "publisher_phone_annotations": 10255,
+      "format": "surveillance-view still images",
+      "original_source": "DataFountain competition506",
+      "subject_session_mapping": "NOT_VERIFIED",
+      "decision": "POSSIBLE_DISTANCE_PHONE_DEVELOPMENT_DATA; NOT_WEBCAM_VIDEO_ACCEPTANCE",
+      "caveat": "Original-image terms, participant rights and source-group mappings still need verification; archive not downloaded"
+    },
+    {
+      "id": "mendeley_39xs8th543",
+      "url": "https://data.mendeley.com/datasets/39xs8th543/1",
+      "version": "1",
+      "license_as_displayed": "CC-BY-4.0",
+      "publisher_records": 5500,
+      "format": "structured extracted features; publisher says raw images/videos not retained",
+      "decision": "EXCLUDE_FROM_VISUAL_DETECTOR_TRAINING_AND_RAW_VIDEO_EVALUATION"
+    },
+    {
+      "id": "zenodo_18467740",
+      "url": "https://zenodo.org/records/18467740",
+      "version": "v1",
+      "files_listed": {
+        "output_images": 6,
+        "csv_files": 2
+      },
+      "license": "NOT_RESOLVED_IN_RENDERED_PAGE",
+      "format": "inference output images and tabular data, not listed raw videos",
+      "decision": "EXCLUDE_FROM_RAW_VIDEO_ACCEPTANCE_CORPUS"
+    },
+    {
+      "id": "proctor_net",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0263224122014622",
+      "doi": "10.1016/j.measurement.2022.112266",
+      "publisher_description": "Article evaluates a custom Proctor Dataset alongside other data",
+      "public_raw_video_release_and_license": "NOT_VERIFIED",
+      "decision": "LITERATURE_LEAD_ONLY; NO_DOWNLOAD"
+    }
+  ]
+}

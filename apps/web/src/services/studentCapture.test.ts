@@ -460,6 +460,24 @@ it("stops and rejects a late permission result at the server-clock exam deadline
   await start;
   expect(track(s).stop).toHaveBeenCalled();
   expect(deps.grant).not.toHaveBeenCalled();
+  expect(controller.allowed("camera")).toBe(false);
+  expect(controller.allowed("screen_share")).toBe(false);
+  await controller.start("camera");
+  expect(deps.devices.getUserMedia).toHaveBeenCalledTimes(1);
+});
+it("keeps deadline controls ineligible when timer rounding precedes the wall-clock tick", async () => {
+  const initial = Date.now();
+  const c = context();
+  c.attempt.exam.end_at = new Date(initial + 3000).toISOString();
+  controller.configure(c);
+  deps.now = () => initial + 2999;
+  expect(controller.allowed("camera")).toBe(true);
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(controller.snapshot().transport).toBe("STOPPED");
+  expect(controller.allowed("camera")).toBe(false);
+  expect(controller.allowed("screen_share")).toBe(false);
+  await controller.start("camera");
+  expect(deps.devices.getUserMedia).not.toHaveBeenCalled();
 });
 it("ignores heartbeat revision changes while preserving current capture", async () => {
   await controller.start("camera");

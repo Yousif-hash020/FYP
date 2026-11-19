@@ -1,0 +1,53 @@
+{
+  "samples": 5,
+  "split": "development",
+  "latency_detector_plus_head": {
+    "samples": 5,
+    "mean_ms": 528.6310599185526,
+    "p50_ms": 496.7051998246461,
+    "p95_ms": 666.2771199364215,
+    "fps_inverse_mean": 1.8916784801749489
+  },
+  "devices": {
+    "detector": "cpu",
+    "head": "cpu"
+  },
+  "resources": {
+    "process_peak_sampled_rss_bytes": 1057435648,
+    "process_first_sampled_rss_bytes": 543440896,
+    "process_last_sampled_rss_bytes": 1008799744,
+    "whole_device_peak_sampled_used_bytes": 300773376,
+    "whole_device_peak_sampled_gpu_percent": 43,
+    "sampling_interval_ms": 100,
+    "nvml_available": true
+  },
+  "outputs": [
+    {
+      "id": "16/frame_00009_pose.txt",
+      "face_count": 1,
+      "finite_angles": true
+    },
+    {
+      "id": "16/frame_00021_pose.txt",
+      "face_count": 1,
+      "finite_angles": true
+    },
+    {
+      "id": "16/frame_00047_pose.txt",
+      "face_count": 1,
+      "finite_angles": true
+    },
+    {
+      "id": "16/frame_00767_pose.txt",
+      "face_count": 1,
+      "finite_angles": true
+    },
+    {
+      "id": "16/frame_00082_pose.txt",
+      "face_count": 1,
+      "finite_angles": true
+    }
+  ],
+  "accuracy_not_reestimated": true,
+  "limitations": "Five image functional/runtime sample including cold first call; not a multicamera capacity claim"
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": "1",
+  "status": "PROVISIONAL_CANDIDATES_NEED_MIAP_AND_VISUAL_REVIEW",
+  "selected_categories": {
+    "one_person_box": 64,
+    "multiple_person_boxes": 64,
+    "person_absent": 64
+  },
+  "eligible_categories": {
+    "multiple_person_boxes": 1990,
+    "one_person_box": 1118,
+    "person_absent": 141
+  },
+  "rejections": {
+    "Missing family boxes cannot establish a person label": 4251,
+    "Group or depiction requires separate review": 686,
+    "Person absence conflicts with family or MIAP evidence": 6
+  },
+  "source_hashes": {
+    "hierarchy.json": "a28f06e83c8378c4285d92d768ceda7568a48cac3c02994b6c346df804e7d612",
+    "miap-validation.csv": "86ea219627891189ee9ddcf71845ba3e90a377d6589a780fa91e97bd22d4f9a9",
+    "miap-data-card.pdf": "e06afa7a3dd652e293046a664c8c79a30e23b49fe7c989a13adf8ae3c48d5ad0",
+    "train_boxes": "dfc9637907a6b105f87e435bac91a5ee9b29af3ff8391168f86c1d63879786b6",
+    "train_labels": "f9bec2d40b4e12d67c9f726292b5db88285713267fc3dc6496ae72839b2fd9de",
+    "train_images": "05f3d68dbbb03728d1a37e51479f4f35c062b871e1a6cae8c4cefbe0e0c80ed0"
+  },
+  "validation_plan_sha256": "c69830e7b1c5d8e8a1efe4e07ffb4b494c0c7802fafc32165fe098488931b652",
+  "publisher_split": "train",
+  "person_family": [
+    "/m/01bl7v",
+    "/m/01g317",
+    "/m/03bt1vf",
+    "/m/04yx4",
+    "/m/05r655"
+  ],
+  "maximum_candidate_pool": 8192,
+  "actual_candidate_pool": 8192,
+  "scanned_rows": {
+    "train_images": 1743042,
+    "train_boxes": 14610229,
+    "train_labels": 8996795
+  },
+  "maximum_seconds": 180,
+  "elapsed_seconds": 75.28100000001723,
+  "reserved_image_ids": 368,
+  "source_author_groups_disjoint": true,
+  "verified_subject_session_groups": false,
+  "ready_for_training": false,
+  "image_bytes_downloaded": 0,
+  "images_opened": 0,
+  "test_media_access": false,
+  "training_runs": 0,
+  "GPU_used": false,
+  "new_metadata_download_bytes": 0,
+  "next_dependency": "MIAP train annotations, per-image rights and visual review",
+  "selected_count": 192,
+  "candidate_plan": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\train-candidate-plan-v1.json",
+  "candidate_plan_sha256": "4ca214d2180608a520a938936b105ea3668d252bd7faa8764bb2214500a0ebc2",
+  "source_sha256": "67b4b6578d0abe91dfa21516eee23834415abb6b40d55a65197914d99a50dcb7"
+}

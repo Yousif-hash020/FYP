@@ -1,0 +1,176 @@
+{
+  "status": "FUNCTIONAL_TEST_PASSED",
+  "device": "cuda:0",
+  "gpu_execution": true,
+  "model": {
+    "sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2",
+    "names": {
+      "1": "person"
+    },
+    "architecture": "ssdlite320_mobilenet_v3_large_coco",
+    "weights_only": true,
+    "input_size": 320
+  },
+  "video": ".local_ai_staging\\sania_surveillance\\test_videos\\Mobile-detection.mp4",
+  "ground_truth": null,
+  "independent": false,
+  "precision": null,
+  "recall": null,
+  "f1": null,
+  "acceptance_status": "INSUFFICIENT_EVALUATION_DATA",
+  "experimental_enabled": false,
+  "load_seconds": 1.791996799991466,
+  "latencies_seconds": [
+    0.450310799991712,
+    0.05293380003422499,
+    0.06326450000051409,
+    0.0611374001018703,
+    0.05992180004250258,
+    0.057307599927298725,
+    0.06051970005501062,
+    0.06023780000396073,
+    0.06536799995228648,
+    0.06518010003492236,
+    0.06473029998596758,
+    0.06649220001418144
+  ],
+  "warm_fps": 16.245917101986254,
+  "warm_p50_seconds": 0.0611374001018703,
+  "warm_p95_seconds": 0.06593009998323396,
+  "rss_bytes_at_completion": 1236594688,
+  "peak_gpu_allocated_bytes": 38176256,
+  "frames": [
+    {
+      "frame_index": 0,
+      "detections": []
+    },
+    {
+      "frame_index": 20,
+      "detections": []
+    },
+    {
+      "frame_index": 40,
+      "detections": []
+    },
+    {
+      "frame_index": 60,
+      "detections": []
+    },
+    {
+      "frame_index": 80,
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9750328063964844,
+          "box": [
+            0.35020336508750916,
+            0.4313163757324219,
+            0.7114051580429077,
+            0.889822145787681
+          ],
+          "model_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2"
+        }
+      ]
+    },
+    {
+      "frame_index": 100,
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.898953914642334,
+          "box": [
+            0.4748977720737457,
+            0.4415592100562119,
+            0.731978714466095,
+            0.9023908289467416
+          ],
+          "model_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2"
+        }
+      ]
+    },
+    {
+      "frame_index": 120,
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9868761301040649,
+          "box": [
+            0.43003058433532715,
+            0.4485437346667778,
+            0.7255120873451233,
+            0.8971376186463891
+          ],
+          "model_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2"
+        }
+      ]
+    },
+    {
+      "frame_index": 140,
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9909757971763611,
+          "box": [
+            0.3774028420448303,
+            0.4515877700433498,
+            0.7155468463897705,
+            0.8865966796875
+          ],
+          "model_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2"
+        }
+      ]
+    },
+    {
+      "frame_index": 160,
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9829940795898438,
+          "box": [
+            0.3910043239593506,
+            0.441659276078387,
+            0.7049729824066162,
+            0.8930762686380526
+          ],
+          "model_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2"
+        }
+      ]
+    },
+    {
+      "frame_index": 180,
+      "detections": []
+    },
+    {
+      "frame_index": 200,
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9754296541213989,
+          "box": [
+            0.34316501021385193,
+            0.47011412643804784,
+            0.6351354718208313,
+            0.898922431759718
+          ],
+          "model_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2"
+        }
+      ]
+    },
+    {
+      "frame_index": 221,
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9267281889915466,
+          "box": [
+            0.34419381618499756,
+            0.4394502407167016,
+            0.7927255034446716,
+            0.8945533938524199
+          ],
+          "model_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2"
+        }
+      ]
+    }
+  ]
+}

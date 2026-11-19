@@ -1,0 +1,132 @@
+"""
+NeuroProctor AI — Continuous 6DRepNet Head Pose Estimator.
+Backend: PyTorch on CUDA / CPU.
+Architecture: Continuous 6D Rotation Representation (Hempel et al., ICIP 2022).
+Features:
+- Complete elimination of Euler gimbal lock via SO(3) continuous manifold
+- Directional 5-way classification (FORWARD, LEFT, RIGHT, DOWN, UP)
+- Calibrated exam proctoring deadbands
+"""
+
+from dataclasses import dataclass
+from typing import Tuple, Dict, Any, Optional
+from pathlib import Path
+import cv2
+import numpy as np
+import torch
+from PIL import Image
+from sixdrepnet import SixDRepNet
+
+
+@dataclass
+class HeadPoseResult:
+    pitch: float               # Nodding up/down in degrees [-90, 90]
+    yaw: float                 # Turning left/right in degrees [-90, 90]
+    roll: float                # Tilting sideways in degrees [-90, 90]
+    direction: str             # FORWARD, LEFT, RIGHT, DOWN, UP, TILTED
+    rotation_matrix: np.ndarray# (3, 3) float32 SO(3) matrix
+    is_forward: bool
+    confidence: float = 1.0
+
+    @property
+    def angles(self) -> Tuple[float, float, float]:
+        return (self.yaw, self.pitch, self.roll)
+
+
+class HeadPoseEstimator:
+    """6DRepNet Continuous SO(3) Head Pose Estimator."""
+
+    def __init__(
+        self,
+        weights_path: Optional[str] = None,
+        device: Optional[str] = None,
+        yaw_threshold: float = 20.0,
+        pitch_threshold: float = 16.0,
+        roll_threshold: float = 18.0
+    ):
+        if weights_path is None:
+            default_path = Path(__file__).resolve().parent.parent / "models" / "head_pose" / "6DRepNet_300W_LP_AFLW2000.pth"
+            weights_path = str(default_path)
+
+        if device is None:
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+
+        self.weights_path = str(weights_path)
+        self.device = device
+        self.yaw_threshold = yaw_threshold
+        self.pitch_threshold = pitch_threshold
+        self.roll_threshold = roll_threshold
+
+        gpu_id = 0 if device == "cuda" and torch.cuda.is_available() else -1
+        self.model = SixDRepNet(gpu_id=gpu_id, dict_path=self.weights_path)
+
+    def estimate(
+        self,
+        frame: np.ndarray,
+        bbox: Tuple[float, float, float, float]
+    ) -> HeadPoseResult:
+        """Estimates 3D head pose Euler angles and rotation matrix from face crop."""
+        if frame is None or not isinstance(frame, np.ndarray) or frame.size == 0:
+            return HeadPoseResult(
+                pitch=0.0, yaw=0.0, roll=0.0,
+                direction="FORWARD",
+                rotation_matrix=np.eye(3, dtype=np.float32),
+                is_forward=True, confidence=0.0
+            )
+
+        h_frame, w_frame = frame.shape[:2]
+        x1, y1, x2, y2 = [int(v) for v in bbox]
+        x1 = max(0, min(w_frame - 1, x1))
+        y1 = max(0, min(h_frame - 1, y1))
+        x2 = max(x1 + 1, min(w_frame, x2))
+        y2 = max(y1 + 1, min(h_frame, y2))
+
+        crop = frame[y1:y2, x1:x2]
+        if crop.size == 0 or crop.shape[0] < 8 or crop.shape[1] < 8:
+            return HeadPoseResult(
+                pitch=0.0, yaw=0.0, roll=0.0,
+                direction="FORWARD",
+                rotation_matrix=np.eye(3, dtype=np.float32),
+                is_forward=True, confidence=0.0
+            )
+
+        # RepVGG backbone forward
+        img_rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+        img_pil = Image.fromarray(img_rgb)
+        img_tensor = self.model.transformations(img_pil)[None, :]
+        if self.model.gpu != -1:
+            img_tensor = img_tensor.cuda(self.model.gpu)
+
+        with torch.inference_mode():
+            rot_mat = self.model.model(img_tensor)
+            R = rot_mat[0].cpu().numpy()
+
+        p, y, r = self.model.predict(crop)
+        pitch = float(np.asarray(p).item())
+        yaw = float(np.asarray(y).item())
+        roll = float(np.asarray(r).item())
+
+        # Directional classification with exam proctoring deadbands
+        if abs(yaw) <= self.yaw_threshold and abs(pitch) <= self.pitch_threshold:
+            if abs(roll) > self.roll_threshold:
+                direction = "TILTED"
+                is_forward = False
+            else:
+                direction = "FORWARD"
+                is_forward = True
+        elif abs(yaw) > abs(pitch):
+            direction = "LEFT" if yaw > 0 else "RIGHT"
+            is_forward = False
+        else:
+            direction = "UP" if pitch > 0 else "DOWN"
+            is_forward = False
+
+        return HeadPoseResult(
+            pitch=round(pitch, 2),
+            yaw=round(yaw, 2),
+            roll=round(roll, 2),
+            direction=direction,
+            rotation_matrix=R.astype(np.float32),
+            is_forward=is_forward,
+            confidence=1.0
+        )

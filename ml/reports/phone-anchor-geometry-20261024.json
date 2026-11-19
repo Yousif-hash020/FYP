@@ -1,0 +1,159 @@
+{
+  "status": "TRAINING_LABEL_GEOMETRY_ONLY",
+  "dataset_sha256": "2d105780f9be0771cbae2003b4d1c93b7fc8945dc8a311c2c9003b468406741d",
+  "training_images": 234,
+  "profiles": {
+    "torchvision_default": {
+      "scales": [
+        0.2,
+        0.35,
+        0.5,
+        0.65,
+        0.8,
+        0.95,
+        1.0
+      ],
+      "feature_grids": [
+        [
+          20,
+          20
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "anchors_per_location": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "anchor_count": 3234,
+      "parameter_count": 3440060,
+      "training_box_geometry": {
+        "small": {
+          "boxes": 38,
+          "mean_best_anchor_iou": 0.14046033797172927,
+          "best_anchor_iou_at_least_0_25": 0,
+          "best_anchor_iou_at_least_0_5": 0
+        },
+        "medium": {
+          "boxes": 40,
+          "mean_best_anchor_iou": 0.6336306855082512,
+          "best_anchor_iou_at_least_0_25": 40,
+          "best_anchor_iou_at_least_0_5": 32
+        },
+        "large": {
+          "boxes": 76,
+          "mean_best_anchor_iou": 0.759121918364575,
+          "best_anchor_iou_at_least_0_25": 76,
+          "best_anchor_iou_at_least_0_5": 76
+        }
+      }
+    },
+    "small_first_v1": {
+      "scales": [
+        0.05,
+        0.35,
+        0.5,
+        0.65,
+        0.8,
+        0.95,
+        1.0
+      ],
+      "feature_grids": [
+        [
+          20,
+          20
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "anchors_per_location": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "anchor_count": 3234,
+      "parameter_count": 3440060,
+      "training_box_geometry": {
+        "small": {
+          "boxes": 38,
+          "mean_best_anchor_iou": 0.38212316777361066,
+          "best_anchor_iou_at_least_0_25": 35,
+          "best_anchor_iou_at_least_0_5": 6
+        },
+        "medium": {
+          "boxes": 40,
+          "mean_best_anchor_iou": 0.5205825991928578,
+          "best_anchor_iou_at_least_0_25": 40,
+          "best_anchor_iou_at_least_0_5": 23
+        },
+        "large": {
+          "boxes": 76,
+          "mean_best_anchor_iou": 0.7586886396533564,
+          "best_anchor_iou_at_least_0_25": 76,
+          "best_anchor_iou_at_least_0_5": 76
+        }
+      }
+    }
+  },
+  "framework": {
+    "torch": "2.9.1+cu126",
+    "torchvision": "0.24.1+cu126"
+  },
+  "selection_inputs": "Training boxes only; no validation/test labels used for scale choice",
+  "media_opened": false,
+  "pretrained_weights_loaded": false,
+  "gpu_used": false,
+  "training_runs": 0,
+  "real_image_inference_runs": 0,
+  "model_acceptance": "NOT_EVALUATED",
+  "limitations": [
+    "Anchor overlap is a geometry diagnostic, not detector recall or AP",
+    "SSD can regress boxes from poor initial overlap and forces a match per ground truth",
+    "Changing the first scale also changes its geometric-mean square anchor",
+    "Pretrained head shapes remain compatible, but changed anchor semantics need training",
+    "Spatial grid and appearance/domain limitations remain unresolved"
+  ]
+}

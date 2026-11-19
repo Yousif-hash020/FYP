@@ -1,0 +1,22 @@
+# Optimization pass 01 — experimental evidence, no promotion
+
+The package remains v0.3.0. Its public API, defaults, source and wheel are unchanged. All models remain unqualified for examination use. The experiment ledger is `reports/optimization_progress.json`; original v1/v2 evidence is immutable.
+
+| Component | Baseline independent result | New evidence | Qualification |
+| --- | --- | --- | --- |
+| Head | 77.60% macro-F1 | Existing 6DRepNet, pitch threshold5°, reaches90.88% on six development identities; 6DRepNet360 reaches91.29% but is slower | No fresh representative directional qualification; preserve calibration candidate only |
+| Face | 82.29% F1, CI77.68–86.89% | SCRFD960/.35/512:81.21% F1, CI76.32–87.44%,392 new images/3737 faces. Frozen .30 control80.27% on same images | Confidence gate fails; no promotion |
+| Gaze | 57.29% supported macro-F1 | Affine LOPO calibration harms one development person; next candidate needs metric normalization | Below target; no new final inference |
+| Full68 | NME9.32%, failure33.14% | Six-point flip averaging3.555→3.526% NME at2x latency | Six points cannot establish native68 qualification |
+| Verification | FAR0.182%, FRR0.727%, end-to-end TAR98.91%,3 identities | LFW300 held-out identities:0/2971 false accepts; FRR3.83% on313 scored genuine pairs, end-to-end TAR49.92% over603 genuine attempts | Fails end-to-end95% target; no security promotion |
+| PAD | Unmeasured | NUAA nine held-out publisher IDs,136 images: scored APCER/BPCER/ACER0%, but39 images unavailable;67 scored attacks/30 bona-fide | No approved criteria; small photograph-only diagnostic; disabled |
+
+Face selection excludes all prior image IDs and12 development event groups. Byte/pixel audit found no prior-image duplicates. Event/identity dependence and possible model-author validation exposure remain; this is WIDER research evidence, not examination-domain acceptance. No test-driven threshold adjustment followed the new holdout. RetinaFaceR34 scored78.51% on the same72 development images and was rejected; tiling also lost.
+
+Verification preserves single-face checks. Eight failed development images were inspected: background faces correctly trigger refusal. Missing probes/references count against end-to-end TAR. The lower v2 threshold, frozen as a control, gives FAR0.875% and end-to-end TAR51.74%; it also fails. Three hundred identities expand evidence but do not automatically establish population security. Correlated-pair Wilson intervals are descriptive; identity bootstrap cannot establish rare unseen errors from zero observed errors. LFW has no cleared commercial/biometric deployment license here, and SFace pretraining identity overlap is unknown. No embedding vectors were saved.
+
+PAD uses publisher-linked raw research images with a fixed five-ID development/nine-ID final split. All image selection preceded inference; labels come from original client/imposter directories. There were no pixel duplicates. One image per ID/class was visually inspected, not every frame. The development-selected attack-score threshold is0.9973332285881042, which is an uncalibrated score, not a probability. Counting unavailable frames conservatively as errors yields attack error upper11.84% and bona-fide error upper50.0%. No replay, mask, demographic, exam-domain or author-training independence claim is supported. Do not redistribute the dataset or its private download link. Approved PAD numerical criteria remain absent.
+
+Actual GPU runs used GTX1650Ti4GiB with a45% per-process Torch limit. Detector-only SCRFD960 ran9.65FPS, peak Torch allocation647MiB; rejected RetinaR34 ran9.27FPS/209MiB. Detector+PAD ran23.20FPS/292MiB on220 images. These are different workloads, not a capacity comparison. Verification timing suffered a long scheduling/suspend gap and an NVML sampler error; its mean FPS/whole-device peak must not be used for capacity claims. The existing combined research-video result remains8.85–9.71FPS; no30-stream claim.
+
+Compatibility of existing code is preserved;116 tests pass (original109 plus seven failure/threshold protocol tests). Research prototypes loaded strict CUDA checkpoints and produced existing box/keypoint shapes; rejected alternatives have no package adapter, CPU-fallback guarantee, export or wheel inclusion. No new wheel was justified. All automatic examination flags stay off; existing human review, authorization, privacy and cleanup requirements remain.

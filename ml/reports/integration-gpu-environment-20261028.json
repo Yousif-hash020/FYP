@@ -1,0 +1,14 @@
+{
+  "date": "2026-10-28",
+  "status": "CUDA_EXECUTION_PASSED",
+  "torch": "2.9.1+cu126",
+  "python": "3.12.14",
+  "gpu": "NVIDIA GeForce GTX 1650 Ti",
+  "total_vram_bytes": 4294639616,
+  "free_vram_bytes": 3444310016,
+  "test_sum": 357389824.0,
+  "seconds": 0.3536507000681013,
+  "imported_model_inference_ran": false,
+  "accuracy_evaluation_ran": false,
+  "D_free_bytes": 33936150528
+}

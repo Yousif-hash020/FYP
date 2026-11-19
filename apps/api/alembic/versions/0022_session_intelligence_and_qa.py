@@ -34,10 +34,16 @@ def upgrade() -> None:
         CHECK (jsonb_typeof(summary_payload) = 'object')
       )
     """)
-    execute("CREATE INDEX ix_session_summary_cache_attempt ON session_summary_cache(institution_id, attempt_id)")
+    execute(
+        "CREATE INDEX ix_session_summary_cache_attempt ON "
+        "session_summary_cache(institution_id, attempt_id)"
+    )
     execute("ALTER TABLE session_summary_cache ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE session_summary_cache FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON session_summary_cache USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON session_summary_cache "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
     # 2. question_answering_audits
     execute("""
@@ -57,11 +63,20 @@ def upgrade() -> None:
         CHECK (confidence >= 0.0 AND confidence <= 1.0)
       )
     """)
-    execute("CREATE INDEX ix_qa_audits_attempt ON question_answering_audits(institution_id, attempt_id, created_at DESC)")
-    execute("CREATE INDEX ix_qa_audits_actor ON question_answering_audits(institution_id, actor_id, created_at DESC)")
+    execute(
+        "CREATE INDEX ix_qa_audits_attempt ON "
+        "question_answering_audits(institution_id, attempt_id, created_at DESC)"
+    )
+    execute(
+        "CREATE INDEX ix_qa_audits_actor ON "
+        "question_answering_audits(institution_id, actor_id, created_at DESC)"
+    )
     execute("ALTER TABLE question_answering_audits ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE question_answering_audits FORCE ROW LEVEL SECURITY")
-    execute(f"CREATE POLICY tenant_scope ON question_answering_audits USING ({predicate}) WITH CHECK ({predicate})")
+    execute(
+        f"CREATE POLICY tenant_scope ON question_answering_audits "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
+    )
 
 
 def downgrade() -> None:

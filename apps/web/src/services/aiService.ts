@@ -1,0 +1,218 @@
+/**
+ * NeuroProctor Central AI Service
+ * Connects frontend to Gemini AI Orchestrator, Session Intelligence, and RAG endpoints.
+ */
+
+export interface AIChatMessage {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+}
+
+export interface Citation {
+  doc_id: string;
+  title: string;
+  category: string;
+  scope: string;
+  chunk_index: number;
+  snippet: string;
+  relevance_score: number;
+}
+
+export interface EventCitation {
+  event_code: string;
+  category: string;
+  severity: string;
+  timestamp_offset_seconds: number;
+  wall_clock_time: string;
+  timecode: string;
+  confidence: number;
+  description: string;
+  evidence_frame_url?: string;
+  video_segment_index: number;
+}
+
+export interface AIChatResponse {
+  answer: string;
+  intent: string;
+  model_used: string;
+  routing_reason: string;
+  citations: Citation[];
+  event_citations: EventCitation[];
+  session_code?: string;
+  suggested_followups: string[];
+  is_grounded: boolean;
+  latency_ms: number;
+}
+
+export interface AIDiagnostics {
+  status: string;
+  api_key_configured: boolean;
+  api_key_preview: string;
+  chat_model: string;
+  reasoning_model: string;
+  router_model: string;
+  embedding_model: string;
+  streaming_enabled: boolean;
+  model_routing_enabled: boolean;
+  tests: Record<string, any>;
+  metrics: {
+    total_requests: number;
+    successful_requests: number;
+    failed_requests: number;
+    p50_latency_ms: number;
+    p95_latency_ms: number;
+    avg_ttft_ms: number;
+    total_prompt_tokens: number;
+    total_candidate_tokens: number;
+    estimated_cost_usd: number;
+  };
+}
+
+export interface LMSConfig {
+  id: string;
+  institution_id: string;
+  provider: 'CANVAS' | 'MOODLE' | 'BLACKBOARD' | 'BRIGHTSPACE';
+  display_name: string;
+  issuer_url: string;
+  client_id: string;
+  api_base_url: string;
+  is_active: boolean;
+  is_demo_sandbox: boolean;
+  last_sync_at?: string;
+}
+
+export interface LMSSyncResult {
+  provider: string;
+  status: string;
+  synced_courses_count: number;
+  synced_students_count: number;
+  synced_enrollments_count: number;
+  synced_exams_count: number;
+  sync_duration_ms: number;
+  sync_timestamp: string;
+  errors: string[];
+}
+
+export interface DemoStats {
+  students: number;
+  invigilators: number;
+  admins: number;
+  courses: number;
+  exams: number;
+  sessions: number;
+  events: number;
+  reports: number;
+  knowledge_docs: number;
+}
+
+const BASE_URL = '/api/v1/ai';
+
+export async function chatWithAI(
+  message: string,
+  history: AIChatMessage[] = [],
+  sessionCode?: string,
+  role: string = 'invigilator'
+): Promise<AIChatResponse> {
+  const res = await fetch(`${BASE_URL}/chat?role=${encodeURIComponent(role)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message,
+      conversation_history: history,
+      session_code: sessionCode,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`AI Chat request failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function getAIDiagnostics(): Promise<AIDiagnostics> {
+  const res = await fetch(`${BASE_URL}/diagnostics`);
+  if (!res.ok) {
+    throw new Error(`Diagnostics request failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function askSessionAI(
+  question: string,
+  sessionCode: string = 'SESS-2026-001',
+  role: string = 'invigilator'
+) {
+  const res = await fetch(`${BASE_URL}/session-qa?role=${encodeURIComponent(role)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      question,
+      session_code: sessionCode,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Session QA request failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function generate15PointReport(sessionCode: string = 'SESS-2026-001') {
+  const res = await fetch(`${BASE_URL}/reports/generate?session_code=${encodeURIComponent(sessionCode)}`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    throw new Error(`Report generation failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export function getReportCSVUrl(sessionCode: string = 'SESS-2026-001'): string {
+  return `${BASE_URL}/reports/${encodeURIComponent(sessionCode)}/csv`;
+}
+
+export async function compareSessions(sessionCodes: string[]) {
+  const res = await fetch(`${BASE_URL}/reports/compare`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(sessionCodes),
+  });
+  if (!res.ok) {
+    throw new Error(`Session comparison failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function listLMSConfigs(): Promise<LMSConfig[]> {
+  const res = await fetch(`${BASE_URL}/lms/configs`);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch LMS configs: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function triggerLMSSync(configId: string): Promise<LMSSyncResult> {
+  const res = await fetch(`${BASE_URL}/lms/sync/${configId}`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    throw new Error(`LMS sync failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function getDemoStats(): Promise<DemoStats> {
+  const res = await fetch('/api/v1/demo/stats');
+  if (!res.ok) {
+    throw new Error(`Failed to fetch demo stats: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function resetDemoUniversity(): Promise<{ status: string; message: string; stats: DemoStats }> {
+  const res = await fetch('/api/v1/demo/reset', {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to reset Demo University: ${res.statusText}`);
+  }
+  return res.json();
+}

@@ -1,0 +1,149 @@
+{
+  "date": "2026-10-24",
+  "status": "REVIEWED_DEVELOPMENT_DATA_ONLY",
+  "acquisition": {
+    "samples_acquired": 52,
+    "failures": [],
+    "charged_bytes": 16390350,
+    "remaining_bytes": 17164082,
+    "plan_sha256": "52404b9328ee0ec114490151cbd1660c4bab3b2337ca138a9b6dbc07f81db4e1",
+    "ready_for_training": false
+  },
+  "reviewed_images": 52,
+  "quarantined_images": 12,
+  "quarantines": [
+    {
+      "id": "a5a0f1f293d9765b",
+      "split": "validation",
+      "reason": "Positive boxes include tablets and display depictions rather than exclusively physical mobile phones.",
+      "page_sha256": "ef856097c783d4e924b80f09441b72df76b9522eca24d20590b70cc9427cb8cd"
+    },
+    {
+      "id": "ba9cc8c898a3a5c9",
+      "split": "validation",
+      "reason": "Cordless/landline telephone devices included as mobile phones.",
+      "page_sha256": "ef856097c783d4e924b80f09441b72df76b9522eca24d20590b70cc9427cb8cd"
+    },
+    {
+      "id": "c5812b057065a51c",
+      "split": "train",
+      "reason": "Interview includes ambiguous slim recording devices and a recorder-like lower boxed device; cannot verify all four phone labels.",
+      "page_sha256": "ac7aae3fc8de12281f4670592ccc9fd2aa5c055e672fb826cc8bebbfc4d3e38c"
+    },
+    {
+      "id": "38c3ab243ada8e4a",
+      "split": "train",
+      "reason": "Small wired media device beside tablet cannot be reliably distinguished from a portable music player.",
+      "page_sha256": "ac7aae3fc8de12281f4670592ccc9fd2aa5c055e672fb826cc8bebbfc4d3e38c"
+    },
+    {
+      "id": "287ae77b9c8d8f0e",
+      "split": "train",
+      "reason": "Positive boxes include digital voice recorders; yellow-cased smartphone is the only clear mobile phone.",
+      "page_sha256": "ac7aae3fc8de12281f4670592ccc9fd2aa5c055e672fb826cc8bebbfc4d3e38c"
+    },
+    {
+      "id": "0a66c93445a85246",
+      "split": "train",
+      "reason": "Two overlapping publisher boxes mark the same left-edge phone, creating duplicate instance truth.",
+      "page_sha256": "ac7aae3fc8de12281f4670592ccc9fd2aa5c055e672fb826cc8bebbfc4d3e38c"
+    },
+    {
+      "id": "00d65ab6a1c0d68e",
+      "split": "train",
+      "reason": "Dense mixed device lab includes tablet-sized boxed devices; complete phone-only annotation cannot be verified.",
+      "page_sha256": "ac7aae3fc8de12281f4670592ccc9fd2aa5c055e672fb826cc8bebbfc4d3e38c"
+    },
+    {
+      "id": "3835f75a66e844c0",
+      "split": "train",
+      "reason": "Screenshot of recursive image display; boxes describe depictions on a computer screen rather than physical phones.",
+      "page_sha256": "b818fab587baa087c0e2b50a3f7ad52dd424d99bd18952e5e37987e638985e38"
+    },
+    {
+      "id": "8a0b663b8f9f9284",
+      "split": "train",
+      "reason": "Positive boxes include tablets and e-readers in a mixed device collection.",
+      "page_sha256": "b818fab587baa087c0e2b50a3f7ad52dd424d99bd18952e5e37987e638985e38"
+    },
+    {
+      "id": "6b408082c6b701ac",
+      "split": "train",
+      "reason": "Large Panasonic tablet and other tablet-sized devices included in phone boxes.",
+      "page_sha256": "b818fab587baa087c0e2b50a3f7ad52dd424d99bd18952e5e37987e638985e38"
+    },
+    {
+      "id": "c4a76dce6f571874",
+      "split": "train",
+      "reason": "Swissvoice cordless/landline telephone products included as mobile phones.",
+      "page_sha256": "b818fab587baa087c0e2b50a3f7ad52dd424d99bd18952e5e37987e638985e38"
+    },
+    {
+      "id": "76e3770fe4d46372",
+      "split": "train",
+      "reason": "Visible all-rights-reserved publisher watermark conflicts with cached per-image CC-BY metadata; usage rights unresolved.",
+      "page_sha256": "7eef989d70354fbda3d25c7a34de156b43769d5588bf64af4db7666be4d7a9e5"
+    }
+  ],
+  "automated_rejections": {},
+  "new_counts": {
+    "train": 30,
+    "validation": 10
+  },
+  "new_box_area_coverage": {
+    "train": {
+      "images": 30,
+      "phone_boxes": 48,
+      "small_resized_area_boxes": 35
+    },
+    "validation": {
+      "images": 10,
+      "phone_boxes": 35,
+      "small_resized_area_boxes": 21
+    }
+  },
+  "merged_counts": {
+    "train": {
+      "negative": 116,
+      "positive": 118
+    },
+    "validation": {
+      "negative": 25,
+      "positive": 37
+    },
+    "test": {
+      "positive": 4,
+      "negative": 4
+    }
+  },
+  "baseline_all_rows_including_test_preserved": true,
+  "dataset_sha256": "2d105780f9be0771cbae2003b4d1c93b7fc8945dc8a311c2c9003b468406741d",
+  "plan_sha256": "52404b9328ee0ec114490151cbd1660c4bab3b2337ca138a9b6dbc07f81db4e1",
+  "review_pages": [
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\small-phone-v1\\review-batch-00\\pages\\page-00.jpg",
+      "sha256": "ef856097c783d4e924b80f09441b72df76b9522eca24d20590b70cc9427cb8cd"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\small-phone-v1\\review-batch-00\\pages\\page-01.jpg",
+      "sha256": "ac7aae3fc8de12281f4670592ccc9fd2aa5c055e672fb826cc8bebbfc4d3e38c"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\small-phone-v1\\review-batch-01\\pages\\page-00.jpg",
+      "sha256": "b818fab587baa087c0e2b50a3f7ad52dd424d99bd18952e5e37987e638985e38"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\small-phone-v1\\review-batch-01\\pages\\page-01.jpg",
+      "sha256": "7eef989d70354fbda3d25c7a34de156b43769d5588bf64af4db7666be4d7a9e5"
+    },
+    {
+      "path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\small-phone-v1\\review-batch-02\\pages\\page-00.jpg",
+      "sha256": "74acec19e0cde538578ffa7056f22f7e9825218d36f1903eba81aa16b8b31b4a"
+    }
+  ],
+  "independent_review": false,
+  "grouping": "Publisher-author proxy, not verified subject/session identity",
+  "licenses": "Cached official per-image CC-BY-2.0 metadata with attribution; source annotations CC-BY-4.0. One contradictory all-rights-reserved watermark quarantined; original landing-page terms not independently rechecked.",
+  "test_media_access": false,
+  "acceptance": "NOT_EVALUATED"
+}

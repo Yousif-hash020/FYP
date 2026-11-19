@@ -1,0 +1,66 @@
+{
+  "scope": "SCORER_ENGINEERING_AND_SOURCE_METADATA_ONLY_NOT_MODEL_EVALUATION",
+  "date": "2026-10-24",
+  "files": [
+    {
+      "path": "ml/phone_training/video_benchmark.py",
+      "bytes": 11164,
+      "sha256": "8363632ae54d72bdd9ad78e1caab679cd9d8542c7345ac92fefd3960264b1911"
+    },
+    {
+      "path": "ml/tests/test_video_benchmark.py",
+      "bytes": 5245,
+      "sha256": "77ad7d149276a4718cd103c0ba5c60c57077b4b8fea55909cafa47f8dfd8325f"
+    },
+    {
+      "path": "ml/.gitignore",
+      "bytes": 205,
+      "sha256": "f266d7e39a5a5a5eb9d98d6797d4bc989895bd1c80a2d70a2b146d7db9711be1"
+    },
+    {
+      "path": "ml/configs/phone-video-benchmark-policy-v1.json",
+      "bytes": 257,
+      "sha256": "7fdadf3ba1c35bc46a1a581c4cc2f3b53274361010574e0d7d9bd520534891e5"
+    },
+    {
+      "path": "ml/configs/phone-video-corpus-v1.json",
+      "bytes": 220,
+      "sha256": "5a75ab961ebae2709a01eb8cb8815c15730b5002e8e455bdffca9b050d610dd7"
+    },
+    {
+      "path": "ml/configs/phone-video-predictions-v1.json",
+      "bytes": 358,
+      "sha256": "33c8c68bf5830a08b24ad02783c948f03b8075416d08b1f3fc888ce3f8ef5a05"
+    },
+    {
+      "path": "ml/reports/webcam-source-survey-20261024.json",
+      "bytes": 4021,
+      "sha256": "fd7dadc3e894ded588e88c856c9c26bf3efecefd7c15d1ee093e80da9b6cbc36"
+    },
+    {
+      "path": "ml/reports/phone-video-readiness-20261024.json",
+      "bytes": 512,
+      "sha256": "ab5359b18704652afb459214942a80a14283daa4c523b2872e9e0670408d6931"
+    },
+    {
+      "path": "docs/ml/VIDEO_BENCHMARK_PROTOCOL.md",
+      "bytes": 8898,
+      "sha256": "cad503a34d8419919396437df4eb149ddfd522c8d5376e26187e2f63eef1d209"
+    },
+    {
+      "path": "artifacts/test-results/ml-video-scorer-final-20261024.xml",
+      "bytes": 932,
+      "sha256": "aae590f64aebd554683c119bc4ffade063757f81a2e06883c0fb66de5a09889d"
+    },
+    {
+      "path": "docs/coordination/CODEX_ML_STATUS.md",
+      "bytes": 17056,
+      "sha256": "d390a49942b0bc6810c0974cf07305a6b492332e12c5b525cc129b1c402b73ed"
+    },
+    {
+      "path": "docs/ai/TRAINING_EXECUTION.md",
+      "bytes": 10165,
+      "sha256": "d37683e5ef81dc5158e4d4a93d0fd4ee9b8c680d0263e25f89e61dc9d2170b5d"
+    }
+  ]
+}

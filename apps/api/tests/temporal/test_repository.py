@@ -23,7 +23,7 @@ ACTOR_ID = uuid4()
 def user_session() -> UserSession:
     return UserSession(
         session_id="temporal_sess_test",
-        csrf_token="csrf_temporal",
+        csrf_token="csrf_temporal",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject="sub_staff",
         display_name="Test Staff",
@@ -95,9 +95,7 @@ async def test_put_policy_increments_version() -> None:
         exam_id=EXAM_ID,
         version=1,
         gap_tolerance_seconds=3.0,
-        rules=(
-            TemporalRuleConfig(rule_type="MULTIPLE_PERSONS", min_duration_seconds=3.0),
-        ),
+        rules=(TemporalRuleConfig(rule_type="MULTIPLE_PERSONS", min_duration_seconds=3.0),),
     )
 
     saved = await repo.put_policy(user_session(), EXAM_ID, new_policy)

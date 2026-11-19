@@ -1,0 +1,173 @@
+"""Pydantic schemas and contracts for Group Examination & Session Management."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Literal
+from uuid import UUID
+from pydantic import BaseModel, Field
+
+
+class CreateExamRequest(BaseModel):
+    course_id: UUID
+    title: str = Field(min_length=3, max_length=120)
+    duration_minutes: int = Field(gt=0, le=480)
+    scheduled_start: datetime | None = None
+    scheduled_end: datetime | None = None
+    ruleset: dict[str, Any] = Field(default_factory=dict)
+
+
+class ExamSummary(BaseModel):
+    id: UUID
+    course_id: UUID
+    course_code: str
+    title: str
+    duration_minutes: int
+    scheduled_start: datetime | None = None
+    scheduled_end: datetime | None = None
+    status: str
+    ruleset: dict[str, Any] = Field(default_factory=dict)
+
+
+class CourseSummary(BaseModel):
+    id: UUID
+    code: str
+    name: str
+    department: str
+    credits: int
+    term: str
+
+
+class StudentSummary(BaseModel):
+    id: UUID
+    student_number: str
+    full_name: str
+    email: str
+    department: str
+    program: str
+    year_of_study: int
+
+
+class InvigilatorSummary(BaseModel):
+    id: UUID
+    staff_number: str
+    full_name: str
+    email: str
+    department: str
+    status: str  # ACTIVE, INVITED, DISABLED, etc.
+
+
+class StudentConflictDetail(BaseModel):
+    student_id: UUID
+    student_name: str
+    student_number: str
+    conflicting_session_id: UUID
+    conflicting_session_code: str
+    conflicting_session_title: str
+    conflict_start: datetime
+    conflict_end: datetime
+
+
+class InvigilatorConflictDetail(BaseModel):
+    invigilator_id: UUID
+    invigilator_name: str
+    conflicting_session_id: UUID
+    conflicting_session_code: str
+    conflicting_session_title: str
+    conflict_start: datetime
+    conflict_end: datetime
+
+
+class ConflictCheckRequest(BaseModel):
+    scheduled_start: datetime
+    scheduled_end: datetime
+    student_ids: list[UUID] = Field(default_factory=list)
+    invigilator_id: UUID | None = None
+    exclude_session_id: UUID | None = None
+
+
+class ConflictCheckResponse(BaseModel):
+    has_conflicts: bool
+    student_conflicts: list[StudentConflictDetail] = Field(default_factory=list)
+    invigilator_conflict: InvigilatorConflictDetail | None = None
+
+
+class CreateGroupSessionRequest(BaseModel):
+    exam_id: UUID
+    title: str = Field(min_length=3, max_length=120)
+    primary_invigilator_id: UUID
+    scheduled_start: datetime
+    scheduled_end: datetime
+    student_ids: list[UUID] = Field(min_length=1)
+    room_location: str | None = None
+
+
+class ParticipantDetail(BaseModel):
+    id: UUID
+    student_id: UUID
+    student_name: str
+    student_number: str
+    attendance_status: str
+    individual_monitoring_status: str
+    join_time: datetime | None = None
+    leave_time: datetime | None = None
+    compliance_score: float = 1.0
+    total_events: int = 0
+    critical_events: int = 0
+
+
+class AssignmentHistoryEntry(BaseModel):
+    id: UUID
+    group_session_id: UUID
+    invigilator_id: UUID
+    invigilator_name: str
+    assigned_by: UUID | None = None
+    assigned_at: datetime
+    status: Literal["PENDING", "ACCEPTED", "DECLINED", "REVOKED"]
+    responded_at: datetime | None = None
+    decline_reason: str | None = None
+    created_at: datetime
+
+
+class GroupSessionResponse(BaseModel):
+    id: UUID
+    institution_id: UUID
+    session_code: str
+    title: str
+    exam_id: UUID
+    exam_title: str
+    course_id: UUID
+    course_code: str
+    primary_invigilator_id: UUID
+    primary_invigilator_name: str
+    primary_invigilator_email: str | None = None
+    scheduled_start: datetime
+    scheduled_end: datetime
+    duration_minutes: int
+    actual_start: datetime | None = None
+    actual_end: datetime | None = None
+    actual_duration_seconds: float | None = None
+    status: str  # SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED
+    assignment_status: Literal["PENDING", "ACCEPTED", "DECLINED", "REVOKED"]
+    decline_reason: str | None = None
+    assigned_at: datetime | None = None
+    responded_at: datetime | None = None
+    room_location: str | None = None
+    participant_count: int = 0
+    participants: list[ParticipantDetail] = Field(default_factory=list)
+    history: list[AssignmentHistoryEntry] = Field(default_factory=list)
+    created_at: datetime
+
+
+class RespondAssignmentRequest(BaseModel):
+    action: Literal["ACCEPT", "DECLINE"]
+    decline_reason: str | None = None
+
+
+class ReassignGroupSessionRequest(BaseModel):
+    new_invigilator_id: UUID
+    reason: str | None = None
+
+
+class CancelGroupSessionRequest(BaseModel):
+    reason: str | None = None

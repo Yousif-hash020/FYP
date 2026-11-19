@@ -31,7 +31,7 @@ INCIDENT_ID = uuid4()
 def user_session(is_staff: bool = True) -> UserSession:
     return UserSession(
         session_id="incident_sess_test",
-        csrf_token="csrf_incident",
+        csrf_token="csrf_incident",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject="sub_staff" if is_staff else "sub_student",
         display_name="Test Staff" if is_staff else "Test Student",
@@ -133,7 +133,12 @@ async def test_append_action_advances_status_and_chains_hash() -> None:
 
     t0 = datetime.now(UTC)
     h0 = compute_event_hash(
-        GENESIS_PREV_HASH, INCIDENT_ID, "CREATE", ACTOR_ID, t0, "Incident opened: Background movement"
+        GENESIS_PREV_HASH,
+        INCIDENT_ID,
+        "CREATE",
+        ACTOR_ID,
+        t0,
+        "Incident opened: Background movement",
     )
 
     incident_row = IncidentRow(
@@ -184,7 +189,12 @@ async def test_append_action_advances_status_and_chains_hash() -> None:
         notes="Invigilator began manual inspection of camera feed.",
         prev_hash=h0,
         event_sha256=compute_event_hash(
-            h0, INCIDENT_ID, "STATUS_CHANGE", ACTOR_ID, t0, "Invigilator began manual inspection of camera feed."
+            h0,
+            INCIDENT_ID,
+            "STATUS_CHANGE",
+            ACTOR_ID,
+            t0,
+            "Invigilator began manual inspection of camera feed.",
         ),
         created_at=t0,
     )

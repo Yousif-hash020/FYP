@@ -1,0 +1,78 @@
+{
+  "started_at": "2026-10-28T07:49:28.533869+00:00",
+  "scenario": "fresh isolated SFU container + fresh room + publisher + camera-only worker + disconnect + container removal, repeated on same ports",
+  "models_enabled": false,
+  "cycles": [
+    {
+      "cycle": 1,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.266,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-01.log"
+    },
+    {
+      "cycle": 2,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.141,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-02.log"
+    },
+    {
+      "cycle": 3,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.203,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-03.log"
+    },
+    {
+      "cycle": 4,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.187,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-04.log"
+    },
+    {
+      "cycle": 5,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.094,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-05.log"
+    },
+    {
+      "cycle": 6,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.109,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-06.log"
+    },
+    {
+      "cycle": 7,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.204,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-07.log"
+    },
+    {
+      "cycle": 8,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.234,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-08.log"
+    },
+    {
+      "cycle": 9,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.266,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-09.log"
+    },
+    {
+      "cycle": 10,
+      "passed": true,
+      "returncode": 0,
+      "seconds": 5.14,
+      "log": "artifacts\\test-results\\sprint25-native-ten-cycles\\cycle-10.log"
+    }
+  ],
+  "passed": true
+}

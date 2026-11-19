@@ -1,0 +1,1474 @@
+{
+  "images": 182,
+  "identities": 64,
+  "causes": {
+    "FEATURE_AVAILABLE": 130,
+    "MULTIPLE_FACES_CORRECTLY_REFUSED": 52
+  },
+  "records": [
+    {
+      "id": "Jim_Edmonds_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 568.6105000786483,
+      "error": null
+    },
+    {
+      "id": "Jim_Edmonds_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 25.92939999885857,
+      "error": null
+    },
+    {
+      "id": "Alejandro_Atchugarry_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.653699880465865,
+      "error": null
+    },
+    {
+      "id": "Alejandro_Atchugarry_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 24.09980003722012,
+      "error": null
+    },
+    {
+      "id": "Mikhail_Kasyanov_0003.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.28949995338917,
+      "error": null
+    },
+    {
+      "id": "Mikhail_Kasyanov_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 53.28849982470274,
+      "error": null
+    },
+    {
+      "id": "Mikhail_Kasyanov_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 51.86270014382899,
+      "error": null
+    },
+    {
+      "id": "Mikhail_Kasyanov_0004.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.1609999705106,
+      "error": null
+    },
+    {
+      "id": "Jack_Straw_0011.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 25.62259999103844,
+      "error": null
+    },
+    {
+      "id": "Jack_Straw_0025.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 67.14499997906387,
+      "error": null
+    },
+    {
+      "id": "Jack_Straw_0017.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.90749995969236,
+      "error": null
+    },
+    {
+      "id": "Jack_Straw_0006.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 54.425999987870455,
+      "error": null
+    },
+    {
+      "id": "Jack_Straw_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 53.537100087851286,
+      "error": null
+    },
+    {
+      "id": "Roger_Clemens_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 53.6552001722157,
+      "error": null
+    },
+    {
+      "id": "Roger_Clemens_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 64.74669999442995,
+      "error": null
+    },
+    {
+      "id": "Scott_Ritter_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.19429992698133,
+      "error": null
+    },
+    {
+      "id": "Scott_Ritter_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 53.7070999853313,
+      "error": null
+    },
+    {
+      "id": "Martina_McBride_0005.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 54.01890003122389,
+      "error": null
+    },
+    {
+      "id": "Martina_McBride_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.74169985204935,
+      "error": null
+    },
+    {
+      "id": "Martina_McBride_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 61.830899911001325,
+      "error": null
+    },
+    {
+      "id": "Martina_McBride_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.2036999464035,
+      "error": null
+    },
+    {
+      "id": "Martina_McBride_0004.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.36159992031753,
+      "error": null
+    },
+    {
+      "id": "Masum_Turker_0001.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 25.735999923199415,
+      "error": null
+    },
+    {
+      "id": "Masum_Turker_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 51.06410011649132,
+      "error": null
+    },
+    {
+      "id": "Masum_Turker_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 56.32920004427433,
+      "error": null
+    },
+    {
+      "id": "Mark_Warner_0002.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 24.230000097304583,
+      "error": null
+    },
+    {
+      "id": "Mark_Warner_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 51.00170010700822,
+      "error": null
+    },
+    {
+      "id": "Mario_Cipollini_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 56.94150016643107,
+      "error": null
+    },
+    {
+      "id": "Mario_Cipollini_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 57.073700008913875,
+      "error": null
+    },
+    {
+      "id": "Kristen_Breitweiser_0002.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 29.827299993485212,
+      "error": null
+    },
+    {
+      "id": "Kristen_Breitweiser_0003.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 24.193800054490566,
+      "error": null
+    },
+    {
+      "id": "Kristen_Breitweiser_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 59.07859979197383,
+      "error": null
+    },
+    {
+      "id": "Stacy_Dragila_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.16439999639988,
+      "error": null
+    },
+    {
+      "id": "Stacy_Dragila_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 57.491600047796965,
+      "error": null
+    },
+    {
+      "id": "Abel_Pacheco_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 54.46509993635118,
+      "error": null
+    },
+    {
+      "id": "Abel_Pacheco_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 50.86639989167452,
+      "error": null
+    },
+    {
+      "id": "Abel_Pacheco_0004.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 51.379399839788675,
+      "error": null
+    },
+    {
+      "id": "Abel_Pacheco_0003.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 24.576399940997362,
+      "error": null
+    },
+    {
+      "id": "Roger_Moore_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 55.21010002121329,
+      "error": null
+    },
+    {
+      "id": "Roger_Moore_0004.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 57.85360001027584,
+      "error": null
+    },
+    {
+      "id": "Roger_Moore_0005.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 22.09680015221238,
+      "error": null
+    },
+    {
+      "id": "Roger_Moore_0003.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 24.114000145345926,
+      "error": null
+    },
+    {
+      "id": "Roger_Moore_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 55.50380004569888,
+      "error": null
+    },
+    {
+      "id": "Christopher_Patten_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 73.19179992191494,
+      "error": null
+    },
+    {
+      "id": "Christopher_Patten_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 70.86220011115074,
+      "error": null
+    },
+    {
+      "id": "David_Beckham_0020.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.57589999586344,
+      "error": null
+    },
+    {
+      "id": "David_Beckham_0012.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 59.12310001440346,
+      "error": null
+    },
+    {
+      "id": "David_Beckham_0010.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 23.85689993388951,
+      "error": null
+    },
+    {
+      "id": "David_Beckham_0031.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 72.9591001290828,
+      "error": null
+    },
+    {
+      "id": "David_Beckham_0006.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 73.72450013644993,
+      "error": null
+    },
+    {
+      "id": "Carlos_Bianchi_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.76899999566376,
+      "error": null
+    },
+    {
+      "id": "Carlos_Bianchi_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 24.851500056684017,
+      "error": null
+    },
+    {
+      "id": "Jon_Corzine_0002.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 25.765700032934546,
+      "error": null
+    },
+    {
+      "id": "Jon_Corzine_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 51.847599912434816,
+      "error": null
+    },
+    {
+      "id": "Jon_Corzine_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 53.35230007767677,
+      "error": null
+    },
+    {
+      "id": "Eileen_Coparropa_0003.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.580500073730946,
+      "error": null
+    },
+    {
+      "id": "Eileen_Coparropa_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 51.28309992142022,
+      "error": null
+    },
+    {
+      "id": "Eileen_Coparropa_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 50.8569001685828,
+      "error": null
+    },
+    {
+      "id": "John_Timoney_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.970899967476726,
+      "error": null
+    },
+    {
+      "id": "John_Timoney_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 50.82190013490617,
+      "error": null
+    },
+    {
+      "id": "Lesley_McCulloch_0003.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 54.76440000347793,
+      "error": null
+    },
+    {
+      "id": "Lesley_McCulloch_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.48710000887513,
+      "error": null
+    },
+    {
+      "id": "Lesley_McCulloch_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 20.916400011628866,
+      "error": null
+    },
+    {
+      "id": "Mark_Schweiker_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 53.669300163164735,
+      "error": null
+    },
+    {
+      "id": "Mark_Schweiker_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 53.93849988467991,
+      "error": null
+    },
+    {
+      "id": "Michael_Caine_0004.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 22.915000095963478,
+      "error": null
+    },
+    {
+      "id": "Michael_Caine_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 23.827899945899844,
+      "error": null
+    },
+    {
+      "id": "Michael_Caine_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.75720008648932,
+      "error": null
+    },
+    {
+      "id": "Michael_Caine_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 51.257999846711755,
+      "error": null
+    },
+    {
+      "id": "Ashton_Kutcher_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 50.74959993362427,
+      "error": null
+    },
+    {
+      "id": "Ashton_Kutcher_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 51.654200069606304,
+      "error": null
+    },
+    {
+      "id": "Ashton_Kutcher_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 50.264600198715925,
+      "error": null
+    },
+    {
+      "id": "Kifah_Ajouri_0001.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 22.202700143679976,
+      "error": null
+    },
+    {
+      "id": "Kifah_Ajouri_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 22.23000000230968,
+      "error": null
+    },
+    {
+      "id": "Abdullah_al-Attiyah_0003.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.82599991187453,
+      "error": null
+    },
+    {
+      "id": "Abdullah_al-Attiyah_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 21.53840009123087,
+      "error": null
+    },
+    {
+      "id": "Abdullah_al-Attiyah_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 54.78080012835562,
+      "error": null
+    },
+    {
+      "id": "Larry_Bowa_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 55.59979984536767,
+      "error": null
+    },
+    {
+      "id": "Larry_Bowa_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 21.311400225386024,
+      "error": null
+    },
+    {
+      "id": "Leszek_Miller_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.82459990121424,
+      "error": null
+    },
+    {
+      "id": "Leszek_Miller_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 24.565800093114376,
+      "error": null
+    },
+    {
+      "id": "Leszek_Miller_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 70.27200004085898,
+      "error": null
+    },
+    {
+      "id": "Ernie_Eves_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 61.160200042650104,
+      "error": null
+    },
+    {
+      "id": "Ernie_Eves_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 64.19449998065829,
+      "error": null
+    },
+    {
+      "id": "Steve_Lavin_0006.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 6,
+      "elapsed_ms": 25.021799840033054,
+      "error": null
+    },
+    {
+      "id": "Steve_Lavin_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 4,
+      "elapsed_ms": 27.44479989632964,
+      "error": null
+    },
+    {
+      "id": "Steve_Lavin_0004.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.69689998589456,
+      "error": null
+    },
+    {
+      "id": "Steve_Lavin_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.782000094652176,
+      "error": null
+    },
+    {
+      "id": "Steve_Lavin_0005.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 25.590499863028526,
+      "error": null
+    },
+    {
+      "id": "Kim_Jin-sun_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 56.84849992394447,
+      "error": null
+    },
+    {
+      "id": "Kim_Jin-sun_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 55.47170015051961,
+      "error": null
+    },
+    {
+      "id": "Joe_Gatti_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 52.171700168401,
+      "error": null
+    },
+    {
+      "id": "Joe_Gatti_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 57.897499995306134,
+      "error": null
+    },
+    {
+      "id": "Cindy_Margolis_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 59.00780018419027,
+      "error": null
+    },
+    {
+      "id": "Cindy_Margolis_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 57.57929990068078,
+      "error": null
+    },
+    {
+      "id": "Hilary_Duff_0002.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 22.0983000472188,
+      "error": null
+    },
+    {
+      "id": "Hilary_Duff_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.366899844259024,
+      "error": null
+    },
+    {
+      "id": "Hilary_Duff_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 4,
+      "elapsed_ms": 20.295199938118458,
+      "error": null
+    },
+    {
+      "id": "John_McEnroe_0001.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 23.280999856069684,
+      "error": null
+    },
+    {
+      "id": "John_McEnroe_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 22.051399806514382,
+      "error": null
+    },
+    {
+      "id": "Dino_de_Laurentis_0001.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 22.828999906778336,
+      "error": null
+    },
+    {
+      "id": "Dino_de_Laurentis_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 60.465099988505244,
+      "error": null
+    },
+    {
+      "id": "Ranil_Wickremasinghe_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 70.31539990566671,
+      "error": null
+    },
+    {
+      "id": "Ranil_Wickremasinghe_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 67.9307000245899,
+      "error": null
+    },
+    {
+      "id": "Ranil_Wickremasinghe_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 60.87639997713268,
+      "error": null
+    },
+    {
+      "id": "Jake_Gyllenhaal_0003.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 73.21520010009408,
+      "error": null
+    },
+    {
+      "id": "Jake_Gyllenhaal_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 23.674200056120753,
+      "error": null
+    },
+    {
+      "id": "Jake_Gyllenhaal_0005.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 21.980299847200513,
+      "error": null
+    },
+    {
+      "id": "Jake_Gyllenhaal_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.66379989311099,
+      "error": null
+    },
+    {
+      "id": "Jake_Gyllenhaal_0004.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 57.933200150728226,
+      "error": null
+    },
+    {
+      "id": "Theo_Epstein_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.702500028535724,
+      "error": null
+    },
+    {
+      "id": "Theo_Epstein_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.8217000477016,
+      "error": null
+    },
+    {
+      "id": "Rick_Santorum_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 59.59670012816787,
+      "error": null
+    },
+    {
+      "id": "Rick_Santorum_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 28.969000093638897,
+      "error": null
+    },
+    {
+      "id": "Rick_Santorum_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 69.6085998788476,
+      "error": null
+    },
+    {
+      "id": "Emmanuelle_Beart_0003.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 64.67749993316829,
+      "error": null
+    },
+    {
+      "id": "Emmanuelle_Beart_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 61.29730003885925,
+      "error": null
+    },
+    {
+      "id": "Emmanuelle_Beart_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 25.0407001003623,
+      "error": null
+    },
+    {
+      "id": "Doug_Duncan_0002.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 26.26549988053739,
+      "error": null
+    },
+    {
+      "id": "Doug_Duncan_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 31.732300063595176,
+      "error": null
+    },
+    {
+      "id": "Jerry_Falwell_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 87.05570013262331,
+      "error": null
+    },
+    {
+      "id": "Jerry_Falwell_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 66.26569991931319,
+      "error": null
+    },
+    {
+      "id": "Faye_Dunaway_0001.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 29.092999873682857,
+      "error": null
+    },
+    {
+      "id": "Faye_Dunaway_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 76.2062999419868,
+      "error": null
+    },
+    {
+      "id": "Faye_Dunaway_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 63.789499923586845,
+      "error": null
+    },
+    {
+      "id": "Lana_Clarkson_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.95090005733073,
+      "error": null
+    },
+    {
+      "id": "Lana_Clarkson_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 61.8879001121968,
+      "error": null
+    },
+    {
+      "id": "Wolfgang_Schuessel_0004.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 26.456600055098534,
+      "error": null
+    },
+    {
+      "id": "Wolfgang_Schuessel_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.4144000466913,
+      "error": null
+    },
+    {
+      "id": "Wolfgang_Schuessel_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 64.16569999419153,
+      "error": null
+    },
+    {
+      "id": "Wolfgang_Schuessel_0003.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 25.68230009637773,
+      "error": null
+    },
+    {
+      "id": "Brooke_Shields_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 63.92639991827309,
+      "error": null
+    },
+    {
+      "id": "Brooke_Shields_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.91879992932081,
+      "error": null
+    },
+    {
+      "id": "Abdel_Nasser_Assidi_0001.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 26.501300046220422,
+      "error": null
+    },
+    {
+      "id": "Abdel_Nasser_Assidi_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 26.465200120583177,
+      "error": null
+    },
+    {
+      "id": "Fayssal_Mekdad_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 66.16390007548034,
+      "error": null
+    },
+    {
+      "id": "Fayssal_Mekdad_0004.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 70.10919996537268,
+      "error": null
+    },
+    {
+      "id": "Fayssal_Mekdad_0003.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 28.687299927696586,
+      "error": null
+    },
+    {
+      "id": "Fayssal_Mekdad_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 26.26279997639358,
+      "error": null
+    },
+    {
+      "id": "Mariah_Carey_0004.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.837799821048975,
+      "error": null
+    },
+    {
+      "id": "Mariah_Carey_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 64.23260015435517,
+      "error": null
+    },
+    {
+      "id": "Mariah_Carey_0007.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 60.48609991557896,
+      "error": null
+    },
+    {
+      "id": "Mariah_Carey_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.627799808979034,
+      "error": null
+    },
+    {
+      "id": "Mariah_Carey_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 56.971099926158786,
+      "error": null
+    },
+    {
+      "id": "Tommy_Robredo_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 64.64929995127022,
+      "error": null
+    },
+    {
+      "id": "Tommy_Robredo_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 22.559900069609284,
+      "error": null
+    },
+    {
+      "id": "Tommy_Robredo_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 54.082199931144714,
+      "error": null
+    },
+    {
+      "id": "Lauren_Hutton_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 60.377399902790785,
+      "error": null
+    },
+    {
+      "id": "Lauren_Hutton_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 60.76669995673001,
+      "error": null
+    },
+    {
+      "id": "Jane_Fonda_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 59.52479992993176,
+      "error": null
+    },
+    {
+      "id": "Jane_Fonda_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 60.45690015889704,
+      "error": null
+    },
+    {
+      "id": "Donatella_Versace_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.943399883806705,
+      "error": null
+    },
+    {
+      "id": "Donatella_Versace_0003.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 25.12639993801713,
+      "error": null
+    },
+    {
+      "id": "Donatella_Versace_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.04509995505214,
+      "error": null
+    },
+    {
+      "id": "Nicholas_Tse_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.254699878394604,
+      "error": null
+    },
+    {
+      "id": "Nicholas_Tse_0001.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 22.650800179690123,
+      "error": null
+    },
+    {
+      "id": "Kurt_Russell_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.79310006275773,
+      "error": null
+    },
+    {
+      "id": "Kurt_Russell_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 25.387599831447005,
+      "error": null
+    },
+    {
+      "id": "Michel_Duclos_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 63.45969997346401,
+      "error": null
+    },
+    {
+      "id": "Michel_Duclos_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 21.38639986515045,
+      "error": null
+    },
+    {
+      "id": "Boris_Berezovsky_0001.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 4,
+      "elapsed_ms": 25.268200086429715,
+      "error": null
+    },
+    {
+      "id": "Boris_Berezovsky_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 58.22399980388582,
+      "error": null
+    },
+    {
+      "id": "Flavia_Delaroli_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 61.192600056529045,
+      "error": null
+    },
+    {
+      "id": "Flavia_Delaroli_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 67.51560000702739,
+      "error": null
+    },
+    {
+      "id": "Dolly_Parton_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 59.4713999889791,
+      "error": null
+    },
+    {
+      "id": "Dolly_Parton_0002.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 3,
+      "elapsed_ms": 23.522499948740005,
+      "error": null
+    },
+    {
+      "id": "Vince_Gill_0001.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 57.86049994640052,
+      "error": null
+    },
+    {
+      "id": "Vince_Gill_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.888900050893426,
+      "error": null
+    },
+    {
+      "id": "Joe_Nichols_0002.jpg",
+      "reference": true,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.16800003312528,
+      "error": null
+    },
+    {
+      "id": "Joe_Nichols_0003.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 54.9836999271065,
+      "error": null
+    },
+    {
+      "id": "Joe_Nichols_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 62.3127999715507,
+      "error": null
+    },
+    {
+      "id": "Joe_Nichols_0004.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 59.15809981524944,
+      "error": null
+    },
+    {
+      "id": "Keanu_Reeves_0010.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 4,
+      "elapsed_ms": 23.595700040459633,
+      "error": null
+    },
+    {
+      "id": "Keanu_Reeves_0001.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 57.17329983599484,
+      "error": null
+    },
+    {
+      "id": "Keanu_Reeves_0002.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 57.80100007541478,
+      "error": null
+    },
+    {
+      "id": "Keanu_Reeves_0005.jpg",
+      "reference": false,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 24.183199973776937,
+      "error": null
+    },
+    {
+      "id": "Keanu_Reeves_0009.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 54.10500010475516,
+      "error": null
+    },
+    {
+      "id": "Queen_Elizabeth_II_0004.jpg",
+      "reference": true,
+      "cause": "MULTIPLE_FACES_CORRECTLY_REFUSED",
+      "faces": 2,
+      "elapsed_ms": 23.899400141090155,
+      "error": null
+    },
+    {
+      "id": "Queen_Elizabeth_II_0010.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 68.46649991348386,
+      "error": null
+    },
+    {
+      "id": "Queen_Elizabeth_II_0013.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 63.22010001167655,
+      "error": null
+    },
+    {
+      "id": "Queen_Elizabeth_II_0012.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 67.2932998277247,
+      "error": null
+    },
+    {
+      "id": "Queen_Elizabeth_II_0009.jpg",
+      "reference": false,
+      "cause": "FEATURE_AVAILABLE",
+      "faces": 1,
+      "elapsed_ms": 64.44510002620518,
+      "error": null
+    }
+  ],
+  "models_missing": false,
+  "evaluation_inputs_missing": false,
+  "download_failures": false,
+  "parquet_sha256_verified": true,
+  "embeddings_persisted": false,
+  "security_policy_changed": false,
+  "final_reinference": false,
+  "decision": "Availability loss is classified without relaxing single-face refusal; evaluate a new legitimate single-person cohort rather than silently cropping or deleting old failures"
+}

@@ -1,0 +1,73 @@
+{
+  "scope": "SYNTHETIC_CANVAS_REAL_BROWSER_API_REDIS_POSTGRESQL_SFU",
+  "started_at": "2026-10-28T08:23:00.289272+00:00",
+  "physical_capture": false,
+  "model_inference": false,
+  "models_enabled": false,
+  "cases": [
+    {
+      "case": "fresh_backend_student_camera_invigilator_screen",
+      "passed": true,
+      "details": {
+        "events": [
+          "connected"
+        ],
+        "grantId": "4d9a7511-1274-42b5-b5b1-3fbac6c904db",
+        "localSources": [],
+        "participants": 1,
+        "status": "CONNECTED",
+        "videos": [
+          {
+            "frames": 1,
+            "height": 205,
+            "source": "camera",
+            "width": 320
+          },
+          {
+            "frames": 1,
+            "height": 205,
+            "source": "screen_share",
+            "width": 320
+          }
+        ]
+      },
+      "recorded_at": "2026-10-28T08:23:06.273532+00:00"
+    },
+    {
+      "case": "authorized_camera_worker_persistence_retrieval_dashboard_three_participants",
+      "passed": true,
+      "details": {
+        "state": "PARTICIPANTS",
+        "room_id": "f5c02fe7-8e95-41f7-9ec4-6b09a3d9ba7e",
+        "count": 3,
+        "identities": [
+          "c26bc74f-a897-425e-b655-5d1871e93241",
+          "a17a9a49-5cb9-451e-9cf3-638a5b459d82",
+          "4d9a7511-1274-42b5-b5b1-3fbac6c904db"
+        ]
+      },
+      "recorded_at": "2026-10-28T08:23:07.023928+00:00"
+    },
+    {
+      "case": "active_worker_revocation",
+      "passed": true,
+      "details": {
+        "controller_completed": true
+      },
+      "recorded_at": "2026-10-28T08:23:07.294416+00:00"
+    },
+    {
+      "case": "no_orphans_after_worker_and_browser_cleanup",
+      "passed": true,
+      "details": {
+        "participants": 0
+      },
+      "recorded_at": "2026-10-28T08:23:07.622087+00:00"
+    }
+  ],
+  "passed": false,
+  "failure": {
+    "type": "AssertionError",
+    "message": "Browser state predicate did not pass"
+  }
+}

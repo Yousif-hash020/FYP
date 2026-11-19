@@ -31,7 +31,7 @@ SEGMENT_ID = uuid4()
 def user_session() -> UserSession:
     return UserSession(
         session_id="obs_sess_test",
-        csrf_token="csrf_test",
+        csrf_token="csrf_test",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject="sub_student",
         display_name="Test Student",
@@ -69,7 +69,9 @@ async def test_create_session_requires_ready_or_active() -> None:
     repo = ObservationRepository(access, attempts)
     req = CreateSessionRequest(recording_id=RECORDING_ID, source="camera")
 
-    with pytest.raises(ApiError, match="Observation session requires attempt in READY or ACTIVE state") as exc:
+    with pytest.raises(
+        ApiError, match="Observation session requires attempt in READY or ACTIVE state"
+    ) as exc:
         await repo.create_session(user_session(), ATTEMPT_ID, req)
     assert exc.value.status_code == 409
 
@@ -106,6 +108,7 @@ async def test_ingest_frames_rejects_non_monotonic_pts() -> None:
     tx.principal.institution_id = INSTITUTION_ID
 
     session_row = MagicMock()
+    session_row.worker_id = None
     session_row.institution_id = INSTITUTION_ID
     session_row.attempt_id = ATTEMPT_ID
     session_row.status = "ACTIVE"
@@ -145,6 +148,7 @@ async def test_ingest_frames_success() -> None:
     tx.principal.institution_id = INSTITUTION_ID
 
     session_row = MagicMock()
+    session_row.worker_id = None
     session_row.id = uuid4()
     session_row.institution_id = INSTITUTION_ID
     session_row.attempt_id = ATTEMPT_ID
@@ -188,3 +192,27 @@ async def test_ingest_frames_success() -> None:
     assert session_row.last_pts == 2033
     assert session_row.frame_count == 6
     tx.session.add.assert_called_once()
+
+
+@pytest.mark.anyio
+async def test_ingestion_rejects_attempt_that_ended_after_session_creation() -> None:
+    access, attempts, tx = MagicMock(), AsyncMock(), AsyncMock()
+    access.transaction.return_value.__aenter__.return_value = tx
+    attempts.authorize.return_value = admission(status="SUBMITTED")
+    frame = FrameObservation(
+        pts=0,
+        timebase_num=1,
+        timebase_den=1000,
+        frame_sha256=DIGEST,
+        segment_id=SEGMENT_ID,
+        person_count=0,
+        uncertainty=1,
+        status="NOT_ANALYZED",
+    )
+    repo = ObservationRepository(access, attempts)
+    with pytest.raises(ApiError, match="no longer active") as error:
+        await repo.ingest_frames(
+            user_session(), ATTEMPT_ID, BatchIngestRequest(session_id=uuid4(), frames=(frame,))
+        )
+    assert error.value.status_code == 409
+    tx.session.add.assert_not_called()

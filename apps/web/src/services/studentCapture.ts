@@ -138,6 +138,7 @@ export class StudentCapture {
   private renewal?: ReturnType<typeof setTimeout>;
   private expiry?: ReturnType<typeof setTimeout>;
   private deadline?: ReturnType<typeof setTimeout>;
+  private deadlineElapsed = false;
   private retryTimer?: ReturnType<typeof setTimeout>;
   private cancelRetry?: () => void;
   private job?: Promise<void>;
@@ -198,12 +199,18 @@ export class StudentCapture {
     clearTimeout(this.deadline);
     const remaining =
       Date.parse(this.context?.attempt.exam.end_at ?? "") - this.clock();
-    if (!Number.isFinite(remaining) || remaining <= 0) {
+    this.deadlineElapsed = !Number.isFinite(remaining) || remaining <= 0;
+    if (this.deadlineElapsed) {
       void this.stopAll("The exam deadline has passed.");
       return;
     }
     this.deadline = setTimeout(
-      () => void this.stopAll("The exam deadline has passed."),
+      () => {
+        // Timer rounding can precede the wall-clock tick. Latch termination
+        // before notifying React so controls cannot render eligible afterward.
+        this.deadlineElapsed = true;
+        void this.stopAll("The exam deadline has passed.");
+      },
       Math.min(remaining, 2147483647),
     );
   }
@@ -215,13 +222,21 @@ export class StudentCapture {
     );
   }
 
+  allowed(source: CaptureSource) {
+    const context = this.context;
+    const deadline = Date.parse(context?.attempt.exam.end_at ?? "");
+    return (
+      !!context &&
+      !this.deadlineElapsed &&
+      captureAllowed(context, source) &&
+      Number.isFinite(deadline) &&
+      this.clock() < deadline
+    );
+  }
+
   async start(source: CaptureSource, deviceId?: string) {
     const context = this.context;
-    if (
-      !context ||
-      !captureAllowed(context, source) ||
-      this.clock() >= Date.parse(context.attempt.exam.end_at)
-    ) {
+    if (!context || !this.allowed(source)) {
       this.state.message =
         "This source is not eligible under the current attempt lease and policy.";
       this.emit();

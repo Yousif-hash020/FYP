@@ -1,0 +1,13 @@
+{
+  "export_sha256": "e8340b5aca5089d1965b4c57ce3323a7579bdc216943a1f5fb70d9e820dc28df",
+  "inputs": [
+    "person01246+0+0.jpg",
+    "seeded-uniform-0-255"
+  ],
+  "max_absolute_head_errors": [
+    0.0,
+    0.0
+  ],
+  "actual_device": "cuda",
+  "qualification_implied": false
+}

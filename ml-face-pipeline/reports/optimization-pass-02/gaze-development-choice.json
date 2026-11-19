@@ -1,0 +1,7 @@
+{
+  "fit": "six",
+  "macro_F1": 0.5472222222222223,
+  "baseline_F1": 0.5322368421052632,
+  "fixed_threshold_degrees": 10,
+  "final_opened": false
+}

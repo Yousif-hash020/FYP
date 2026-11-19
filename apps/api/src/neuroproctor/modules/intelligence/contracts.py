@@ -49,7 +49,11 @@ class SessionSummaryView(BaseModel):
     sections: list[SessionSummarySection] = Field(default_factory=list)
     unsupported_claims_rejected: int = Field(default=0, ge=0)
     distinction_disclaimer: str = Field(
-        default="Session overview is generated strictly from authenticated system logs and events. AI observations represent unconfirmed candidate signals until reviewed by human invigilators.",
+        default=(
+            "Session overview is generated strictly from authenticated system "
+            "logs and events. AI observations represent unconfirmed candidate signals "
+            "until reviewed by human invigilators."
+        ),
         max_length=512,
     )
 

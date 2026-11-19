@@ -1,0 +1,447 @@
+# NEUROPROCTOR — AUTONOMOUS AI MODEL IMPROVEMENT AGENT
+## Accuracy-First | GPU-Optimized | Compatibility-Ready | Token-Efficient Execution
+
+You are continuing the existing NeuroProctor facial AI project.
+
+**Do not rebuild, restart or duplicate completed work.**
+
+Current package: `ml-face-pipeline v0.3.0`.
+
+## CURRENT BASELINE
+
+| Component | Current result |
+|---|---|
+| Face Detection | 82.3% F1; confidence interval does not meet qualification gate |
+| Head Pose | 77.6% macro-F1 |
+| Gaze | 57.3% macro-F1 |
+| Landmarks | 3.96% NME on six points; full 68-point model below target |
+| Face Verification | 0.18% FAR, 0.73% FRR; insufficient security-validation cohort |
+| Anti-Spoofing | Unmeasured |
+| Tests | 109 passing |
+| Combined Research Pipeline | 8.85–9.71 FPS |
+
+Read only the relevant existing reports, source files, model manifests and handoff documents.
+
+Preserve V1/V2 evaluation evidence and existing working functionality.
+
+---
+
+## 1. YOUR MISSION
+
+Autonomously search, compare, improve and validate facial AI models until they meet our desired qualification requirements and are technically compatible with NeuroProctor.
+
+**Do not stop merely because one candidate fails.**
+
+If a model fails:
+
+1. Identify the exact failure.
+2. Select the most promising correction or alternative.
+3. Implement it.
+4. Test on GPU.
+5. Compare with the current best.
+6. Keep only genuine improvements.
+7. Repeat while useful experiments and resources remain.
+
+Never claim a model passes because it approaches the threshold.
+
+Do not run pointless or indefinitely repeating experiments. When a run reaches its resource, time or context limit, save a reproducible checkpoint and precise next actions for the next run.
+
+---
+
+## 2. REQUIRED MODEL QUALIFICATION
+
+| Component | Required qualification |
+|---|---|
+| Face Detection | Overall F1 ≥80%, with the established confidence-interval requirement satisfied |
+| Head Pose | Macro-F1 ≥80% on representative independently labeled directions |
+| Eye/Gaze | Macro-F1 ≥80% where reliable directional ground truth exists |
+| Facial Landmarks | Established full-landmark NME and failure-rate requirements |
+| Face Verification | FAR ≤1% with acceptable FRR and adequate security evaluation |
+| Anti-Spoofing | Validated APCER, BPCER and ACER against approved criteria, if in scope |
+
+Use the project's existing acceptance definitions wherever already specified.
+
+Do not invent new thresholds for landmarks or PAD solely to declare success.
+
+**The 80% target must be measured on representative independent data, not only easy subsets.**
+
+Preserve untouched final evaluation data. Use separate development/validation data for model selection and threshold tuning. If previous test sets have already influenced development, obtain a genuinely new holdout for final qualification.
+
+Do not weaken statistical gates, change metrics or selectively exclude difficult examples to obtain passing results.
+
+---
+
+## 3. PRIORITY ORDER
+
+Work in this sequence:
+
+**Priority 1 — Head Pose**
+
+Current: 77.6% macro-F1.
+
+This is closest to the target. Investigate calibration, angle conventions, landmarks, preprocessing and stronger pretrained pose models.
+
+**Priority 2 — Face Detection**
+
+Current: 82.3% F1, but confidence interval does not clear the gate.
+
+Investigate failure cases, sample coverage and stronger pretrained detectors. Improve performance or collect sufficient independent representative evaluation evidence without reusing final test data for tuning.
+
+**Priority 3 — Eye/Gaze**
+
+Current: 57.3% macro-F1.
+
+Compare suitable lightweight pretrained iris/gaze models. Investigate head-motion compensation, calibration, image quality and UNKNOWN handling.
+
+Do not claim precise screen gaze from rough pupil position.
+
+**Priority 4 — Full Facial Landmarks**
+
+Improve full-landmark accuracy and evaluate the full required configuration, not just six points.
+
+**Priority 5 — Face Verification**
+
+The reported FAR/FRR is promising but based on a limited cohort.
+
+Expand independent security evaluation and verify generalization. Improve the pretrained model only if justified by evidence.
+
+**Priority 6 — Anti-Spoofing**
+
+If approved in the project scope, find an accessible pretrained PAD model and evaluate it on legitimate attack/genuine datasets.
+
+Keep it disabled until qualified.
+
+---
+
+## 4. EFFICIENT MODEL SEARCH
+
+Do not perform broad repetitive research.
+
+For each weak module:
+
+1. Inspect existing failure cases.
+2. Identify the highest-impact bottleneck.
+3. Shortlist at most 2 promising alternatives at a time.
+4. Verify weights, license, dependency compatibility and hardware requirements before downloading.
+5. Run lightweight smoke tests.
+6. Run a small representative development evaluation.
+7. Reject weak candidates early.
+8. Run full evaluation only for promising candidates.
+
+Prefer proven pretrained checkpoints over training from scratch.
+
+Use targeted repository searches instead of repeatedly reading the entire codebase.
+
+Avoid repeatedly downloading identical checkpoints.
+
+Cache reusable model artifacts and dataset preprocessing.
+
+---
+
+## 5. GPU-FIRST IMPROVEMENT
+
+Use the current GPU laptop.
+
+Verify actual GPU/VRAM and available resources before heavy experiments.
+
+For every candidate measure:
+
+- Accuracy.
+- Inference latency.
+- FPS.
+- Peak VRAM.
+- RAM usage.
+- Runtime stability.
+- Compatibility with existing model interfaces.
+
+Use:
+
+- CUDA inference where supported.
+- FP16 when safe.
+- ONNX Runtime GPU when appropriate.
+- Efficient preprocessing.
+- Shared face/landmark extraction.
+- Model caching.
+- Frame scheduling.
+- Bounded queues.
+
+Current combined pipeline is approximately 8.85–9.71 FPS.
+
+Improve throughput where feasible without sacrificing qualification accuracy. Benchmark using consistent hardware, resolution and measurement conditions.
+
+Do not assume that 30 student streams are supported without a capacity test.
+
+Do not interrupt Antigravity's active GPU training or kill its processes.
+
+---
+
+## 6. CONDITIONAL FINE-TUNING
+
+Fine-tune only when pretrained alternatives and reasonable preprocessing/calibration improvements are insufficient.
+
+Before training, verify:
+
+- Correct train/validation/test separation.
+- Dataset suitability.
+- GPU memory.
+- Model compatibility.
+- Training license.
+- Reproducibility.
+
+Use transfer learning and bounded training configurations.
+
+Keep training checkpoints resumable.
+
+Use validation data for checkpoint selection and early stopping.
+
+Never optimize against the untouched final holdout.
+
+Do not fabricate improvements.
+
+---
+
+## 7. COMPATIBILITY IS MANDATORY
+
+A model is not a successful replacement merely because its accuracy improves.
+
+It must also integrate with the existing `ml-face-pipeline` package.
+
+Verify:
+
+- Model loading.
+- Dependency compatibility.
+- Input frame formats.
+- RGB/BGR conversions.
+- Image dimensions.
+- Output schema.
+- Landmark format.
+- Head-pose output.
+- Gaze output.
+- CUDA runtime.
+- CPU fallback where supported.
+- Thread safety.
+- Independent session state.
+- Error handling.
+- Memory cleanup.
+- Wheel packaging.
+- Existing automated tests.
+
+Fix compatibility bugs within Codex-owned files.
+
+Preserve the public adapter contract whenever possible.
+
+If a new model needs a different output format, implement an adapter rather than breaking consumers.
+
+Never replace a stable model with a less compatible alternative without demonstrated overall benefit.
+
+---
+
+## 8. KEEP ANTIGRAVITY WORK UNTOUCHED
+
+Antigravity owns:
+
+- Phone Detection.
+- Person Detection.
+- Phone/Person Tracking.
+- Related training and evaluation.
+- Shared backend/frontend services.
+- LiveKit integration.
+- Main Git commits and pushes.
+
+Work only within Codex-owned facial-analysis files.
+
+Do not modify Antigravity's modules or shared services.
+
+Do not switch branches, stash, reset, commit or push in the shared working tree.
+
+Prepare exact integration changes for Antigravity through the handoff.
+
+---
+
+## 9. TOKEN-EFFICIENT EXECUTION RULES
+
+**Optimize your own context usage and tool calls.**
+
+Follow these rules strictly:
+
+1. Do not repeatedly summarize the entire project.
+2. Do not re-read unchanged large files.
+3. Read only relevant source sections.
+4. Avoid redundant web research.
+5. Reuse cached models and evaluation artifacts.
+6. Run targeted tests during development.
+7. Run the full regression suite only after meaningful changes and before final packaging.
+8. Avoid generating numerous repetitive Markdown reports.
+9. Maintain one compact experiment ledger.
+10. Keep terminal output concise; save full logs to files.
+11. Do not print full datasets, lengthy tracebacks or entire benchmark tables unless needed for debugging.
+12. Prefer minimal patches to complete rewrites.
+13. Do not retry an identical failed experiment without changing its cause.
+14. Prioritize experiments with the highest expected accuracy improvement.
+15. Stop exploring a model family when evidence shows diminishing returns.
+
+Limit each improvement cycle to a small number of meaningful candidates.
+
+Do not spend excessive resources searching for an unavailable checkpoint.
+
+---
+
+## 10. AUTONOMOUS IMPROVEMENT LOOP
+
+Use this workflow for each module:
+
+```text
+Read Existing Results
+        ↓
+Identify Weakest Failure
+        ↓
+Choose Best Next Candidate or Fix
+        ↓
+Verify GPU and Compatibility
+        ↓
+Run Targeted Evaluation
+        ↓
+Compare Against Best Baseline
+        ↓
+Improved?
+    ├── YES → Preserve Candidate
+    └── NO  → Reject Candidate
+        ↓
+Run Qualification Evaluation When Justified
+        ↓
+Meets Accuracy + Compatibility Gates?
+    ├── YES → Mark Qualified for Handoff
+    └── NO  → Next Evidence-Based Improvement
+```
+
+Do not repeat unchanged experiments.
+
+Maintain best-performing verified checkpoints.
+
+For each module, begin with at most three meaningful improvement iterations per execution pass. If more work is justified, use remaining authorized resources efficiently; otherwise checkpoint progress for the next execution.
+
+Stop a run when:
+
+- All applicable goals have been achieved.
+- No viable further improvement exists with available resources.
+- Required datasets/models are unavailable.
+- GPU/resource budget is exhausted.
+- Continued attempts offer no meaningful expected improvement.
+
+In such cases, record exact blockers and a reproducible continuation plan.
+
+Never present an unfinished qualification as complete.
+
+---
+
+## 11. SAVE PROGRESS FOR CONTINUATION
+
+Maintain:
+
+`ml-face-pipeline/reports/optimization_progress.json`
+
+Track:
+
+- Current best model per component.
+- Model artifact path/hash.
+- Dataset and evaluation protocol.
+- Current metrics.
+- Experiments attempted.
+- Rejected candidates.
+- Best validation configuration.
+- Compatibility status.
+- Remaining blockers.
+- Next highest-value experiment.
+
+Also maintain a short:
+
+`ml-face-pipeline/reports/NEXT_ACTION.md`
+
+This should contain only the next concrete task and commands needed to resume.
+
+If execution stops due to a tool, context or resource limit, preserve all results and allow the next Codex session to resume without repeating completed experiments.
+
+---
+
+## 12. TEST AND PACKAGE ONLY GENUINE IMPROVEMENTS
+
+After accepting a change:
+
+- Run relevant unit tests.
+- Run independent model evaluation.
+- Check GPU memory.
+- Check output compatibility.
+- Run video inference tests.
+- Check per-session state isolation.
+- Test invalid and missing model inputs.
+
+Before final packaging:
+
+- Run the full existing 109-test regression baseline.
+- Run new regression tests.
+- Verify wheel installation.
+- Verify inference adapter contracts.
+- Update model hashes.
+- Update model cards.
+- Update the integration handoff.
+
+Do not remove tests simply to make the suite pass.
+
+Do not overwrite v0.3.0 evidence.
+
+Create a new package version only when meaningful tested changes warrant it.
+
+---
+
+## 13. FINAL HANDOFF
+
+Update:
+
+`ml-face-pipeline/handover/CODEX_FACE_PIPELINE_HANDOFF.md`
+
+Report concisely:
+
+| Module | Previous metric | New metric | Qualified? | Compatible? |
+|---|---|---|---|---|
+
+Include:
+
+- Actual model versions.
+- Independent evaluation evidence.
+- GPU FPS.
+- VRAM.
+- Test results.
+- Remaining blockers.
+- Features safe for controlled experimental integration.
+- Features that must remain disabled.
+- Exact Antigravity integration instructions.
+
+Do not automatically enable models in actual examinations.
+
+Biometric and gaze observations must remain subject to human review and appropriate privacy/security controls.
+
+No microphone or audio monitoring.
+
+---
+
+# FINAL COMMAND
+
+**START AUTONOMOUS MODEL IMPROVEMENT NOW.**
+
+Continue from the existing `ml-face-pipeline v0.3.0` implementation.
+
+Do not rebuild existing modules.
+
+Improve Head Pose, Face Detection, Gaze, Landmarks, Verification and applicable Anti-Spoofing components through targeted pretrained-model comparison, GPU evaluation, calibration and justified fine-tuning.
+
+**Continue evidence-based improvement cycles until the applicable accuracy and compatibility gates are satisfied or a genuine resource/evidence blocker is reached.**
+
+Prioritize real accuracy improvements and package compatibility.
+
+Use minimal context, targeted file reads, concise logs, cached models and selective testing to conserve Codex usage.
+
+Preserve all previous results and Antigravity-owned code.
+
+Maintain resumable experiment progress.
+
+**Deliver the best genuinely qualified, GPU-optimized and integration-compatible facial AI models, not merely another research report.**

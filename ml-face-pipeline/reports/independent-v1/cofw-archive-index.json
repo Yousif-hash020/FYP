@@ -1,0 +1,17 @@
+[
+  {
+    "name": "common/xpburgos/behavior/code/pose/COFW_test.mat",
+    "compressed": 42082060,
+    "uncompressed": 43496702
+  },
+  {
+    "name": "common/xpburgos/behavior/code/pose/COFW_train.mat",
+    "compressed": 135938528,
+    "uncompressed": 139702199
+  },
+  {
+    "name": "common/xpburgos/behavior/code/pose/loadCOFW.m",
+    "compressed": 797,
+    "uncompressed": 2121
+  }
+]

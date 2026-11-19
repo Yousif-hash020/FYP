@@ -1,0 +1,246 @@
+"""API Router for Group Examination and Session Management."""
+
+from __future__ import annotations
+
+import logging
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query, Request
+
+from neuroproctor.common.errors import ApiError
+from neuroproctor.common.rbac import (
+    enforce_tenant_isolation,
+    get_current_session,
+    require_exam_admin,
+    require_role,
+    require_university_admin,
+    resolve_session_role,
+)
+from neuroproctor.modules.group_sessions.models import (
+    CancelGroupSessionRequest,
+    ConflictCheckRequest,
+    ConflictCheckResponse,
+    CourseSummary,
+    CreateExamRequest,
+    CreateGroupSessionRequest,
+    ExamSummary,
+    GroupSessionResponse,
+    InvigilatorSummary,
+    ReassignGroupSessionRequest,
+    RespondAssignmentRequest,
+    StudentSummary,
+)
+from neuroproctor.modules.group_sessions.service import GroupSessionService
+from neuroproctor.modules.identity.service import UserSession
+
+logger = logging.getLogger("neuroproctor.group_sessions.router")
+
+router = APIRouter(prefix="/api/v1/group-sessions", tags=["group_sessions"])
+
+
+def get_service(request: Request) -> GroupSessionService:
+    service = getattr(request.app.state, "group_session_service", None)
+    if service is None:
+        service = GroupSessionService()
+        request.app.state.group_session_service = service
+    return service
+
+
+Service = Annotated[GroupSessionService, Depends(get_service)]
+CurrentSession = Annotated[UserSession, Depends(get_current_session)]
+AdminSession = Annotated[UserSession, Depends(require_exam_admin)]
+
+
+@router.get("/courses", response_model=list[CourseSummary])
+async def list_courses(
+    session: AdminSession,
+    service: Service,
+) -> list[CourseSummary]:
+    """List available courses for examination creation."""
+    return service.list_courses(session.institution_id)
+
+
+@router.get("/exams", response_model=list[ExamSummary])
+async def list_exams(
+    session: CurrentSession,
+    request: Request,
+    service: Service,
+) -> list[ExamSummary]:
+    """List examinations configured for the institution with strict role and assignment scoping."""
+    role = await resolve_session_role(session, request)
+    return service.list_exams(
+        institution_id=session.institution_id,
+        role=role,
+        user_id=session.subject,
+        user_email=session.email,
+    )
+
+
+@router.post("/exams", response_model=ExamSummary, status_code=201)
+async def create_exam(
+    body: CreateExamRequest,
+    session: AdminSession,
+    service: Service,
+) -> ExamSummary:
+    """Create a new examination linked to an institutional course."""
+    return service.create_exam(session.institution_id, body)
+
+
+@router.get("/students", response_model=list[StudentSummary])
+async def list_students(
+    session: AdminSession,
+    service: Service,
+    search: str | None = None,
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> list[StudentSummary]:
+    """List institution students for multi-student session assignment."""
+    return service.list_students(session.institution_id, search=search, limit=limit, offset=offset)
+
+
+@router.get("/invigilators", response_model=list[InvigilatorSummary])
+async def list_invigilators(
+    session: AdminSession,
+    service: Service,
+    active_only: bool = False,
+) -> list[InvigilatorSummary]:
+    """List institution invigilators with their account status."""
+    return service.list_invigilators(session.institution_id, active_only=active_only)
+
+
+@router.post("/check-conflicts", response_model=ConflictCheckResponse)
+async def check_conflicts(
+    body: ConflictCheckRequest,
+    session: AdminSession,
+    service: Service,
+) -> ConflictCheckResponse:
+    """Validate student and invigilator availability without creating a session."""
+    return service.check_conflicts(session.institution_id, body)
+
+
+@router.post("", response_model=GroupSessionResponse, status_code=201)
+async def create_group_session(
+    body: CreateGroupSessionRequest,
+    session: AdminSession,
+    service: Service,
+) -> GroupSessionResponse:
+    """Create a group examination session with enrolled student participants and assign an invigilator."""
+    admin_id = UUID(str(session.subject)) if session.subject else None
+    return await service.create_group_session(
+        institution_id=session.institution_id,
+        admin_id=admin_id,
+        admin_email=session.email,
+        req=body,
+    )
+
+
+@router.get("", response_model=list[GroupSessionResponse])
+async def list_group_sessions(
+    session: CurrentSession,
+    request: Request,
+    service: Service,
+    status: str | None = None,
+    assignment_status: str | None = None,
+    invigilator_id: UUID | None = None,
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+) -> list[GroupSessionResponse]:
+    """List group sessions.
+
+    Invigilators only receive sessions assigned to them.
+    Admins can view and filter all institutional sessions.
+    """
+    role = await resolve_session_role(session, request)
+    return service.list_group_sessions(
+        institution_id=session.institution_id,
+        role=role,
+        user_id=session.subject,
+        user_email=session.email,
+        status=status,
+        assignment_status=assignment_status,
+        invigilator_id=invigilator_id,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/{session_id}", response_model=GroupSessionResponse)
+async def get_group_session(
+    session_id: str,
+    session: CurrentSession,
+    request: Request,
+    service: Service,
+) -> GroupSessionResponse:
+    """Get group session details, participant roster, and assignment history."""
+    role = await resolve_session_role(session, request)
+    return service.get_group_session(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
+        role=role,
+        user_id=session.subject,
+        user_email=session.email,
+    )
+
+
+@router.post("/{session_id}/respond", response_model=GroupSessionResponse)
+async def respond_to_assignment(
+    session_id: str,
+    body: RespondAssignmentRequest,
+    session: CurrentSession,
+    request: Request,
+    service: Service,
+) -> GroupSessionResponse:
+    """Invigilator accepts or declines an assigned examination session."""
+    role = await resolve_session_role(session, request)
+    if role.lower() != "invigilator":
+        raise ApiError(
+            "ACCESS_DENIED",
+            f"Only assigned invigilators can accept or decline assignments. Current role: '{role}'.",
+            403,
+        )
+
+    return await service.respond_to_assignment(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
+        user_id=session.subject,
+        user_email=session.email,
+        action=body.action,
+        decline_reason=body.decline_reason,
+    )
+
+
+@router.post("/{session_id}/reassign", response_model=GroupSessionResponse)
+async def reassign_group_session(
+    session_id: str,
+    body: ReassignGroupSessionRequest,
+    session: AdminSession,
+    service: Service,
+) -> GroupSessionResponse:
+    """Administrator reassigns a group session to a different active invigilator."""
+    admin_id = UUID(str(session.subject)) if session.subject else None
+    return await service.reassign_group_session(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
+        admin_id=admin_id,
+        admin_email=session.email,
+        new_invigilator_id=body.new_invigilator_id,
+        reason=body.reason,
+    )
+
+
+@router.post("/{session_id}/cancel", response_model=GroupSessionResponse)
+async def cancel_group_session(
+    session_id: str,
+    body: CancelGroupSessionRequest,
+    session: AdminSession,
+    service: Service,
+) -> GroupSessionResponse:
+    """Administrator cancels an examination session."""
+    admin_id = UUID(str(session.subject)) if session.subject else None
+    return service.cancel_group_session(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
+        admin_id=admin_id,
+        reason=body.reason,
+    )

@@ -8101,6 +8101,46 @@
             }
           },
           {
+            "name": "latest",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Latest"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "camera",
+                    "screen_share"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "name": "worker_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Worker Only"
+            }
+          },
+          {
             "name": "min_uncertainty",
             "in": "query",
             "required": false,
@@ -11553,6 +11593,1425 @@
           }
         }
       }
+    },
+    "/api/v1/privacy/inventory": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Get Inventory",
+        "operationId": "get_inventory_api_v1_privacy_inventory_get",
+        "parameters": [
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataInventoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/policy": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Get Policy",
+        "operationId": "get_policy_api_v1_privacy_policy_get",
+        "parameters": [
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyPolicy"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Create Policy",
+        "operationId": "create_policy_api_v1_privacy_policy_post",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyPolicyCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyPolicy"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/holds": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "List Holds",
+        "operationId": "list_holds_api_v1_privacy_holds_get",
+        "parameters": [
+          {
+            "name": "target_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Type"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Active"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LegalHold"
+                  },
+                  "title": "Response List Holds Api V1 Privacy Holds Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Place Hold",
+        "operationId": "place_hold_api_v1_privacy_holds_post",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegalHoldCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalHold"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/holds/{hold_id}/release": {
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Release Hold",
+        "operationId": "release_hold_api_v1_privacy_holds__hold_id__release_post",
+        "parameters": [
+          {
+            "name": "hold_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Hold Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalHold"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/dsr": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "List Dsr",
+        "operationId": "list_dsr_api_v1_privacy_dsr_get",
+        "parameters": [
+          {
+            "name": "subject_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DSR"
+                  },
+                  "title": "Response List Dsr Api V1 Privacy Dsr Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Create Dsr",
+        "operationId": "create_dsr_api_v1_privacy_dsr_post",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DSRCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DSR"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/dsr/{dsr_id}": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Get Dsr",
+        "operationId": "get_dsr_api_v1_privacy_dsr__dsr_id__get",
+        "parameters": [
+          {
+            "name": "dsr_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dsr Id"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DSR"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/dsr/{dsr_id}/process": {
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Process Dsr",
+        "operationId": "process_dsr_api_v1_privacy_dsr__dsr_id__process_post",
+        "parameters": [
+          {
+            "name": "dsr_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dsr Id"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DSRProcessRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DSR"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/destruction-logs": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "List Destruction Logs",
+        "operationId": "list_destruction_logs_api_v1_privacy_destruction_logs_get",
+        "parameters": [
+          {
+            "name": "entity_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entity Type"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DestructionLog"
+                  },
+                  "title": "Response List Destruction Logs Api V1 Privacy Destruction Logs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/retention/evaluate": {
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Evaluate Retention",
+        "operationId": "evaluate_retention_api_v1_privacy_retention_evaluate_post",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionEvaluationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/metrics": {
+      "get": {
+        "tags": [
+          "telemetry"
+        ],
+        "summary": "Get Metrics",
+        "description": "Returns rolling aggregated telemetry metrics (latency percentiles, AI pipelines, QoS, queues).",
+        "operationId": "get_metrics_api_v1_telemetry_metrics_get",
+        "parameters": [
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/alarms": {
+      "get": {
+        "tags": [
+          "telemetry"
+        ],
+        "summary": "Get Active Alarms",
+        "description": "Returns all currently triggered operational alarms and threshold states.",
+        "operationId": "get_active_alarms_api_v1_telemetry_alarms_get",
+        "parameters": [
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlarmRecord"
+                  },
+                  "title": "Response Get Active Alarms Api V1 Telemetry Alarms Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/health/deep": {
+      "get": {
+        "tags": [
+          "telemetry"
+        ],
+        "summary": "Get Deep Health",
+        "description": "Performs deep health and connectivity checks across subsystems and reports capacity headroom.",
+        "operationId": "get_deep_health_api_v1_telemetry_health_deep_get",
+        "parameters": [
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeepHealthReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/capacity/estimate": {
+      "post": {
+        "tags": [
+          "telemetry"
+        ],
+        "summary": "Estimate Capacity",
+        "description": "Computes bounded network, CPU, dedicated GPU (4GB GTX 1650 Ti), and storage capacity bounds.",
+        "operationId": "estimate_capacity_api_v1_telemetry_capacity_estimate_post",
+        "parameters": [
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapacityEstimateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityEstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/events": {
+      "post": {
+        "tags": [
+          "telemetry"
+        ],
+        "summary": "Ingest Client Qos",
+        "description": "Ingests client-side WebRTC / SFU packet loss, jitter, and bitrate telemetry.",
+        "operationId": "ingest_client_qos_api_v1_telemetry_events_post",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientQoSEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Ingest Client Qos Api V1 Telemetry Events Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/snapshots": {
+      "post": {
+        "tags": [
+          "telemetry"
+        ],
+        "summary": "Create Snapshot",
+        "description": "Takes and persists an immutable snapshot of current telemetry and active alarms.",
+        "operationId": "create_snapshot_api_v1_telemetry_snapshots_post",
+        "parameters": [
+          {
+            "name": "snapshot_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SnapshotType",
+              "default": "PERIODIC_ROLLUP"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Create Snapshot Api V1 Telemetry Snapshots Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "telemetry"
+        ],
+        "summary": "List Snapshots",
+        "description": "Lists historical telemetry snapshots for the current tenant.",
+        "operationId": "list_snapshots_api_v1_telemetry_snapshots_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "np_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Np Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response List Snapshots Api V1 Telemetry Snapshots Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11709,6 +13168,162 @@
         ],
         "title": "AdjudicateAppealRequest",
         "description": "Independent supervisory adjudication of an existing appeal."
+      },
+      "AiInferenceMetric": {
+        "properties": {
+          "pipeline_name": {
+            "type": "string",
+            "title": "Pipeline Name"
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "CPU",
+              "GPU"
+            ],
+            "title": "Device"
+          },
+          "batch_size": {
+            "type": "integer",
+            "title": "Batch Size"
+          },
+          "avg_duration_ms": {
+            "type": "number",
+            "title": "Avg Duration Ms"
+          },
+          "p95_duration_ms": {
+            "type": "number",
+            "title": "P95 Duration Ms"
+          },
+          "queue_wait_ms": {
+            "type": "number",
+            "title": "Queue Wait Ms"
+          },
+          "timeouts": {
+            "type": "integer",
+            "title": "Timeouts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pipeline_name",
+          "device",
+          "batch_size",
+          "avg_duration_ms",
+          "p95_duration_ms",
+          "queue_wait_ms",
+          "timeouts"
+        ],
+        "title": "AiInferenceMetric"
+      },
+      "AlarmCode": {
+        "type": "string",
+        "enum": [
+          "ALARM_API_ERROR_SPIKE",
+          "ALARM_API_LATENCY_P95",
+          "ALARM_AUTH_DENIAL_SPIKE",
+          "ALARM_QUEUE_BACKPRESSURE",
+          "ALARM_MEDIA_QOS_DEGRADED",
+          "ALARM_RECORDER_FAILURE"
+        ],
+        "title": "AlarmCode"
+      },
+      "AlarmRecord": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/AlarmCode"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlarmSeverity"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "triggered_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Triggered At"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "current_value": {
+            "type": "number",
+            "title": "Current Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "triggered_at",
+          "threshold",
+          "current_value"
+        ],
+        "title": "AlarmRecord"
+      },
+      "AlarmSeverity": {
+        "type": "string",
+        "enum": [
+          "INFO",
+          "WARNING",
+          "CRITICAL"
+        ],
+        "title": "AlarmSeverity"
+      },
+      "ApiLatencyMetric": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "title": "Endpoint"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "p50_ms": {
+            "type": "number",
+            "title": "P50 Ms"
+          },
+          "p90_ms": {
+            "type": "number",
+            "title": "P90 Ms"
+          },
+          "p95_ms": {
+            "type": "number",
+            "title": "P95 Ms"
+          },
+          "p99_ms": {
+            "type": "number",
+            "title": "P99 Ms"
+          },
+          "error_rate": {
+            "type": "number",
+            "title": "Error Rate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "endpoint",
+          "method",
+          "count",
+          "p50_ms",
+          "p90_ms",
+          "p95_ms",
+          "p99_ms",
+          "error_rate"
+        ],
+        "title": "ApiLatencyMetric"
       },
       "AppealSummary": {
         "properties": {
@@ -12398,6 +14013,36 @@
         ],
         "title": "AuditRecord"
       },
+      "AuthDenialMetric": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "sample_endpoint": {
+            "type": "string",
+            "title": "Sample Endpoint"
+          },
+          "last_denied_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Denied At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "count",
+          "sample_endpoint",
+          "last_denied_at"
+        ],
+        "title": "AuthDenialMetric"
+      },
       "AuthorizationContext": {
         "properties": {
           "schema_version": {
@@ -12487,6 +14132,123 @@
         ],
         "title": "BoundingBox",
         "description": "Normalized spatial coordinates bounded within [0.0, 1.0]."
+      },
+      "CapacityEstimateRequest": {
+        "properties": {
+          "candidate_count": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 1.0,
+            "title": "Candidate Count"
+          },
+          "exam_duration_hours": {
+            "type": "number",
+            "maximum": 12.0,
+            "minimum": 0.25,
+            "title": "Exam Duration Hours",
+            "default": 2.0
+          },
+          "video_quality": {
+            "type": "string",
+            "enum": [
+              "720p",
+              "480p",
+              "360p"
+            ],
+            "title": "Video Quality",
+            "default": "480p"
+          },
+          "ai_inference_interval_sec": {
+            "type": "number",
+            "maximum": 30.0,
+            "minimum": 0.5,
+            "title": "Ai Inference Interval Sec",
+            "default": 2.0
+          },
+          "concurrent_invigilators": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Concurrent Invigilators",
+            "default": 2
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "candidate_count"
+        ],
+        "title": "CapacityEstimateRequest"
+      },
+      "CapacityEstimateResponse": {
+        "properties": {
+          "candidate_count": {
+            "type": "integer",
+            "title": "Candidate Count"
+          },
+          "exam_duration_hours": {
+            "type": "number",
+            "title": "Exam Duration Hours"
+          },
+          "network_ingress_mbps": {
+            "type": "number",
+            "title": "Network Ingress Mbps"
+          },
+          "network_egress_mbps": {
+            "type": "number",
+            "title": "Network Egress Mbps"
+          },
+          "cpu_core_recommendation": {
+            "type": "number",
+            "title": "Cpu Core Recommendation"
+          },
+          "gpu_vram_mb_required": {
+            "type": "number",
+            "title": "Gpu Vram Mb Required"
+          },
+          "gpu_vram_4gb_compliant": {
+            "type": "boolean",
+            "title": "Gpu Vram 4Gb Compliant"
+          },
+          "gpu_max_sustainable_candidates": {
+            "type": "integer",
+            "title": "Gpu Max Sustainable Candidates"
+          },
+          "storage_total_gb_required": {
+            "type": "number",
+            "title": "Storage Total Gb Required"
+          },
+          "bottlenecks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Bottlenecks"
+          },
+          "recommendations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "candidate_count",
+          "exam_duration_hours",
+          "network_ingress_mbps",
+          "network_egress_mbps",
+          "cpu_core_recommendation",
+          "gpu_vram_mb_required",
+          "gpu_vram_4gb_compliant",
+          "gpu_max_sustainable_candidates",
+          "storage_total_gb_required",
+          "bottlenecks",
+          "recommendations"
+        ],
+        "title": "CapacityEstimateResponse"
       },
       "ChainVerificationResult": {
         "properties": {
@@ -12664,6 +14426,45 @@
         "type": "object",
         "title": "ClaimIncidentRequest",
         "description": "Request by a reviewer to claim an unassigned incident in the review queue."
+      },
+      "ClientQoSEvent": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "room_id": {
+            "type": "string",
+            "title": "Room Id"
+          },
+          "packet_loss_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Packet Loss Pct"
+          },
+          "jitter_ms": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Jitter Ms"
+          },
+          "bitrate_kbps": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Bitrate Kbps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "room_id",
+          "packet_loss_pct",
+          "jitter_ms",
+          "bitrate_kbps"
+        ],
+        "title": "ClientQoSEvent"
       },
       "Command": {
         "properties": {
@@ -13094,6 +14895,295 @@
         ],
         "title": "CsrfResponse"
       },
+      "DSR": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "subject_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Subject Id"
+          },
+          "request_type": {
+            "$ref": "#/components/schemas/DSRType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DSRStatus"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "export_data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Export Data"
+          },
+          "requested_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requested By"
+          },
+          "processed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processed By"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "institution_id",
+          "subject_id",
+          "request_type",
+          "status",
+          "details",
+          "rejection_reason",
+          "export_data",
+          "requested_by",
+          "processed_by",
+          "requested_at",
+          "completed_at"
+        ],
+        "title": "DSR"
+      },
+      "DSRCreate": {
+        "properties": {
+          "request_type": {
+            "$ref": "#/components/schemas/DSRType"
+          },
+          "subject_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Subject Id"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_type",
+          "subject_id"
+        ],
+        "title": "DSRCreate"
+      },
+      "DSRProcessRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "pattern": "^(approve|reject)$",
+            "title": "Action"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "DSRProcessRequest"
+      },
+      "DSRStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "IN_PROGRESS",
+          "COMPLETED",
+          "REJECTED"
+        ],
+        "title": "DSRStatus"
+      },
+      "DSRType": {
+        "type": "string",
+        "enum": [
+          "EXPORT",
+          "ERASURE",
+          "RECTIFICATION"
+        ],
+        "title": "DSRType"
+      },
+      "DataCategory": {
+        "type": "string",
+        "enum": [
+          "BIOMETRIC_REFERENCE",
+          "BIOMETRIC_TELEMETRY",
+          "MEDIA_RECORDING",
+          "ATTEMPT_METADATA",
+          "STUDENT_IDENTIFIER"
+        ],
+        "title": "DataCategory"
+      },
+      "DataClassificationItem": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/DataCategory"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "default_retention_days": {
+            "type": "integer",
+            "title": "Default Retention Days"
+          },
+          "storage_residency": {
+            "type": "string",
+            "title": "Storage Residency"
+          },
+          "third_party_sharing": {
+            "type": "boolean",
+            "title": "Third Party Sharing",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "description",
+          "default_retention_days",
+          "storage_residency"
+        ],
+        "title": "DataClassificationItem"
+      },
+      "DataInventoryResponse": {
+        "properties": {
+          "classifications": {
+            "items": {
+              "$ref": "#/components/schemas/DataClassificationItem"
+            },
+            "type": "array",
+            "title": "Classifications"
+          },
+          "residency_declared": {
+            "type": "string",
+            "title": "Residency Declared"
+          },
+          "vendor_isolation_verified": {
+            "type": "boolean",
+            "title": "Vendor Isolation Verified"
+          },
+          "non_biometric_alternative_supported": {
+            "type": "boolean",
+            "title": "Non Biometric Alternative Supported"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "classifications",
+          "residency_declared",
+          "vendor_isolation_verified",
+          "non_biometric_alternative_supported"
+        ],
+        "title": "DataInventoryResponse"
+      },
+      "DeepHealthReport": {
+        "properties": {
+          "overall_status": {
+            "$ref": "#/components/schemas/SubsystemStatus"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "subsystems": {
+            "items": {
+              "$ref": "#/components/schemas/SubsystemHealth"
+            },
+            "type": "array",
+            "title": "Subsystems"
+          },
+          "active_alarms": {
+            "items": {
+              "$ref": "#/components/schemas/AlarmRecord"
+            },
+            "type": "array",
+            "title": "Active Alarms"
+          },
+          "capacity_headroom_pct": {
+            "type": "number",
+            "title": "Capacity Headroom Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "overall_status",
+          "timestamp",
+          "subsystems",
+          "active_alarms",
+          "capacity_headroom_pct"
+        ],
+        "title": "DeepHealthReport"
+      },
       "DeploymentCommand": {
         "properties": {
           "command_id": {
@@ -13120,6 +15210,95 @@
           "expected_revision"
         ],
         "title": "DeploymentCommand"
+      },
+      "DestructionEntityType": {
+        "type": "string",
+        "enum": [
+          "BIOMETRIC_REFERENCE",
+          "MEDIA_RECORDING",
+          "ATTEMPT_TELEMETRY",
+          "ENROLLMENT_EMBEDDING"
+        ],
+        "title": "DestructionEntityType"
+      },
+      "DestructionLog": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "dsr_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dsr Id"
+          },
+          "entity_type": {
+            "$ref": "#/components/schemas/DestructionEntityType"
+          },
+          "entity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entity Id"
+          },
+          "destruction_method": {
+            "$ref": "#/components/schemas/DestructionMethod"
+          },
+          "key_fingerprint": {
+            "type": "string",
+            "title": "Key Fingerprint"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Actor Id"
+          },
+          "verification_hash": {
+            "type": "string",
+            "title": "Verification Hash"
+          },
+          "destroyed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Destroyed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "institution_id",
+          "dsr_id",
+          "entity_type",
+          "entity_id",
+          "destruction_method",
+          "key_fingerprint",
+          "actor_id",
+          "verification_hash",
+          "destroyed_at"
+        ],
+        "title": "DestructionLog"
+      },
+      "DestructionMethod": {
+        "type": "string",
+        "enum": [
+          "CRYPTO_SHREDDING",
+          "ZEROIZATION",
+          "TOMBSTONE"
+        ],
+        "title": "DestructionMethod"
       },
       "EnrollmentCommand": {
         "properties": {
@@ -14103,6 +16282,44 @@
               }
             ],
             "title": "Model Revision"
+          },
+          "capabilities": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "OBSERVED",
+                "UNCERTAIN",
+                "NOT_ANALYZED"
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "person",
+                "phone",
+                "head_pose",
+                "eye"
+              ]
+            },
+            "type": "object",
+            "maxProperties": 4,
+            "title": "Capabilities"
+          },
+          "capability_models": {
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "propertyNames": {
+              "enum": [
+                "person",
+                "phone",
+                "head_pose",
+                "eye"
+              ]
+            },
+            "type": "object",
+            "maxProperties": 4,
+            "title": "Capability Models"
           }
         },
         "additionalProperties": false,
@@ -15417,6 +17634,131 @@
         "type": "object",
         "title": "JoinRequest"
       },
+      "LegalHold": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "target_type": {
+            "$ref": "#/components/schemas/LegalHoldTargetType"
+          },
+          "target_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Id"
+          },
+          "case_reference": {
+            "type": "string",
+            "title": "Case Reference"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "placed_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Placed By"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released At"
+          },
+          "released_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "institution_id",
+          "target_type",
+          "target_id",
+          "case_reference",
+          "reason",
+          "placed_by",
+          "is_active",
+          "created_at",
+          "released_at",
+          "released_by"
+        ],
+        "title": "LegalHold"
+      },
+      "LegalHoldCreate": {
+        "properties": {
+          "target_type": {
+            "$ref": "#/components/schemas/LegalHoldTargetType"
+          },
+          "target_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Id"
+          },
+          "case_reference": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Case Reference"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target_type",
+          "target_id",
+          "case_reference",
+          "reason"
+        ],
+        "title": "LegalHoldCreate"
+      },
+      "LegalHoldTargetType": {
+        "type": "string",
+        "enum": [
+          "attempt",
+          "person",
+          "exam"
+        ],
+        "title": "LegalHoldTargetType"
+      },
       "LiveRequest": {
         "properties": {
           "id": {
@@ -15678,6 +18020,45 @@
           "purpose"
         ],
         "title": "MediaGrantRequest"
+      },
+      "MediaQoSMetric": {
+        "properties": {
+          "room_id": {
+            "type": "string",
+            "title": "Room Id"
+          },
+          "attempt_id": {
+            "type": "string",
+            "title": "Attempt Id"
+          },
+          "packet_loss_pct": {
+            "type": "number",
+            "title": "Packet Loss Pct"
+          },
+          "jitter_ms": {
+            "type": "number",
+            "title": "Jitter Ms"
+          },
+          "bitrate_kbps": {
+            "type": "number",
+            "title": "Bitrate Kbps"
+          },
+          "quality_score": {
+            "type": "number",
+            "title": "Quality Score"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "room_id",
+          "attempt_id",
+          "packet_loss_pct",
+          "jitter_ms",
+          "bitrate_kbps",
+          "quality_score"
+        ],
+        "title": "MediaQoSMetric"
       },
       "MemberPage": {
         "properties": {
@@ -16042,6 +18423,19 @@
             "maximum": 1.0,
             "minimum": 0.0,
             "title": "Confidence"
+          },
+          "track_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Id"
           },
           "association": {
             "$ref": "#/components/schemas/PhoneAssociation"
@@ -17077,6 +19471,139 @@
         ],
         "title": "PrincipalStatus"
       },
+      "PrivacyPolicy": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "retention_days_recording": {
+            "type": "integer",
+            "title": "Retention Days Recording"
+          },
+          "retention_days_biometrics": {
+            "type": "integer",
+            "title": "Retention Days Biometrics"
+          },
+          "retention_days_telemetry": {
+            "type": "integer",
+            "title": "Retention Days Telemetry"
+          },
+          "retention_days_metadata": {
+            "type": "integer",
+            "title": "Retention Days Metadata"
+          },
+          "non_biometric_alternative_available": {
+            "type": "boolean",
+            "title": "Non Biometric Alternative Available"
+          },
+          "consent_notice_text": {
+            "type": "string",
+            "title": "Consent Notice Text"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "effective_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Effective At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "institution_id",
+          "version",
+          "name",
+          "retention_days_recording",
+          "retention_days_biometrics",
+          "retention_days_telemetry",
+          "retention_days_metadata",
+          "non_biometric_alternative_available",
+          "consent_notice_text",
+          "is_active",
+          "effective_at",
+          "created_at"
+        ],
+        "title": "PrivacyPolicy"
+      },
+      "PrivacyPolicyCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "retention_days_recording": {
+            "type": "integer",
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days Recording",
+            "default": 30
+          },
+          "retention_days_biometrics": {
+            "type": "integer",
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days Biometrics",
+            "default": 90
+          },
+          "retention_days_telemetry": {
+            "type": "integer",
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days Telemetry",
+            "default": 180
+          },
+          "retention_days_metadata": {
+            "type": "integer",
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days Metadata",
+            "default": 365
+          },
+          "non_biometric_alternative_available": {
+            "type": "boolean",
+            "title": "Non Biometric Alternative Available",
+            "default": true
+          },
+          "consent_notice_text": {
+            "type": "string",
+            "minLength": 20,
+            "title": "Consent Notice Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "consent_notice_text"
+        ],
+        "title": "PrivacyPolicyCreate"
+      },
       "ProviderType": {
         "type": "string",
         "enum": [
@@ -17169,6 +19696,70 @@
           "answered_at"
         ],
         "title": "QuestionAnsweringResponse"
+      },
+      "QueueMetric": {
+        "properties": {
+          "queue_name": {
+            "type": "string",
+            "title": "Queue Name"
+          },
+          "depth": {
+            "type": "integer",
+            "title": "Depth"
+          },
+          "enqueued_rate": {
+            "type": "number",
+            "title": "Enqueued Rate"
+          },
+          "processing_ms": {
+            "type": "number",
+            "title": "Processing Ms"
+          },
+          "dead_letters": {
+            "type": "integer",
+            "title": "Dead Letters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "queue_name",
+          "depth",
+          "enqueued_rate",
+          "processing_ms",
+          "dead_letters"
+        ],
+        "title": "QueueMetric"
+      },
+      "RecorderFailureMetric": {
+        "properties": {
+          "failure_type": {
+            "type": "string",
+            "title": "Failure Type"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "last_failed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Failed At"
+          },
+          "recovered": {
+            "type": "boolean",
+            "title": "Recovered"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "failure_type",
+          "count",
+          "last_failed_at",
+          "recovered"
+        ],
+        "title": "RecorderFailureMetric"
       },
       "Recording": {
         "properties": {
@@ -17647,6 +20238,41 @@
         ],
         "title": "ReportScopeType"
       },
+      "RetentionEvaluationResponse": {
+        "properties": {
+          "records_evaluated": {
+            "type": "integer",
+            "title": "Records Evaluated"
+          },
+          "records_expired": {
+            "type": "integer",
+            "title": "Records Expired"
+          },
+          "records_held": {
+            "type": "integer",
+            "title": "Records Held"
+          },
+          "records_purged": {
+            "type": "integer",
+            "title": "Records Purged"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Evaluated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "records_evaluated",
+          "records_expired",
+          "records_held",
+          "records_purged",
+          "evaluated_at"
+        ],
+        "title": "RetentionEvaluationResponse"
+      },
       "ReviewDecisionView": {
         "properties": {
           "id": {
@@ -18102,6 +20728,16 @@
         ],
         "title": "SessionUserResponse"
       },
+      "SnapshotType": {
+        "type": "string",
+        "enum": [
+          "PERIODIC_ROLLUP",
+          "ALARM_INCIDENT",
+          "CAPACITY_DRILL",
+          "DISASTER_RECOVERY_DRILL"
+        ],
+        "title": "SnapshotType"
+      },
       "State": {
         "type": "string",
         "enum": [
@@ -18327,6 +20963,55 @@
           "signature"
         ],
         "title": "SubmitReport"
+      },
+      "SubsystemHealth": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SubsystemStatus"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "SubsystemHealth"
+      },
+      "SubsystemStatus": {
+        "type": "string",
+        "enum": [
+          "HEALTHY",
+          "DEGRADED",
+          "UNAVAILABLE"
+        ],
+        "title": "SubsystemStatus"
       },
       "SummaryGenerationMode": {
         "type": "string",
@@ -18572,6 +21257,89 @@
           "ROLLED_BACK"
         ],
         "title": "SyncStatus"
+      },
+      "TelemetryReport": {
+        "properties": {
+          "institution_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Institution Id"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Period End"
+          },
+          "api_latencies": {
+            "items": {
+              "$ref": "#/components/schemas/ApiLatencyMetric"
+            },
+            "type": "array",
+            "title": "Api Latencies"
+          },
+          "ai_latencies": {
+            "items": {
+              "$ref": "#/components/schemas/AiInferenceMetric"
+            },
+            "type": "array",
+            "title": "Ai Latencies"
+          },
+          "media_qos": {
+            "items": {
+              "$ref": "#/components/schemas/MediaQoSMetric"
+            },
+            "type": "array",
+            "title": "Media Qos"
+          },
+          "queues": {
+            "items": {
+              "$ref": "#/components/schemas/QueueMetric"
+            },
+            "type": "array",
+            "title": "Queues"
+          },
+          "auth_denials": {
+            "items": {
+              "$ref": "#/components/schemas/AuthDenialMetric"
+            },
+            "type": "array",
+            "title": "Auth Denials"
+          },
+          "recorder_failures": {
+            "items": {
+              "$ref": "#/components/schemas/RecorderFailureMetric"
+            },
+            "type": "array",
+            "title": "Recorder Failures"
+          },
+          "active_alarms": {
+            "items": {
+              "$ref": "#/components/schemas/AlarmRecord"
+            },
+            "type": "array",
+            "title": "Active Alarms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "institution_id",
+          "period_start",
+          "period_end",
+          "api_latencies",
+          "ai_latencies",
+          "media_qos",
+          "queues",
+          "auth_denials",
+          "recorder_failures",
+          "active_alarms"
+        ],
+        "title": "TelemetryReport"
       },
       "TemporalEvaluationRequest": {
         "properties": {

@@ -16,7 +16,6 @@ from neuroproctor.modules.privacy.models import (
     PrivacyDSRRequestRow,
     PrivacyLegalHoldRow,
     PrivacyPolicyCreate,
-    PrivacyPolicyRow,
 )
 from neuroproctor.modules.privacy.repository import PrivacyRepository
 
@@ -29,7 +28,7 @@ OTHER_STUDENT_ID = uuid4()
 def user_session(actor_id: UUID, role: str) -> UserSession:
     return UserSession(
         session_id=f"sess_{actor_id}",
-        csrf_token="csrf_token",
+        csrf_token="csrf_token",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(actor_id),
         display_name=f"User {actor_id}",

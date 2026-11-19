@@ -20,6 +20,7 @@ from neuroproctor.modules.authorization.repository import (
     AuthorizationTransaction,
 )
 from neuroproctor.modules.identity.models import UserSession
+from neuroproctor.modules.media.camera_access import CameraScope
 from neuroproctor.modules.media.contracts import MediaGrant, MediaGrantRequest
 from neuroproctor.modules.media.models import GrantRow, RoomRow
 from neuroproctor.modules.media.tokens import LiveKitSigner, sources
@@ -34,6 +35,89 @@ class SQLMediaRepository:
         self, access: AuthorizationRepository, attempts: AttemptMediaAccess, signer: LiveKitSigner
     ):
         self.access, self.attempts, self.signer = access, attempts, signer
+
+    async def camera_scope(self, current: UserSession, viewer_grant_id: UUID) -> CameraScope:
+        async with self.access.transaction(current, write=True) as tx:
+            return await self.camera_scope_in(tx, current, viewer_grant_id)
+
+    async def camera_viewer(self, current: UserSession, attempt_id: UUID) -> UUID:
+        """Select only this authenticated actor/session's current viewer grant."""
+        async with self.access.transaction(current, write=True) as tx:
+            viewer_id = await tx.session.scalar(
+                select(GrantRow.id)
+                .where(
+                    GrantRow.institution_id == tx.principal.institution_id,
+                    GrantRow.attempt_id == attempt_id,
+                    GrantRow.actor_id == tx.principal.id,
+                    GrantRow.session_fingerprint == fingerprint(current),
+                    GrantRow.purpose == "invigilator",
+                    GrantRow.status == "ISSUED",
+                    GrantRow.expires_at > datetime.now(UTC),
+                )
+                .order_by(GrantRow.created_at.desc(), GrantRow.id.desc())
+                .limit(1)
+            )
+            if viewer_id is None:
+                raise ApiError("CAMERA_SCOPE_DENIED", "Current viewer authority required", 403)
+            await self.camera_scope_in(tx, current, viewer_id)
+            return viewer_id
+
+    async def camera_scope_in(
+        self, tx: AuthorizationTransaction, current: UserSession, viewer_grant_id: UUID
+    ) -> CameraScope:
+        """Recheck real staff authority and the student's current publishing lease.
+
+        No caller-supplied tenant, room, publisher identity or track is trusted.
+        Locks also serialize grant revocation with a protected observation commit.
+        """
+        viewer = await tx.session.scalar(
+            select(GrantRow).where(
+                GrantRow.institution_id == tx.principal.institution_id,
+                GrantRow.id == viewer_grant_id,
+            )
+        )
+        if viewer is None:
+            raise ApiError("RESOURCE_NOT_FOUND", "Media scope is unavailable", 404)
+        eligible = await self.eligibility(tx, current, viewer)
+        # The owning caller holds the tenant's authorization write lock. Refresh
+        # the grant under a row lock before deciding current publication scope.
+        await tx.session.refresh(viewer, with_for_update=True)
+        at = datetime.now(UTC)
+        if viewer.purpose != "invigilator" or viewer.status != "ISSUED" or viewer.expires_at <= at:
+            raise ApiError("CAMERA_SCOPE_DENIED", "Current invigilator media grant required", 403)
+        if not eligible.camera:
+            raise ApiError("CAMERA_SCOPE_DENIED", "Camera collection is not authorized", 403)
+        publishers = (
+            await tx.session.scalars(
+                select(GrantRow)
+                .where(
+                    GrantRow.institution_id == eligible.institution_id,
+                    GrantRow.attempt_id == viewer.attempt_id,
+                    GrantRow.room_id == viewer.room_id,
+                    GrantRow.actor_id == eligible.student_id,
+                    GrantRow.purpose == "student",
+                    GrantRow.status == "ISSUED",
+                    GrantRow.expires_at > at,
+                    GrantRow.lease_generation == eligible.lease_generation,
+                    GrantRow.policy_version == eligible.policy_version,
+                )
+                .limit(2)
+                .with_for_update()
+            )
+        ).all()
+        if len(publishers) != 1:
+            raise ApiError("CAMERA_SCOPE_DENIED", "One current student publisher is required", 409)
+        publisher = publishers[0]
+        return CameraScope(
+            eligible.institution_id,
+            viewer.attempt_id,
+            viewer.room_id,
+            viewer.id,
+            publisher.id,
+            eligible.lease_generation,
+            eligible.policy_version,
+            min(viewer.expires_at, publisher.expires_at, eligible.deadline),
+        )
 
     async def eligibility(
         self, tx: AuthorizationTransaction, current: UserSession, row: GrantRow

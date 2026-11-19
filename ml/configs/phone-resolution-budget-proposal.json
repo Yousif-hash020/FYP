@@ -1,0 +1,80 @@
+{
+  "schema_version": "1",
+  "approval_status": "APPROVED",
+  "purpose": "ONE_HIGHER_RESOLUTION_PHONE_RUN",
+  "maximum_training_runs": 1,
+  "additional_download_bytes": 0,
+  "additional_disk_budget_bytes": 1073741824,
+  "maximum_gpu_wall_seconds": 1200,
+  "maximum_optimizer_steps": 1200,
+  "maximum_epochs": 20,
+  "gpu_allocation_cap_mib": 2048,
+  "run_directory": "D:/NeuroProctorML/runs/phone-resolution-20261024-01",
+  "config_path": "ml\\configs\\phone-resolution-v1.json",
+  "config_sha256": "4038ed242261135b038c6de91787871c98c7fd783a940f3f6b2aa743778b514d",
+  "dataset_path": "D:\\NeuroProctorML\\datasets\\phone-openimages-v1\\small-phone-v1\\reviewed-dataset-v1.json",
+  "dataset_sha256": "2d105780f9be0771cbae2003b4d1c93b7fc8945dc8a311c2c9003b468406741d",
+  "pretrained_weights_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2",
+  "evaluation_cohorts_path": "ml\\configs\\phone-development-cohorts-v1.json",
+  "evaluation_cohorts_sha256": "b6f4b9fbfdadacc6e74ac435bf9776478c51e499ad0ea7fea4b0e77ab395baa4",
+  "frozen_area_reference_image_size": 320,
+  "fixed_small_objects": 21,
+  "train_images": 234,
+  "validation_images": 62,
+  "test_media_access": false,
+  "expected_updates": 1180,
+  "maximum_expected_checkpoint_generations": 27,
+  "conservative_run_output_estimate_bytes": 955252736,
+  "duration_estimate_seconds_not_benchmark": 854.07895108802,
+  "reference_run": "D:\\NeuroProctorML\\runs\\phone-convergence-20261024-01",
+  "reference_best_sha256": "ec13da64a0632e9cad0020f23751cf69d541beec7ffda2d38814832b178a1855",
+  "preferred_experimental_checkpoint": "D:/NeuroProctorML/runs/phone-expansion-20261024-01/best.safetensors",
+  "control_config_changes": {
+    "image_size": {
+      "previous": 320,
+      "proposed": 512
+    },
+    "max_wall_seconds": {
+      "previous": 600,
+      "proposed": 1200
+    },
+    "execution_profile": {
+      "previous": "convergence_v1",
+      "proposed": "resolution_v1"
+    }
+  },
+  "checkpoint_selection": "Maximum AP50 on merged62 development validation",
+  "score_threshold": 0.5,
+  "iou_threshold": 0.5,
+  "development_preference_rule": {
+    "legacy52_F1_strictly_greater_than": 0.6875,
+    "legacy52_FP_at_most": 13,
+    "legacy52_recall_at_least": 0.7586206896551724,
+    "new_subset_box_recall_at_least": 0.5
+  },
+  "launch_prerequisites": {
+    "GPU_free_mib_at_least": 2304,
+    "RAM_free_bytes_at_least": 4294967296,
+    "disk_free_bytes_at_least": 21474836480,
+    "no_other_trainer": true
+  },
+  "stop_on": [
+    "four_completed_validation_epochs_without_improved_AP50",
+    "20epoch_1200update_1200second_bound",
+    "CUDA_OOM",
+    "nonfinite_loss_or_gradients",
+    "integrity_failure",
+    "approved_resource_limit"
+  ],
+  "no_automatic_additional_runs": true,
+  "no_new_images_framework_weights_or_video_downloads": true,
+  "independent_acceptance": "NOT_EVALUATED; independent90percent and real-video gates unchanged",
+  "pretraining_CPU_scale_probe": {
+    "report": "ml\\reports\\phone-resolution-cpu-probe-20261024.json",
+    "sha256": "55dba071c72fdc7b09f0b4a4bc31d54ec358f59c59ef3951798736b8a538a00e",
+    "decision": "DO_NOT_CHANGE_EXISTING_INFERENCE_RESOLUTION",
+    "training_at512_remains_unmeasured": true
+  },
+  "approval_evidence": "User chat reply: Approve this bounded 512px training run",
+  "approval_date": "2026-10-24"
+}

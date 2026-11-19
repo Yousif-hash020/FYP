@@ -17,7 +17,9 @@ from neuroproctor.modules.directory import models as directory_models
 from neuroproctor.modules.enrollment import models as enrollment_models
 from neuroproctor.modules.evidence import models as evidence_models
 from neuroproctor.modules.exams import models as exams_models
-from neuroproctor.modules.identity import models as identity_models
+from neuroproctor.modules.identity import (
+    models as identity_models,  # noqa: F401 -- register identity tables
+)
 from neuroproctor.modules.incidents import models as incidents_models
 from neuroproctor.modules.integrations import models as integrations_models
 from neuroproctor.modules.intelligence import models as intelligence_models
@@ -27,16 +29,21 @@ from neuroproctor.modules.presentation_attack import models as pad_models
 from neuroproctor.modules.reports import models as reports_models
 from neuroproctor.modules.temporal import models as temporal_models
 from neuroproctor.modules.verification import models as verification_models
+from neuroproctor.modules.demo_university import models as demo_university_models
 
 # Explicit domain registrations for the shared infrastructure metadata.
 if not (
-    integrations_models.IntegrationConfigRow.metadata is intelligence_models.SessionSummaryCacheRow.metadata
-    and intelligence_models.SessionSummaryCacheRow.metadata is reports_models.ReportExportRow.metadata
+    demo_university_models.DemoStudentRow.metadata is Base.metadata
+    and integrations_models.IntegrationConfigRow.metadata
+    is intelligence_models.SessionSummaryCacheRow.metadata
+    and intelligence_models.SessionSummaryCacheRow.metadata
+    is reports_models.ReportExportRow.metadata
     and reports_models.ReportExportRow.metadata is appeals_models.ReviewDecisionRow.metadata
     and appeals_models.ReviewDecisionRow.metadata is alerts_models.InvigilatorAlertRow.metadata
     and alerts_models.InvigilatorAlertRow.metadata is incidents_models.IncidentRow.metadata
     and incidents_models.IncidentRow.metadata is temporal_models.TemporalPolicyRow.metadata
-    and temporal_models.TemporalPolicyRow.metadata is observation_models.ObservationSessionRow.metadata
+    and temporal_models.TemporalPolicyRow.metadata
+    is observation_models.ObservationSessionRow.metadata
     and observation_models.ObservationSessionRow.metadata is pad_models.ChoiceRow.metadata
     and pad_models.ChoiceRow.metadata is verification_models.ScheduleRow.metadata
     and verification_models.ScheduleRow.metadata is enrollment_models.PolicyRow.metadata
@@ -63,12 +70,21 @@ async def migrate() -> None:
         raise RuntimeError("Explicit migration credentials are required")
     if os.environ.get("NEUROPROCTOR_ENVIRONMENT", "development") not in {"development", "test"}:
         raise RuntimeError("This local migration entrypoint refuses deployed environments")
-    engine = create_async_engine(url, hide_parameters=True)
-    try:
-        async with engine.connect() as connection:
-            await connection.run_sync(configure)
-    finally:
-        await engine.dispose()
+    if url.startswith("sqlite"):
+        from sqlalchemy import create_engine
+        sync_engine = create_engine(url, hide_parameters=True)
+        try:
+            with sync_engine.connect() as connection:
+                configure(connection)
+        finally:
+            sync_engine.dispose()
+    else:
+        engine = create_async_engine(url, hide_parameters=True)
+        try:
+            async with engine.connect() as connection:
+                await connection.run_sync(configure)
+        finally:
+            await engine.dispose()
 
 
 if context.is_offline_mode():

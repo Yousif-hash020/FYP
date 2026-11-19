@@ -1,0 +1,58 @@
+{
+  "verification": {
+    "qualified": false,
+    "accepted": 315,
+    "joint_bad_reference_and_probe_attempts": 75,
+    "probe_only_bad_attempts": 3,
+    "similarity_rejections": 7,
+    "attempts": 400,
+    "FAR": 0.03286749482401656,
+    "FRR": 0.021739130434782608,
+    "TAR_end_to_end": 0.7875,
+    "reference_repair_only_availability_ceiling": 0.805,
+    "probe_repair_only_availability_ceiling": 0.8125,
+    "largest_confirmed_cause": "Actual background people in both capture sides; all81 failed images visually reviewed. No authorized single-face input, not a proven model/alignment runtime defect.",
+    "action": "Separate clean, independently consented reference AND probe capture. No real-bystander suppression or threshold weakening. No new acceptance score claimed."
+  },
+  "face": {
+    "qualified": false,
+    "original_event_gate": "49WIDER static scene categories, not temporal video events",
+    "retained_image_result_F1": 0.8442822384428224,
+    "source_group_CI95": [
+      0.8025342017464042,
+      0.8820876892180444
+    ],
+    "original_WIDER_eventCI95_lower": 0.7631943753039978,
+    "new_temporal_accuracy": null,
+    "video_data_status": "Metadata verified; nested unordered media and body timeouts prevent fixed cohort admission. No metrics from partial bytes."
+  },
+  "temporal_runtime": {
+    "verified_bugfix": true,
+    "version": "0.3.1",
+    "behavior": "Emit one END at last observed timestamp before gap/restart reset; do not fabricate duration inside gap. Unconfirmed segments emit no END.",
+    "before": "4 failed/1 passed new regression cases",
+    "after": "All162 tests pass; installed real CPU/CUDA model smoke passed",
+    "model_qualification_implied": false
+  },
+  "head": {
+    "qualified": false,
+    "new_final_people": 0,
+    "old_result_unchanged": 0.8310297221894348,
+    "fallback": "evaluation/qualification-capture-template.json and scripts/validate_capture5.py; empty/unapproved template executed and refused",
+    "consent_or_approval_obtained": false
+  },
+  "gaze": {
+    "qualified": false,
+    "new_model_runs": 0,
+    "exact_label_calibration_requirements": "evaluation/qualification-capture-template.json pilot.gaze_requirements"
+  },
+  "pad": {
+    "qualified": false,
+    "approved_criteria": false,
+    "proposal": "evaluation/PAD_ACCEPTANCE_PROPOSAL.md",
+    "human_approval_required": true
+  },
+  "application_enabled": false,
+  "qualified_models": [],
+  "model_promotions": 0
+}

@@ -108,7 +108,9 @@ test("mocked monitoring layout has labelled controls and fits desktop/mobile", a
     name: `Live attempt ${attempt.id}`,
     exact: true,
   });
-  await expect(tile.getByRole("status")).toHaveText("DENIED");
+  await expect(
+    tile.getByRole("status", { name: "Media connection" }),
+  ).toHaveText("DENIED");
   for (const name of ["Camera", "Screen", "Full screen", "Close viewer"]) {
     await expect(tile.getByRole("button", { name, exact: true })).toBeVisible();
   }

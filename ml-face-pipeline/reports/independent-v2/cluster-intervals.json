@@ -1,0 +1,18 @@
+{
+  "head": {
+    "subject_clusters": 3,
+    "macro_F1_95": [
+      0.6753996983408748,
+      0.964679089026915
+    ],
+    "method": "2000 whole-subject bootstrap draws, seed20261031; three clusters give weak uncertainty evidence"
+  },
+  "gaze": {
+    "subject_clusters": 3,
+    "macro_F1_95": [
+      0.43480392156862746,
+      0.6384722222222222
+    ],
+    "method": "2000 whole-subject bootstrap draws, seed20261031; three clusters give weak uncertainty evidence"
+  }
+}

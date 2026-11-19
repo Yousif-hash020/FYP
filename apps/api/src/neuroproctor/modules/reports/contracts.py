@@ -94,7 +94,10 @@ class AttemptActivityTimelineReport(BaseModel):
     appeals: list[AppealSummary] = Field(default_factory=list)
     verdict_summary: str = Field(min_length=1, max_length=64)
     distinction_notice: str = Field(
-        default="AI observations reflect unadjudicated candidate flags and must never be interpreted as confirmed misconduct without human review.",
+        default=(
+            "AI observations reflect unadjudicated candidate flags and must "
+            "never be interpreted as confirmed misconduct without human review."
+        ),
         max_length=512,
     )
     generated_at: datetime
@@ -119,7 +122,10 @@ class ExamSummaryReport(BaseModel):
     upheld_appeals_count: int = Field(ge=0)
     overturned_appeals_count: int = Field(ge=0)
     distinction_notice: str = Field(
-        default="AI observations reflect unadjudicated statistical anomalies and must never be interpreted as confirmed misconduct without human review.",
+        default=(
+            "AI observations reflect unadjudicated statistical anomalies and "
+            "must never be interpreted as confirmed misconduct without human review."
+        ),
         max_length=512,
     )
     generated_at: datetime
@@ -139,7 +145,10 @@ class OperationalAnalyticsReport(BaseModel):
     total_appeals: int = Field(ge=0)
     appeal_overturn_rate: float = Field(ge=0.0, le=1.0)
     distinction_notice: str = Field(
-        default="Operational metrics calculate human review adjudication rates against statistical AI flags to monitor algorithmic calibration and fairness.",
+        default=(
+            "Operational metrics calculate human review adjudication rates "
+            "against statistical AI flags to monitor algorithmic calibration and fairness."
+        ),
         max_length=512,
     )
     generated_at: datetime

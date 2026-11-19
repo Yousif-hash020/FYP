@@ -26,12 +26,15 @@ class SQLExamReportsAccess(ExamReportsAccessPort):
         if exam is None:
             return None
 
-        total_enrolled = await tx.session.scalar(
-            select(func.count(EnrollmentRow.principal_id)).where(
-                EnrollmentRow.institution_id == tx.principal.institution_id,
-                EnrollmentRow.exam_id == exam_id,
+        total_enrolled = (
+            await tx.session.scalar(
+                select(func.count(EnrollmentRow.principal_id)).where(
+                    EnrollmentRow.institution_id == tx.principal.institution_id,
+                    EnrollmentRow.exam_id == exam_id,
+                )
             )
-        ) or 0
+            or 0
+        )
 
         return ExamReportContext(
             exam_id=exam.id,

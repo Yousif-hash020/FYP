@@ -38,7 +38,8 @@ def upgrade() -> None:
           REFERENCES attempts_attempts(institution_id, id),
         FOREIGN KEY(institution_id, exam_id)
           REFERENCES exams_exams(institution_id, id),
-        CHECK(incident_type IN ('MULTIPLE_PERSONS', 'PHONE_DETECTED', 'PERSISTENT_ABSENCE', 'SUSTAINED_GAZE_AWAY', 'STREAM_INTERRUPTION', 'MANUAL_PROCTOR_FLAG')),
+        CHECK(incident_type IN ('MULTIPLE_PERSONS', 'PHONE_DETECTED', 'PERSISTENT_ABSENCE',
+          'SUSTAINED_GAZE_AWAY', 'STREAM_INTERRUPTION', 'MANUAL_PROCTOR_FLAG')),
         CHECK(severity IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')),
         CHECK(status IN ('DETECTED', 'UNDER_REVIEW', 'VERIFIED_ANOMALY', 'DISMISSED', 'ESCALATED')),
         CHECK(jsonb_typeof(evidence_data) = 'object' AND octet_length(evidence_data::text) <= 32768)
@@ -58,7 +59,8 @@ def upgrade() -> None:
         event_sha256 varchar(64) NOT NULL,
         created_at timestamptz NOT NULL,
         FOREIGN KEY(incident_id) REFERENCES incidents(id),
-        CHECK(action_type IN ('CREATE', 'ASSIGN', 'STATUS_CHANGE', 'ADD_NOTE', 'APPLY_HOLD', 'RELEASE_HOLD', 'ESCALATE')),
+        CHECK(action_type IN ('CREATE', 'ASSIGN', 'STATUS_CHANGE', 'ADD_NOTE', 'APPLY_HOLD',
+          'RELEASE_HOLD', 'ESCALATE')),
         CHECK(prev_hash ~ '^[0-9a-f]{64}$'),
         CHECK(event_sha256 ~ '^[0-9a-f]{64}$')
       )

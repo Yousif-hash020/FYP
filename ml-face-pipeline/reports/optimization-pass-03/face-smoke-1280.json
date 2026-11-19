@@ -1,0 +1,376 @@
+{
+  "metrics": {
+    "images": 3,
+    "annotated_faces": 98,
+    "score_threshold": 0.35,
+    "iou_threshold": 0.5,
+    "precision": 0.8586956521739131,
+    "recall": 0.8061224489795918,
+    "f1": 0.8315789473684211,
+    "true_positives": 79,
+    "false_positives": 13,
+    "false_negatives": 19,
+    "AP50_voc_all_point": 0.8792800613515587,
+    "recall_by_minimum_face_dimension_pixels": {
+      "small": {
+        "ground_truth": 96,
+        "true_positives": 77,
+        "recall": 0.8020833333333334
+      },
+      "medium": {
+        "ground_truth": 2,
+        "true_positives": 2,
+        "recall": 1.0
+      },
+      "large": {
+        "ground_truth": 0,
+        "true_positives": 0,
+        "recall": null
+      }
+    },
+    "failure_cases": [
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          354.509130859375,
+          302.1974609375,
+          369.2497314453125,
+          323.74448852539064
+        ],
+        "score": 0.5445879101753235
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          749.548681640625,
+          292.6166748046875,
+          762.8230346679687,
+          309.515283203125
+        ],
+        "score": 0.5124159455299377
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          136.80745849609374,
+          529.99443359375,
+          144.9338150024414,
+          539.1725204467773
+        ],
+        "score": 0.47897493839263916
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          461.451220703125,
+          244.8167236328125,
+          472.33992767333984,
+          257.5995468139648
+        ],
+        "score": 0.47841593623161316
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          197.56497802734376,
+          299.7211669921875,
+          214.79886779785156,
+          324.7157806396484
+        ],
+        "score": 0.45855584740638733
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          328.783935546875,
+          531.282861328125,
+          342.1276138305664,
+          546.7033035278321
+        ],
+        "score": 0.42169278860092163
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          691.99892578125,
+          529.81064453125,
+          703.0795974731445,
+          545.335334777832
+        ],
+        "score": 0.41549813747406006
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          515.6451171875,
+          306.039892578125,
+          524.9220069885254,
+          316.831713104248
+        ],
+        "score": 0.39956483244895935
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          253.28603515625,
+          516.778955078125,
+          260.7830078125,
+          525.421053314209
+        ],
+        "score": 0.37815356254577637
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          265.5817138671875,
+          236.812890625,
+          274.9835998535156,
+          249.87480773925782
+        ],
+        "score": 0.37359267473220825
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          499.1587890625,
+          298.436865234375,
+          508.3215751647949,
+          311.5338760375977
+        ],
+        "score": 0.363485187292099
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          193.20126953125,
+          245.53935546875,
+          203.11327056884767,
+          257.9114196777344
+        ],
+        "score": 0.35894930362701416
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_POSITIVE",
+        "box": [
+          689.50146484375,
+          309.3268798828125,
+          696.5647727966309,
+          318.07339401245116
+        ],
+        "score": 0.3543531596660614
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          288,
+          527,
+          296,
+          539
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          135,
+          528,
+          142,
+          539
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          126,
+          534,
+          132,
+          541
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          699,
+          532,
+          708,
+          543
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          48,
+          531,
+          59,
+          544
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          304,
+          534,
+          315,
+          544
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          362,
+          489,
+          368,
+          496
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          401,
+          517,
+          408,
+          526
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          8,
+          524,
+          20,
+          535
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          40,
+          524,
+          48,
+          533
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          31,
+          528,
+          39,
+          539
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          390,
+          495,
+          396,
+          502
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_Parade_0_102.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          79,
+          524,
+          85,
+          529
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          239,
+          299,
+          250,
+          309
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          425,
+          305,
+          433,
+          315
+        ]
+      },
+      {
+        "image": "48--Parachutist_Paratrooper/48_Parachutist_Paratrooper_Parachutist_Paratrooper_48_72.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          502,
+          301,
+          508,
+          309
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          900,
+          234,
+          909,
+          247
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          54,
+          257,
+          65,
+          272
+        ]
+      },
+      {
+        "image": "0--Parade/0_Parade_marchingband_1_104.jpg",
+        "kind": "FALSE_NEGATIVE",
+        "box": [
+          601,
+          228,
+          612,
+          240
+        ]
+      }
+    ]
+  },
+  "actual_device": "cuda",
+  "peak_torch_allocated_bytes": 1182771200,
+  "latency": {
+    "samples": 3,
+    "mean_ms": 550.4768334018687,
+    "p50_ms": 130.05490018986166,
+    "p95_ms": 1268.8743101200089,
+    "fps_inverse_mean": 1.816606874843655
+  }
+}

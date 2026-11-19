@@ -1,0 +1,10 @@
+{
+  "schema_version": "1",
+  "sample_period_ms": 500,
+  "minimum_positive_frames": 2,
+  "score_threshold": 0.5,
+  "box_iou_threshold": 0.5,
+  "event_iou_threshold": 0.5,
+  "target": "phone_presence_observation_not_cheating",
+  "registry_promotion": false
+}

@@ -1,0 +1,1666 @@
+{
+  "metrics": {
+    "genuine_pairs": 75,
+    "impostor_pairs": 150,
+    "threshold": 0.32928342652335696,
+    "TAR": 0.9733333333333334,
+    "FAR": 0.0,
+    "FRR": 0.02666666666666667,
+    "genuine_attempts": 100,
+    "genuine_FTE": 0.25,
+    "TAR_end_to_end": 0.73,
+    "FAR_Wilson95_pair_descriptive": [
+      1.734723475976807e-18,
+      0.0249702443680766
+    ],
+    "FRR_Wilson95_pair_descriptive": [
+      0.0073436890061313945,
+      0.09211488187759151
+    ],
+    "identity_bootstrap95": {
+      "FAR": [
+        0.0,
+        0.0
+      ],
+      "TAR_end_to_end": [
+        0.25,
+        1.0
+      ],
+      "warning": "Percentile bootstrap cannot establish rare unseen-error risk when no errors observed"
+    },
+    "impostor_attempts": 300,
+    "impostor_unavailable": 150
+  },
+  "controls": {
+    "v2": {
+      "genuine_pairs": 75,
+      "impostor_pairs": 150,
+      "threshold": 0.30482383182376965,
+      "TAR": 0.9733333333333334,
+      "FAR": 0.0,
+      "FRR": 0.02666666666666667,
+      "genuine_attempts": 100,
+      "genuine_FTE": 0.25,
+      "TAR_end_to_end": 0.73,
+      "FAR_Wilson95_pair_descriptive": [
+        1.734723475976807e-18,
+        0.0249702443680766
+      ],
+      "FRR_Wilson95_pair_descriptive": [
+        0.0073436890061313945,
+        0.09211488187759151
+      ]
+    },
+    "LFW": {
+      "genuine_pairs": 75,
+      "impostor_pairs": 150,
+      "threshold": 0.4567063978872122,
+      "TAR": 0.92,
+      "FAR": 0.0,
+      "FRR": 0.08,
+      "genuine_attempts": 100,
+      "genuine_FTE": 0.25,
+      "TAR_end_to_end": 0.69,
+      "FAR_Wilson95_pair_descriptive": [
+        1.734723475976807e-18,
+        0.0249702443680766
+      ],
+      "FRR_Wilson95_pair_descriptive": [
+        0.03718012435033387,
+        0.16374790333522304
+      ]
+    }
+  },
+  "subjects": 4,
+  "attempts_by_identity": {
+    "M09": 25,
+    "M03": 25,
+    "F01": 25,
+    "M08": 25
+  },
+  "failed_reference_identities": [
+    "M03"
+  ],
+  "pairs": [
+    {
+      "probe": "16/frame_00021_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.9642013271892987,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00021_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.05056253491459278,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00021_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.21559359615151386,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00047_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.9586390416845857,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00047_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.07669409592343235,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00047_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.21799433741242355,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00767_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.7798797623556883,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00767_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.06917008926581622,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00767_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.18394754707488586,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00082_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.8284568364929448,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00082_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.11327935511693701,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00082_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.1499413588667363,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00782_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.8038309173821578,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00782_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.149530582236474,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00782_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.1618868759603603,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00766_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.803200629446698,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00766_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.08932901713251237,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00766_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.17142733020091958,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00828_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.5722533315236096,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00828_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.16452762172680113,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00828_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.18339900603979367,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00480_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.9291553089311047,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00480_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.023742778845971996,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00480_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.24084681499674482,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00131_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.6149380588774529,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00131_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.16572166159578827,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00131_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.20511645924883726,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00706_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.4971887452003696,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00706_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": -0.04560599322560689,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00706_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.21200091150921452,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00479_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.923621673516672,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00479_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.014804842647862037,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00479_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.19092972517171014,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00608_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.9264530873288,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00608_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.04584157061357974,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00608_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.22691378888974822,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00419_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.25278426753078814,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00419_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.20899285308695964,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00419_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.28537929559967073,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00798_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.48307246567679285,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00798_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.1739010659864533,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00798_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.2022533005708364,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00843_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.6866952026640427,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00843_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.0773131004152552,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00843_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.09706243506664206,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00627_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.5510314049524586,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00627_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.10018287451846707,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00627_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.0989867046114652,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00720_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.4197466715604561,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00720_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.2502607993943772,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00720_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.25995835440308457,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00655_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.6961290494098356,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00655_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.11990291586273409,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00655_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.20935856698291355,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00124_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.6328519669874493,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00124_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.13352766347804346,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00124_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.20841815859464272,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00535_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.8095527274002483,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00535_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.07369749459514403,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00535_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.183413434201271,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00700_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.27528475338668984,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00700_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.23018483732161488,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00700_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.12769965089307478,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00364_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.8883884280444951,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00364_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.11941267546178437,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00364_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.11185423502968636,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00614_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.8656757336473844,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00614_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.03427889550193593,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00614_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.16487764256416648,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00726_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.32928342652335696,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00726_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.2546648816753729,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00726_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.2627800278125051,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00779_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M09",
+      "score": 0.8542964044897938,
+      "genuine": true
+    },
+    {
+      "probe": "16/frame_00779_pose.txt",
+      "subject": "M09",
+      "reference_subject": "F01",
+      "score": 0.06595331685333036,
+      "genuine": false
+    },
+    {
+      "probe": "16/frame_00779_pose.txt",
+      "subject": "M09",
+      "reference_subject": "M08",
+      "score": 0.17787695300053802,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00100_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.16849202064504232,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00100_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.731152531323759,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00100_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.10955694464629545,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00443_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.16943143712698983,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00443_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.3355976359402819,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00443_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.2643213306968929,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00048_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.15924366099470766,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00048_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.6720552511544622,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00048_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.03655922003219575,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00267_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.028732633039671076,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00267_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.9302798948471933,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00267_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.03197029555063466,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00065_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.13859177156348146,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00065_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.6964652241703441,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00065_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.15098939390629024,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00368_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.0852323426461044,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00368_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.6716452865424123,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00368_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.03806614627447549,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00013_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.010730391051598592,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00013_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.9924036431849599,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00013_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.01684631865112034,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00139_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.05926578738763413,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00139_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.7262769043630091,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00139_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.04047598490854559,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00474_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.07149175829395849,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00474_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.5124893476072592,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00474_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": -0.12277281692051459,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00045_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.12012433258544622,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00045_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.6617643202093002,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00045_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.008628771976532699,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00425_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.027170281767100672,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00425_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.5395014196262353,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00425_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": -0.011773900598875217,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00233_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.03352098263860472,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00233_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.7275464106429306,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00233_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.0635049022875799,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00215_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.024347964339069744,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00215_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.7510847677320263,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00215_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.05510380890033336,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00491_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.032121602905863286,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00491_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.4739506231359525,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00491_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": -0.08839587010750978,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00326_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.028519243152659697,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00326_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.5634253846817028,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00326_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": -0.03605975676055137,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00230_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.024957736361189746,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00230_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.7370549050664498,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00230_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.049803060449850445,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00138_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.04871181241419448,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00138_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.7306166444548795,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00138_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.03248440138123026,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00075_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.1243878153992994,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00075_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.717931901025981,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00075_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.11579876795392648,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00249_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.04061004399514222,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00249_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.8248703034661421,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00249_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.07087503280555986,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00461_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.09940861335093001,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00461_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.5424077225339796,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00461_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.07886702194595979,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00060_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.170402637838461,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00060_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.6603287660263399,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00060_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.09333171531957184,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00245_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.04910357269211959,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00245_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.7713446744356154,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00245_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.061125913849493285,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00470_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.05149970490517442,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00470_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.48972648158724075,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00470_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": -0.0708866421128972,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00457_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": 0.14862350230301896,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00457_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.5656375236496616,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00457_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.1235232721237465,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00164_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M09",
+      "score": -0.03158778712962669,
+      "genuine": false
+    },
+    {
+      "probe": "01/frame_00164_pose.txt",
+      "subject": "F01",
+      "reference_subject": "F01",
+      "score": 0.9523025863317935,
+      "genuine": true
+    },
+    {
+      "probe": "01/frame_00164_pose.txt",
+      "subject": "F01",
+      "reference_subject": "M08",
+      "score": 0.018522331212629868,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00157_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.15854810696594968,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00157_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.06618124091923838,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00157_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.7547551106137332,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00675_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.18296095496367998,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00675_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.05708670653297002,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00675_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.6438081220615679,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00224_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.17703503771331075,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00224_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.036670144317887385,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00224_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.5857599668217377,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00321_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.1447495694489247,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00321_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.14507817491507685,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00321_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.6203555868068937,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00217_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.14575338963152862,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00217_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.06169784580302957,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00217_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.620465398658117,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00463_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.15122386621053704,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00463_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.004766895281455023,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00463_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.9275946890445488,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00137_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.16788937690569222,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00137_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.14608556179595528,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00137_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.6318348975356289,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00051_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.1815284485016801,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00051_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.049727714910292514,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00051_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.7383360807422994,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00028_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.18566730310577745,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00028_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.024430522362379935,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00028_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.9841877835697411,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00693_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.14676515844593424,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00693_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.01222949935159321,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00693_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.585318212092026,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00292_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.1571856480968236,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00292_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.08937301521436694,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00292_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.5130222437749372,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00019_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.17457331665258408,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00019_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.020491055408200697,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00019_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.9888455442824338,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00152_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.19546157124907665,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00152_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.10042249924033296,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00152_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.6959021646290248,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00789_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.21400202466100493,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00789_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.01308758894963439,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00789_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.9305981725811199,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00079_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.20210682901228044,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00079_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.012854054617365822,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00079_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.5332494854193859,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00284_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.2521139572211647,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00284_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.15277406780591904,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00284_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.48071640398971005,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00272_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.15572984173630716,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00272_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.15421632241973093,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00272_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.36423117685386985,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00468_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.16471220687561966,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00468_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.044454544373274264,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00468_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.8709266499831898,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00414_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.1578935539831698,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00414_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.0030862460747631323,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00414_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.885252609400808,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00199_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.17010816912284346,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00199_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.0811852508383179,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00199_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.6964814098513448,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00249_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.13043886257944398,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00249_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.042181393284930924,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00249_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.4944524873393236,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00615_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.1741016163497104,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00615_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.05439353679033307,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00615_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.6280518272214419,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00186_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.20867916422065924,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00186_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.04652347834036205,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00186_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.8295156516898429,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00555_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.23172167564642804,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00555_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": 0.040007416044762316,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00555_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.5885059948734084,
+      "genuine": true
+    },
+    {
+      "probe": "14/frame_00036_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M09",
+      "score": 0.1967980185790527,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00036_pose.txt",
+      "subject": "M08",
+      "reference_subject": "F01",
+      "score": -0.011520584045765659,
+      "genuine": false
+    },
+    {
+      "probe": "14/frame_00036_pose.txt",
+      "subject": "M08",
+      "reference_subject": "M08",
+      "score": 0.8885420770347429,
+      "genuine": true
+    }
+  ],
+  "embeddings_persisted": false,
+  "qualified": false,
+  "application_enabled": false,
+  "point_gates_met": false,
+  "security_note": "This new compatible-input cohort diagnoses availability without erasing failed300-identity LFW evidence;16 correlated identities alone cannot establish deployment security"
+}

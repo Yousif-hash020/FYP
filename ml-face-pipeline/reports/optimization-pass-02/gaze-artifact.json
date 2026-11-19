@@ -1,0 +1,12 @@
+{
+  "model": "ptgaze ETH-XGaze ResNet18",
+  "revision": "5b6aebd02c7a612b50afb2e48c453f23533b8de3",
+  "path": "eth-xgaze-resnet18.safetensors",
+  "bytes": 44759552,
+  "sha256": "d1c91b2aa6a0c73856c16890d337afdecdb05563ed52182dfdb77742f1c856bc",
+  "source": "https://huggingface.co/hysts/ptgaze-eth-xgaze-resnet18",
+  "license": "MIT author's weights; ETH research-data terms require review, no commercial clearance",
+  "charged_bytes": 44759552,
+  "code_revision": "7993db777ac0fae4f976213bfc4b1b8741ba164d",
+  "application_enabled": false
+}

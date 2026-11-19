@@ -1,0 +1,227 @@
+{
+  "scope": "SYNTHETIC_CANVAS_REAL_BROWSER_API_REDIS_POSTGRESQL_SFU",
+  "started_at": "2026-10-28T08:32:52.931682+00:00",
+  "physical_capture": false,
+  "model_inference": false,
+  "models_enabled": false,
+  "cases": [
+    {
+      "case": "fresh_backend_student_camera_invigilator_screen",
+      "passed": true,
+      "details": {
+        "events": [
+          "connected"
+        ],
+        "grantId": "242553dc-5ec6-46cc-ace7-3e4558cc132b",
+        "localSources": [],
+        "participants": 1,
+        "status": "CONNECTED",
+        "videos": [
+          {
+            "frames": 1,
+            "height": 205,
+            "source": "camera",
+            "width": 320
+          },
+          {
+            "frames": 1,
+            "height": 205,
+            "source": "screen_share",
+            "width": 320
+          }
+        ]
+      },
+      "recorded_at": "2026-10-28T08:32:58.836469+00:00"
+    },
+    {
+      "case": "authorized_camera_worker_persistence_retrieval_dashboard_three_participants",
+      "passed": true,
+      "details": {
+        "state": "PARTICIPANTS",
+        "room_id": "f5c02fe7-8e95-41f7-9ec4-6b09a3d9ba7e",
+        "count": 3,
+        "identities": [
+          "8edf4c75-ed32-493e-9d05-b9c55ff53644",
+          "23c52207-e429-455b-a804-26095194e8c5",
+          "242553dc-5ec6-46cc-ace7-3e4558cc132b"
+        ]
+      },
+      "recorded_at": "2026-10-28T08:32:59.531016+00:00"
+    },
+    {
+      "case": "active_worker_revocation",
+      "passed": true,
+      "details": {
+        "controller_completed": true
+      },
+      "recorded_at": "2026-10-28T08:32:59.903128+00:00"
+    },
+    {
+      "case": "no_orphans_after_worker_and_browser_cleanup",
+      "passed": true,
+      "details": {
+        "participants": 0
+      },
+      "recorded_at": "2026-10-28T08:33:00.349795+00:00"
+    },
+    {
+      "case": "student_disconnect_reconnect",
+      "passed": true,
+      "details": {
+        "events": [
+          "connected",
+          "disconnected",
+          "connected",
+          "subscribed:camera",
+          "subscribed:screen_share",
+          "subscribed:camera",
+          "subscribed:screen_share"
+        ],
+        "grantId": "46cc0894-619e-40ac-b7c0-c55b451f1919",
+        "localSources": [],
+        "participants": 1,
+        "status": "CONNECTED",
+        "videos": [
+          {
+            "frames": 2,
+            "height": 205,
+            "source": "camera",
+            "width": 320
+          },
+          {
+            "frames": 2,
+            "height": 205,
+            "source": "screen_share",
+            "width": 320
+          }
+        ]
+      },
+      "recorded_at": "2026-10-28T08:33:02.735523+00:00"
+    },
+    {
+      "case": "invigilator_disconnect_reconnect",
+      "passed": true,
+      "details": {
+        "events": [
+          "connected",
+          "disconnected",
+          "connected",
+          "subscribed:camera",
+          "subscribed:screen_share",
+          "subscribed:camera",
+          "subscribed:screen_share",
+          "disconnected",
+          "connected"
+        ],
+        "grantId": "fca2b388-af80-4c51-b5d9-cef6fa70f0a3",
+        "localSources": [],
+        "participants": 1,
+        "status": "CONNECTED",
+        "videos": [
+          {
+            "frames": 1,
+            "height": 205,
+            "source": "camera",
+            "width": 320
+          },
+          {
+            "frames": 1,
+            "height": 205,
+            "source": "screen_share",
+            "width": 320
+          }
+        ]
+      },
+      "recorded_at": "2026-10-28T08:33:04.339544+00:00"
+    },
+    {
+      "case": "camera_stop_preserves_screen",
+      "passed": true,
+      "details": {
+        "events": [
+          "connected",
+          "disconnected",
+          "connected",
+          "subscribed:camera",
+          "subscribed:screen_share",
+          "subscribed:camera",
+          "subscribed:screen_share",
+          "disconnected",
+          "connected"
+        ],
+        "grantId": "fca2b388-af80-4c51-b5d9-cef6fa70f0a3",
+        "localSources": [],
+        "participants": 1,
+        "status": "CONNECTED",
+        "videos": [
+          {
+            "frames": 4,
+            "height": 205,
+            "source": "screen_share",
+            "width": 320
+          }
+        ]
+      },
+      "recorded_at": "2026-10-28T08:33:04.666062+00:00"
+    }
+  ],
+  "passed": false,
+  "failure": {
+    "type": "RuntimeError",
+    "message": "Owned fixture controller did not complete room_recreate"
+  },
+  "failure_snapshots": {
+    "student": {
+      "events": [
+        "connected",
+        "disconnected",
+        "connected",
+        "disconnected",
+        "connected",
+        "disconnected",
+        "connected"
+      ],
+      "grantId": "bda14861-f5f8-47b6-b888-cc33d310f6bf",
+      "localSources": [
+        "camera",
+        "screen_share"
+      ],
+      "participants": 1,
+      "status": "CONNECTED",
+      "videos": []
+    },
+    "invigilator": {
+      "events": [
+        "connected",
+        "disconnected",
+        "connected",
+        "subscribed:camera",
+        "subscribed:screen_share",
+        "subscribed:camera",
+        "subscribed:screen_share",
+        "disconnected",
+        "connected",
+        "disconnected",
+        "connected"
+      ],
+      "grantId": "ba9aa59f-5b33-4e37-ae70-10a327117d58",
+      "localSources": [],
+      "participants": 1,
+      "status": "CONNECTED",
+      "videos": [
+        {
+          "frames": 7,
+          "height": 8,
+          "source": "camera",
+          "width": 8
+        },
+        {
+          "frames": 7,
+          "height": 8,
+          "source": "screen_share",
+          "width": 8
+        }
+      ]
+    }
+  }
+}

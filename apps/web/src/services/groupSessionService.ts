@@ -1,0 +1,250 @@
+import { httpClient } from "./httpClient";
+
+export interface CourseSummary {
+  id: string;
+  code: string;
+  name: string;
+  department: string;
+  credits: number;
+  term: string;
+}
+
+export interface ExamSummary {
+  id: string;
+  course_id: string;
+  course_code: string;
+  title: string;
+  duration_minutes: number;
+  scheduled_start?: string;
+  scheduled_end?: string;
+  status: string;
+  ruleset?: Record<string, unknown>;
+}
+
+export interface StudentSummary {
+  id: string;
+  student_number: string;
+  full_name: string;
+  email: string;
+  department: string;
+  program: string;
+  year_of_study: number;
+}
+
+export interface InvigilatorSummary {
+  id: string;
+  staff_number: string;
+  full_name: string;
+  email: string;
+  department: string;
+  status: string;
+}
+
+export interface StudentConflictDetail {
+  student_id: string;
+  student_name: string;
+  student_number: string;
+  conflicting_session_id: string;
+  conflicting_session_code: string;
+  conflicting_session_title: string;
+  conflict_start: string;
+  conflict_end: string;
+}
+
+export interface InvigilatorConflictDetail {
+  invigilator_id: string;
+  invigilator_name: string;
+  conflicting_session_id: string;
+  conflicting_session_code: string;
+  conflicting_session_title: string;
+  conflict_start: string;
+  conflict_end: string;
+}
+
+export interface ConflictCheckResponse {
+  has_conflicts: boolean;
+  student_conflicts: StudentConflictDetail[];
+  invigilator_conflict: InvigilatorConflictDetail | null;
+}
+
+export interface ParticipantDetail {
+  id: string;
+  student_id: string;
+  student_name: string;
+  student_number: string;
+  attendance_status: string;
+  individual_monitoring_status: string;
+  join_time?: string;
+  leave_time?: string;
+  compliance_score: number;
+  total_events: number;
+  critical_events: number;
+}
+
+export interface AssignmentHistoryEntry {
+  id: string;
+  group_session_id: string;
+  invigilator_id: string;
+  invigilator_name: string;
+  assigned_by?: string;
+  assigned_at: string;
+  status: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED";
+  responded_at?: string;
+  decline_reason?: string;
+  created_at: string;
+}
+
+export interface GroupSessionResponse {
+  id: string;
+  institution_id: string;
+  session_code: string;
+  title: string;
+  exam_id: string;
+  exam_title: string;
+  course_id: string;
+  course_code: string;
+  primary_invigilator_id: string;
+  primary_invigilator_name: string;
+  primary_invigilator_email?: string;
+  scheduled_start: string;
+  scheduled_end: string;
+  duration_minutes: number;
+  actual_start?: string;
+  actual_end?: string;
+  actual_duration_seconds?: number;
+  status: string;
+  assignment_status: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED";
+  decline_reason?: string;
+  assigned_at?: string;
+  responded_at?: string;
+  room_location?: string;
+  participant_count: number;
+  participants: ParticipantDetail[];
+  history: AssignmentHistoryEntry[];
+  created_at: string;
+}
+
+export async function listCourses(): Promise<CourseSummary[]> {
+  const { data } = await httpClient.get<CourseSummary[]>("/group-sessions/courses");
+  return data;
+}
+
+export async function listExams(): Promise<ExamSummary[]> {
+  const { data } = await httpClient.get<ExamSummary[]>("/group-sessions/exams");
+  return data;
+}
+
+export async function createExam(payload: {
+  course_id: string;
+  title: string;
+  duration_minutes: number;
+  ruleset?: Record<string, unknown>;
+}): Promise<ExamSummary> {
+  const { data } = await httpClient.post<ExamSummary>("/group-sessions/exams", payload);
+  return data;
+}
+
+export async function listStudents(search?: string, limit = 100, offset = 0): Promise<StudentSummary[]> {
+  const params = new URLSearchParams();
+  if (search) params.append("search", search);
+  params.append("limit", String(limit));
+  params.append("offset", String(offset));
+  const { data } = await httpClient.get<StudentSummary[]>(`/group-sessions/students?${params.toString()}`);
+  return data;
+}
+
+export async function listInvigilators(activeOnly = false): Promise<InvigilatorSummary[]> {
+  const { data } = await httpClient.get<InvigilatorSummary[]>(
+    `/group-sessions/invigilators?active_only=${activeOnly}`
+  );
+  return data;
+}
+
+export async function checkConflicts(payload: {
+  scheduled_start: string;
+  scheduled_end: string;
+  student_ids?: string[];
+  invigilator_id?: string;
+  exclude_session_id?: string;
+}): Promise<ConflictCheckResponse> {
+  const { data } = await httpClient.post<ConflictCheckResponse>(
+    "/group-sessions/check-conflicts",
+    payload
+  );
+  return data;
+}
+
+export async function createGroupSession(payload: {
+  exam_id: string;
+  title: string;
+  primary_invigilator_id: string;
+  scheduled_start: string;
+  scheduled_end: string;
+  student_ids: string[];
+  room_location?: string;
+}): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.post<GroupSessionResponse>(
+    "/group-sessions",
+    payload
+  );
+  return data;
+}
+
+export async function listGroupSessions(params?: {
+  status?: string;
+  assignment_status?: string;
+  invigilator_id?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<GroupSessionResponse[]> {
+  const q = new URLSearchParams();
+  if (params?.status) q.append("status", params.status);
+  if (params?.assignment_status) q.append("assignment_status", params.assignment_status);
+  if (params?.invigilator_id) q.append("invigilator_id", params.invigilator_id);
+  if (params?.limit) q.append("limit", String(params.limit));
+  if (params?.offset) q.append("offset", String(params.offset));
+  const { data } = await httpClient.get<GroupSessionResponse[]>(
+    `/group-sessions${q.toString() ? `?${q.toString()}` : ""}`
+  );
+  return data;
+}
+
+export async function getGroupSession(id: string): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.get<GroupSessionResponse>(`/group-sessions/${id}`);
+  return data;
+}
+
+export async function respondToAssignment(
+  sessionId: string,
+  action: "ACCEPT" | "DECLINE",
+  declineReason?: string
+): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.post<GroupSessionResponse>(
+    `/group-sessions/${sessionId}/respond`,
+    { action, decline_reason: declineReason }
+  );
+  return data;
+}
+
+export async function reassignGroupSession(
+  sessionId: string,
+  newInvigilatorId: string,
+  reason?: string
+): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.post<GroupSessionResponse>(
+    `/group-sessions/${sessionId}/reassign`,
+    { new_invigilator_id: newInvigilatorId, reason }
+  );
+  return data;
+}
+
+export async function cancelGroupSession(
+  sessionId: string,
+  reason?: string
+): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.post<GroupSessionResponse>(
+    `/group-sessions/${sessionId}/cancel`,
+    { reason }
+  );
+  return data;
+}

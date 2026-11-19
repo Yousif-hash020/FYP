@@ -1,0 +1,32 @@
+{
+  "candidate": "pinned 6DRepNet deploy, no fine-tuning",
+  "crops": [
+    0.15,
+    0.3
+  ],
+  "axis_signs": "Choose pitch/yaw signs on development only",
+  "thresholds": {
+    "yaw": [
+      15,
+      20,
+      25
+    ],
+    "pitch": [
+      10,
+      15,
+      20
+    ],
+    "roll": [
+      20,
+      30
+    ]
+  },
+  "gate": "macroF1>=.80 on supported nominal directions; TILTED/UNKNOWN require additional independent labels",
+  "neutral_references": "same-person, excluded from probe metrics",
+  "final_subjects": [
+    7,
+    9,
+    10
+  ],
+  "no_precise_angular_ground_truth": true
+}

@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "ending": "disconnect_reconnect",
+  "recording_id": "1be4f9d0-8201-47e8-8539-89575e06e943",
+  "attempt_id": "5009680f-c638-42fc-aaf2-2d816ab7fd77",
+  "exam_id": "506ab8bc-aec9-4885-bdb8-494e502afed4",
+  "institution_id": "9f07e66e-8886-4862-a4f8-d0fed6263517",
+  "elapsed_seconds": 38.93799999996554,
+  "command_to_two_observations_seconds": 3.0459999999729916,
+  "terminal_recording_state": "COMPLETE",
+  "reconnection": {
+    "sfu_disconnect": true,
+    "fresh_authorized_recording": true,
+    "new_worker_and_session": true,
+    "old_binding_rejected": true
+  },
+  "recorder": "REAL_PRIVATE_CHROMIUM_MEDIARECORDER_LIVEKIT_SUBSCRIBER",
+  "storage": "REAL_PRIVATE_SEAWEEDFS_S3_ENCRYPTED",
+  "livekit_egress_service": false,
+  "minio": false,
+  "recorder_acceptance_is_test_double": false,
+  "recording": {
+    "bytes": 2891,
+    "sha256": "965d02e67478d2947ae42ba6ba528a0c7ef73280c6ea19782a3e7d51600584ea",
+    "encrypted_bytes": 2907,
+    "state": "COMPLETE",
+    "reviewer_browser_decoded": {
+      "frames": 4,
+      "height": 240,
+      "pixel": [
+        254,
+        1,
+        0,
+        255
+      ],
+      "width": 320
+    },
+    "invigilator_observation_panel": {
+      "stored_observation_displayed": true,
+      "analysis": "NOT_ANALYZED"
+    }
+  },
+  "stored_unavailable_observations_at_checkpoint": 2,
+  "real_service_refusal_and_retry": true,
+  "worker_and_recorder_cleanup": true,
+  "foreign_tenant_denied": true,
+  "synthetic_video": true,
+  "actual_model_inference": false,
+  "models_enabled": false,
+  "default_dispatch_enabled": false,
+  "production_approved": false
+}

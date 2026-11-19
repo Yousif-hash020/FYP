@@ -1,0 +1,236 @@
+{
+  "merged": {
+    "scope": "SAVED_DEVELOPMENT_VALIDATION_ONLY_NOT_INDEPENDENT",
+    "model_runs_added": 0,
+    "media_opened": false,
+    "test_predictions_used": false,
+    "selected_epoch": 2,
+    "operating_score_threshold_unchanged": 0.5,
+    "iou_threshold": 0.5,
+    "image_presence_confusion": {
+      "tp": 26,
+      "tn": 14,
+      "fp": 11,
+      "fn": 11
+    },
+    "box_recall_by_resized_area": {
+      "small": {
+        "ground_truth_boxes": 21,
+        "matched_boxes": 0,
+        "recall": 0.0
+      },
+      "medium": {
+        "ground_truth_boxes": 17,
+        "matched_boxes": 4,
+        "recall": 0.23529411764705882
+      },
+      "large": {
+        "ground_truth_boxes": 26,
+        "matched_boxes": 22,
+        "recall": 0.8461538461538461
+      }
+    },
+    "area_definition": "Area after square 320px resize; <32^2, <96^2, >=96^2",
+    "area_metric_limit": "Diagnostic recall, NOT COCO small-object AP or area evaluation",
+    "threshold_diagnostics": [
+      {
+        "score_threshold": 0.25,
+        "image_presence_accuracy": 0.6290322580645161,
+        "box_precision": 0.6,
+        "box_recall": 0.46875,
+        "box_f1": 0.5263157894736842,
+        "tp": 30,
+        "fp": 20,
+        "fn": 34
+      },
+      {
+        "score_threshold": 0.5,
+        "image_presence_accuracy": 0.6451612903225806,
+        "box_precision": 0.6666666666666666,
+        "box_recall": 0.40625,
+        "box_f1": 0.5048543689320388,
+        "tp": 26,
+        "fp": 13,
+        "fn": 38
+      },
+      {
+        "score_threshold": 0.75,
+        "image_presence_accuracy": 0.6129032258064516,
+        "box_precision": 0.696969696969697,
+        "box_recall": 0.359375,
+        "box_f1": 0.4742268041237113,
+        "tp": 23,
+        "fp": 10,
+        "fn": 41
+      },
+      {
+        "score_threshold": 0.9,
+        "image_presence_accuracy": 0.5483870967741935,
+        "box_precision": 0.68,
+        "box_recall": 0.265625,
+        "box_f1": 0.38202247191011235,
+        "tp": 17,
+        "fp": 8,
+        "fn": 47
+      }
+    ],
+    "threshold_selected_from_diagnostics": false,
+    "model_acceptance": "NOT_EVALUATED"
+  },
+  "legacy52": {
+    "scope": "SAVED_DEVELOPMENT_VALIDATION_ONLY_NOT_INDEPENDENT",
+    "model_runs_added": 0,
+    "media_opened": false,
+    "test_predictions_used": false,
+    "selected_epoch": 2,
+    "operating_score_threshold_unchanged": 0.5,
+    "iou_threshold": 0.5,
+    "image_presence_confusion": {
+      "tp": 23,
+      "tn": 14,
+      "fp": 11,
+      "fn": 4
+    },
+    "box_recall_by_resized_area": {
+      "small": {
+        "ground_truth_boxes": 0,
+        "matched_boxes": 0,
+        "recall": null
+      },
+      "medium": {
+        "ground_truth_boxes": 3,
+        "matched_boxes": 1,
+        "recall": 0.3333333333333333
+      },
+      "large": {
+        "ground_truth_boxes": 26,
+        "matched_boxes": 22,
+        "recall": 0.8461538461538461
+      }
+    },
+    "area_definition": "Area after square 320px resize; <32^2, <96^2, >=96^2",
+    "area_metric_limit": "Diagnostic recall, NOT COCO small-object AP or area evaluation",
+    "threshold_diagnostics": [
+      {
+        "score_threshold": 0.25,
+        "image_presence_accuracy": 0.6730769230769231,
+        "box_precision": 0.6190476190476191,
+        "box_recall": 0.896551724137931,
+        "box_f1": 0.7323943661971831,
+        "tp": 26,
+        "fp": 16,
+        "fn": 3
+      },
+      {
+        "score_threshold": 0.5,
+        "image_presence_accuracy": 0.7115384615384616,
+        "box_precision": 0.6571428571428571,
+        "box_recall": 0.7931034482758621,
+        "box_f1": 0.71875,
+        "tp": 23,
+        "fp": 12,
+        "fn": 6
+      },
+      {
+        "score_threshold": 0.75,
+        "image_presence_accuracy": 0.6923076923076923,
+        "box_precision": 0.6774193548387096,
+        "box_recall": 0.7241379310344828,
+        "box_f1": 0.7,
+        "tp": 21,
+        "fp": 10,
+        "fn": 8
+      },
+      {
+        "score_threshold": 0.9,
+        "image_presence_accuracy": 0.6538461538461539,
+        "box_precision": 0.68,
+        "box_recall": 0.5862068965517241,
+        "box_f1": 0.6296296296296297,
+        "tp": 17,
+        "fp": 8,
+        "fn": 12
+      }
+    ],
+    "threshold_selected_from_diagnostics": false,
+    "model_acceptance": "NOT_EVALUATED"
+  },
+  "new_small": {
+    "scope": "SAVED_DEVELOPMENT_VALIDATION_ONLY_NOT_INDEPENDENT",
+    "model_runs_added": 0,
+    "media_opened": false,
+    "test_predictions_used": false,
+    "selected_epoch": 2,
+    "operating_score_threshold_unchanged": 0.5,
+    "iou_threshold": 0.5,
+    "image_presence_confusion": {
+      "tp": 3,
+      "tn": 0,
+      "fp": 0,
+      "fn": 7
+    },
+    "box_recall_by_resized_area": {
+      "small": {
+        "ground_truth_boxes": 21,
+        "matched_boxes": 0,
+        "recall": 0.0
+      },
+      "medium": {
+        "ground_truth_boxes": 14,
+        "matched_boxes": 3,
+        "recall": 0.21428571428571427
+      },
+      "large": {
+        "ground_truth_boxes": 0,
+        "matched_boxes": 0,
+        "recall": null
+      }
+    },
+    "area_definition": "Area after square 320px resize; <32^2, <96^2, >=96^2",
+    "area_metric_limit": "Diagnostic recall, NOT COCO small-object AP or area evaluation",
+    "threshold_diagnostics": [
+      {
+        "score_threshold": 0.25,
+        "image_presence_accuracy": 0.4,
+        "box_precision": 0.5,
+        "box_recall": 0.11428571428571428,
+        "box_f1": 0.18604651162790697,
+        "tp": 4,
+        "fp": 4,
+        "fn": 31
+      },
+      {
+        "score_threshold": 0.5,
+        "image_presence_accuracy": 0.3,
+        "box_precision": 0.75,
+        "box_recall": 0.08571428571428572,
+        "box_f1": 0.15384615384615385,
+        "tp": 3,
+        "fp": 1,
+        "fn": 32
+      },
+      {
+        "score_threshold": 0.75,
+        "image_presence_accuracy": 0.2,
+        "box_precision": 1.0,
+        "box_recall": 0.05714285714285714,
+        "box_f1": 0.10810810810810811,
+        "tp": 2,
+        "fp": 0,
+        "fn": 33
+      },
+      {
+        "score_threshold": 0.9,
+        "image_presence_accuracy": 0.0,
+        "box_precision": 0.0,
+        "box_recall": 0.0,
+        "box_f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 35
+      }
+    ],
+    "threshold_selected_from_diagnostics": false,
+    "model_acceptance": "NOT_EVALUATED"
+  }
+}

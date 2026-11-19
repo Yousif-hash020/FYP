@@ -51,7 +51,9 @@ class SQLAttemptTemporalAccess:
             for a in access.assignments
         )
         if require_staff and not is_staff:
-            raise ApiError("AUTHORIZATION_DENIED", "Temporal signals review requires staff role", 403)
+            raise ApiError(
+                "AUTHORIZATION_DENIED", "Temporal signals review requires staff role", 403
+            )
         row, exam, _ = await tx.row(attempt_id, staff=is_staff)
         if not is_staff:
             tx.ensure_student()

@@ -11,13 +11,11 @@ from neuroproctor.modules.privacy.lifecycle import (
     get_default_inventory,
 )
 from neuroproctor.modules.privacy.models import (
-    DSRCreate,
-    DSRProcessRequest,
-    DSRStatus,
-    DSRType,
     DataCategory,
     DestructionEntityType,
-    DestructionMethod,
+    DSRCreate,
+    DSRProcessRequest,
+    DSRType,
     LegalHoldCreate,
     LegalHoldTargetType,
     PrivacyPolicyCreate,
@@ -47,7 +45,9 @@ def test_privacy_policy_create_valid() -> None:
         retention_days_telemetry=120,
         retention_days_metadata=730,
         non_biometric_alternative_available=True,
-        consent_notice_text="Defensible candidate examination notice compliant with privacy standards.",
+        consent_notice_text=(
+            "Defensible candidate examination notice compliant with privacy standards."
+        ),
     )
     assert policy.retention_days_recording == 45
     assert policy.non_biometric_alternative_available is True

@@ -1,0 +1,102 @@
+{
+  "development_only": true,
+  "grid": [
+    {
+      "score_threshold": 0.2,
+      "f1": 0.7891637220259128,
+      "precision": 0.7158119658119658,
+      "recall": 0.8792650918635171,
+      "true_positives": 335,
+      "false_positives": 133,
+      "false_negatives": 46
+    },
+    {
+      "score_threshold": 0.25,
+      "f1": 0.8219178082191781,
+      "precision": 0.7819905213270142,
+      "recall": 0.8661417322834646,
+      "true_positives": 330,
+      "false_positives": 92,
+      "false_negatives": 51
+    },
+    {
+      "score_threshold": 0.3,
+      "f1": 0.8440366972477065,
+      "precision": 0.8429319371727748,
+      "recall": 0.8451443569553806,
+      "true_positives": 322,
+      "false_positives": 60,
+      "false_negatives": 59
+    },
+    {
+      "score_threshold": 0.35,
+      "f1": 0.8528610354223434,
+      "precision": 0.886685552407932,
+      "recall": 0.821522309711286,
+      "true_positives": 313,
+      "false_positives": 40,
+      "false_negatives": 68
+    },
+    {
+      "score_threshold": 0.4,
+      "f1": 0.8466947960618846,
+      "precision": 0.9121212121212121,
+      "recall": 0.7900262467191601,
+      "true_positives": 301,
+      "false_positives": 29,
+      "false_negatives": 80
+    },
+    {
+      "score_threshold": 0.45,
+      "f1": 0.836940836940837,
+      "precision": 0.9294871794871795,
+      "recall": 0.7611548556430446,
+      "true_positives": 290,
+      "false_positives": 22,
+      "false_negatives": 91
+    },
+    {
+      "score_threshold": 0.5,
+      "f1": 0.8226527570789867,
+      "precision": 0.9517241379310345,
+      "recall": 0.7244094488188977,
+      "true_positives": 276,
+      "false_positives": 14,
+      "false_negatives": 105
+    },
+    {
+      "score_threshold": 0.55,
+      "f1": 0.8018433179723502,
+      "precision": 0.9666666666666667,
+      "recall": 0.6850393700787402,
+      "true_positives": 261,
+      "false_positives": 9,
+      "false_negatives": 120
+    },
+    {
+      "score_threshold": 0.6,
+      "f1": 0.7707006369426752,
+      "precision": 0.979757085020243,
+      "recall": 0.6351706036745407,
+      "true_positives": 242,
+      "false_positives": 5,
+      "false_negatives": 139
+    }
+  ],
+  "chosen": {
+    "score_threshold": 0.35,
+    "f1": 0.8528610354223434,
+    "precision": 0.886685552407932,
+    "recall": 0.821522309711286,
+    "true_positives": 313,
+    "false_positives": 40,
+    "false_negatives": 68
+  },
+  "configuration": {
+    "model": "scrfd10g",
+    "input_size": 960,
+    "maximum_detections": 512
+  },
+  "tiling_rejected": true,
+  "final_opened": false
+}

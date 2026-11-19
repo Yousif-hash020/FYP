@@ -1,0 +1,11 @@
+{
+  "reason": "Measured sparse-archive acquisition is slower than initial1200s wall cap; preserve all completed members. One bounded resume after original worker exits, no new data selection.",
+  "frozen_selection_unchanged": true,
+  "remaining_transfer_cap_bytes": 134217728,
+  "resume_wall_seconds": 900,
+  "outer_workers": 8,
+  "existing_member_reuse": "Check ZIP uncompressed member size and PNG decode before reuse; complete final manifest gets SHA256 for each image",
+  "do_not_start_while_original_worker_running": true,
+  "total_declared_transfer_caps_with_inspection_bytes": 419430400,
+  "within_pass512MiB": true
+}

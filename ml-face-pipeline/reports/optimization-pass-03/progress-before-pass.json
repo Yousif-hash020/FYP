@@ -1,0 +1,659 @@
+{
+  "pass": "optimization-pass-02",
+  "baseline_version": "0.3.0",
+  "client_date": "2026-10-31",
+  "status": "CHECKPOINTED_NOT_QUALIFIED",
+  "resources": {
+    "download_maximum_bytes": 1610612736,
+    "disk_maximum_bytes": 4294967296,
+    "per_process_gpu_fraction": 0.45,
+    "training": false
+  },
+  "current_best": {
+    "face": {
+      "model": "SCRFD10G v0.7",
+      "samples": 392,
+      "faces": 3737,
+      "metric": "Fixed .35 score microF1@IoU.5, fresh pass01 cohort; event-bootstrap interval",
+      "value": 0.8121420389461625,
+      "interval": [
+        0.7631943753039978,
+        0.8743662918335099
+      ],
+      "status": "EVALUATION_INCOMPLETE",
+      "point_target_met": true,
+      "reason": "Confidence lower bound<.80;92.45% of misses are small faces; not exam-domain qualification",
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false,
+      "artifact": {
+        "path": ".local/independent-v2/scrfd-10g.onnx",
+        "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91"
+      },
+      "latest_pass_evidence": [
+        "optimization-pass-01/face-final.json",
+        "optimization-pass-02/face-confidence-diagnosis.json"
+      ],
+      "qualified": false,
+      "latest_unqualified_profile": {
+        "input_size": 960,
+        "maximum_detections": 512,
+        "threshold": 0.35,
+        "fresh_F1": 0.8121420389461625,
+        "confidence_gate_met": false,
+        "promoted": false
+      },
+      "earlier_v2_result": {
+        "F1": 0.8229198415117343,
+        "CI95": [
+          0.7768150380972068,
+          0.8689352331990654
+        ],
+        "images": 196,
+        "faces": 1667
+      },
+      "best_experimental_configuration": {
+        "input_size": 960,
+        "maximum_detections": 512,
+        "threshold": 0.35
+      }
+    },
+    "landmarks": {
+      "model": "2DFAN4 native68",
+      "samples": 507,
+      "metric": "GT-eye-center NME; NME>.1 or unavailable failure",
+      "value": 0.0932005293763631,
+      "failure_rate": 0.33136094674556216,
+      "status": "BELOW_THRESHOLD",
+      "fresh_six_point_only": {
+        "samples": 90,
+        "available": 90,
+        "NME_available": 0.0395934084753497,
+        "failure_rate_including_unavailable": 0.0
+      },
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false,
+      "artifact": {
+        "path": ".local/independent-v2/2dfan.pth",
+        "sha256": "11f355bf0693120222f5955ce3f9dc8fb5763ebb30a47d7906e509490d32e4aa"
+      },
+      "latest_pass_evidence": [
+        "landmark-flip-development.json"
+      ],
+      "qualified": false
+    },
+    "head": {
+      "model": "6DRepNet300WLP/AFLW2000 deploy",
+      "samples": 184,
+      "metric": "Supported-direction macroF1 on untouched Pointing04 identity08 across two sessions; references excluded",
+      "value": 0.8906806450302721,
+      "interval": null,
+      "status": "POINT_TARGET_MET_SCOPE_INCOMPLETE",
+      "missing_ground_truth_classes": [
+        "TILTED",
+        "UNKNOWN"
+      ],
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false,
+      "artifact": {
+        "path": ".local/independent-v2/6drepnet-hf.pth",
+        "sha256": "9bdcd0e072df0d21e92288b40ea1d1b3cf7173c44728ab9c45c4d673f361e018"
+      },
+      "latest_pass_evidence": [
+        "optimization-pass-02/head-fresh.json",
+        "optimization-pass-02/head-confidence-review.json",
+        "optimization-pass-02/head-video-dense-calibration.json"
+      ],
+      "qualified": false,
+      "unqualified_development_profile": {
+        "preprocessing": "api224",
+        "margin": 0.15,
+        "yaw": 20,
+        "pitch": 5,
+        "roll": 20,
+        "axis_signs": [
+          -1,
+          1,
+          1
+        ]
+      },
+      "latest_fresh_limited_check": {
+        "macro_F1": 0.8906806450302721,
+        "identities": 1,
+        "qualification": false
+      },
+      "earlier_v2_result": {
+        "F1": 0.7759884125558404,
+        "CI95": [
+          0.6753996983408748,
+          0.964679089026915
+        ],
+        "probes": 276,
+        "identities": 3
+      },
+      "conditional_pose_CI95": [
+        0.8283023967305588,
+        0.9596890960140836
+      ],
+      "identities": 1,
+      "point_target_met": true,
+      "best_experimental_configuration": {
+        "margin": 0.15,
+        "axis_signs": [
+          -1,
+          1,
+          1
+        ],
+        "yaw_threshold": 20,
+        "pitch_threshold": 5,
+        "roll_threshold": 20
+      },
+      "reason": "One fresh identity; conditional image CI is not population evidence; no roll/UNKNOWN truth or labeled neutral video"
+    },
+    "gaze": {
+      "model": "L2CS Gaze360 mirror, provenance not author-verified",
+      "samples": 90,
+      "metric": "supported-class macroF1, controlled fixation camera axes; not pupil-center accuracy",
+      "value": 0.5728513358364105,
+      "interval": [
+        0.43480392156862746,
+        0.6384722222222222
+      ],
+      "status": "BELOW_THRESHOLD",
+      "missing_ground_truth_classes": [
+        "UP",
+        "UNKNOWN"
+      ],
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false,
+      "artifact": {
+        "path": ".local/independent-v2/l2cs-gaze360.pth",
+        "sha256": "8a7f3480d868dd48261e1d59f915b0ef0bb33ea12ea00938fb2168f212080665"
+      },
+      "latest_pass_evidence": [
+        "optimization-pass-02/gaze-development.json",
+        "optimization-pass-02/gaze360-development.json",
+        "optimization-pass-02/gaze-bias-development.json"
+      ],
+      "qualified": false
+    },
+    "verification": {
+      "model": "SFace2021dec + SCRFD640 alignment",
+      "samples": {
+        "genuine_attempts": 603,
+        "genuine_scored": 313,
+        "impostor_scored": 2971,
+        "final_identities": 300
+      },
+      "metric": "cosine accept>=frozen .4567063978872122;300 held-out LFW identities; FTE in end-to-end TAR",
+      "FAR": 0.0,
+      "FRR": 0.038338658146964855,
+      "TAR_end_to_end": 0.49917081260364843,
+      "pair_descriptive_interval": [
+        1.0842021724855044e-19,
+        0.0012913154781085314
+      ],
+      "point_targets_met": false,
+      "status": "FAILED_EXPANDED_END_TO_END",
+      "reason": "290/603 genuine pairs unavailable; end-to-end TAR49.92%<95%; keep disabled",
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false,
+      "artifact": {
+        "path": ".local/sface.onnx",
+        "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"
+      },
+      "latest_pass_evidence": [
+        "verification-final.json"
+      ],
+      "qualified": false,
+      "latest_expanded_result": {
+        "genuine_pairs": 313,
+        "impostor_pairs": 2971,
+        "threshold": 0.4567063978872122,
+        "TAR": 0.9616613418530351,
+        "FAR": 0.0,
+        "FRR": 0.038338658146964855,
+        "genuine_attempts": 603,
+        "genuine_FTE": 0.4809286898839138,
+        "TAR_end_to_end": 0.49917081260364843,
+        "FAR_Wilson95_pair_descriptive": [
+          1.0842021724855044e-19,
+          0.0012913154781085314
+        ],
+        "FRR_Wilson95_pair_descriptive": [
+          0.022065063508714334,
+          0.0658068296593135
+        ],
+        "identity_bootstrap95": {
+          "FAR": [
+            0.0,
+            0.0
+          ],
+          "TAR_end_to_end": [
+            0.4419609121020671,
+            0.5551607374522429
+          ],
+          "warning": "Percentile bootstrap cannot establish rare unseen-error risk when no errors observed"
+        }
+      },
+      "earlier_three_identity_result": {
+        "FAR": 0.0018181818181818182,
+        "FRR": 0.007272727272727273,
+        "TAR_end_to_end": 0.9891304347826086
+      }
+    },
+    "pad": {
+      "model": "MiniFASNetV2",
+      "samples": {
+        "held_out_frames": 136,
+        "scored": 97,
+        "unavailable": 39,
+        "source_IDs": 9
+      },
+      "APCER": null,
+      "BPCER": null,
+      "ACER": null,
+      "status": "MEASURED_UNQUALIFIED_DISABLED",
+      "application_status": "DISABLED",
+      "reason": "Scored APCER/BPCER/ACER0%,39 unscored single-face refusals; numerical criteria, attack scope and independence missing",
+      "functional_status": "FUNCTIONAL_ONLY",
+      "application_enabled": false,
+      "production_accepted": false,
+      "artifact": {
+        "path": ".local/minifas-v2.pth",
+        "sha256": "a5eb02e1843f19b5386b953cc4c9f011c3f985d0ee2bb9819eea9a142099bec0"
+      },
+      "latest_pass_evidence": [
+        "pad-final.json"
+      ],
+      "qualified": false,
+      "latest_diagnostic_result": {
+        "threshold": 0.9973332285881042,
+        "APCER_scored": 0.0,
+        "BPCER_scored": 0.0,
+        "ACER_scored": 0.0,
+        "scored_attack": 67,
+        "scored_bona_fide": 30,
+        "attack_FTE": 9,
+        "bona_fide_FTE": 30,
+        "APCER_upper_counting_unavailable_as_errors": 0.11842105263157894,
+        "BPCER_upper_counting_unavailable_as_errors": 0.5,
+        "failures": 39,
+        "total": 136
+      }
+    }
+  },
+  "experiments": [
+    {
+      "id": "H01",
+      "status": "PRESERVED_DEVELOPMENT_ONLY",
+      "baseline_F1": 0.787126687965487,
+      "best_F1": 0.9087546034953349,
+      "choice": {
+        "preprocessing": "api224",
+        "margin": 0.15,
+        "yaw": 20,
+        "pitch": 5,
+        "roll": 20,
+        "axis_signs": [
+          -1,
+          1,
+          1
+        ]
+      },
+      "rejected": [
+        "author_test256",
+        "linked_demo244"
+      ],
+      "evidence": "optimization-pass-01/head-preprocessing-development.json",
+      "qualification": "No fresh representative measured directions available"
+    },
+    {
+      "id": "H02",
+      "status": "REJECTED_REPLACEMENT",
+      "best_F1": 0.9128692139008718,
+      "reason": "Only+.0041 dev F1; slower and yaw MAE worse",
+      "evidence": "optimization-pass-01/head360-development.json"
+    },
+    {
+      "id": "F01",
+      "status": "REJECTED",
+      "best_F1": 0.8364688856729378,
+      "reason": "Five inference calls and below cached960 development baseline",
+      "evidence": "optimization-pass-01/face-tiling-development.json"
+    },
+    {
+      "id": "F02_F03",
+      "status": "FAILED_FRESH_QUALIFICATION",
+      "development_F1": 0.8528610354223434,
+      "final_F1": 0.8121420389461625,
+      "CI95": [
+        0.7631943753039978,
+        0.8743662918335099
+      ],
+      "final_images": 392,
+      "final_faces": 3737,
+      "control_F1": 0.802737850787132,
+      "evidence": "optimization-pass-01/face-final.json",
+      "reason": "Event-bootstrap lower bound<.80; no promotion"
+    },
+    {
+      "id": "F04",
+      "status": "REJECTED",
+      "model": "RetinaFaceR34",
+      "development_F1": 0.7851002865329514,
+      "reason": "Below SCRFD on same72 development images",
+      "evidence": "optimization-pass-01/retina-development.json"
+    },
+    {
+      "id": "G01",
+      "status": "REJECTED",
+      "reason": "LOPO affine calibration helps one development person and severely harms the other",
+      "evidence": "optimization-pass-01/gaze-calibration-development.json"
+    },
+    {
+      "id": "G02",
+      "status": "CHECKPOINT_PREREQUISITE",
+      "candidate": "ptgaze ETH-XGaze ResNet18",
+      "reason": "Metric camera normalization not supplied by raw-crop contract; no weights fetched",
+      "evidence": "optimization-pass-01/runtime-limitations.json"
+    },
+    {
+      "id": "L01",
+      "status": "REJECTED_REPLACEMENT",
+      "baseline_six_point_NME": 0.03555465190781266,
+      "flip_six_point_NME": 0.03525981226637794,
+      "reason": "Tiny six-point gain for2x latency; no independent native68 evidence",
+      "evidence": "optimization-pass-01/landmark-flip-development.json"
+    },
+    {
+      "id": "V01",
+      "status": "FAILED_EXPANDED_SECURITY_EVALUATION",
+      "development_identities": 64,
+      "final_identities": 300,
+      "metrics": {
+        "genuine_pairs": 313,
+        "impostor_pairs": 2971,
+        "threshold": 0.4567063978872122,
+        "TAR": 0.9616613418530351,
+        "FAR": 0.0,
+        "FRR": 0.038338658146964855,
+        "genuine_attempts": 603,
+        "genuine_FTE": 0.4809286898839138,
+        "TAR_end_to_end": 0.49917081260364843,
+        "FAR_Wilson95_pair_descriptive": [
+          1.0842021724855044e-19,
+          0.0012913154781085314
+        ],
+        "FRR_Wilson95_pair_descriptive": [
+          0.022065063508714334,
+          0.0658068296593135
+        ],
+        "identity_bootstrap95": {
+          "FAR": [
+            0.0,
+            0.0
+          ],
+          "TAR_end_to_end": [
+            0.4419609121020671,
+            0.5551607374522429
+          ],
+          "warning": "Percentile bootstrap cannot establish rare unseen-error risk when no errors observed"
+        }
+      },
+      "reason": "End-to-end TAR49.9%<95%; background-face refusals retained; no weakening single-face authorization",
+      "evidence": "optimization-pass-01/verification-final.json"
+    },
+    {
+      "id": "P01",
+      "status": "MEASURED_NOT_QUALIFIED",
+      "development_IDs": 5,
+      "final_IDs": 9,
+      "metrics": {
+        "threshold": 0.9973332285881042,
+        "APCER_scored": 0.0,
+        "BPCER_scored": 0.0,
+        "ACER_scored": 0.0,
+        "scored_attack": 67,
+        "scored_bona_fide": 30,
+        "attack_FTE": 9,
+        "bona_fide_FTE": 30,
+        "APCER_upper_counting_unavailable_as_errors": 0.11842105263157894,
+        "BPCER_upper_counting_unavailable_as_errors": 0.5,
+        "failures": 39,
+        "total": 136
+      },
+      "reason": "No approved criteria;39/136 unavailable; photograph attacks only",
+      "evidence": "optimization-pass-01/pad-final.json"
+    }
+  ],
+  "priority": "independent_evidence",
+  "next_action": "Admit fresh representative calibrated and independently labeled head/gaze data; no further unchanged candidate runs. See reports/NEXT_ACTION.md.",
+  "blockers": {
+    "head": [
+      "BIWI author403, officialHF loader only,6GB archive exceeds bounded pass",
+      "UPNA download page has no dataset link",
+      "Pointing04 onlyone unused identity08; roll/UNKNOWN coverage absent"
+    ],
+    "face": [
+      "Two independent locally fresh cohorts miss event-bootstrap lower-bound gate",
+      "RetinaR34 and tiling weaker; further same-family searches have diminishing expected return",
+      "WIDER author validation exposure and identity overlap unprovable; exam domain still absent"
+    ],
+    "gaze": [
+      "Current L2CS provenance unresolved and poor cross-person calibration",
+      "Next model requires validated metric normalization and fresh class-balanced camera-gaze data, including UP/UNKNOWN"
+    ],
+    "landmarks": [
+      "Existing full68 COFW already opened;300W publisher requires personal-data form; no fresh full68 truth admitted"
+    ],
+    "verification": [
+      "Full-frame cohort incompatible with single-face gate; no generalization pass",
+      "A target-cropped LFW-only success would not qualify full-frame security",
+      "No deployment/privacy/device/attack cohort"
+    ],
+    "pad": [
+      "Approved numerical criteria absent",
+      "Unscored frames, limited print attacks and source IDs; dataset/model restrictions"
+    ]
+  },
+  "package": {
+    "version": "0.3.0",
+    "unchanged": true,
+    "new_models_promoted": 0,
+    "reason": "No replacement cleared accuracy and compatibility qualification; no new wheel warranted"
+  },
+  "compatibility": {
+    "package_source": "Unchanged v0.3.0",
+    "existing_public_contract": "Preserved",
+    "new_prototypes": "Strict CUDA weight loads and bbox/confidence/keypoints outputs executed; rejected candidates not packaged",
+    "deployment": "All exam flags remain disabled; human review and privacy/security controls still required",
+    "new_protocol_tests": "Seven passed; complete116-test suite passed in31.97s"
+  },
+  "resource_notes": {
+    "training": false,
+    "new_weight_bytes": 183089793,
+    "other_main_download_bytes": 268397590,
+    "small_metadata_and_source_not_in_sum": true,
+    "verification_timing_valid_for_capacity": false,
+    "existing_combined_video_fps": "8.85\u20139.71 from v0.3.0; unchanged; no30-stream claim",
+    "pass_cache_disk_bytes": 649997547,
+    "owned_evaluation_dependency": {
+      "package": "pyarrow21.0.0",
+      "wheel_path": ".local/optimization-pass-01/pyarrow-21.0.0-cp312-cp312-win_amd64.whl",
+      "wheel_sha256": "cf56ec8b0a5c8c9d7021d6fd754e688104f9ebebf1bf4449613c9531f5346a18",
+      "install_target": ".local/deps",
+      "shared_runtime_modified": false
+    }
+  },
+  "integrity": {
+    "prior_evidence_files": 150,
+    "changed": [],
+    "fresh_WIDER_images": 392,
+    "prior_byte_or_pixel_matches": [],
+    "identity_overlap_not_measured": true,
+    "final_prior_evidence_recheck_unchanged": 150
+  },
+  "validation": {
+    "tests_passed": 125,
+    "original_resume_baseline_tests": 116,
+    "new_tests": 9,
+    "regression": "optimization-pass-02/regression.log",
+    "regression_seconds": 28.74,
+    "runtime_source_changed": false,
+    "new_wheel_built": false,
+    "original_wheel_retained": "0.3.0",
+    "new_model_promotions": 0
+  },
+  "stop_reason": "Two new gaze candidates completed and rejected; constant-bias correction does not generalize. All remaining head identities have now been opened; representative fresh measured directions and valid neutral/directional video truth are missing. Face weakness requires separate development improvement; verification needs a compatible independent security cohort; PAD criteria and attack scope are absent.",
+  "pass_active": "optimization-pass-02",
+  "pass02_resources": {
+    "downloads_maximum_bytes": 536870912,
+    "disk_maximum_bytes": 2147483648,
+    "per_process_gpu_fraction": 0.45,
+    "training": false
+  },
+  "experiments_pass02": [
+    {
+      "id": "G02",
+      "model": "ETH-XGaze ResNet18",
+      "status": "REJECTED_PROMOTION",
+      "development": {
+        "fit": "six",
+        "macro_F1": 0.5472222222222223,
+        "baseline_F1": 0.5322368421052632,
+        "fixed_threshold_degrees": 10,
+        "final_opened": false
+      },
+      "dataset": "MPIIFaceGaze p02/p03,60 development frames",
+      "geometry_validation_tests": 7,
+      "timm_torchvision_parity": "exact CPU/CUDA",
+      "peak_torch_allocated_bytes": 306643456,
+      "combined_FPS": 11.017700395993481,
+      "reason": "Only+1.50pp supported development F1; below80%, strong per-person variation; full class evidence absent",
+      "evidence": "optimization-pass-02/gaze-development.json"
+    },
+    {
+      "id": "H03",
+      "model": "Frozen6DRepNet withpitch5",
+      "status": "POINT_TARGET_PASSED_SCOPE_INCOMPLETE",
+      "macro_F1": 0.8906806450302721,
+      "conditional_image_CI95": [
+        0.8279083841240198,
+        0.9597922840123972
+      ],
+      "population_identity_CI": null,
+      "fresh_subjects": 1,
+      "series": 2,
+      "probe_images": 184,
+      "pitch_yaw_MAE_nominal": [
+        15.21585006832901,
+        14.172772389706264
+      ],
+      "latency": {
+        "samples": 186,
+        "mean_ms": 35.25173172394755,
+        "p50_ms": 31.47425001952797,
+        "p95_ms": 36.90957505023107,
+        "fps_inverse_mean": 28.367400723201076
+      },
+      "peak_torch_allocated_bytes": 306643456,
+      "reason": "Onlyone previously untouched identity; TILTED/UNKNOWN GT and labeled video absent",
+      "evidence": "optimization-pass-02/head-fresh.json",
+      "qualified": false
+    },
+    {
+      "id": "F05",
+      "status": "DIAGNOSED_NO_NEW_FINAL_INFERENCE",
+      "small_face_FN_share": 0.9245283018867925,
+      "evidence": "optimization-pass-02/face-confidence-diagnosis.json",
+      "decision": "Improve small-face development recall before gathering another final cohort; retain confidence gate"
+    },
+    {
+      "id": "V02",
+      "status": "DIAGNOSED_DISABLED",
+      "probe_only_failure": 115,
+      "reference_only_failure": 118,
+      "both_failure": 57,
+      "scored": 313,
+      "evidence": "optimization-pass-02/verification-failure-diagnosis.json",
+      "decision": "Threshold changes cannot repair enrollment/extraction unavailability; need independent single-person cohort"
+    },
+    {
+      "id": "P02",
+      "status": "REVIEWED_DISABLED",
+      "unavailable_images": 39,
+      "cause": "Single-face refusal for all39",
+      "evidence": "optimization-pass-02/pad-review.json",
+      "decision": "No classifier replacement justified by zero scored print errors; approved criteria/attack protocol missing"
+    },
+    {
+      "id": "G03",
+      "status": "REJECTED",
+      "model": "Author Gaze360 ResNet18",
+      "macro_F1": 0.5057092665788319,
+      "dataset": "Same60 p02/p03 development frames",
+      "latency": {
+        "samples": 60,
+        "mean_ms": 49.41294667078182,
+        "p50_ms": 40.32425000332296,
+        "p95_ms": 52.60203500511124,
+        "fps_inverse_mean": 20.237611139902047
+      },
+      "peak_torch_allocated_bytes": 306643456,
+      "publisher_SHA256_verified": true,
+      "evidence": "optimization-pass-02/gaze360-development.json",
+      "reason": "Below existing53.22% and normalized54.72% development F1; no fresh final opened"
+    },
+    {
+      "id": "G02b",
+      "status": "REJECTED",
+      "method": "Median constant bias, other-person development fit",
+      "LOPO_F1": 0.5466248693834901,
+      "improves_both_people": false,
+      "evidence": "optimization-pass-02/gaze-bias-development.json"
+    },
+    {
+      "id": "H03video",
+      "status": "FUNCTIONAL_ABSTENTION_NOT_STABILITY_QUALIFIED",
+      "frames": 120,
+      "additional_dense_frames": 4,
+      "measured_FPS": 26.0728482803727,
+      "calibration": "Five-frame3deg variance gate never cleared; all directionsUNKNOWN, including dense-reference followup",
+      "evidence": "optimization-pass-02/head-video-dense-calibration.json",
+      "reason": "Unlabeled moving reference cannot establish stable neutral calibration or directional video accuracy"
+    }
+  ],
+  "previous_pass": "optimization-pass-01",
+  "resource_notes_pass02": {
+    "training": false,
+    "model_weight_bytes": 89910601,
+    "calibration_transfer_bytes": 3946418,
+    "extra_dependencies": [
+      "timm1.0.22",
+      "huggingface_hub0.36.0"
+    ],
+    "dependency_target": ".local/deps",
+    "shared_runtime_modified": false,
+    "cache_disk_bytes": 161271542,
+    "gpu_before": "3817MiB free/5%busy",
+    "gpu_after": "3831MiB free/0%busy",
+    "other_processes_stopped": false,
+    "new_final_gaze_images_opened": 0
+  },
+  "integrity_pass02": {
+    "prior_evidence_files_unchanged": 185,
+    "changed": []
+  },
+  "compatibility_pass02": {
+    "original_public_contract_and_session_isolation": "Original116 and nine new tests pass",
+    "normalized_geometry": "Validated against author, metric synthetic camera and CPU/CUDA architecture parity",
+    "new_prototypes": "Rejected, not packaged; no full CPU fallback/session/export qualification claimed",
+    "wheel": "Unchanged0.3.0",
+    "deployment": "All exam features remain disabled"
+  }
+}

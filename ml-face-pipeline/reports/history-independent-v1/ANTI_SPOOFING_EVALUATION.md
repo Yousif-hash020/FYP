@@ -1,0 +1,5 @@
+# PAD remains unqualified
+
+Actual machine: ASUS TUF Gaming F15 FX506LI, i5-10300H, ~32 GiB RAM, GTX 1650 Ti 4 GiB, driver 617.42, torch 2.9.1+cu126. Neural weights were not trained or modified. All application flags remain unchanged.
+
+Sprint14 scope remains retained. Exact MiniFASNetV2 checkpoint SHA `a5eb02e1843f19b5386b953cc4c9f011c3f985d0ee2bb9819eea9a142099bec0` and Apache-2.0 architecture/license remain preserved. Actual CPU/CUDA loading, invalid-crop handling, optional-failure isolation and unqualified/no-decision behavior pass regression tests. Current independent-reference timing is in `independent-v1/optional-module-benchmark.json`. A public neutral face crop is not a bona-fide-versus-attack trial. No print/display/replay attack protocol has been admitted, so APCER/BPCER/ACER and attack-type generalization remain unmeasured. The official OULU-NPU procedure requires institutional EULA processing; no request or message was sent. No liveness, identity or misconduct decision is enabled. Status FUNCTIONAL / ACCURACY_UNQUALIFIED / DISABLED. Full prior provenance and preprocessing rationale are preserved in phase1/ANTI_SPOOFING_EVALUATION.md.

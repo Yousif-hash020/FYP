@@ -1,0 +1,9 @@
+{
+  "status": "ACQUIRED",
+  "path": "Example-Person08.mpg",
+  "bytes": 881123,
+  "sha256": "618d475f4b1e92bf52d6c4e6b45fa7180a9a5e55995ed50b50f3ac631ab17dd9",
+  "independent_frame_angle_labels": false,
+  "source": "http://crowley-coutaz.fr/HeadPoseDataSet/Example-Person08.mpg",
+  "charged_bytes": 881123
+}

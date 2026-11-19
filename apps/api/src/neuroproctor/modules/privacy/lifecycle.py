@@ -33,52 +33,75 @@ def get_default_inventory() -> DataInventoryResponse:
     classifications = [
         DataClassificationItem(
             category=DataCategory.BIOMETRIC_REFERENCE,
-            description="Reference face crop and 512-d normalized embedding vector for identity verification.",
+            description=(
+                "Reference face crop and 512-d normalized "
+                "embedding vector for identity verification."
+            ),
             default_retention_days=90,
             storage_residency="Isolated PostgreSQL (AES-256 encrypted at rest, institutional RLS).",
             third_party_sharing=False,
         ),
         DataClassificationItem(
             category=DataCategory.BIOMETRIC_TELEMETRY,
-            description="Real-time head pose yaw/pitch/roll angles, gaze vectors, and eye aspect ratios.",
+            description=(
+                "Real-time head pose yaw/pitch/roll angles, gaze vectors, and eye aspect ratios."
+            ),
             default_retention_days=180,
-            storage_residency="On-premise institutional database; never dispatched to third parties.",
+            storage_residency=(
+                "On-premise institutional database; never dispatched to third parties."
+            ),
             third_party_sharing=False,
         ),
         DataClassificationItem(
             category=DataCategory.MEDIA_RECORDING,
             description="Encrypted WebM video/audio recording of student examination session.",
             default_retention_days=30,
-            storage_residency="Self-hosted SFU/MinIO private media storage with crypto-shredding keys.",
+            storage_residency=(
+                "Self-hosted SFU/MinIO private media storage with crypto-shredding keys."
+            ),
             third_party_sharing=False,
         ),
         DataClassificationItem(
             category=DataCategory.ATTEMPT_METADATA,
-            description="Examination attempt timestamps, IP network telemetry, and proctor interventions.",
+            description=(
+                "Examination attempt timestamps, IP network telemetry, and proctor interventions."
+            ),
             default_retention_days=365,
             storage_residency="Local institution schema; immutable audit trails.",
             third_party_sharing=False,
         ),
         DataClassificationItem(
             category=DataCategory.STUDENT_IDENTIFIER,
-            description="Student institutional reference code, full name, and university email address.",
+            description=(
+                "Student institutional reference code, full name, and university email address."
+            ),
             default_retention_days=365,
-            storage_residency="Institutional directory schema; subject to DSR rectification & erasure.",
+            storage_residency=(
+                "Institutional directory schema; subject to DSR rectification & erasure."
+            ),
             third_party_sharing=False,
         ),
     ]
     return DataInventoryResponse(
         classifications=classifications,
-        residency_declared="Strict Local / On-Premise Institutional Boundary (FERPA / GDPR Defensible)",
+        residency_declared=(
+            "Strict Local / On-Premise Institutional Boundary (FERPA / GDPR Defensible)"
+        ),
         vendor_isolation_verified=True,
         non_biometric_alternative_supported=True,
     )
 
 
 def compute_verification_hash(
-    institution_id: UUID, entity_type: str, entity_id: UUID, key_fingerprint: str, destroyed_at: datetime
+    institution_id: UUID,
+    entity_type: str,
+    entity_id: UUID,
+    key_fingerprint: str,
+    destroyed_at: datetime,
 ) -> str:
-    seed = f"{institution_id}:{entity_type}:{entity_id}:{key_fingerprint}:{destroyed_at.isoformat()}"
+    seed = (
+        f"{institution_id}:{entity_type}:{entity_id}:{key_fingerprint}:{destroyed_at.isoformat()}"
+    )
     return hashlib.sha256(seed.encode("utf-8")).hexdigest()
 
 
@@ -136,7 +159,9 @@ class DSRExecutionEngine:
         now = datetime.now(UTC)
 
         # 2. Crypto-shred biometric reference
-        bio_fingerprint = await self.enrollment_port.purge_biometric_reference(institution_id, subject_id)
+        bio_fingerprint = await self.enrollment_port.purge_biometric_reference(
+            institution_id, subject_id
+        )
         bio_hash = compute_verification_hash(
             institution_id,
             DestructionEntityType.ENROLLMENT_EMBEDDING.value,

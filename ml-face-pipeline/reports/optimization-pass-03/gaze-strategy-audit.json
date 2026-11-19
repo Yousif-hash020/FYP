@@ -1,0 +1,58 @@
+{
+  "data": "Existing60 development images p02/p03; no new final inference",
+  "definition": "Publisher nominal screen fixation transformed to target-minus-face-center camera vector; yaw=atan2(x,-z), pitch=atan2(y,hypot(x,z)), degrees; fixed10deg horizontal-priority labels",
+  "ground_truth_is_not": [
+    "Eye-in-head rotation alone",
+    "Anatomical pupil/iris center",
+    "Screen coordinates inferred by the model",
+    "Looking-away/cheating ground truth"
+  ],
+  "screen_camera_mismatch": "Screen-center fixation need not be optical CENTER: a screen below the camera may correctly yield camera DOWN. Do not reinterpret this as exam misconduct.",
+  "parsing_audit": "Publisher path+27 fields; first26 numeric fields contain gaze_screen2, landmarks12, head_rotation3, head_translation3, face_center3,target3. Only target-face vector forms gaze labels; no annotated head pose enters inference.",
+  "units_audit": "Both target and face center are in matching camera millimeters; subtraction then normalized angular conversion is unit invariant. Metric normalizer uses estimated template meters and matching0.6m virtual distance.",
+  "class_counts_development": {
+    "CENTER": 16,
+    "DOWN": 18,
+    "RIGHT": 13,
+    "LEFT": 13
+  },
+  "missing_truth_classes": [
+    "UP",
+    "UNKNOWN"
+  ],
+  "eye_corner_width_px_quantiles": [
+    29.427877939124322,
+    38.30004173221433,
+    55.491728426588196,
+    70.0321346622831,
+    88.02272433866155
+  ],
+  "calibration": {
+    "p02": {
+      "sha256": "79b9ffab86e82990a825f74399cdda883bff2311a058ec66b7438702f09897db",
+      "checkerboard_calibration_RMS_pixels": 0.5537244382545793,
+      "focal_px": [
+        990.8999361644343,
+        995.1680639509298
+      ],
+      "distortion_coefficients_present": true
+    },
+    "p03": {
+      "sha256": "4dcca375a27ce65dd3bb3f2d67e7d58f1cce2c1c190f53649851226c9c75a24b",
+      "checkerboard_calibration_RMS_pixels": 0.6722646757943169,
+      "focal_px": [
+        1047.7591798668684,
+        1051.3592942684506
+      ],
+      "distortion_coefficients_present": true
+    }
+  },
+  "implementation_validation": "Pass02 seven geometry tests and exact CPU/CUDA timm parity; no evidence a simple axis swap fixes poor cross-person generalization",
+  "UNKNOWN": "Bad geometry/flat or invalid crops abstain functionally; no independently labeled UNKNOWN cohort. UNKNOWN prediction coverage is not UNKNOWN accuracy.",
+  "head_compensation": "Metric image-estimated PnP normalization and inverse rotation tested in pass02; constant offset improves one person but harms another. Do not retry unchanged.",
+  "iris_decision": "No new iris weights: pupil ground truth and participant/session screen calibration absent; eye image widths alone do not establish useful iris accuracy or exact screen gaze.",
+  "retained_estimator": "Existing L2CS57.29% held-out supported macroF1 remains an unqualified diagnostic; source authentication and missing-class coverage still block promotion",
+  "next_requirement": "Representative independently labeled directions with explicit camera-versus-eye/screen task, calibrated cameras and UP/UNKNOWN cases; no further model download justified now",
+  "application_enabled": false,
+  "cross_module_direction_convention": "BIWI/Hopenet head yaw follows retained subject-relative head-direction labels: the development review shows negative head yaw with the face turning to viewer-right. Gaze target-vector labels use camera x-right. Head and gaze LEFT/RIGHT names must not be treated as interchangeable camera vectors; use explicit rotation/vector conversion. No public labels or signs changed in this pass."
+}

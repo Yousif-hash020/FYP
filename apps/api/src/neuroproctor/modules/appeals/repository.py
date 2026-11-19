@@ -1,4 +1,7 @@
-"""Atomic repository for human review decisions, counterevidence, and independent supervisory appeals."""
+(
+    """Atomic repository for human review decisions, """
+    """counterevidence, and independent supervisory appeals."""
+)
 
 from __future__ import annotations
 
@@ -75,7 +78,9 @@ def appeal_row_to_view(row: IncidentAppealRow) -> IncidentAppealView:
         requested_relief=cast(AppealRelief, row.requested_relief),
         status=cast(AppealStatus, row.status),
         supervisory_reviewer_id=row.supervisory_reviewer_id,
-        supervisory_verdict=cast(SupervisoryVerdict, row.supervisory_verdict) if row.supervisory_verdict else None,
+        supervisory_verdict=cast(SupervisoryVerdict, row.supervisory_verdict)
+        if row.supervisory_verdict
+        else None,
         supervisory_rationale=row.supervisory_rationale,
         supervisory_decided_at=row.supervisory_decided_at,
         created_at=row.created_at,
@@ -104,7 +109,10 @@ class AppealsRepository:
         incident_id: UUID,
         request: ClaimIncidentRequest,
     ) -> ReviewDecisionView | None:
-        """Claim an unassigned incident in the queue with race protection and conflict prevention."""
+        (
+            """Claim an unassigned incident in the queue """
+            """with race protection and conflict prevention."""
+        )
         async with self.access.transaction(current) as tx:
             inc = await self.incidents.get_incident_context(tx, incident_id)
             if inc is None or inc.institution_id != tx.principal.institution_id:
@@ -112,11 +120,15 @@ class AppealsRepository:
 
             staff_admission = await self.staff.authorize_staff(tx, current, inc.exam_id)
             if not staff_admission.is_reviewer and not staff_admission.is_admin:
-                raise ApiError("AUTHORIZATION_DENIED", "Only reviewers or admins may claim incidents", 403)
+                raise ApiError(
+                    "AUTHORIZATION_DENIED", "Only reviewers or admins may claim incidents", 403
+                )
 
             # Conflict of interest: Reviewer cannot be the candidate under review
             if inc.student_id == tx.principal.id:
-                raise ApiError("CONFLICT_OF_INTEREST", "Cannot claim review for your own exam attempt", 403)
+                raise ApiError(
+                    "CONFLICT_OF_INTEREST", "Cannot claim review for your own exam attempt", 403
+                )
 
             # Two-reviewer race condition check
             if inc.assigned_reviewer_id is not None and inc.assigned_reviewer_id != tx.principal.id:
@@ -145,16 +157,21 @@ class AppealsRepository:
 
             staff_admission = await self.staff.authorize_staff(tx, current, inc.exam_id)
             if not staff_admission.is_reviewer and not staff_admission.is_admin:
-                raise ApiError("AUTHORIZATION_DENIED", "Only reviewers or admins may adjudicate incidents", 403)
+                raise ApiError(
+                    "AUTHORIZATION_DENIED", "Only reviewers or admins may adjudicate incidents", 403
+                )
 
             # Reviewer assignment check: Only assigned reviewer or admin may submit verdict
-            if inc.assigned_reviewer_id is not None and inc.assigned_reviewer_id != tx.principal.id:
-                if not staff_admission.is_admin:
-                    raise ApiError(
-                        "AUTHORIZATION_DENIED",
-                        "Only the assigned reviewer or administrator may issue review decisions",
-                        403,
-                    )
+            if (
+                inc.assigned_reviewer_id is not None
+                and inc.assigned_reviewer_id != tx.principal.id
+                and not staff_admission.is_admin
+            ):
+                raise ApiError(
+                    "AUTHORIZATION_DENIED",
+                    "Only the assigned reviewer or administrator may issue review decisions",
+                    403,
+                )
 
             # Map decision to incident status and legal hold enforcement
             if request.decision == "DISMISS":
@@ -174,7 +191,9 @@ class AppealsRepository:
                 action_type = "ESCALATE"
                 legal_hold = True
             else:
-                raise ApiError("INVALID_ARGUMENT", f"Unsupported decision type: {request.decision}", 400)
+                raise ApiError(
+                    "INVALID_ARGUMENT", f"Unsupported decision type: {request.decision}", 400
+                )
 
             # Insert immutable decision row
             decision_id = uuid4()
@@ -354,7 +373,9 @@ class AppealsRepository:
                 new_status=inc.status,
                 actor_id=tx.principal.id,
                 action_type="ADD_NOTE",
-                notes=f"Formal appeal filed ({request.requested_relief}): {request.reason[:120]}...",
+                notes=(
+                    f"Formal appeal filed ({request.requested_relief}): {request.reason[:120]}..."
+                ),
             )
 
             return appeal_row_to_view(row)
@@ -405,7 +426,8 @@ class AppealsRepository:
                     403,
                 )
 
-            # Independent review enforcement: Reviewer who made the original adverse decision CANNOT adjudicate appeal
+            # Independent review enforcement: Reviewer who made the original adverse
+            # decision CANNOT adjudicate appeal
             decision_stmt = (
                 select(ReviewDecisionRow)
                 .where(
@@ -432,7 +454,8 @@ class AppealsRepository:
 
             await tx.session.flush()
 
-            # If appeal is overturned in student's favor, transition incident to DISMISSED and release hold
+            # If appeal is overturned in student's favor, transition incident to
+            # DISMISSED and release hold
             if request.verdict == "OVERTURNED":
                 await self.incidents.update_incident_status(
                     tx,

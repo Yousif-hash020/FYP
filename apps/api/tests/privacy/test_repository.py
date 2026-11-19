@@ -65,11 +65,12 @@ class MockSession:
 
     def add(self, entity: Any) -> None:
         from neuroproctor.modules.privacy.models import (
-            PrivacyDSRRequestRow,
             PrivacyDestructionLogRow,
+            PrivacyDSRRequestRow,
             PrivacyLegalHoldRow,
             PrivacyPolicyRow,
         )
+
         if isinstance(entity, PrivacyPolicyRow):
             self.policies.append(entity)
         elif isinstance(entity, PrivacyLegalHoldRow):
@@ -151,7 +152,7 @@ class DummyEnrollmentPort:
 def user_session(actor_id: UUID, role: str) -> UserSession:
     return UserSession(
         session_id=f"sess_{actor_id}",
-        csrf_token="csrf_token",
+        csrf_token="csrf_token",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(actor_id),
         display_name=f"User {actor_id}",
@@ -169,7 +170,9 @@ async def test_repository_policy_create_and_version() -> None:
     mock_session = MockSession()
     auth_repo.session = mock_session
 
-    repo = PrivacyRepository(auth_repo, DummyDirectoryPort(), DummyAttemptPort(), DummyEnrollmentPort())
+    repo = PrivacyRepository(
+        auth_repo, DummyDirectoryPort(), DummyAttemptPort(), DummyEnrollmentPort()
+    )
     session_user = user_session(admin_id, "university_admin")
 
     policy = await repo.create_policy(
@@ -193,7 +196,9 @@ async def test_repository_legal_hold_management() -> None:
     mock_session = MockSession()
     auth_repo.session = mock_session
 
-    repo = PrivacyRepository(auth_repo, DummyDirectoryPort(), DummyAttemptPort(), DummyEnrollmentPort())
+    repo = PrivacyRepository(
+        auth_repo, DummyDirectoryPort(), DummyAttemptPort(), DummyEnrollmentPort()
+    )
     session_user = user_session(admin_id, "university_admin")
 
     target_id = uuid4()
@@ -225,7 +230,9 @@ async def test_repository_dsr_permissions() -> None:
     mock_session = MockSession()
     auth_repo.session = mock_session
 
-    repo = PrivacyRepository(auth_repo, DummyDirectoryPort(), DummyAttemptPort(), DummyEnrollmentPort())
+    repo = PrivacyRepository(
+        auth_repo, DummyDirectoryPort(), DummyAttemptPort(), DummyEnrollmentPort()
+    )
     session_user = user_session(student_id, "student")
 
     # Student cannot request DSR for another student

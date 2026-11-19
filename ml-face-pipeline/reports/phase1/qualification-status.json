@@ -1,0 +1,22 @@
+{
+  "client_date": "2026-10-30",
+  "pytest_passed": 83,
+  "controlled_perturbations_executed": 8,
+  "sampled_video_frames": 140,
+  "reviewed_demo_count_images": 11,
+  "independent_acceptance_samples": 0,
+  "training_performed": false,
+  "functional_core_modules": [
+    "face_detection",
+    "landmarks",
+    "head_pose",
+    "eye_pupil"
+  ],
+  "functional_optional_model": "MiniFASNetV2_OFFLINE_ONLY_UNQUALIFIED",
+  "verification": "ARTIFACT_ABSENT_ADAPTER_TESTS_ONLY",
+  "accuracy_status": "EVALUATION_INCOMPLETE",
+  "production_status": "PRODUCTION_NOT_ACCEPTED",
+  "shared_application_integrated": false,
+  "all_application_feature_flags_changed": false,
+  "owner_handoff": "handover/CODEX_FACE_PIPELINE_HANDOFF.md"
+}

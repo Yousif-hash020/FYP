@@ -1,4 +1,7 @@
-"""Real PostgreSQL and API integration tests for assigned-invigilator alerts and recovery streams."""
+(
+    """Real PostgreSQL and API integration tests for """
+    """assigned-invigilator alerts and recovery streams."""
+)
 
 from __future__ import annotations
 
@@ -54,7 +57,8 @@ def test_alerts_database_rls_lifecycle_and_streaming() -> None:
             async with s.admin.connect() as db:
                 row = await db.execute(
                     text(
-                        "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname=:name"
+                        "SELECT relrowsecurity, relforcerowsecurity "
+                        "FROM pg_class WHERE relname=:name"
                     ),
                     {"name": "invigilator_alerts"},
                 )
@@ -122,7 +126,9 @@ def test_alerts_database_rls_lifecycle_and_streaming() -> None:
                     "alert_type": "TEMPORAL_SIGNAL",
                     "severity": "CRITICAL",
                     "title": "Multiple sustained gaze deviations",
-                    "message": "Candidate gaze shifted away from screen 4 times in 60s sliding window.",
+                    "message": (
+                        "Candidate gaze shifted away from screen 4 times in 60s sliding window."
+                    ),
                     "requires_action": True,
                     "payload": {"gaze_deviations": 4, "window_seconds": 60},
                 },
@@ -138,7 +144,8 @@ def test_alerts_database_rls_lifecycle_and_streaming() -> None:
             assert alert1["acknowledged_at"] is None
             assert alert1["acknowledged_by"] is None
 
-            # 5. Immediate identical alert for same attempt + alert_type triggers storm suppression for broadcast
+            # 5. Immediate identical alert for same attempt + alert_type triggers
+            # storm suppression for broadcast
             # But remains durable in DB
             create2_resp = await api_request(
                 s,
@@ -256,7 +263,9 @@ def test_alerts_database_rls_lifecycle_and_streaming() -> None:
                         async for line in sse_stream.aiter_lines():
                             if line:
                                 received_lines.append(line)
-                            if any("event: alert" in l for l in received_lines) and any("data:" in l for l in received_lines):
+                            if any(
+                                "event: alert" in received for received in received_lines
+                            ) and any("data:" in received for received in received_lines):
                                 break
                 except TimeoutError:
                     pass
@@ -274,6 +283,6 @@ def test_alerts_database_rls_lifecycle_and_streaming() -> None:
                 db_row = result.fetchone()
                 assert db_row is not None
                 assert db_row[0] == "ACKNOWLEDGED"
-                assert str(db_row[1]) == str(s.sessions["invigilator"].principal_id)
+                assert str(db_row[1]) == str(s.ids["invigilator"])
 
     asyncio.run(scenario())

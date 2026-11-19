@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID, uuid4
 
-from neuroproctor.modules.observations.contracts import FrameObservation
+from neuroproctor.modules.observations.contracts import Capability, FrameObservation
 from neuroproctor.modules.temporal.contracts import (
     RuleType,
     TemporalMonitoringPolicy,
@@ -130,8 +130,7 @@ class TemporalRuleEngine:
             if gap_seconds >= self.policy.gap_tolerance_seconds:
                 cooldown_pts = _seconds_to_pts(gap_rule.cooldown_seconds, tb_num, tb_den)
                 is_suppressed = (
-                    last_emitted_pts is not None
-                    and (prev_f.pts - last_emitted_pts) < cooldown_pts
+                    last_emitted_pts is not None and (prev_f.pts - last_emitted_pts) < cooldown_pts
                 )
 
                 signal = TemporalSignal(
@@ -166,8 +165,23 @@ class TemporalRuleEngine:
 
         return interruptions
 
-    def _frame_matches_rule(self, frame: FrameObservation, rule_type: RuleType) -> tuple[bool, float, dict[str, Any]]:
-        """Predicate checking if a frame satisfies a given rule, returning (matches, confidence, metadata)."""
+    def _frame_matches_rule(
+        self, frame: FrameObservation, rule_type: RuleType
+    ) -> tuple[bool, float, dict[str, Any]]:
+        """Return whether usable inference satisfies the rule, its score and metadata."""
+        if frame.status != "OBSERVED":
+            return False, 0.0, {"quality": frame.status}
+        capabilities: dict[RuleType, Capability] = {
+            "MULTIPLE_PERSONS": "person",
+            "CANDIDATE_ABSENT": "person",
+            "PHONE_DETECTED": "phone",
+            "SUSTAINED_GAZE_AWAY": "head_pose",
+        }
+        capability = capabilities.get(rule_type)
+        if capability is None:
+            return False, 0.0, {"quality": "CAPABILITY_UNAVAILABLE"}
+        if frame.capabilities and frame.capabilities.get(capability) != "OBSERVED":
+            return False, 0.0, {"quality": "CAPABILITY_UNAVAILABLE"}
         if rule_type == "MULTIPLE_PERSONS":
             matches = frame.person_count > 1 or len(frame.persons) > 1
             conf = max(0.0, 1.0 - frame.uncertainty) if matches else 0.0
@@ -175,15 +189,25 @@ class TemporalRuleEngine:
 
         if rule_type == "CANDIDATE_ABSENT":
             primary_present = any(p.is_primary for p in frame.persons)
-            matches = frame.person_count == 0 or not primary_present
+            # Object detection does not establish enrollment identity. An
+            # unassigned primary track cannot by itself imply student absence.
+            matches = frame.person_count == 0
             conf = max(0.0, 1.0 - frame.uncertainty) if matches else 0.0
-            return matches, conf, {"person_count": frame.person_count, "primary_present": primary_present}
+            return (
+                matches,
+                conf,
+                {"person_count": frame.person_count, "primary_present": primary_present},
+            )
 
         if rule_type == "SUSTAINED_GAZE_AWAY":
             gaze = frame.pose.gaze if frame.pose else "FORWARD"
             yaw = frame.pose.yaw if frame.pose else 0.0
             pitch = frame.pose.pitch if frame.pose else 0.0
-            is_diverted = gaze in ("LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_UP", "LOOKING_DOWN") or abs(yaw) >= 30.0 or abs(pitch) >= 25.0
+            is_diverted = (
+                gaze in ("LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_UP", "LOOKING_DOWN")
+                or abs(yaw) >= 30.0
+                or abs(pitch) >= 25.0
+            )
             conf = frame.pose.confidence if (frame.pose and is_diverted) else 0.0
             return is_diverted, conf, {"gaze": gaze, "yaw": yaw, "pitch": pitch}
 
@@ -226,7 +250,11 @@ class TemporalRuleEngine:
             mean_conf = sum(confidences) / len(confidences) if confidences else 0.0
 
             # Check minimum duration, frame count, and confidence thresholds
-            if duration >= rule.min_duration_seconds and count >= rule.min_frame_count and mean_conf >= rule.min_confidence:
+            if (
+                duration >= rule.min_duration_seconds
+                and count >= rule.min_frame_count
+                and mean_conf >= rule.min_confidence
+            ):
                 cooldown_pts = _seconds_to_pts(rule.cooldown_seconds, tb_num, tb_den)
                 is_suppressed = (
                     last_emitted_end_pts is not None
@@ -259,13 +287,27 @@ class TemporalRuleEngine:
                     last_emitted_end_pts = last_f.pts
                 signals.append(signal)
 
+        previous: FrameObservation | None = None
         for f in frames:
+            if previous is not None and (
+                f.segment_id != previous.segment_id
+                or (f.timebase_num, f.timebase_den)
+                != (previous.timebase_num, previous.timebase_den)
+                or _pts_to_seconds(f.pts - previous.pts, f.timebase_num, f.timebase_den)
+                >= self.policy.gap_tolerance_seconds
+            ):
+                # Missing video is not evidence of a continuously visible object.
+                finalize_run(current_run)
+                current_run = []
             matches, conf, meta = self._frame_matches_rule(f, rule_type)
-            if matches and conf >= (rule.min_confidence * 0.8):  # allow slight confidence buffer in run
+            if matches and conf >= (
+                rule.min_confidence * 0.8
+            ):  # allow slight confidence buffer in run
                 current_run.append((f, conf, meta))
             else:
                 finalize_run(current_run)
                 current_run = []
+            previous = f
 
         finalize_run(current_run)
         return signals
@@ -292,7 +334,8 @@ class TemporalRuleEngine:
             last_meta = run[-1][2]
             gaze = last_meta.get("gaze", "UNKNOWN")
             return (
-                f"Sustained diverted gaze ({gaze}) observed across {count} frames over {duration:.2f}s "
+                f"Sustained diverted gaze ({gaze}) observed across {count} frames "
+                f"over {duration:.2f}s "
                 f"(mean confidence: {confidence:.2f}). Requires invigilator review."
             )
         if rule_type == "PHONE_DETECTED":

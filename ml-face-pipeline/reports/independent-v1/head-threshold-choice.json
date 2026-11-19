@@ -1,0 +1,143 @@
+{
+  "configuration": {
+    "yaw_threshold": 15.0,
+    "pitch_threshold": 3.0,
+    "roll_threshold": 20.0
+  },
+  "development_metrics": {
+    "samples": 372,
+    "classes": [
+      "FORWARD",
+      "LEFT",
+      "RIGHT",
+      "UP",
+      "DOWN",
+      "TILTED",
+      "UNKNOWN"
+    ],
+    "confusion_matrix": [
+      [
+        5,
+        4,
+        2,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        65,
+        1,
+        8,
+        0,
+        0,
+        65
+      ],
+      [
+        2,
+        3,
+        50,
+        1,
+        17,
+        0,
+        67
+      ],
+      [
+        1,
+        9,
+        7,
+        15,
+        1,
+        0,
+        7
+      ],
+      [
+        5,
+        8,
+        5,
+        0,
+        13,
+        0,
+        9
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "accuracy": 0.3978494623655914,
+    "per_class": {
+      "FORWARD": {
+        "precision": 0.35714285714285715,
+        "recall": 0.4166666666666667,
+        "f1": 0.38461538461538464,
+        "support": 12
+      },
+      "LEFT": {
+        "precision": 0.7303370786516854,
+        "recall": 0.4642857142857143,
+        "f1": 0.5676855895196506,
+        "support": 140
+      },
+      "RIGHT": {
+        "precision": 0.7692307692307693,
+        "recall": 0.35714285714285715,
+        "f1": 0.4878048780487805,
+        "support": 140
+      },
+      "UP": {
+        "precision": 0.625,
+        "recall": 0.375,
+        "f1": 0.46875,
+        "support": 40
+      },
+      "DOWN": {
+        "precision": 0.40625,
+        "recall": 0.325,
+        "f1": 0.3611111111111111,
+        "support": 40
+      },
+      "TILTED": {
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "support": 0
+      },
+      "UNKNOWN": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "macro_f1_supported_classes": 0.4539933926589853,
+    "non_unknown_prediction_coverage": 0.6021505376344086
+  },
+  "development_subjects": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "candidates": 75,
+  "selection": "Maximum development macro F1, tie uses fixed grid order",
+  "original_development_macro_f1": 0.28831296943406837,
+  "geometric_angle_estimates_changed": false,
+  "application_defaults_changed": false,
+  "production_accepted": false
+}

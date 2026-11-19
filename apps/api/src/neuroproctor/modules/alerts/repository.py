@@ -122,7 +122,10 @@ class AlertRepository:
         exam_id: UUID,
         query: AlertQuery,
     ) -> list[InvigilatorAlert]:
-        """Query alert history for an exam with optional status, severity, and catch-up timestamps."""
+        (
+            """Query alert history for an exam with optional """
+            """status, severity, and catch-up timestamps."""
+        )
         async with self.access.transaction(current) as tx:
             await self.exam_access.authorize_exam(tx, current, exam_id)
 

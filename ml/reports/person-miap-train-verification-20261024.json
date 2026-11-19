@@ -1,0 +1,36 @@
+{
+  "status": "METADATA_RECONCILIATION_COMPLETE_IMAGE_ACQUISITION_NOT_AUTHORIZED",
+  "source_transfer_bytes": 37065903,
+  "train_images": 192,
+  "validation_images": 64,
+  "category_counts": {
+    "multiple_person_boxes": 88,
+    "one_person_box": 88,
+    "person_absent": 80
+  },
+  "unique_image_ids": 256,
+  "unique_author_proxies": 256,
+  "verified_subject_session_separation": false,
+  "source_rows_train": 373386,
+  "source_images_train": 70000,
+  "original_candidate_outcomes": {
+    "OUTSIDE_MIAP_TRAIN": 115,
+    "MIAP_RECONCILED_VISUAL_REVIEW_PENDING": 13,
+    "HIERARCHY_ABSENCE_CONSISTENT": 64
+  },
+  "original_training_ids_retained": 77,
+  "changed_reconciled_box_counts": 8,
+  "selected_positive_boxes_verified_against_raw_MIAP": true,
+  "all_original_candidate_plans_preserved": true,
+  "image_review_plan": "D:\\NeuroProctorML\\datasets\\person-openimages-v1\\image-review-plan-v1.json",
+  "image_review_plan_sha256": "5e36c701505d1cefa3c54280f9d013eb39bed5786213c16617582425a563c60c",
+  "source_metadata_directory_bytes": 39718209,
+  "person_candidate_directory_bytes": 1062610,
+  "images_downloaded": 0,
+  "GPU_used": false,
+  "training_runs": 0,
+  "test_media_access": false,
+  "focused_checks_passed": 5,
+  "ready_for_training": false,
+  "ready_for_model_integration": false
+}

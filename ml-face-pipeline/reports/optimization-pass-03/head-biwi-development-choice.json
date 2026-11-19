@@ -1,0 +1,19 @@
+{
+  "pitch_threshold": 10,
+  "yaw_threshold": 20,
+  "roll_threshold": 20,
+  "margin": 0.15,
+  "axis_signs": [
+    -1,
+    1,
+    1
+  ],
+  "model_changed": false,
+  "development_identities": 4,
+  "development_probes": 100,
+  "macro_F1_pitch5": 0.7574384643906334,
+  "macro_F1_pitch10": 0.8302538802121345,
+  "selection": "Select only between the two predeclared5/10 thresholds on four development identities; no other threshold grid or final results consulted",
+  "frozen_before_final_inference": true,
+  "frozen_pitch5_result_will_be_preserved": true
+}

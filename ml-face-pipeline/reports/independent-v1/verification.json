@@ -1,0 +1,180 @@
+{
+  "protocol": {
+    "source": "Pointing04 publisher subject identities, public research data; no enrollment service",
+    "development_subjects": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "holdout_subjects": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "reference": "Each subject series-2 neutral image, excluded from probes",
+    "genuine": "Every remaining same-subject selected series-2 frame",
+    "impostor": "Every available probe vs every other reference in the same subject-disjoint fold",
+    "threshold_selection": "Development-only empirical maximum TAR under conditional FAR <=.01",
+    "screening_targets": {
+      "conditional_FAR_maximum": 0.01,
+      "conditional_TAR_minimum": 0.95
+    },
+    "abstentions": "Report failure-to-extract separately and count as genuine nonacceptance in end-to-end TAR",
+    "training": false,
+    "application_enabled": false
+  },
+  "model": "OpenCV SFace 2021dec",
+  "model_device": "cpu",
+  "face_detector_device": "cuda",
+  "startup_ms": 234.17950002476573,
+  "latency_with_face_alignment": {
+    "samples": 837,
+    "mean_ms": 65.02568685928674,
+    "p50_ms": 65.1738999877125,
+    "p95_ms": 73.93078005407006,
+    "fps_inverse_mean": 15.378538056260203
+  },
+  "threshold_calibration": {
+    "genuine_pairs": 359,
+    "impostor_pairs": 1077,
+    "threshold": 0.22767022493667396,
+    "TAR": 0.9832869080779945,
+    "FAR": 0.007428040854224698,
+    "FRR": 0.016713091922005572
+  },
+  "folds": {
+    "development": {
+      "genuine_pairs": 359,
+      "impostor_pairs": 1077,
+      "threshold": 0.22767022493667396,
+      "TAR": 0.9832869080779945,
+      "FAR": 0.007428040854224698,
+      "FRR": 0.016713091922005572,
+      "EER_nearest_empirical_operating_point": 0.013927576601671309,
+      "FAR_at_point": 0.013927576601671309,
+      "FRR_at_point": 0.013927576601671309,
+      "method": "Nearest empirical ROC crossing, no interpolation; not a chosen deployment threshold",
+      "genuine_attempts": 368,
+      "impostor_attempts": 1104,
+      "failure_to_extract_genuine_rate": 0.024456521739130488,
+      "TAR_end_to_end_including_abstentions": 0.9592391304347826,
+      "reference_subjects": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "holdout": {
+      "genuine_pairs": 449,
+      "impostor_pairs": 1796,
+      "threshold": 0.22767022493667396,
+      "TAR": 0.9910913140311804,
+      "FAR": 0.0556792873051225,
+      "FRR": 0.008908685968819599,
+      "EER_nearest_empirical_operating_point": 0.011135857461024499,
+      "FAR_at_point": 0.011135857461024499,
+      "FRR_at_point": 0.011135857461024499,
+      "method": "Nearest empirical ROC crossing, no interpolation; not a chosen deployment threshold",
+      "genuine_attempts": 460,
+      "impostor_attempts": 1840,
+      "failure_to_extract_genuine_rate": 0.023913043478260843,
+      "TAR_end_to_end_including_abstentions": 0.967391304347826,
+      "reference_subjects": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    }
+  },
+  "extraction_failures": [
+    {
+      "id": "person02259+15+0.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person02248+0+30.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person02242+0-60.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person02260+15+15.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person02261+15+30.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person02200-90+0.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person02291+60+90.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person02285+60+0.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person04225-30+75.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person12240+0-90.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person12253+15-90.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person13252+0+90.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person13290+60+75.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person13291+60+90.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person14292+90+0.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person14212-60+75.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person14226-30+90.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person14253+15-90.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person15236-15+45.jpg",
+      "reason": "ValueError"
+    },
+    {
+      "id": "person15200-90+0.jpg",
+      "reason": "ValueError"
+    }
+  ],
+  "embedding_vectors_persisted": false,
+  "production_accepted": false,
+  "application_enabled": false
+}

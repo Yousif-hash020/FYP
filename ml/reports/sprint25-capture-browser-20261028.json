@@ -1,0 +1,107 @@
+{
+  "verified_at": "2026-10-28T09:41:22.275497+00:00",
+  "latest_full_matrix_status": "FAIL",
+  "scenarios_passed": 6,
+  "scenarios_total": 8,
+  "cases": [
+    {
+      "scenario": "deadline",
+      "status": "passed",
+      "completed_cases": [
+        "L05-video-deadline"
+      ],
+      "run_id": "b2f8d785d61e4d09a0d8fe2c0deb8e0a",
+      "artifact": "artifacts/test-results/sprint25-native-full-v5/deadline.json",
+      "sha256": "86ebf536f3b7e3be413dec9441ef86a7bbbccf48684be35a16f56ec85bbae007"
+    },
+    {
+      "scenario": "permissions",
+      "status": "failed",
+      "completed_cases": [],
+      "run_id": "b2f8d785d61e4d09a0d8fe2c0deb8e0a",
+      "artifact": "artifacts/test-results/sprint25-native-full-v5/permissions.json",
+      "sha256": "f6eedff43a80952f486e6dcae2b824fbcb9b5f6a517a813eecb51c6ae076ed2e"
+    },
+    {
+      "scenario": "screen",
+      "status": "passed",
+      "completed_cases": [
+        "S02-video-only-screen"
+      ],
+      "run_id": "b2f8d785d61e4d09a0d8fe2c0deb8e0a",
+      "artifact": "artifacts/test-results/sprint25-native-full-v5/screen.json",
+      "sha256": "1a5436bc4522d8495aa1459546508bc7314f8395b6f02d1b1d09c5dc1be6cab5"
+    },
+    {
+      "scenario": "screen-cancel",
+      "status": "passed",
+      "completed_cases": [
+        "S01-picker-rejected"
+      ],
+      "run_id": "b2f8d785d61e4d09a0d8fe2c0deb8e0a",
+      "artifact": "artifacts/test-results/sprint25-native-full-v5/screen-cancel.json",
+      "sha256": "57ff4c80df34bb78caa0cd3bdd5d09e3684789ce9fac19caffeab81c3b8b2581"
+    },
+    {
+      "scenario": "recovery",
+      "status": "failed",
+      "completed_cases": [],
+      "run_id": "b2f8d785d61e4d09a0d8fe2c0deb8e0a",
+      "artifact": "artifacts/test-results/sprint25-native-full-v5/recovery.json",
+      "sha256": "f6eedff43a80952f486e6dcae2b824fbcb9b5f6a517a813eecb51c6ae076ed2e"
+    },
+    {
+      "scenario": "navigation",
+      "status": "passed",
+      "completed_cases": [
+        "L02-navigation"
+      ],
+      "run_id": "b2f8d785d61e4d09a0d8fe2c0deb8e0a",
+      "artifact": "artifacts/test-results/sprint25-native-full-v5/navigation.json",
+      "sha256": "08a23cf948c4a986a80d6c77a447afc109527ed22c19e6fdfeb7bf72af13b04a"
+    },
+    {
+      "scenario": "submit",
+      "status": "passed",
+      "completed_cases": [
+        "L03-submit"
+      ],
+      "run_id": "b2f8d785d61e4d09a0d8fe2c0deb8e0a",
+      "artifact": "artifacts/test-results/sprint25-native-full-v5/submit.json",
+      "sha256": "48ddd9395598e15c57534924ba15ced1767df8802f3b7b01aa010c7a3d4e3f04"
+    },
+    {
+      "scenario": "logout",
+      "status": "passed",
+      "completed_cases": [
+        "L06-logout"
+      ],
+      "run_id": "b2f8d785d61e4d09a0d8fe2c0deb8e0a",
+      "artifact": "artifacts/test-results/sprint25-native-full-v5/logout.json",
+      "sha256": "772414fb552b160d281c236deea1123dbc57ea7ac12560928a6293a464d05feb"
+    }
+  ],
+  "failure_stage": "permissions/recovery browser page navigation: Target page, context or browser has been closed; no media acquisition started in those two cases",
+  "deadline_regression": "PASS after terminal deadline latch",
+  "physical_hardware_or_native_permission_ui_attested": false,
+  "model_inference": false,
+  "focused_followups": [
+    {
+      "scenario": "permissions",
+      "status": "PASS",
+      "scope": "ONE_COMPONENT_ONLY_NOT_FULL_MATRIX_ACCEPTANCE",
+      "artifact": "artifacts/test-results/sprint25-native-permissions-focused/permissions.json",
+      "log": "artifacts/test-results/sprint25-capture-permissions-focused.log"
+    },
+    {
+      "scenario": "recovery",
+      "status": "PASS",
+      "scope": "ONE_COMPONENT_ONLY_NOT_FULL_MATRIX_ACCEPTANCE",
+      "artifact": "artifacts/test-results/sprint25-native-recovery-focused/recovery.json",
+      "log": "artifacts/test-results/sprint25-capture-recovery-focused.log"
+    }
+  ],
+  "full_matrix_acceptance": false,
+  "underlying_browser_termination_cause": "NOT_ISOLATED",
+  "full_run_additional_observation": "One SFU health response 406 was logged; later checks returned 200. Sustained availability under the failed full run is not accepted."
+}

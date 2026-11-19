@@ -1,0 +1,279 @@
+{
+  "muct_details": {
+    "url": "https://www.milbo.org/muct/muct-details.html",
+    "status": 200,
+    "body": "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 3.2//EN\">\r\n<html>\r\n<head>\r\n<title>MUCT Details</title>\r\n<link rel=\"shortcut icon\" href=\"../favicon.ico\">\r\n</head><body>\r\n<h2>MUCT Details</h2>\r\nThis page describes the camera setup and some other details of the\r\n<a href=\"index.html\">MUCT face database</a>.\r\n<h3>Camera views</h3>\r\nEach subject was photographed with the five webcams shown below.\r\nCamera <b>a</b> was directly in front of the subject's face, up to\r\nvariations in height of seated subjects.\r\nNo cameras were located to the left of the subject, since\r\nthose views can be approximated for model-building purposes by mirroring the images from the\r\ncameras on the right.\r\n<p><a href=\"index.html\"><img src=\"muct-views-lores.jpg\" alt=\"muct-views-lores.jpg\" border=\"0\"></a></p>\r\n<h3>Lighting sets</h3>\r\nTen different lighting setups were used, and each subject was\r\nphotographed (with all five webcams)\r\nwith two or three of these lighting sets.\r\nNot every subject was shot with every lighting set,\r\nto achieve diversity without too many images.\r\nThe following table gives details.\r\n<p><img src=\"lighting-sets-lores.png\" alt=\"lighting-sets-lores.png\" border=\"0\"></p>\r\n<p>The full set of images for subject 000, for example, is (in low-resolution):</p>\r\n<p><a href=\"index.html\"><img src=\"all-simone-images-lores.jpg\" alt=\"all-simone-images-lores.jpg\" border=\"0\"></a></p>\r\n<h3>Manual landmarks</h3>\r\n<p><a href=\"muct-landmarks.html\">\r\n<img src=\"muct-landmarks-unnumbered-lores.jpg\" alt=\"muct-landmarks-unnumbered-lores.jpg\" border=\"0\" align=\"right\">\r\n</a></p>\r\nEach face is carefully manually landmarked with\r\n<a href=\"muct-landmarks.html\">76 landmarks</a>\r\nas shown on the right.\r\n<h3>Filenames</h3>\r\nThe image filenames have the form <b>i000qa-fn.jpg</b>\r\nwhere\r\n<ul>\r\n<li><b>i</b> prefixes all MUCT filenames</li>\r\n<li><b>000</b> is the subject number</li>\r\n<li><b>q</b> is the lighting set (<b>q</b> to <b>z</b>, see the above table)</li>\r\n<li><b>a</b> is the camera view (<b>a</b> to <b>e</b>, see the above figure)</li>\r\n<li><b>f</b> is <b>f</b> for female, <b>m</b> for male</li>\r\n<li><b>n</b> is <b>n</b> for no glasses, <b>g</b> for glasses.</li>\r\n</ul>\r\nThis naming scheme was chosen to make it easy to select subsets using file wildcards.\r\n<h3>Contact</h3>\r\nFor more details, please feel free to contact <tt>milbo AT sonic PERIOD net</tt>.\r\n<br>\r\n<br>\r\n<hr>\r\nBack to <a href=\"index.html\">MUCT Homepage</a>\r\n</body>\r\n</html>\r\n"
+  },
+  "muct_landmarks": {
+    "url": "https://www.milbo.org/muct/muct-landmarks.html",
+    "status": 200,
+    "body": "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 3.2//EN\">\r\n<html>\r\n<head>\r\n<title>The MUCT Landmarks</title>\r\n<link rel=\"shortcut icon\" href=\"../favicon.ico\">\r\n</head><body>\r\n<h2>The MUCT Landmarks</h2>\r\nEach face in the MUCT set is carefully landmarked with the\r\n76 landmarks in the image below.\r\nThese landmarks are the 68 points defined by the popular FGnet\r\nmarkup of the\r\n<a href=\"https://personalpages.manchester.ac.uk/staff/timothy.f.cootes/data/xm2vts/xm2vts_markup.html\">XM2VTS database</a>,\r\nplus four extra points for each eye.\r\n<br>\r\n<br>\r\n<p><a href=\"index.html\"><img src=\"muct-landmarks.jpg\" alt=\"muct-landmarks.jpg\" border=\"0\"></a></p>\r\nBack to <a href=\"index.html\">MUCT Homepage</a>\r\n</body>\r\n</html>\r\n"
+  },
+  "cofw_metadata": {
+    "url": "https://data.caltech.edu/api/records/bc0bf-nc666",
+    "status": 200,
+    "body": {
+      "id": "bc0bf-nc666",
+      "created": "2022-09-08T23:51:20.422134+00:00",
+      "updated": "2024-12-17T16:39:10.354821+00:00",
+      "links": {
+        "self": "https://data.caltech.edu/api/records/bc0bf-nc666",
+        "self_html": "https://data.caltech.edu/records/bc0bf-nc666",
+        "preview_html": "https://data.caltech.edu/records/bc0bf-nc666?preview=1",
+        "doi": "https://doi.org/10.22002/D1.20099",
+        "self_doi": "https://doi.org/10.22002/D1.20099",
+        "self_doi_html": "https://data.caltech.edu/doi/10.22002/D1.20099",
+        "reserve_doi": "https://data.caltech.edu/api/records/bc0bf-nc666/draft/pids/doi",
+        "parent": "https://data.caltech.edu/api/records/j207n-h2690",
+        "parent_html": "https://data.caltech.edu/records/j207n-h2690",
+        "self_iiif_manifest": "https://data.caltech.edu/api/iiif/record:bc0bf-nc666/manifest",
+        "self_iiif_sequence": "https://data.caltech.edu/api/iiif/record:bc0bf-nc666/sequence/default",
+        "files": "https://data.caltech.edu/api/records/bc0bf-nc666/files",
+        "media_files": "https://data.caltech.edu/api/records/bc0bf-nc666/media-files",
+        "latest": "https://data.caltech.edu/api/records/bc0bf-nc666/versions/latest",
+        "latest_html": "https://data.caltech.edu/records/bc0bf-nc666/latest",
+        "versions": "https://data.caltech.edu/api/records/bc0bf-nc666/versions",
+        "draft": "https://data.caltech.edu/api/records/bc0bf-nc666/draft",
+        "access_links": "https://data.caltech.edu/api/records/bc0bf-nc666/access/links",
+        "access_grants": "https://data.caltech.edu/api/records/bc0bf-nc666/access/grants",
+        "access_users": "https://data.caltech.edu/api/records/bc0bf-nc666/access/users",
+        "access_request": "https://data.caltech.edu/api/records/bc0bf-nc666/access/request",
+        "access": "https://data.caltech.edu/api/records/bc0bf-nc666/access",
+        "communities": "https://data.caltech.edu/api/records/bc0bf-nc666/communities",
+        "communities-suggestions": "https://data.caltech.edu/api/records/bc0bf-nc666/communities-suggestions",
+        "requests": "https://data.caltech.edu/api/records/bc0bf-nc666/requests"
+      },
+      "revision_id": 7,
+      "parent": {
+        "id": "j207n-h2690",
+        "access": {
+          "owned_by": {
+            "user": "442"
+          }
+        },
+        "communities": {},
+        "pids": {}
+      },
+      "versions": {
+        "is_latest": true,
+        "index": 1
+      },
+      "is_published": true,
+      "is_draft": false,
+      "pids": {
+        "doi": {
+          "identifier": "10.22002/D1.20099",
+          "provider": "datacite",
+          "client": "datacite"
+        },
+        "oai": {
+          "identifier": "oai:data.caltech.edu:bc0bf-nc666",
+          "provider": "oai"
+        }
+      },
+      "metadata": {
+        "resource_type": {
+          "id": "dataset",
+          "title": {
+            "en": "Dataset"
+          }
+        },
+        "creators": [
+          {
+            "person_or_org": {
+              "type": "personal",
+              "name": "Burgos-Artizzu, Xavier",
+              "given_name": "Xavier",
+              "family_name": "Burgos-Artizzu"
+            },
+            "affiliations": [
+              {
+                "id": "05dxps055",
+                "name": "California Institute of Technology",
+                "identifiers": [
+                  {
+                    "identifier": "05dxps055",
+                    "scheme": "ror"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "person_or_org": {
+              "type": "personal",
+              "name": "Perona, Pietro",
+              "given_name": "Pietro",
+              "family_name": "Perona"
+            },
+            "affiliations": [
+              {
+                "id": "05dxps055",
+                "name": "California Institute of Technology",
+                "identifiers": [
+                  {
+                    "identifier": "05dxps055",
+                    "scheme": "ror"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "person_or_org": {
+              "type": "personal",
+              "name": "Dollar, Piotr",
+              "given_name": "Piotr",
+              "family_name": "Dollar"
+            },
+            "affiliations": [
+              {
+                "name": "Microsoft"
+              }
+            ]
+          }
+        ],
+        "title": "Caltech Occluded Faces in the Wild (COFW)",
+        "publisher": "CaltechDATA",
+        "publication_date": "2022-04-12",
+        "subjects": [
+          {
+            "subject": "machine learning"
+          },
+          {
+            "subject": "computer vision"
+          }
+        ],
+        "languages": [
+          {
+            "id": "eng",
+            "title": {
+              "en": "English"
+            }
+          }
+        ],
+        "identifiers": [
+          {
+            "identifier": "20099",
+            "scheme": "cdid"
+          }
+        ],
+        "version": "1.0",
+        "rights": [
+          {
+            "id": "cc-by-4.0",
+            "title": {
+              "en": "Creative Commons Attribution 4.0 International"
+            },
+            "description": {
+              "en": "The Creative Commons Attribution license allows re-distribution and re-use of a licensed work on the condition that the creator is appropriately credited."
+            },
+            "icon": "cc-by-icon",
+            "props": {
+              "url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+              "scheme": "spdx"
+            }
+          }
+        ],
+        "description": "A novel face dataset focused on occlusion, composed of 1,007 faces presenting a wide range of occlusion patterns. Dataset comes in grayscale (COFW.zip) and color (COFW_color.zip) variants."
+      },
+      "custom_fields": {},
+      "access": {
+        "record": "public",
+        "files": "public",
+        "embargo": {
+          "active": false,
+          "reason": null
+        },
+        "status": "open"
+      },
+      "files": {
+        "enabled": true,
+        "order": [],
+        "count": 3,
+        "total_bytes": 682489447,
+        "entries": {
+          "COFW.zip": {
+            "id": "6e751e43-e1ff-46b2-80b0-3633c47432fa",
+            "checksum": "md5:e092eeab9d0790674f86047880410e5a",
+            "ext": "zip",
+            "size": 178022021,
+            "mimetype": "application/zip",
+            "storage_class": "L",
+            "key": "COFW.zip",
+            "metadata": null,
+            "access": {
+              "hidden": false
+            },
+            "links": {
+              "self": "https://data.caltech.edu/api/records/bc0bf-nc666/files/COFW.zip",
+              "content": "https://data.caltech.edu/api/records/bc0bf-nc666/files/COFW.zip/content"
+            }
+          },
+          "COFW_color.zip": {
+            "id": "28e269fc-40fa-4ed9-b49a-c40f725a31ec",
+            "checksum": "md5:8b21d126c4e1fb307cb463578eef0511",
+            "ext": "zip",
+            "size": 503327162,
+            "mimetype": "application/zip",
+            "storage_class": "L",
+            "key": "COFW_color.zip",
+            "metadata": null,
+            "access": {
+              "hidden": false
+            },
+            "links": {
+              "self": "https://data.caltech.edu/api/records/bc0bf-nc666/files/COFW_color.zip",
+              "content": "https://data.caltech.edu/api/records/bc0bf-nc666/files/COFW_color.zip/content"
+            }
+          },
+          "documentation.zip": {
+            "id": "05ae784f-7a9f-4c07-89a3-c238660f88f7",
+            "checksum": "md5:cc3a8f6fc6b49f6186985c1c68c6fa52",
+            "ext": "zip",
+            "size": 1140264,
+            "mimetype": "application/zip",
+            "storage_class": "L",
+            "key": "documentation.zip",
+            "metadata": null,
+            "access": {
+              "hidden": false
+            },
+            "links": {
+              "self": "https://data.caltech.edu/api/records/bc0bf-nc666/files/documentation.zip",
+              "content": "https://data.caltech.edu/api/records/bc0bf-nc666/files/documentation.zip/content"
+            }
+          }
+        }
+      },
+      "media_files": {
+        "enabled": false,
+        "order": [],
+        "count": 0,
+        "total_bytes": 0,
+        "entries": {}
+      },
+      "status": "published",
+      "deletion_status": {
+        "is_deleted": false,
+        "status": "P"
+      },
+      "stats": {
+        "this_version": {
+          "views": 1735,
+          "unique_views": 1560,
+          "downloads": 1460,
+          "unique_downloads": 899,
+          "data_volume": 493910782862.0
+        },
+        "all_versions": {
+          "views": 1735,
+          "unique_views": 1560,
+          "downloads": 1460,
+          "unique_downloads": 899,
+          "data_volume": 493910782862.0
+        }
+      }
+    }
+  }
+}

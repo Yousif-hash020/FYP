@@ -1,0 +1,6 @@
+{
+  "status": "NATIVE_RTC_PROBE_FAILED",
+  "returncode": 1,
+  "models_enabled": false,
+  "complete_application_end_to_end_passed": false
+}

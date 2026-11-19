@@ -71,7 +71,8 @@ def upgrade() -> None:
         CHECK(frame_sha256 ~ '^[0-9a-f]{64}$'),
         CHECK(person_count >= 0),
         CHECK(phone_ownership IN ('NONE', 'UNASSOCIATED', 'NEAR_HAND', 'UNKNOWN_OWNERSHIP')),
-        CHECK(gaze_direction IN ('FORWARD', 'LOOKING_LEFT', 'LOOKING_RIGHT', 'LOOKING_UP', 'LOOKING_DOWN', 'AWAY', 'UNKNOWN')),
+        CHECK(gaze_direction IN ('FORWARD', 'LOOKING_LEFT', 'LOOKING_RIGHT', 'LOOKING_UP',
+          'LOOKING_DOWN', 'AWAY', 'UNKNOWN')),
         CHECK(uncertainty BETWEEN 0.0 AND 1.0),
         CHECK(status IN ('OBSERVED', 'UNCERTAIN', 'NOT_ANALYZED')),
         CHECK(jsonb_typeof(details) = 'object' AND octet_length(details::text) <= 16384)
@@ -93,7 +94,8 @@ def upgrade() -> None:
         FOR EACH ROW EXECUTE FUNCTION np_guard_observation_frame_immutable()
     """)
     execute("""
-      CREATE FUNCTION np_guard_observation_session_monotonic() RETURNS trigger LANGUAGE plpgsql AS $$
+      CREATE FUNCTION np_guard_observation_session_monotonic() RETURNS trigger LANGUAGE plpgsql
+        AS $$
       BEGIN
         IF TG_OP = 'DELETE' THEN
           RAISE EXCEPTION 'Observation sessions cannot be deleted';

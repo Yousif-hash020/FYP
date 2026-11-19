@@ -1,0 +1,68 @@
+{
+  "verified_at": "2026-10-28T19:09:27.990657+00:00",
+  "status": "QUALIFICATION_BLOCKED_NO_MODEL_ACCEPTED",
+  "artifacts": {
+    "phone": {
+      "sha256": "c9edee36f87fb8d450c1608f9e2bd88a7c3f16e5351c1cbdc7079de5ff470d2a",
+      "bytes": 18930963,
+      "verified": true
+    },
+    "person": {
+      "sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2",
+      "bytes": 14069355,
+      "verified": true
+    },
+    "landmarks": {
+      "sha256": "fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+      "bytes": 99693937,
+      "verified": true
+    }
+  },
+  "phone": {
+    "development_precision": 0.38235294117647056,
+    "development_recall": 0.40625,
+    "development_f1": 0.3939393939393939,
+    "tp": 26,
+    "fp": 42,
+    "fn": 38,
+    "independent_precision": null,
+    "independent_recall": null,
+    "independent_f1": null,
+    "gate": "FAIL_DEVELOPMENT_BELOW_0.80_AND_NO_INDEPENDENT_RIGHTS_CLEARED_HOLDOUT",
+    "blockers": [
+      "Upstream training overlap unknown",
+      "Fresh acceptance labels/rights unavailable"
+    ]
+  },
+  "person": {
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "gate": "BLOCKED_NO_ADMITTED_INDEPENDENT_ANNOTATIONS",
+    "provisional_images": 184,
+    "quarantined_images": 72,
+    "blockers": [
+      "Individual source licenses unverified",
+      "Exhaustive count/box labels unverified",
+      "Subject/session leakage unknown",
+      "No webcam-domain acceptance holdout"
+    ]
+  },
+  "head_pose_and_gaze": {
+    "geometry_passed": 16,
+    "geometry_total": 16,
+    "human_directional_accuracy": null,
+    "gate": "BLOCKED_NO_INDEPENDENT_DIRECTIONAL_LABELS",
+    "blockers": [
+      "Geometry bypasses face and landmark prediction",
+      "No independently labeled calibrated directions/glasses/occlusions"
+    ]
+  },
+  "experimental_detection_f1_required": 0.8,
+  "desired_final_precision_recall_f1": 0.9,
+  "models_enabled": false,
+  "default_dispatch_enabled": false,
+  "new_inference_or_training_run": false,
+  "new_downloads": false,
+  "sealed_test_pixels_opened": false
+}

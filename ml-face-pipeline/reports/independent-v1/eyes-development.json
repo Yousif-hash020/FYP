@@ -1,0 +1,783 @@
+{
+  "split": "development",
+  "images": 60,
+  "subjects": [
+    "p00",
+    "p01"
+  ],
+  "frozen_manifest_sha256": "54704a5cedcbfbff798e4bd59c41dbc657b5cba2673bb25d2fba2e4f7a1ac8c5",
+  "metrics": {
+    "samples": 60,
+    "classes": [
+      "LEFT",
+      "RIGHT",
+      "UP",
+      "DOWN",
+      "CENTER",
+      "UNKNOWN"
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        5,
+        11
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        8,
+        7
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        4,
+        15
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "accuracy": 0.06666666666666667,
+    "per_class": {
+      "LEFT": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 16
+      },
+      "RIGHT": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 5
+      },
+      "UP": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "support": 0
+      },
+      "DOWN": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 16
+      },
+      "CENTER": {
+        "precision": 0.2222222222222222,
+        "recall": 0.17391304347826086,
+        "f1": 0.1951219512195122,
+        "support": 23
+      },
+      "UNKNOWN": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "macro_f1_supported_classes": 0.04878048780487805,
+    "non_unknown_prediction_coverage": 0.38333333333333336
+  },
+  "latency": {
+    "samples": 60,
+    "mean_ms": 40.31057166478907,
+    "p50_ms": 30.91874998062849,
+    "p95_ms": 39.236075006192536,
+    "fps_inverse_mean": 24.80738820366299
+  },
+  "ground_truth": "Publisher controlled fixation/calibration target vector; not head-pose model labels",
+  "blink_or_glasses_accuracy": null,
+  "records": [
+    {
+      "id": "MPIIFaceGaze/p00/day12/0418.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "DETECTED",
+      "camera_gaze_yaw_pitch": [
+        -6.9930241185808235,
+        -4.208930864073134
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day36/0320.jpg",
+      "subject": "p00",
+      "reference": "RIGHT",
+      "predicted": "UNKNOWN",
+      "quality": "DETECTED",
+      "camera_gaze_yaw_pitch": [
+        14.76641293102832,
+        7.988357792517054
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day22/0082.jpg",
+      "subject": "p00",
+      "reference": "DOWN",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -0.3981947762505334,
+        23.391467256183624
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day12/0351.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UP",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        8.528128253250456,
+        -0.18858779120403338
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day01/0131.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -3.5300000961534863,
+        0.6871390889378068
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day12/0070.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -15.308834012826795,
+        14.403987229698327
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day04/0948.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -2.8356849988254877,
+        8.74700322139876
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day08/0291.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UP",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        3.3122248020839806,
+        2.5644931433671596
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day04/0173.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -15.677317703455342,
+        4.424309384914177
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day02/0144.jpg",
+      "subject": "p00",
+      "reference": "DOWN",
+      "predicted": "UNKNOWN",
+      "quality": "DETECTED",
+      "camera_gaze_yaw_pitch": [
+        -6.7530194727675665,
+        14.93161500570345
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day01/0711.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "DETECTED",
+      "camera_gaze_yaw_pitch": [
+        -3.457990893674279,
+        5.263633499280732
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day18/0069.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "DETECTED",
+      "camera_gaze_yaw_pitch": [
+        -14.552018265839607,
+        2.2777037182215834
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day34/0714.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UP",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -4.239754163926193,
+        8.294934214427544
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day29/0822.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -23.674829168263557,
+        12.716534382279509
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day25/0285.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -1.1494583460756886,
+        2.5393417289337235
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day24/0609.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -12.621390303189306,
+        4.887623225251104
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day07/0066.jpg",
+      "subject": "p00",
+      "reference": "DOWN",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -1.5118754393581146,
+        11.08460721808733
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day24/0049.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -16.35682641958368,
+        -3.228337489227029
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day16/0199.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -13.527388773062814,
+        -1.4458792330192731
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day25/0657.jpg",
+      "subject": "p00",
+      "reference": "DOWN",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -2.263612201237511,
+        12.301587287263239
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day38/0859.jpg",
+      "subject": "p00",
+      "reference": "RIGHT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        14.016457957670594,
+        22.53057172881592
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day16/0270.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -11.992986906747854,
+        12.529927519798273
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day13/0375.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UP",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        9.076402416865124,
+        -4.929843963384197
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day03/0264.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "DETECTED",
+      "camera_gaze_yaw_pitch": [
+        -14.790569508897127,
+        -3.693660986681698
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day14/0152.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        8.550377228700789,
+        0.34917255884245757
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day33/0208.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -6.447269857308475,
+        -6.613771806275502
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day38/1180.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "INSUFFICIENT",
+      "camera_gaze_yaw_pitch": [
+        -1.4859913354120728,
+        -0.4038544874587088
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day35/0719.jpg",
+      "subject": "p00",
+      "reference": "CENTER",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -2.7202745101057553,
+        -0.34126702610348597
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day27/0169.jpg",
+      "subject": "p00",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "DETECTED",
+      "camera_gaze_yaw_pitch": [
+        -13.07361532429326,
+        -3.280536464843554
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p00/day04/0384.jpg",
+      "subject": "p00",
+      "reference": "DOWN",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -8.91315018536752,
+        19.560095797855695
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day28/0151.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        6.175892514652177,
+        11.392241036797847
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day20/0495.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "DETECTED",
+      "camera_gaze_yaw_pitch": [
+        1.0845981368814268,
+        9.945147335577847
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day50/0272.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -8.833130196823216,
+        6.4531152486456484
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day61/0143.jpg",
+      "subject": "p01",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -15.818300145863864,
+        24.87925149073318
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day37/0216.jpg",
+      "subject": "p01",
+      "reference": "RIGHT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        11.913182827490976,
+        11.036967870212925
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day34/0270.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        3.67278268279989,
+        3.322630835529215
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day58/0453.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        6.80193388907832,
+        7.216621225815844
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day22/0092.jpg",
+      "subject": "p01",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -10.248070010016741,
+        8.086660196937768
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day52/0151.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -4.0231532870663225,
+        13.337138456358398
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day45/0441.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -2.739741318915533,
+        17.396582867668993
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day49/0160.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        6.660267077372243,
+        13.94567892973001
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day12/0009.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -8.958116749172628,
+        7.9109134362366405
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day45/0189.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        5.469324032370263,
+        12.739348052470127
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day45/0145.jpg",
+      "subject": "p01",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -14.631190897032168,
+        4.614027810094188
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day35/0139.jpg",
+      "subject": "p01",
+      "reference": "LEFT",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -14.188632957141849,
+        -0.023287695894760718
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day63/0076.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        5.31591199955853,
+        18.24928133505241
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day54/0293.jpg",
+      "subject": "p01",
+      "reference": "LEFT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -12.055975064077495,
+        19.990020649403654
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day01/0127.jpg",
+      "subject": "p01",
+      "reference": "RIGHT",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        12.081667280440687,
+        8.194258877493784
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day12/0415.jpg",
+      "subject": "p01",
+      "reference": "RIGHT",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        11.020130236041265,
+        9.9853604172438
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day58/0367.jpg",
+      "subject": "p01",
+      "reference": "LEFT",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -12.744429958383103,
+        17.887727539577398
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day42/0176.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "UP",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -9.478182287305849,
+        18.191306697604436
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day12/0257.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        1.4786761932132304,
+        15.890442365312035
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day58/0660.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -7.007766731222499,
+        5.93395503949254
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day53/0376.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        6.268801463112429,
+        18.865350775611063
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day51/0200.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        7.264488003269039,
+        8.11971767658307
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day28/0285.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -3.169235913219207,
+        9.427460419382573
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day49/0040.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        1.6313582288615625,
+        12.681707352487766
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day11/0085.jpg",
+      "subject": "p01",
+      "reference": "DOWN",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        9.573762570248364,
+        19.744932676365757
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day03/0097.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "UNKNOWN",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        -4.872974562234275,
+        5.016920999593136
+      ]
+    },
+    {
+      "id": "MPIIFaceGaze/p01/day55/0159.jpg",
+      "subject": "p01",
+      "reference": "CENTER",
+      "predicted": "CENTER",
+      "quality": "HEURISTIC_QUALITY_PASSED",
+      "camera_gaze_yaw_pitch": [
+        4.802890916534127,
+        8.21058181406714
+      ]
+    }
+  ],
+  "production_accepted": false
+}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, FileText, UserCog } from 'lucide-react';
+import { Users, CalendarClock, UserCog } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Tile = ({ title, subtitle, icon: Icon, to }) => (
@@ -32,7 +32,7 @@ const AdminDashboard = () => {
           icon={UserCog}
           to="/app/admin/invigilators"
         />
-        <Tile title="Reports" subtitle="Post-session analytics and summaries" icon={FileText} to="/app/reports" />
+        <Tile title="Examinations" subtitle="Create schedules and assign invigilators" icon={CalendarClock} to="/app/sessions" />
       </div>
     </div>
   );

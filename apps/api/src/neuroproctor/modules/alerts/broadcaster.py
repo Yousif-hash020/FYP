@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from typing import ClassVar
 from uuid import UUID
 
@@ -57,14 +57,13 @@ class AlertBroadcaster:
             try:
                 # Non-blocking put; if queue full, drop oldest and put new
                 if queue.full():
-                    try:
+                    with suppress(asyncio.QueueEmpty):
                         queue.get_nowait()
-                    except asyncio.QueueEmpty:
-                        pass
                 queue.put_nowait(alert)
                 delivered += 1
-            except (asyncio.QueueFull, Exception):
-                pass
+            except asyncio.QueueFull:
+                # Durable history remains available to a saturated subscriber.
+                continue
         return delivered
 
     @asynccontextmanager

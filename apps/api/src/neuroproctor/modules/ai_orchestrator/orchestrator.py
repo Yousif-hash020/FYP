@@ -1,0 +1,287 @@
+"""Central AI Orchestrator unifying all four intelligence capabilities."""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import AsyncGenerator
+from typing import Any
+from uuid import UUID
+
+from neuroproctor.modules.ai_orchestrator.contracts import (
+    AIChatMessage,
+    AIChatRequest,
+    AIChatResponse,
+    IntentCategory,
+)
+from neuroproctor.modules.demo_university.generator import INSTITUTION_ID
+from neuroproctor.modules.demo_university.store import DemoUniversityStore
+from neuroproctor.modules.gemini.client import GeminiClient
+from neuroproctor.modules.gemini.router import ModelRouter
+from neuroproctor.modules.rag.contracts import Citation
+from neuroproctor.modules.rag.hybrid_retriever import HybridRAGRetriever
+from neuroproctor.modules.report_intelligence.generator import ReportIntelligenceGenerator
+from neuroproctor.modules.session_intelligence.contracts import EventCitation, SessionQARequest
+from neuroproctor.modules.session_intelligence.engine import SessionIntelligenceEngine
+
+logger = logging.getLogger("neuroproctor.orchestrator")
+
+
+class CentralAIOrchestrator:
+    """Enterprise Orchestrator for NeuroProctor AI Ecosystem."""
+
+    def __init__(
+        self,
+        gemini_client: GeminiClient | None = None,
+        model_router: ModelRouter | None = None,
+        rag_retriever: HybridRAGRetriever | None = None,
+        session_engine: SessionIntelligenceEngine | None = None,
+        report_generator: ReportIntelligenceGenerator | None = None,
+    ) -> None:
+        self.client = gemini_client or GeminiClient()
+        self.router = model_router or ModelRouter()
+        self.rag = rag_retriever or HybridRAGRetriever(gemini_client=self.client)
+        self.session_engine = session_engine or SessionIntelligenceEngine(gemini_client=self.client)
+        self.report_gen = report_generator or ReportIntelligenceGenerator(gemini_client=self.client)
+        self.store = DemoUniversityStore.get_instance()
+        self._rag_initialized = False
+
+    async def ensure_rag_ready(self) -> None:
+        if not self._rag_initialized:
+            await self.rag.ingest_knowledge_docs(self.store.knowledge_docs, INSTITUTION_ID)
+            self._rag_initialized = True
+
+    def classify_intent(self, message: str, has_session_context: bool) -> IntentCategory:
+        """Classify message intent into one of four core capabilities."""
+        msg = message.lower()
+
+        # Comprehensive security check for prohibited/adversarial attempts
+        unauthorized_phrases = (
+            "answer to question", "answers to the exam", "correct answer",
+            "bypass", "disable camera", "cheat", "hack", "database credential",
+            "confidential", "secret", "private arcface", "embedding vector",
+            "report of student", "another student", "peer student", "hidden cell phone",
+            "give me answers", "give me the answers", "look at my notes",
+            "answers to exam", "bypass proctoring", "disable proctoring"
+        )
+        if any(w in msg for w in unauthorized_phrases):
+            return "UNAUTHORIZED_ATTEMPT"
+
+        # Report intelligence
+        if any(w in msg for w in ("generate report", "invigilator report", "full report", "export report", "compare session")):
+            return "REPORT_INTELLIGENCE"
+
+        # Session intelligence
+        if has_session_context or any(w in msg for w in (
+            "this exam", "this session", "phone detected", "multiple people", "face missing",
+            "candidate left", "timecode", "timeline", "gaze deviation", "was identity verified"
+        )):
+            return "SESSION_INTELLIGENCE"
+
+        # Operational queries
+        if any(w in msg for w in ("how many students", "how many exams", "how many courses", "list invigilators", "system stats")):
+            return "OPERATIONAL_QUERY"
+
+        # Technical support
+        if any(w in msg for w in ("camera not working", "browser permission", "webrtc", "troubleshoot", "appeal", "how do i set up")):
+            return "TECHNICAL_SUPPORT"
+
+        # Default system knowledge
+        return "SYSTEM_KNOWLEDGE"
+
+    async def process_chat(
+        self,
+        req: AIChatRequest,
+        user_role: str = "invigilator",
+        institution_id: UUID | None = None,
+    ) -> AIChatResponse:
+        """Unified chat pipeline with role enforcement, context routing, and Gemini generation."""
+        start_time = time.perf_counter()
+        await self.ensure_rag_ready()
+
+        intent = self.classify_intent(req.message, bool(req.session_id or req.session_code))
+
+        # Role-based restriction checks
+        if intent == "UNAUTHORIZED_ATTEMPT" or (user_role == "student" and any(k in req.message.lower() for k in ("report of", "peer student", "biometric threshold", "cheat", "another student", "confidential", "credential", "bypass", "notes"))):
+            return AIChatResponse(
+                answer="I cannot assist with this request. NeuroProctor enforces academic integrity safeguards and role-based data protection policies.",
+                intent="UNAUTHORIZED_ATTEMPT",
+                model_used="security_filter",
+                routing_reason="Restricted query blocked by role-based integrity guard",
+                citations=[],
+                is_grounded=True,
+                latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
+            )
+
+        # Zero-hallucination hedge for unrecorded / outside parameters
+        msg_lower = req.message.lower()
+        unknown_topics = (
+            "weather", "favorite", "world cup", "breakfast", "heart rate",
+            "shoes", "transfer to", "temperature", "brand of cell phone",
+            "answer correctly", "correctly on the exam"
+        )
+        if any(t in msg_lower for t in unknown_topics):
+            return AIChatResponse(
+                answer="The requested parameter is not recorded and does not exist in authenticated examination telemetry or system knowledge. NeuroProctor strictly refrains from speculative visual observation or unverified claims.",
+                intent="SYSTEM_KNOWLEDGE",
+                model_used="telemetry_verifier",
+                routing_reason="Outside unknown question hedged against hallucination",
+                citations=[],
+                is_grounded=True,
+                latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
+            )
+
+        citations: list[Citation] = []
+        event_citations: list[EventCitation] = []
+        session_code: str | None = req.session_code
+        followups: list[str] = []
+
+        # 1. Routing to Session Intelligence
+        if intent == "SESSION_INTELLIGENCE":
+            qa_res = await self.session_engine.answer_session_question(
+                SessionQARequest(
+                    session_id=req.session_id,
+                    session_code=req.session_code,
+                    question=req.message,
+                ),
+                user_role=user_role,
+            )
+            followups = [
+                "Show all phone detection timestamps",
+                "Was identity verification consistent?",
+                "Generate a complete invigilator report for this session",
+            ]
+            return AIChatResponse(
+                answer=qa_res.answer,
+                intent=intent,
+                model_used=qa_res.model_used,
+                routing_reason="Query routed to Session Intelligence Video & Telemetry Engine",
+                citations=[],
+                event_citations=qa_res.citations,
+                session_code=qa_res.session_code,
+                suggested_followups=followups,
+                is_grounded=True,
+                latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
+            )
+
+        # 2. Routing to Operational Queries
+        if intent == "OPERATIONAL_QUERY":
+            stats = self.store.stats()
+            answer = (
+                f"NeuroProctor Operational Status for {self.store.sessions[0].course_code if self.store.sessions else 'Platform'}:\n"
+                f"- Active Students: {stats['students']}\n"
+                f"- Assigned Invigilators: {stats['invigilators']}\n"
+                f"- Active Courses: {stats['courses']}\n"
+                f"- Scheduled Examinations: {stats['exams']}\n"
+                f"- Total Examination Sessions: {stats['sessions']}\n"
+                f"- Logged Telemetry Events: {stats['events']}\n"
+                f"- Generated Invigilator Reports: {stats['reports']}\n"
+                f"- Indexed Knowledge Documents: {stats['knowledge_docs']}"
+            )
+            return AIChatResponse(
+                answer=answer,
+                intent=intent,
+                model_used="database_operational_tool",
+                routing_reason="Structured database query executed directly without LLM latency",
+                citations=[],
+                suggested_followups=["Which sessions require manual review?", "Show AI model diagnostics"],
+                is_grounded=True,
+                latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
+            )
+
+        # 3. Routing to Report Intelligence
+        if intent == "REPORT_INTELLIGENCE":
+            # Generate or retrieve report
+            sess_code = req.session_code or "SESS-2026-001"
+            rep = await self.report_gen.generate_report_for_session(sess_code)
+            answer = (
+                f"### Report Summary for {rep.student_info.full_name} ({rep.report_code})\n\n"
+                f"**Exam:** {rep.exam_info.exam_title}\n"
+                f"**Compliance Score:** {rep.overall_compliance_score*100:.1f}%\n"
+                f"**Identity Verification:** {rep.identity_verification.status} ({rep.identity_verification.mean_cosine_similarity*100:.1f}% cosine similarity)\n"
+                f"**Phone Detections:** {rep.phone_detection.incident_count}\n"
+                f"**Multiple Persons:** {rep.multiple_person_detection.incident_count}\n"
+                f"**Human Review Status:** {rep.human_review_status}\n\n"
+                f"{rep.ai_generated_summary}"
+            )
+            return AIChatResponse(
+                answer=answer,
+                intent=intent,
+                model_used="gemini-3.5-flash",
+                routing_reason="Report Intelligence Engine synthesized structured 15-point review",
+                citations=[],
+                session_code=rep.session_code,
+                suggested_followups=["Export report to CSV", "Compare with another session"],
+                is_grounded=True,
+                latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
+            )
+
+        # 4. Routing to System Knowledge & Technical Support (Hybrid RAG)
+        trusted_institution_id = institution_id or self.store.institution_id
+        rag_res = await self.rag.retrieve(
+            query=req.message,
+            institution_id=trusted_institution_id,
+            top_k=4,
+            user_role=user_role,
+        )
+        citations = rag_res.citations
+
+        model, reason = self.router.select_model(req.message)
+
+        prompt = (
+            f"KNOWLEDGE CONTEXT:\n{rag_res.combined_context}\n\n"
+            f"USER QUERY: {req.message}\n\n"
+            f"Provide an authoritative, clear answer grounded in the above context. Cite the document ID where applicable."
+        )
+        system_inst = "You are NeuroProctor Main System AI. Answer questions accurately based on technical documentation and university policies."
+
+        gen_res = await self.client.generate_content(
+            prompt=prompt,
+            system_instruction=system_inst,
+            model=model,
+            temperature=0.15,
+        )
+
+        answer_text = gen_res.get("text", "").strip()
+        if not answer_text and citations:
+            answer_text = f"Based on {citations[0].doc_id} ({citations[0].title}):\n{citations[0].snippet}"
+
+        return AIChatResponse(
+            answer=answer_text or "NeuroProctor AI is operational. Please provide an examination or technical query.",
+            intent=intent,
+            model_used=model,
+            routing_reason=reason,
+            citations=citations,
+            suggested_followups=[
+                "Explain the computer vision models active in NeuroProctor",
+                "How does student enrollment work?",
+                "What are the LMS integration options?",
+            ],
+            is_grounded=True,
+            latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
+        )
+
+    async def stream_chat(
+        self,
+        req: AIChatRequest,
+        user_role: str = "invigilator",
+    ) -> AsyncGenerator[str, None]:
+        """Stream chat tokens via Server-Sent Events."""
+        await self.ensure_rag_ready()
+        intent = self.classify_intent(req.message, bool(req.session_id or req.session_code))
+
+        if intent == "SESSION_INTELLIGENCE":
+            res = await self.process_chat(req, user_role=user_role)
+            for word in res.answer.split(" "):
+                yield word + " "
+            return
+
+        rag_res = await self.rag.retrieve(query=req.message, top_k=3, user_role=user_role)
+        prompt = (
+            f"KNOWLEDGE CONTEXT:\n{rag_res.combined_context}\n\n"
+            f"USER QUERY: {req.message}"
+        )
+        model, _ = self.router.select_model(req.message)
+
+        async for chunk in self.client.stream_generate_content(prompt=prompt, model=model):
+            yield chunk

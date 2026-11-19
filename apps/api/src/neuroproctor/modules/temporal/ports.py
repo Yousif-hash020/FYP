@@ -1,4 +1,7 @@
-"""Decoupled ports for temporal monitoring rules domain; no direct SQL or cross-domain internal imports."""
+(
+    """Decoupled ports for temporal monitoring rules """
+    """domain; no direct SQL or cross-domain internal imports."""
+)
 
 from __future__ import annotations
 

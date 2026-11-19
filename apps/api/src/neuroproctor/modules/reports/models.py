@@ -31,7 +31,9 @@ class ReportExportRow(Base):
     file_size_bytes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     download_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )
 
 
 class ReportDownloadAuditRow(Base):
@@ -43,5 +45,7 @@ class ReportDownloadAuditRow(Base):
     institution_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     export_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("report_exports.id"), nullable=False)
     downloaded_by_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
-    downloaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    downloaded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, nullable=False
+    )
     client_ip: Mapped[str | None] = mapped_column(String(64), nullable=True)

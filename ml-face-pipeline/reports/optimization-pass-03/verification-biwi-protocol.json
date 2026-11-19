@@ -1,0 +1,43 @@
+{
+  "development_subjects": [
+    "M09",
+    "M03",
+    "F01",
+    "M08"
+  ],
+  "final_subjects": [
+    "M10",
+    "M04",
+    "F03",
+    "M02",
+    "F04",
+    "M12",
+    "F06",
+    "M14",
+    "M06",
+    "M13",
+    "M01",
+    "M11",
+    "M05",
+    "F02",
+    "F05",
+    "M07"
+  ],
+  "reference": "Same frozen measured-neutral reference image per canonical identity; no reference probes; all25 probes retained including extreme head poses",
+  "input": "Whole raw RGB image; exact cached SCRFD640/.3 detections; no target crop or multi-face bypass",
+  "threshold_selection": "Max development TAR under empirical FAR<=.001, tie lower FAR then higher threshold",
+  "controls": {
+    "v2": 0.30482383182376965,
+    "LFW": 0.4567063978872122
+  },
+  "point_gates": {
+    "FAR_max": 0.01,
+    "TAR_end_to_end_min": 0.95
+  },
+  "FTE": "Failed probe/reference rejects genuine attempt in end-to-end denominator; FAR reported on scored impostors with availability explicit",
+  "confidence": "Identity bootstrap, pair Wilson descriptive; zero observed errors and16 identities do not certify rare population FAR",
+  "data_rights": "Original BIWI noncommercial research/education; supported face-verification research task in publisher card; no redistribution or deployment clearance",
+  "frozen_before_final_verification": true,
+  "model": "Unchanged pinned SFace2021dec; CPU features with cached actual CUDA face detector outputs",
+  "application_enabled": false
+}

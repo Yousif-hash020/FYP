@@ -1,0 +1,18 @@
+{
+  "cpu": {
+    "faces": 1,
+    "finite_head_angles": true,
+    "SFace_transient_feature_size": 128,
+    "confirmed_pipeline_gap_closes": true,
+    "actual_detector_device": "cpu",
+    "actual_head_device": "cpu"
+  },
+  "cuda": {
+    "faces": 1,
+    "finite_head_angles": true,
+    "SFace_transient_feature_size": 128,
+    "confirmed_pipeline_gap_closes": true,
+    "actual_detector_device": "cuda",
+    "actual_head_device": "cuda"
+  }
+}

@@ -171,9 +171,7 @@ class SyntheticObservationAdapter:
             confidence=0.97,
             is_primary=True,
         )
-        pose = HeadPoseObservation(
-            yaw=0.5, pitch=-1.0, roll=0.0, gaze="FORWARD", confidence=0.96
-        )
+        pose = HeadPoseObservation(yaw=0.5, pitch=-1.0, roll=0.0, gaze="FORWARD", confidence=0.96)
         return FrameObservation(
             pts=pts,
             timebase_num=timebase_num,

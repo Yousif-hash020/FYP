@@ -1,4 +1,7 @@
-"""Atomic repository for incident lifecycle, legal hold enforcement, and cryptographic chain of custody."""
+(
+    """Atomic repository for incident lifecycle, legal """
+    """hold enforcement, and cryptographic chain of custody."""
+)
 
 from __future__ import annotations
 
@@ -164,7 +167,9 @@ class IncidentRepository:
                 raise ApiError("RESOURCE_NOT_FOUND", "Incident not found", 404)
 
             # Staff role required for review actions
-            admission = await self.attempts.authorize(tx, current, row.attempt_id, require_staff=True)
+            admission = await self.attempts.authorize(
+                tx, current, row.attempt_id, require_staff=True
+            )
 
             # Query latest action to get head of the hash chain
             latest_action = await tx.session.scalar(
@@ -216,7 +221,10 @@ class IncidentRepository:
             # Legal Hold logic
             if request.action_type == "RELEASE_HOLD" or to_status == "DISMISSED":
                 row.legal_hold = False
-            elif request.action_type == "APPLY_HOLD" or to_status in ("VERIFIED_ANOMALY", "ESCALATED"):
+            elif request.action_type == "APPLY_HOLD" or to_status in (
+                "VERIFIED_ANOMALY",
+                "ESCALATED",
+            ):
                 row.legal_hold = True
 
             await tx.session.flush()
@@ -428,7 +436,10 @@ class IncidentRepository:
                         genesis_hash=action_rows[0].event_sha256,
                         head_hash=action_rows[-1].event_sha256,
                         broken_at_action_id=action.id,
-                        details=f"Hash chain broken at action index {idx}: expected prev_hash {expected_prev}, got {action.prev_hash}",
+                        details=(
+                            f"Hash chain broken at action index {idx}: expected "
+                            f"prev_hash {expected_prev}, got {action.prev_hash}"
+                        ),
                     )
 
                 recomputed = compute_event_hash(
@@ -447,7 +458,10 @@ class IncidentRepository:
                         genesis_hash=action_rows[0].event_sha256,
                         head_hash=action_rows[-1].event_sha256,
                         broken_at_action_id=action.id,
-                        details=f"Event content hash altered at action index {idx}: expected {recomputed}, recorded {action.event_sha256}",
+                        details=(
+                            f"Event content hash altered at action index {idx}: "
+                            f"expected {recomputed}, recorded {action.event_sha256}"
+                        ),
                     )
                 expected_prev = action.event_sha256
 
@@ -457,5 +471,8 @@ class IncidentRepository:
                 is_valid=True,
                 genesis_hash=action_rows[0].event_sha256,
                 head_hash=action_rows[-1].event_sha256,
-                details=f"Cryptographic chain of custody verified successfully ({len(action_rows)} actions)",
+                details=(
+                    f"Cryptographic chain of custody verified "
+                    f"successfully ({len(action_rows)} actions)"
+                ),
             )

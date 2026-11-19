@@ -1,0 +1,13 @@
+# AI security and tenant tests
+
+Latest 2026-10-29 Pakistan-time security result: new actual-recorder cases reject unauthorized/foreign commands and playback, recheck reviewer assignment/session authority, compare signed-manifest SHA-256 with real replay bytes and verify both participants absent after cleanup. Stop and original-session revocation admit no late segment or observation. Existing API protections pass 682 unit tests; the host symlink skip passes separately on cached Linux. [Exact real-service scope](SPRINT25_RELEASE_VALIDATION.md). No qualified positive model publication or production approval was added.
+
+Current update: 2026-10-28. Security component checks passed; complete real-media/E2E security acceptance remains false.
+
+Private camera grants retain the real initiating session. Current staff/attempt policy, student/viewer grants, recording permission and durable source connection are required. Tenant/room/publisher IDs come from owning repositories, and the camera SID comes from bounded SFU metadata. Worker JWTs are private, subscribe-only and at most 30 seconds. Independent durable eviction handles expiry/process loss; no automatic reconnect uses stale authority.
+
+Protected streams have an immutable server-owned worker binding (migration 0026). Public student and staff frame posts cannot write them. Browser-created raw observations remain untrusted and are excluded from dashboard AI state and temporal evaluation. Session progression is locked; concurrent same-PTS publications create one immutable receipt. All analyzed/positive worker outputs currently fail MODEL_NOT_QUALIFIED. Model quality cannot be conferred by a private-origin marker.
+
+Current checks: three real PostgreSQL authority cases passed for parent disconnect, viewer revocation and owner logout, including tenant/student denial, public-write denial, concurrent PTS and late-write rejection. SFU metadata in these three cases is an explicit HTTP test double. A separate real temporal database case proves untrusted client detections produce zero signals. Eight focused control/guard tests cover camera vs screen/audio/mute/identity/oversized response, bounded subscriber signing and durable source removal.
+
+An earlier real native+SQL case passed and verified immutable worker binding; later recreation failed. Current native source exclusion/RTC lifecycle and a real qualified AI incident/evidence workflow remain unverified. No accuracy/rights gate was relaxed, no model promoted and no automated disciplinary decision made. Prior restricted checkpoint loading and runtime audit evidence are unchanged. Local migration preserved records; its private backup is excluded from Git and contains no report-visible credentials.

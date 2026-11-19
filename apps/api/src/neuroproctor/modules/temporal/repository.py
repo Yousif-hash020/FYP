@@ -120,7 +120,12 @@ class TemporalRepository:
         frames_tuple = await self.observations.list_frames(
             current,
             attempt_id,
-            ObservationQuery(start_pts=request.start_pts, end_pts=request.end_pts),
+            ObservationQuery(
+                start_pts=request.start_pts,
+                end_pts=request.end_pts,
+                source="camera",
+                worker_only=True,
+            ),
         )
         frames = list(frames_tuple)
 
@@ -243,12 +248,15 @@ class TemporalRepository:
         async with self.access.transaction(current) as tx:
             await self.attempts.authorize(tx, current, attempt_id)
 
-            total_signals = await tx.session.scalar(
-                select(func.count(TemporalSignalRow.id)).where(
-                    TemporalSignalRow.institution_id == tx.principal.institution_id,
-                    TemporalSignalRow.attempt_id == attempt_id,
+            total_signals = (
+                await tx.session.scalar(
+                    select(func.count(TemporalSignalRow.id)).where(
+                        TemporalSignalRow.institution_id == tx.principal.institution_id,
+                        TemporalSignalRow.attempt_id == attempt_id,
+                    )
                 )
-            ) or 0
+                or 0
+            )
 
             # Count by rule type
             type_rows = (

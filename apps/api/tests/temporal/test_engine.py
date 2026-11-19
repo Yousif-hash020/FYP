@@ -1,6 +1,6 @@
 """Unit tests for the deterministic temporal sliding-window engine."""
 
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from neuroproctor.modules.observations.contracts import (
     BoundingBox,
@@ -32,7 +32,7 @@ def make_frame(
     gaze: str = "FORWARD",
     yaw: float = 0.0,
     uncertainty: float = 0.05,
-    segment_id=SEGMENT_ID,
+    segment_id: UUID = SEGMENT_ID,
 ) -> FrameObservation:
     persons: list[PersonObservation] = []
     if person_count > 0 and primary_present:
@@ -69,7 +69,7 @@ def make_frame(
         yaw=yaw,
         pitch=0.0,
         roll=0.0,
-        gaze=gaze,  # type: ignore[arg-type]
+        gaze=gaze,
         confidence=0.92,
     )
 
@@ -254,9 +254,7 @@ def test_sustained_gaze_away_and_brief_glance_rejection() -> None:
     assert len(signals) == 0, "Brief glance must not trigger sustained gaze away alert"
 
     # Case B: Sustained diverted gaze (35 frames = 1.15s)
-    sustained_gaze = [
-        make_frame(1000 + i * 33, gaze="LOOKING_LEFT", yaw=-40.0) for i in range(35)
-    ]
+    sustained_gaze = [make_frame(1000 + i * 33, gaze="LOOKING_LEFT", yaw=-40.0) for i in range(35)]
     signals = engine.evaluate(
         institution_id=INSTITUTION_ID,
         attempt_id=ATTEMPT_ID,

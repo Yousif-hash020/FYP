@@ -1,0 +1,18 @@
+{
+  "verified_at": "2026-10-28T10:04:27.398148+00:00",
+  "revision": "0026",
+  "worker_binding_column_present": true,
+  "row_counts": {
+    "observation_sessions": 0,
+    "observation_frames": 0,
+    "attempts_attempts": 0,
+    "evidence_recordings": 0
+  },
+  "baseline_counts_unchanged": true,
+  "backup_bytes": 329302,
+  "backup_sha256": "7df5426b4b78377d392d604e199ebe3b721b07d38ce281f123c8492ddb1f8632",
+  "backup_unchanged": true,
+  "destructive_database_operations": false,
+  "restore_rehearsal_this_turn": false,
+  "final_recheck_passed": true
+}

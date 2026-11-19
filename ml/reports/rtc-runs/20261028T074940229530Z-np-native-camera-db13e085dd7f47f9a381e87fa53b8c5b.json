@@ -1,0 +1,22 @@
+{
+  "status": "RTC_CAMERA_TRANSPORT_PASSED",
+  "date": "2026-10-28",
+  "sdk": "livekit==1.2.0",
+  "video_only": true,
+  "microphone_opened": false,
+  "source": "upstream prerecorded phone demo",
+  "published_camera_frames": 12,
+  "received_worker_observations": 4,
+  "camera_track_id": "TR_VCsArco9NZw3FQ",
+  "screen_track_id_excluded": "TR_VSMdWPcM73frbZ",
+  "subscription_requests_exact_camera_only": true,
+  "decoded_camera_frames": 6,
+  "all_observations_not_analyzed": true,
+  "session_resources_released": true,
+  "worker_errors": 0,
+  "qualification_enabled": false,
+  "model_accuracy_evaluated": false,
+  "application_attempt_authority_tested": false,
+  "database_event_persistence_tested": false,
+  "complete_application_end_to_end_passed": false
+}

@@ -1,0 +1,11 @@
+{
+  "charged_bytes": 30594438,
+  "limit_bytes": 268435456,
+  "results": {
+    "wider": "ACQUIRED",
+    "pointing04": {
+      "status": "FAILED",
+      "reason": "ReadTimeout: timed out"
+    }
+  }
+}

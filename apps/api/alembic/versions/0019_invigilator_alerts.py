@@ -38,19 +38,27 @@ def upgrade() -> None:
         FOREIGN KEY(institution_id, exam_id)
           REFERENCES exams_exams(institution_id, id),
         CHECK(severity IN ('INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL')),
-        CHECK(alert_type IN ('TEMPORAL_SIGNAL', 'INCIDENT_FLAG', 'CONTINUITY_GAP', 'MANUAL_PROCTOR_DISPATCH')),
+        CHECK(alert_type IN ('TEMPORAL_SIGNAL', 'INCIDENT_FLAG', 'CONTINUITY_GAP',
+          'MANUAL_PROCTOR_DISPATCH')),
         CHECK(status IN ('UNACKNOWLEDGED', 'ACKNOWLEDGED', 'DISMISSED')),
         CHECK(jsonb_typeof(payload) = 'object' AND octet_length(payload::text) <= 32768)
       )
     """)
-    execute("CREATE INDEX ix_invigilator_alerts_exam ON invigilator_alerts(institution_id, exam_id, created_at DESC)")
-    execute("CREATE INDEX ix_invigilator_alerts_attempt ON invigilator_alerts(institution_id, attempt_id, created_at DESC)")
+    execute(
+        "CREATE INDEX ix_invigilator_alerts_exam ON "
+        "invigilator_alerts(institution_id, exam_id, created_at DESC)"
+    )
+    execute(
+        "CREATE INDEX ix_invigilator_alerts_attempt ON "
+        "invigilator_alerts(institution_id, attempt_id, created_at DESC)"
+    )
 
     predicate = "institution_id::text = current_setting('np.institution_id', true)"
     execute("ALTER TABLE invigilator_alerts ENABLE ROW LEVEL SECURITY")
     execute("ALTER TABLE invigilator_alerts FORCE ROW LEVEL SECURITY")
     execute(
-        f"CREATE POLICY tenant_scope ON invigilator_alerts USING ({predicate}) WITH CHECK ({predicate})"
+        f"CREATE POLICY tenant_scope ON invigilator_alerts "
+        f"USING ({predicate}) WITH CHECK ({predicate})"
     )
 
 

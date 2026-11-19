@@ -1,0 +1,483 @@
+{
+  "gpu": "NVIDIA GeForce GTX 1650 Ti",
+  "video_sha256": "618d475f4b1e92bf52d6c4e6b45fa7180a9a5e55995ed50b50f3ac631ab17dd9",
+  "source_fps": 24.0,
+  "frames": 180,
+  "previous_same_video_conditions": "independent-v1, same180 sampling and letterbox resolutions; hardware load differs",
+  "timestamp_protocol": "synthetic100ms unpaced; no temporal accuracy claim",
+  "accuracy_labels_in_video": false,
+  "network_livekit_and_decode_timing_excluded": true,
+  "results": [
+    {
+      "profile": "legacy",
+      "resolution": [
+        640,
+        480
+      ],
+      "frames": 180,
+      "wall_fps_including_resize": 77.40759887293822,
+      "startup_ms": 1783.9914999203756,
+      "stage_latency_ms": {
+        "face_detection": {
+          "samples": 180,
+          "mean_ms": 8.309397781138411,
+          "p50_ms": 6.13540003541857,
+          "p95_ms": 8.718840021174401,
+          "fps_inverse_mean": 120.34566479293005
+        },
+        "landmarks": {
+          "samples": 180,
+          "mean_ms": 2.215966663789004,
+          "p50_ms": 2.12610000744462,
+          "p95_ms": 2.629699994577095,
+          "fps_inverse_mean": 451.2703265536201
+        },
+        "head_pose": {
+          "samples": 180,
+          "mean_ms": 0.9831455536186695,
+          "p50_ms": 0.9561500628478825,
+          "p95_ms": 1.4176100783515722,
+          "fps_inverse_mean": 1017.1433887070884
+        },
+        "eyes": {
+          "samples": 180,
+          "mean_ms": 0.2854927798681375,
+          "p50_ms": 0.00944995554164052,
+          "p95_ms": 0.7654200075194239,
+          "fps_inverse_mean": 3502.7155519024927
+        },
+        "combined": {
+          "samples": 180,
+          "mean_ms": 12.519481661082763,
+          "p50_ms": 10.346350027248263,
+          "p95_ms": 13.86614999501034,
+          "fps_inverse_mean": 79.87551138866509
+        }
+      },
+      "quality_states": {
+        "HEURISTIC_QUALITY_PASSED": 180
+      },
+      "models_last_frame": {
+        "face": {
+          "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+          "device": "cuda"
+        },
+        "landmarks": {
+          "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+          "device": "cpu"
+        }
+      },
+      "peak_torch_allocated_bytes": 30423552,
+      "fallbacks": {
+        "face": 0
+      },
+      "cold_first_call_included": true
+    },
+    {
+      "profile": "legacy",
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 180,
+      "wall_fps_including_resize": 58.4279454899984,
+      "startup_ms": 1281.024800031446,
+      "stage_latency_ms": {
+        "face_detection": {
+          "samples": 180,
+          "mean_ms": 11.946632775814376,
+          "p50_ms": 10.124849912244827,
+          "p95_ms": 11.661094956798474,
+          "fps_inverse_mean": 83.70559460272958
+        },
+        "landmarks": {
+          "samples": 109,
+          "mean_ms": 2.2686366974418863,
+          "p50_ms": 2.205299912020564,
+          "p95_ms": 2.509919973090291,
+          "fps_inverse_mean": 440.7933633126889
+        },
+        "head_pose": {
+          "samples": 109,
+          "mean_ms": 0.9900146792001954,
+          "p50_ms": 0.9593999711796641,
+          "p95_ms": 1.3764200499281287,
+          "fps_inverse_mean": 1010.0860330756626
+        },
+        "eyes": {
+          "samples": 109,
+          "mean_ms": 0.25436422069890235,
+          "p50_ms": 0.00909995287656784,
+          "p95_ms": 0.832479982636869,
+          "fps_inverse_mean": 3931.3705255100576
+        },
+        "combined": {
+          "samples": 180,
+          "mean_ms": 15.534176107030362,
+          "p50_ms": 14.204450009856373,
+          "p95_ms": 16.962229926139116,
+          "fps_inverse_mean": 64.37418972914992
+        }
+      },
+      "quality_states": {
+        "HEURISTIC_QUALITY_PASSED": 109,
+        "INSUFFICIENT": 71
+      },
+      "models_last_frame": {
+        "face": {
+          "id": "opencv-yunet-2023mar:8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+          "device": "cuda"
+        },
+        "landmarks": {
+          "id": "dlib-68:fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f",
+          "device": "cpu"
+        }
+      },
+      "peak_torch_allocated_bytes": 30667264,
+      "fallbacks": {
+        "face": 0
+      },
+      "cold_first_call_included": true
+    },
+    {
+      "profile": "scrfd_fan",
+      "resolution": [
+        640,
+        480
+      ],
+      "frames": 180,
+      "wall_fps_including_resize": 15.902533724202721,
+      "startup_ms": 1279.4098999584094,
+      "stage_latency_ms": {
+        "face_detection": {
+          "samples": 180,
+          "mean_ms": 22.14890777443846,
+          "p50_ms": 19.633600022643805,
+          "p95_ms": 20.946460001869127,
+          "fps_inverse_mean": 45.148953175653965
+        },
+        "landmarks": {
+          "samples": 180,
+          "mean_ms": 38.018869439838454,
+          "p50_ms": 36.200899980030954,
+          "p95_ms": 48.21663501788861,
+          "fps_inverse_mean": 26.302728480193572
+        },
+        "head_pose": {
+          "samples": 180,
+          "mean_ms": 1.333466668276944,
+          "p50_ms": 1.3150000013411045,
+          "p95_ms": 2.108310093171894,
+          "fps_inverse_mean": 749.9250065936502
+        },
+        "eyes": {
+          "samples": 180,
+          "mean_ms": 0.18818111081297198,
+          "p50_ms": 0.0006500049494206905,
+          "p95_ms": 0.8077399805188179,
+          "fps_inverse_mean": 5314.029637086543
+        },
+        "combined": {
+          "samples": 180,
+          "mean_ms": 62.45713166750243,
+          "p50_ms": 58.36129997624084,
+          "p95_ms": 70.54450005525722,
+          "fps_inverse_mean": 16.010981825480116
+        }
+      },
+      "quality_states": {
+        "HEURISTIC_QUALITY_PASSED": 180
+      },
+      "models_last_frame": {
+        "face": {
+          "id": "scrfd-10g-noncommercial:5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+          "device": "cuda"
+        },
+        "landmarks": {
+          "id": "2dfan4-native68:11f355bf0693120222f5955ce3f9dc8fb5763ebb30a47d7906e509490d32e4aa",
+          "device": "cuda"
+        }
+      },
+      "peak_torch_allocated_bytes": 307130880,
+      "fallbacks": {
+        "face": 0
+      },
+      "cold_first_call_included": true
+    },
+    {
+      "profile": "scrfd_fan",
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 180,
+      "wall_fps_including_resize": 21.253758505722956,
+      "startup_ms": 1125.5633999826387,
+      "stage_latency_ms": {
+        "face_detection": {
+          "samples": 180,
+          "mean_ms": 22.4569255589611,
+          "p50_ms": 19.87334998557344,
+          "p95_ms": 21.828989998903122,
+          "fps_inverse_mean": 44.52969296150893
+        },
+        "landmarks": {
+          "samples": 93,
+          "mean_ms": 39.69843978042243,
+          "p50_ms": 37.57039993070066,
+          "p95_ms": 51.40611995011568,
+          "fps_inverse_mean": 25.189906845990382
+        },
+        "head_pose": {
+          "samples": 93,
+          "mean_ms": 1.3965172004655644,
+          "p50_ms": 1.3917000032961369,
+          "p95_ms": 2.2535199532285324,
+          "fps_inverse_mean": 716.0670843628884
+        },
+        "eyes": {
+          "samples": 93,
+          "mean_ms": 0.18922472998539927,
+          "p50_ms": 0.001400010660290718,
+          "p95_ms": 0.8994799340143798,
+          "fps_inverse_mean": 5284.721505889642
+        },
+        "combined": {
+          "samples": 180,
+          "mean_ms": 45.371942224058635,
+          "p50_ms": 55.986749997828156,
+          "p95_ms": 72.53675002721137,
+          "fps_inverse_mean": 22.04005275025997
+        }
+      },
+      "quality_states": {
+        "HEURISTIC_QUALITY_PASSED": 93,
+        "INSUFFICIENT": 87
+      },
+      "models_last_frame": {
+        "face": {
+          "id": "scrfd-10g-noncommercial:5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+          "device": "cuda"
+        },
+        "landmarks": {
+          "id": "2dfan4-native68:11f355bf0693120222f5955ce3f9dc8fb5763ebb30a47d7906e509490d32e4aa",
+          "device": "cuda"
+        }
+      },
+      "peak_torch_allocated_bytes": 307130880,
+      "fallbacks": {
+        "face": 0
+      },
+      "cold_first_call_included": true
+    },
+    {
+      "profile": "all_research",
+      "resolution": [
+        640,
+        480
+      ],
+      "frames": 180,
+      "wall_fps_including_resize": 9.667063279414013,
+      "startup_ms": 4418.97119989153,
+      "stage_latency_ms": {
+        "face_detection": {
+          "samples": 180,
+          "mean_ms": 23.399992221837035,
+          "p50_ms": 20.60139994136989,
+          "p95_ms": 21.839515003375706,
+          "fps_inverse_mean": 42.735056940181074
+        },
+        "landmarks": {
+          "samples": 180,
+          "mean_ms": 39.702422773957046,
+          "p50_ms": 37.22314996412024,
+          "p95_ms": 50.66273499396627,
+          "fps_inverse_mean": 25.18737976504431
+        },
+        "head_pose": {
+          "samples": 180,
+          "mean_ms": 15.051010558252326,
+          "p50_ms": 14.7546500666067,
+          "p95_ms": 16.133155015995726,
+          "fps_inverse_mean": 66.44072144721933
+        },
+        "eyes": {
+          "samples": 180,
+          "mean_ms": 24.031981668667868,
+          "p50_ms": 23.801449977327138,
+          "p95_ms": 25.00590505078435,
+          "fps_inverse_mean": 41.61121682710703
+        },
+        "combined": {
+          "samples": 180,
+          "mean_ms": 102.98912277729768,
+          "p50_ms": 97.76534995762631,
+          "p95_ms": 111.77863496122876,
+          "fps_inverse_mean": 9.709763254925345
+        }
+      },
+      "quality_states": {
+        "HEURISTIC_QUALITY_PASSED": 180
+      },
+      "models_last_frame": {
+        "face": {
+          "id": "scrfd-10g-noncommercial:5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+          "device": "cuda"
+        },
+        "landmarks": {
+          "id": "2dfan4-native68:11f355bf0693120222f5955ce3f9dc8fb5763ebb30a47d7906e509490d32e4aa",
+          "device": "cuda"
+        },
+        "head": {
+          "id": "6drepnet-300wlp-aflw2000:9bdcd0e072df0d21e92288b40ea1d1b3cf7173c44728ab9c45c4d673f361e018",
+          "device": "cuda"
+        },
+        "gaze": {
+          "id": "l2cs-gaze360-mirror-unverified:8a7f3480d868dd48261e1d59f915b0ef0bb33ea12ea00938fb2168f212080665",
+          "device": "cuda"
+        }
+      },
+      "peak_torch_allocated_bytes": 564793344,
+      "fallbacks": {
+        "face": 0
+      },
+      "cold_first_call_included": true
+    },
+    {
+      "profile": "all_research",
+      "resolution": [
+        1280,
+        720
+      ],
+      "frames": 180,
+      "wall_fps_including_resize": 14.211967371969182,
+      "startup_ms": 2716.037799953483,
+      "stage_latency_ms": {
+        "face_detection": {
+          "samples": 180,
+          "mean_ms": 23.56350166373886,
+          "p50_ms": 20.719099964480847,
+          "p95_ms": 22.036684968043115,
+          "fps_inverse_mean": 42.43851420176946
+        },
+        "landmarks": {
+          "samples": 93,
+          "mean_ms": 41.213745163673515,
+          "p50_ms": 39.89100002218038,
+          "p95_ms": 53.19169997237623,
+          "fps_inverse_mean": 24.263749776407526
+        },
+        "head_pose": {
+          "samples": 93,
+          "mean_ms": 17.423904300617274,
+          "p50_ms": 17.103999969549477,
+          "p95_ms": 19.231759989634153,
+          "fps_inverse_mean": 57.39241806812341
+        },
+        "eyes": {
+          "samples": 93,
+          "mean_ms": 25.35946128554442,
+          "p50_ms": 24.973600055091083,
+          "p95_ms": 26.636899984441698,
+          "fps_inverse_mean": 39.43301431919719
+        },
+        "combined": {
+          "samples": 180,
+          "mean_ms": 68.60062444789543,
+          "p50_ms": 99.14890001527965,
+          "p95_ms": 112.64478006632996,
+          "fps_inverse_mean": 14.577126783438173
+        }
+      },
+      "quality_states": {
+        "HEURISTIC_QUALITY_PASSED": 93,
+        "INSUFFICIENT": 87
+      },
+      "models_last_frame": {
+        "face": {
+          "id": "scrfd-10g-noncommercial:5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+          "device": "cuda"
+        },
+        "landmarks": {
+          "id": "2dfan4-native68:11f355bf0693120222f5955ce3f9dc8fb5763ebb30a47d7906e509490d32e4aa",
+          "device": "cuda"
+        },
+        "head": {
+          "id": "6drepnet-300wlp-aflw2000:9bdcd0e072df0d21e92288b40ea1d1b3cf7173c44728ab9c45c4d673f361e018",
+          "device": "cuda"
+        },
+        "gaze": {
+          "id": "l2cs-gaze360-mirror-unverified:8a7f3480d868dd48261e1d59f915b0ef0bb33ea12ea00938fb2168f212080665",
+          "device": "cuda"
+        }
+      },
+      "peak_torch_allocated_bytes": 572084224,
+      "fallbacks": {
+        "face": 0
+      },
+      "cold_first_call_included": true
+    }
+  ],
+  "two_scopes": {
+    "streams": 2,
+    "model_instances": 1,
+    "model_lock_serializes_inference": true,
+    "frames_per_stream": 60,
+    "aggregate_fps": 8.88884391796382,
+    "independent_session_states": true,
+    "not_30_student_capacity": true
+  },
+  "sustained_warm_memory": {
+    "seconds": 15.09252209996339,
+    "frames": 141,
+    "rss_first_last_peak": [
+      1708445696,
+      1621368832,
+      1708851200
+    ],
+    "torch_first_last_peak": [
+      404567552,
+      404567552,
+      404567552
+    ],
+    "long_term_leak_claim": false
+  },
+  "detector_standalone": {
+    "configuration": {
+      "configuration": {
+        "model": "scrfd",
+        "input_size": 960,
+        "maximum_detections": 512
+      },
+      "threshold": 0.3,
+      "development_f1": 0.8440366972477065,
+      "p95_ms": 52.09509998676367,
+      "selected_before_final_inference": true,
+      "selection": "maximum development F1, latency breaks ties",
+      "trained": false
+    },
+    "frames": 180,
+    "wall_fps": 21.779865095720627,
+    "latency": {
+      "samples": 180,
+      "mean_ms": 45.91396666623445,
+      "p50_ms": 42.75114997290075,
+      "p95_ms": 46.44707001280039,
+      "fps_inverse_mean": 21.779865095720627
+    },
+    "actual_device": "cuda",
+    "fallbacks": 0
+  },
+  "resources": {
+    "process_peak_sampled_rss_bytes": 1954893824,
+    "process_first_sampled_rss_bytes": 729899008,
+    "process_last_sampled_rss_bytes": 1823608832,
+    "whole_device_peak_sampled_used_bytes": 1456988160,
+    "whole_device_peak_sampled_gpu_percent": 71,
+    "sampling_interval_ms": 100,
+    "nvml_available": true
+  },
+  "process_cpu_core_equivalents": 1.8062347101847531,
+  "wall_seconds": 109.72411220008507,
+  "other_gpu_processes_not_stopped": true
+}

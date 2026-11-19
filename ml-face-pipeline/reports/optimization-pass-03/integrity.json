@@ -1,0 +1,37 @@
+{
+  "prior_report_files_unchanged": 216,
+  "prior_report_changes": [],
+  "protected_shared_files_unchanged": 86,
+  "protected_shared_changes": [],
+  "artifact_inventory_unchanged": true,
+  "BIWI_images_SHA256_reverified": 520,
+  "BIWI_image_bytes": 187910710,
+  "BIWI_cross_split_decoded_pixel_duplicates": 0,
+  "BIWI_subject_overlap": [],
+  "BIWI_development_subjects": 4,
+  "BIWI_final_subjects": 16,
+  "pass03_cache_disk_bytes": 590409464,
+  "downloads_declared_cap_bytes_including_inspection": 419430400,
+  "pass_download_cap_bytes": 536870912,
+  "exact_initial_transfer_total_unavailable_after_wall_timeout": true,
+  "bounded_resume_additional_transfer_bytes": 74955733,
+  "new_weight_downloads": 0,
+  "training": false,
+  "gpu_after": {
+    "model": "GTX1650Ti",
+    "free_MiB": 3757,
+    "used_MiB": 179,
+    "utilization_percent": 0
+  },
+  "other_applications_stopped": false,
+  "validation": {
+    "tests_passed": 134,
+    "new_protocol_tests": 9,
+    "preserved_baseline": 125,
+    "warnings": 7,
+    "seconds": 35.08,
+    "log": "regression.log",
+    "CUDA1280_1536_outputs_match_independent_CPU_ONNX_atol": 0.0002
+  },
+  "runtime_source_and_wheel_verification": "Run scripts/verify_bundle.py --seal after final report writes"
+}

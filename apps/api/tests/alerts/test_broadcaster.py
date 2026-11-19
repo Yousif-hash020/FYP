@@ -44,21 +44,38 @@ async def test_broadcaster_exam_and_tenant_isolation() -> None:
     broadcaster = AlertBroadcaster()
     attempt_id = uuid4()
 
-    async with broadcaster.subscribe(INSTITUTION_A, EXAM_1) as q1:
-        async with broadcaster.subscribe(INSTITUTION_A, EXAM_2) as q2:
-            async with broadcaster.subscribe(INSTITUTION_B, EXAM_1) as q3:
-                # Publish to (INSTITUTION_A, EXAM_1)
-                alert1 = make_alert(INSTITUTION_A, EXAM_1, attempt_id)
-                delivered = await broadcaster.publish(alert1)
-                assert delivered == 1
+    async with (
+        broadcaster.subscribe(INSTITUTION_A, EXAM_1) as q1,
+        broadcaster.subscribe(INSTITUTION_A, EXAM_2) as q2,
+        broadcaster.subscribe(INSTITUTION_B, EXAM_1) as q3,
+    ):
+        # Publish to (INSTITUTION_A, EXAM_1)
+        alert1 = make_alert(INSTITUTION_A, EXAM_1, attempt_id)
+        delivered = await broadcaster.publish(alert1)
+        assert delivered == 1
 
-                # q1 received the alert
-                received = await q1.get()
-                assert received.id == alert1.id
+        # q1 received the alert
+        received = await q1.get()
+        assert received.id == alert1.id
 
-                # q2 (different exam) and q3 (different institution) received nothing
-                assert q2.empty()
-                assert q3.empty()
+        # q2 (different exam) and q3 (different institution) received nothing
+        assert q2.empty()
+        assert q3.empty()
+
+
+@pytest.mark.anyio
+async def test_broadcaster_surfaces_unexpected_delivery_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    broadcaster = AlertBroadcaster()
+    async with broadcaster.subscribe(INSTITUTION_A, EXAM_1) as queue:
+
+        def unavailable(alert: InvigilatorAlert) -> None:
+            raise RuntimeError("Synthetic queue infrastructure failure")
+
+        monkeypatch.setattr(queue, "put_nowait", unavailable)
+        with pytest.raises(RuntimeError, match="Synthetic queue infrastructure failure"):
+            await broadcaster.publish(make_alert(INSTITUTION_A, EXAM_1, uuid4()))
 
 
 @pytest.mark.anyio

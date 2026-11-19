@@ -1,0 +1,198 @@
+{
+  "created_at": "2026-10-28T14:11:32.876974+00:00",
+  "status": "PASS",
+  "ruff_findings_before": 420,
+  "ruff_findings_after": 0,
+  "mypy_errors_before": 82,
+  "mypy_errors_after": 0,
+  "strict_mypy_source_files": 327,
+  "ruff_formatted_files": 354,
+  "rules_disabled": false,
+  "runtime_fixes": [
+    "AsyncEngine passed directly to database health probe",
+    "Typed capability mapping fails closed for unsupported temporal rules",
+    "Only QueueFull handled as expected alert delivery backpressure; unexpected errors propagate"
+  ],
+  "test_fixes": [
+    "UUID annotations and runtime JSON narrowing",
+    "Correct invigilator principal from owning fixture",
+    "Bound SQL parameter for incident immutability negative case",
+    "Optional CV imports remain isolated to monitoring runtime"
+  ],
+  "migration_preservation": [
+    {
+      "file": "apps/api/alembic/versions/0016_visual_observations.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    },
+    {
+      "file": "apps/api/alembic/versions/0017_temporal_monitoring_rules.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    },
+    {
+      "file": "apps/api/alembic/versions/0018_incidents_lifecycle.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    },
+    {
+      "file": "apps/api/alembic/versions/0019_invigilator_alerts.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    },
+    {
+      "file": "apps/api/alembic/versions/0020_human_review_and_appeals.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    },
+    {
+      "file": "apps/api/alembic/versions/0021_reports_and_analytics.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    },
+    {
+      "file": "apps/api/alembic/versions/0022_session_intelligence_and_qa.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    },
+    {
+      "file": "apps/api/alembic/versions/0023_sis_lms_integrations.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    },
+    {
+      "file": "apps/api/alembic/versions/0024_privacy_lifecycle_governance.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    },
+    {
+      "file": "apps/api/alembic/versions/0025_reliability_telemetry_idempotency.py",
+      "python_structure_and_sql_tokens_unchanged": true
+    }
+  ],
+  "database_preservation": {
+    "revision": "0026",
+    "row_counts": {
+      "observation_sessions": 0,
+      "observation_frames": 0,
+      "attempts_attempts": 0,
+      "evidence_recordings": 0
+    },
+    "baseline_counts_unchanged": true,
+    "backup_sha256": "7df5426b4b78377d392d604e199ebe3b721b07d38ce281f123c8492ddb1f8632",
+    "backup_bytes": 329302,
+    "backup_unchanged": true,
+    "destructive_database_operations": false
+  },
+  "models_enabled": false,
+  "training_or_model_downloads": false,
+  "logs": [
+    "artifacts/test-results/sprint25-ruff-static-hardening.json",
+    "artifacts/test-results/sprint25-mypy-static-hardening.log",
+    "artifacts/test-results/sprint25-api-unit-static-hardening-v2.xml",
+    "artifacts/test-results/sprint25-postgresql-static-hardening-v2.xml",
+    "artifacts/test-results/sprint25-security-static-hardening.log"
+  ],
+  "historical_failed_database_attempt": "artifacts/test-results/sprint25-postgresql-static-hardening.log (Docker stopped; rerun v2 passes)",
+  "files_changed_since_local_checkpoint": [
+    "apps/api/alembic/env.py",
+    "apps/api/integration_tests/test_alerts_database.py",
+    "apps/api/integration_tests/test_incidents_database.py",
+    "apps/api/integration_tests/test_observation_database.py",
+    "apps/api/integration_tests/test_temporal_database.py",
+    "apps/api/integration_tests/test_video_only_database.py",
+    "apps/api/alembic/versions/0016_visual_observations.py",
+    "apps/api/alembic/versions/0017_temporal_monitoring_rules.py",
+    "apps/api/alembic/versions/0018_incidents_lifecycle.py",
+    "apps/api/alembic/versions/0019_invigilator_alerts.py",
+    "apps/api/alembic/versions/0020_human_review_and_appeals.py",
+    "apps/api/alembic/versions/0021_reports_and_analytics.py",
+    "apps/api/alembic/versions/0022_session_intelligence_and_qa.py",
+    "apps/api/alembic/versions/0023_sis_lms_integrations.py",
+    "apps/api/alembic/versions/0024_privacy_lifecycle_governance.py",
+    "apps/api/alembic/versions/0025_reliability_telemetry_idempotency.py",
+    "apps/api/src/neuroproctor/main.py",
+    "apps/api/src/neuroproctor/modules/alerts/broadcaster.py",
+    "apps/api/src/neuroproctor/modules/alerts/models.py",
+    "apps/api/src/neuroproctor/modules/alerts/repository.py",
+    "apps/api/src/neuroproctor/modules/alerts/router.py",
+    "apps/api/src/neuroproctor/modules/appeals/intelligence_access.py",
+    "apps/api/src/neuroproctor/modules/appeals/models.py",
+    "apps/api/src/neuroproctor/modules/appeals/reports_access.py",
+    "apps/api/src/neuroproctor/modules/appeals/repository.py",
+    "apps/api/src/neuroproctor/modules/attempts/appeals_access.py",
+    "apps/api/src/neuroproctor/modules/attempts/intelligence_access.py",
+    "apps/api/src/neuroproctor/modules/attempts/reports_access.py",
+    "apps/api/src/neuroproctor/modules/attempts/temporal_access.py",
+    "apps/api/src/neuroproctor/modules/directory/integration_access.py",
+    "apps/api/src/neuroproctor/modules/directory/privacy_access.py",
+    "apps/api/src/neuroproctor/modules/exams/alert_access.py",
+    "apps/api/src/neuroproctor/modules/incidents/models.py",
+    "apps/api/src/neuroproctor/modules/incidents/reports_access.py",
+    "apps/api/src/neuroproctor/modules/incidents/repository.py",
+    "apps/api/src/neuroproctor/modules/incidents/router.py",
+    "apps/api/src/neuroproctor/modules/integrations/contracts.py",
+    "apps/api/src/neuroproctor/modules/integrations/models.py",
+    "apps/api/src/neuroproctor/modules/integrations/ports.py",
+    "apps/api/src/neuroproctor/modules/integrations/repository.py",
+    "apps/api/src/neuroproctor/modules/integrations/sandbox_provider.py",
+    "apps/api/src/neuroproctor/modules/intelligence/contracts.py",
+    "apps/api/src/neuroproctor/modules/intelligence/models.py",
+    "apps/api/src/neuroproctor/modules/intelligence/repository.py",
+    "apps/api/src/neuroproctor/modules/intelligence/router.py",
+    "apps/api/src/neuroproctor/modules/privacy/lifecycle.py",
+    "apps/api/src/neuroproctor/modules/privacy/models.py",
+    "apps/api/src/neuroproctor/modules/privacy/ports.py",
+    "apps/api/src/neuroproctor/modules/privacy/repository.py",
+    "apps/api/src/neuroproctor/modules/privacy/router.py",
+    "apps/api/src/neuroproctor/modules/reports/contracts.py",
+    "apps/api/src/neuroproctor/modules/reports/models.py",
+    "apps/api/src/neuroproctor/modules/reports/repository.py",
+    "apps/api/src/neuroproctor/modules/telemetry/capacity.py",
+    "apps/api/src/neuroproctor/modules/telemetry/engine.py",
+    "apps/api/src/neuroproctor/modules/telemetry/idempotency.py",
+    "apps/api/src/neuroproctor/modules/telemetry/probes.py",
+    "apps/api/src/neuroproctor/modules/telemetry/repository.py",
+    "apps/api/src/neuroproctor/modules/telemetry/router.py",
+    "apps/api/src/neuroproctor/modules/temporal/models.py",
+    "apps/api/src/neuroproctor/modules/temporal/ports.py",
+    "apps/api/src/neuroproctor/modules/temporal/router.py",
+    "apps/api/tests/alerts/test_broadcaster.py",
+    "apps/api/tests/alerts/test_repository.py",
+    "apps/api/tests/appeals/test_contracts.py",
+    "apps/api/tests/appeals/test_independent_supervisory.py",
+    "apps/api/tests/appeals/test_repository.py",
+    "apps/api/tests/incidents/test_chain.py",
+    "apps/api/tests/incidents/test_repository.py",
+    "apps/api/tests/integrations/test_conflict_reconciliation.py",
+    "apps/api/tests/integrations/test_contracts.py",
+    "apps/api/tests/integrations/test_grade_passback_gating.py",
+    "apps/api/tests/integrations/test_repository.py",
+    "apps/api/tests/integrations/test_sandbox_provider.py",
+    "apps/api/tests/intelligence/test_contracts.py",
+    "apps/api/tests/intelligence/test_qa_grounding.py",
+    "apps/api/tests/intelligence/test_repository.py",
+    "apps/api/tests/observations/test_contracts.py",
+    "apps/api/tests/observations/test_repository.py",
+    "apps/api/tests/privacy/test_access_control.py",
+    "apps/api/tests/privacy/test_contracts.py",
+    "apps/api/tests/privacy/test_repository.py",
+    "apps/api/tests/reports/test_access_control.py",
+    "apps/api/tests/reports/test_contracts.py",
+    "apps/api/tests/reports/test_repository.py",
+    "apps/api/tests/telemetry/test_engine_and_alarms.py",
+    "apps/api/tests/telemetry/test_idempotency.py",
+    "apps/api/tests/telemetry/test_load_and_capacity.py",
+    "apps/api/tests/telemetry/test_privacy_logging.py",
+    "apps/api/tests/telemetry/test_router.py",
+    "apps/api/tests/temporal/test_repository.py"
+  ],
+  "added_files": [
+    "apps/api/integration_tests/test_telemetry_database.py"
+  ],
+  "regression_cases_added": [
+    "Database probe executes through the assembled application and preserves staff-only access",
+    "Unexpected alert delivery failures propagate; saturated queues still use existing bounded delivery tests"
+  ],
+  "api_unit": {
+    "passed": 663,
+    "skipped": 1,
+    "failed": 0
+  },
+  "postgresql_regression": {
+    "passed": 9,
+    "skipped": 0,
+    "failed": 0
+  }
+}

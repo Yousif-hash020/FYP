@@ -13,7 +13,10 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 
 from neuroproctor.common.errors import ApiError
-from neuroproctor.modules.authorization.repository import AuthorizationRepository, AuthorizationTransaction
+from neuroproctor.modules.authorization.repository import (
+    AuthorizationRepository,
+    AuthorizationTransaction,
+)
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.reports.contracts import (
     AISignalSummary,
@@ -77,14 +80,18 @@ class ReportRepository:
                 raise ApiError("RESOURCE_NOT_FOUND", "Exam not found", 404)
 
             is_admin = self._is_admin(tx)
-            is_assigned = await self._exam_access.is_principal_assigned_to_exam(tx, exam_id, tx.principal.id)
+            is_assigned = await self._exam_access.is_principal_assigned_to_exam(
+                tx, exam_id, tx.principal.id
+            )
             if not (is_admin or is_assigned):
                 raise ApiError("FORBIDDEN", "Not authorized to view this exam report", 403)
 
             inc_metrics, inc_ids = await self._incident_access.get_exam_metrics(tx, exam_id)
-            app_total, app_upheld, app_overturned = await self._appeals_access.get_exam_appeals_metrics(
-                tx, inc_ids
-            )
+            (
+                app_total,
+                app_upheld,
+                app_overturned,
+            ) = await self._appeals_access.get_exam_appeals_metrics(tx, inc_ids)
 
             return ExamSummaryReport(
                 exam_id=exam_id,
@@ -218,7 +225,9 @@ class ReportRepository:
     ) -> OperationalAnalyticsReport:
         async with self.access.transaction(current) as tx:
             if not self._is_admin(tx):
-                raise ApiError("FORBIDDEN", "Only administrators can view operational analytics", 403)
+                raise ApiError(
+                    "FORBIDDEN", "Only administrators can view operational analytics", 403
+                )
 
             effective_end = end_time or now()
             effective_start = start_time or (effective_end - timedelta(days=30))
@@ -235,20 +244,14 @@ class ReportRepository:
 
             total_reviews = inc_analytics.total_human_reviews_completed
             false_alarm_rate = (
-                (inc_analytics.dismissed_flags_count / total_reviews)
-                if total_reviews > 0
-                else 0.0
+                (inc_analytics.dismissed_flags_count / total_reviews) if total_reviews > 0 else 0.0
             )
             anomaly_confirmation_rate = (
                 (inc_analytics.confirmed_anomalies_count / total_reviews)
                 if total_reviews > 0
                 else 0.0
             )
-            overturn_rate = (
-                (overturned_appeals / total_appeals)
-                if total_appeals > 0
-                else 0.0
-            )
+            overturn_rate = (overturned_appeals / total_appeals) if total_appeals > 0 else 0.0
 
             return OperationalAnalyticsReport(
                 institution_id=tx.principal.institution_id,
@@ -274,21 +277,48 @@ class ReportRepository:
                 writer.writerow([key, str(val)])
         elif report_type == ReportScopeType.ATTEMPT:
             writer.writerow(["Field", "Value"])
-            for key in ("attempt_id", "exam_id", "student_id", "status", "verdict_summary", "distinction_notice"):
+            for key in (
+                "attempt_id",
+                "exam_id",
+                "student_id",
+                "status",
+                "verdict_summary",
+                "distinction_notice",
+            ):
                 writer.writerow([key, str(data.get(key, ""))])
 
             writer.writerow([])
             writer.writerow(["Section", "Timestamp", "Event/Signal/Decision", "Details"])
             for event in data.get("continuity_events", []):
-                writer.writerow(["CONTINUITY", event.get("timestamp"), event.get("event_type"), json.dumps(event.get("details", {}))])
+                writer.writerow(
+                    [
+                        "CONTINUITY",
+                        event.get("timestamp"),
+                        event.get("event_type"),
+                        json.dumps(event.get("details", {})),
+                    ]
+                )
             for sig in data.get("ai_signals", []):
-                writer.writerow(["AI_SIGNAL", sig.get("timestamp"), sig.get("signal_type"), f"confidence={sig.get('confidence')} uncertainty={sig.get('uncertainty')}"])
+                writer.writerow(
+                    [
+                        "AI_SIGNAL",
+                        sig.get("timestamp"),
+                        sig.get("signal_type"),
+                        f"confidence={sig.get('confidence')} uncertainty={sig.get('uncertainty')}",
+                    ]
+                )
             for hr in data.get("human_reviews", []):
-                writer.writerow(["HUMAN_REVIEW", hr.get("decided_at"), hr.get("decision"), hr.get("rationale")])
+                writer.writerow(
+                    ["HUMAN_REVIEW", hr.get("decided_at"), hr.get("decision"), hr.get("rationale")]
+                )
             for ce in data.get("counterevidence", []):
-                writer.writerow(["COUNTEREVIDENCE", ce.get("submitted_at"), "STATEMENT", ce.get("statement")])
+                writer.writerow(
+                    ["COUNTEREVIDENCE", ce.get("submitted_at"), "STATEMENT", ce.get("statement")]
+                )
             for app in data.get("appeals", []):
-                writer.writerow(["APPEAL", app.get("decided_at") or "", app.get("status"), app.get("grounds")])
+                writer.writerow(
+                    ["APPEAL", app.get("decided_at") or "", app.get("status"), app.get("grounds")]
+                )
         else:
             writer.writerow(["Operational Metric", "Value"])
             for key, val in data.items():
@@ -308,8 +338,12 @@ class ReportRepository:
                 payload_dict = report.model_dump(mode="json")
             elif req.report_type == ReportScopeType.ATTEMPT:
                 if req.attempt_id is None:
-                    raise ApiError("VALIDATION_ERROR", "attempt_id is required for ATTEMPT export", 400)
-                report_att = await self.get_attempt_activity_timeline_report(current, req.attempt_id)
+                    raise ApiError(
+                        "VALIDATION_ERROR", "attempt_id is required for ATTEMPT export", 400
+                    )
+                report_att = await self.get_attempt_activity_timeline_report(
+                    current, req.attempt_id
+                )
                 payload_dict = report_att.model_dump(mode="json")
             else:
                 report_an = await self.get_operational_analytics_report(current)
@@ -426,6 +460,14 @@ class ReportRepository:
             await tx.session.flush()
 
             content_type = "application/json" if export_row.export_format == "JSON" else "text/csv"
-            filename = f"{export_row.report_type.lower()}_report_{export_id}.{export_row.export_format.lower()}"
+            filename = (
+                f"{export_row.report_type.lower()}_report_{export_id}."
+                f"{export_row.export_format.lower()}"
+            )
 
-            return export_row.payload_bytes or b"", export_row.manifest_sha256, content_type, filename
+            return (
+                export_row.payload_bytes or b"",
+                export_row.manifest_sha256,
+                content_type,
+                filename,
+            )

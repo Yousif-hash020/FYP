@@ -14,6 +14,7 @@ declare global {
       connectMs: number;
     };
     npPeers: RTCPeerConnection[];
+    npDenyTurn: boolean;
   }
 }
 
@@ -45,11 +46,23 @@ async function open(
   ]);
   await context.addInitScript(() => {
     window.npPeers = [];
+    window.npDenyTurn = false;
     const RealPeer = window.RTCPeerConnection;
     window.RTCPeerConnection = class extends RealPeer {
       constructor(configuration?: RTCConfiguration) {
-        super(configuration);
+        super(
+          window.npDenyTurn
+            ? { ...configuration, iceServers: [] }
+            : configuration,
+        );
         window.npPeers.push(this);
+      }
+      setConfiguration(configuration: RTCConfiguration) {
+        super.setConfiguration(
+          window.npDenyTurn
+            ? { ...configuration, iceServers: [] }
+            : configuration,
+        );
       }
     };
   });
@@ -90,7 +103,13 @@ async function connect(
       // Do not let statistics from a prior closed connection prove this phase.
       window.npPeers = [];
       const started = performance.now();
-      const room = await sdk.connectMedia(grant, relayOnly);
+      let room: Room;
+      try {
+        room = await sdk.connectMedia(grant, relayOnly);
+      } catch (error) {
+        await sdk.releaseMediaGrant(grant.id);
+        throw error;
+      }
       window.npMedia = { room, grant, connectMs: performance.now() - started };
       if (publisher) {
         const canvas = document.createElement("canvas");
@@ -173,6 +192,34 @@ test("real isolated SFU video, forced relay and active staff revocation without 
   ]);
   console.log("SFU fixture: viewer pages and SDK ready.");
   try {
+    // Negative control: valid application authority cannot fall back to direct
+    // ICE when relay-only is requested and all TURN endpoints are removed.
+    await publishers[0].evaluate(() => {
+      window.npDenyTurn = true;
+    });
+    try {
+      await expect(
+        connect(publishers[0], students[0], true, true, "red"),
+      ).rejects.toThrow(/connection|connect|timed out/i);
+      const denied = await publishers[0].evaluate(() =>
+        window.npPeers.map((peer) => ({
+          policy: peer.getConfiguration().iceTransportPolicy,
+          servers: peer.getConfiguration().iceServers?.length ?? 0,
+        })),
+      );
+      expect(denied.length).toBeGreaterThan(0);
+      expect(
+        denied.every((peer) => peer.policy === "relay" && peer.servers === 0),
+      ).toBe(true);
+      measurements.push({
+        negativeControl: "RELAY_WITHOUT_TURN_FAILED",
+        peers: denied,
+      });
+    } finally {
+      await publishers[0].evaluate(() => {
+        window.npDenyTurn = false;
+      });
+    }
     for (const relayOnly of [false, true]) {
       console.log(
         `SFU fixture: connecting ${relayOnly ? "forced relay" : "default ICE"} phase.`,
@@ -224,6 +271,11 @@ test("real isolated SFU video, forced relay and active staff revocation without 
           let bytesReceived = 0;
           let framesDecoded = 0;
           let candidateType = "unknown";
+          let iceTransportPolicy = "unknown";
+          let relayProtocol: string | null = null;
+          let candidateAddress: string | null = null;
+          let candidatePort: number | null = null;
+          let turnUrlPresent = false;
           let roundTripSeconds: number | null = null;
           for (const peer of window.npPeers) {
             const stats = await peer.getStats();
@@ -237,6 +289,17 @@ test("real isolated SFU video, forced relay and active staff revocation without 
                   candidateType =
                     stats.get(pair.localCandidateId)?.candidateType ??
                     "unknown";
+                  iceTransportPolicy =
+                    peer.getConfiguration().iceTransportPolicy ?? "all";
+                  const local = stats.get(pair.localCandidateId);
+                  relayProtocol = local?.relayProtocol ?? null;
+                  candidateAddress = local?.address ?? null;
+                  candidatePort = local?.port ?? null;
+                  // Do not log the URL or ICE credentials. This field belongs
+                  // to the selected candidate of the current decoded stream.
+                  turnUrlPresent =
+                    typeof local?.url === "string" &&
+                    /^turns?:/.test(local.url);
                   roundTripSeconds = pair.currentRoundTripTime ?? null;
                 }
               }
@@ -246,6 +309,11 @@ test("real isolated SFU video, forced relay and active staff revocation without 
             bytesReceived,
             framesDecoded,
             candidateType,
+            iceTransportPolicy,
+            relayProtocol,
+            candidateAddress,
+            candidatePort,
+            turnUrlPresent,
             roundTripSeconds,
             connectMs: window.npMedia!.connectMs,
           };
@@ -254,9 +322,18 @@ test("real isolated SFU video, forced relay and active staff revocation without 
         expect(sample.bytesReceived).toBeGreaterThan(0);
         measurements.push({ relayOnly, ...sample });
         if (relayOnly) {
+          console.log(
+            "Selected relay transport diagnostic: " + JSON.stringify(sample),
+          );
+          expect(sample.iceTransportPolicy).toBe("relay");
           // This is the selected transport of the CURRENT decoded video stream,
           // not any nominated candidate or a historical peer's cached statistics.
-          expect(sample.candidateType).toBe("relay");
+          // Docker hairpin NAT can expose a peer-reflexive alias of a TURN
+          // allocation. Require selected TURN metadata AND effective relay-only
+          // policy; the negative control above rules out direct fallback.
+          expect(["relay", "prflx"]).toContain(sample.candidateType);
+          expect(sample.relayProtocol).toBe("udp");
+          expect(sample.turnUrlPresent).toBe(true);
         }
       }
       expect(

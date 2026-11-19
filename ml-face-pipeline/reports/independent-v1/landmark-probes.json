@@ -1,0 +1,88 @@
+{
+  "muct_tree": {
+    "status": 200,
+    "body": {
+      "sha": "31ff0acb7fa77f316f8e490e6e299b889aa36bd0",
+      "url": "https://api.github.com/repos/StephenMilborrow/muct/git/trees/31ff0acb7fa77f316f8e490e6e299b889aa36bd0",
+      "tree": [
+        {
+          "path": "README.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0fa59b36498a0250803f3b4d3dfdc0d06185f691",
+          "size": 412,
+          "url": "https://api.github.com/repos/StephenMilborrow/muct/git/blobs/0fa59b36498a0250803f3b4d3dfdc0d06185f691"
+        },
+        {
+          "path": "README.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "449277b7fa524b4a702170f80834afedeaa77cae",
+          "size": 618,
+          "url": "https://api.github.com/repos/StephenMilborrow/muct/git/blobs/449277b7fa524b4a702170f80834afedeaa77cae"
+        },
+        {
+          "path": "muct-a-jpg-v1.tar.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3a1eb8462b1f159dab74e191493911f7af4297e1",
+          "size": 56704046,
+          "url": "https://api.github.com/repos/StephenMilborrow/muct/git/blobs/3a1eb8462b1f159dab74e191493911f7af4297e1"
+        },
+        {
+          "path": "muct-b-jpg-v1.tar.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f9862b47feddfed45e40f46be2cbc87b9b330363",
+          "size": 51240304,
+          "url": "https://api.github.com/repos/StephenMilborrow/muct/git/blobs/f9862b47feddfed45e40f46be2cbc87b9b330363"
+        },
+        {
+          "path": "muct-c-jpg-v1.tar.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7caa7961ada8ef3308b16063bbd37cb4f16c6a9d",
+          "size": 54510112,
+          "url": "https://api.github.com/repos/StephenMilborrow/muct/git/blobs/7caa7961ada8ef3308b16063bbd37cb4f16c6a9d"
+        },
+        {
+          "path": "muct-d-jpg-v1.tar.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e780c262ee328f97099ec92946393663644f0cd2",
+          "size": 54694283,
+          "url": "https://api.github.com/repos/StephenMilborrow/muct/git/blobs/e780c262ee328f97099ec92946393663644f0cd2"
+        },
+        {
+          "path": "muct-e-jpg-v1.tar.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "87aac1ae346e92edd96edad7934d58d41491d728",
+          "size": 57668862,
+          "url": "https://api.github.com/repos/StephenMilborrow/muct/git/blobs/87aac1ae346e92edd96edad7934d58d41491d728"
+        },
+        {
+          "path": "muct-landmarks-v1.tar.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7c3365300f9d0cd6f47421958b3012bf791502cb",
+          "size": 7289792,
+          "url": "https://api.github.com/repos/StephenMilborrow/muct/git/blobs/7c3365300f9d0cd6f47421958b3012bf791502cb"
+        }
+      ],
+      "truncated": false
+    }
+  },
+  "cofw_readme": {
+    "status": 200,
+    "body": "## 68 keypoint annotations for COFW test data\n\nThis repository contains manually annotated 68 keypoints for COFW\ntest data (original annotation of [CFOW dataset](http://www.vision.caltech.edu/xpburgos/ICCV13/)\ncontains 29 keypoints). The annotations are stored at \"COFW68_Data/test_annotations/\". For each image,\nthere is one .mat file which contains the location of the keypoints and their visibilities.\nAlso, a face bounding box for each image is stored at \"COFW68_Data/cofw68_test_bboxes.mat\".\nThese bounding boxes are calculated using similar detection method\nwhich is used for [300-W](http://ibug.doc.ic.ac.uk/resources/300-W/) datasets. So a\nlandmark localization model trained on 300-W datasets can be tested on COFW68 dataset. \n\n##### Download COFW Images:\n``` sh\n cd\tCOFW68_Data\n wget http://www.vision.caltech.edu/xpburgos/ICCV13/Data/COFW.zip\n unzip COFW.zip\n mv common/xpburgos/behavior/code/pose/COFW_test.mat .\n```\n\nTo visualize the annotations execute \"VisualizeAnnotations.m\"\n\n#### Evaluate your method\n\nTo evaluate your model, create a text file that contains the landmark localization\npredictions (and their visibilities). Then specify its address and name in Main.m and\nexecute the Main file.\nFor each image there should be 4 lines in the text file. The first line should contain\nthe image index (in COFW_test.mat). The second, third and fouth lines should contains\nx, y and occlusion state of each keypoint, respectively.\n\nIf you like to share your results with others, please send the file containing landmark\nlocalization results to gghiasi@uci.edu and it will be added it to the \"Results\" directory.\n\n##### Please cite this paper if you use this benchmark for your research paper:\n[Golnaz Ghiasi, Charless Fowlkes, \"Occlusion Coherence: Detecting and Localizing Occluded Faces\", arXiv:1506.08347](http://arxiv.org/pdf/1506.08347.pdf)\n\n#### Issues, Questions, etc\n\nPlease contact \"gghiasi @ ics.uci.edu\"\n\n"
+  },
+  "cofw_site": {
+    "status": 404,
+    "body": "<!DOCTYPE html>\n<html>\n\n  <head>\n  <meta charset=\"utf-8\">\n  <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Page Not Found</title>\n  <meta name=\"description\" content=\"Page not found. Your pixels are in another canvas.\">\n  <link rel=\"stylesheet\" href=\"/css/main.css\">\n  <link rel=\"canonical\" href=\"/404.html\">\n<link rel=\"shortcut icon\" type =\"image/x-icon\" href=\"/images/favicon.ico\">\n\n\n<script>\n  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){\n  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),\n  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)\n  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');\n\n  ga('create', 'UA-82472331-1', 'auto');\n  ga('send', 'pageview');\n\n</script>\n\n\n</head>\n\n\n  <body>\n\n    <div class=\"navbar navbar-default navbar-fixed-top\" role=\"navigation\">\n  <div class=\"container-fluid\">\n\t<div class=\"navbar-header\">\n\t  <button type=\"button\" class=\"navbar-toggle collapsed\" data-toggle=\"collapse\" data-target=\"#navbar-collapse-1\" aria-expanded=\"false\">\n\t\t<span class=\"sr-only\">Toggle navigation</span>\n\t\t<span class=\"icon-bar\"></span>\n\t\t<span class=\"icon-bar\"></span>\n\t\t<span class=\"icon-bar\"></span>\n\t  </button>\n\t\n    <a class=\"navbar-brand\" href=\"/\">Caltech Vision Lab</a>\n\t</div>\n\t<div class=\"collapse navbar-collapse\" id=\"navbar-collapse-1\">\n\t  <ul class=\"nav navbar-nav navbar-right\">\n\t\t<li><a href=\"/\">Home</a></li>\n\t\t<li><a href=\"/team\">Team</a></li>\n\t\t<li><a href=\"/datasets\">Datasets</a></li>\n\t\t<li><a href=\"/teaching\">Teaching</a></li>\n\t\t<li><a href=\"/openings\">Openings</a></li>\n\t  </ul>\n\t</div>\n  </div>\n</div>\n\n\n    <div class=\"container-fluid\">\n      <div class=\"row\">\n        <p>Sorry, but the page you were trying to view does not exist.</p>\n\n<p>If you are looking for a dataset, check <a href=\"http://www.vision.caltech.edu/datasets/\">here</a>.</p>\n\n      </div>\n    </div>\n\n    <div id=\"footer\" class=\"panel\">\n  <div class=\"panel-footer\">\n\t<div class=\"container-fluid\">\n\t  <div class=\"row\">\n\t\t<div class=\"col-sm-4\">\n\t\t\t\n\t\t\t<p>Template from the <a href=\"https://www.allanlab.org\">Allan Lab</a>. Site made with <a href=\"https://jekyllrb.com\">Jekyll</a>.</p>\n            \n\n\t\t   <p>  </p><p>\n            \t\t  \n            \n\t\t</div>\n\t\t<div class=\"col-sm-4\">\n\t\t  Contact:<br />\n\t\t  Chen Neuroscience Research Building, Caltech<br />\n            (<a href=\"https://goo.gl/maps/V9mXsv79yYwAR2Pg7\">Maps</a>)\n\t\t</div>\n\t  </div>\n\t</div>\n  </div>\n</div>\n\n<script src=\"https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js\"></script>\n<script src=\"/js/bootstrap.min.js\"></script>\n\n\n  </body>\n\n</html>\n"
+  },
+  "muct_page": {
+    "status": 200,
+    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 3.2//EN\">\r\n<html>\r\n<head>\r\n<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\r\n<title>The MUCT Face Database</title>\r\n<link rel=\"shortcut icon\" href=\"../favicon.ico\">\r\n</head><body>\r\n<h2>The MUCT Face Database</h2>\r\n<a href=\"muct-details.html\">\r\n<img src=\"muct-examples-lores.jpg\" alt=\"muct-examples-lores.jpg\" border=\"0\" align=\"right\">\r\n</a>\r\nThe MUCT database consists of 3755 faces with 76 manual landmarks.\r\nThe database was created to provide more diversity of lighting, age, and ethnicity\r\nthan currently available\r\n<a href=\"other-databases.html\">landmarked 2D face databases</a>.\r\nSome examples are shown on the right (in low-resolution).\r\nA full resolution image may be found\r\n<a href=\"muct-examples.html\">here</a>.\r\n\r\n<h3>Documentation</h3>\r\nClick\r\n<a href=\"The-MUCT-Landmarked-Face-Database.pdf\">here for a paper</a>\r\nand\r\n<a href=\"muct-details.html\">here for details</a>.\r\nThe paper may be cited as follows:\r\n<pre>\r\n@article{Milborrow10,\r\n  author={S. Milborrow and J. Morkel and F. Nicolls},\r\n  title={{The MUCT Landmarked Face Database}},\r\n  journal={Pattern Recognition Association of South Africa},\r\n  year=2010,\r\n  note={\\url{muct}}\r\n}\r\n</pre>\r\n<h3>Download</h3>\r\n<a href=\"muct-landmarks.html\">\r\n<img src=\"muct-landmarks-unnumbered-lores.jpg\" alt=\"muct-landmarks-unnumbered-lores.jpg\" border=\"0\" align=\"right\">\r\n</a>\r\n<p><a href=\"https://github.com/StephenMilborrow/muct\">Download</a> from GitHub.\r\n<br>\r\n<br>\r\nIf GitHub gives you \"file truncated\" message,\r\nclick on <tt>view the full file</tt> to download the file.\r\n</p>\r\n\r\n<p>If you need camera calibration images please contact me.</p>\r\n\r\n<h3>Authors</h3>\r\nThe MUCT database was prepared by\r\n<a href=\"http://www.milbo.org\">Stephen Milborrow</a>,\r\n<a href=\"http://www.eleceng.uct.ac.za/people/MRKJOH004.php\">John Morkel</a>, and\r\n<a href=\"http://www.dip.ee.uct.ac.za/~nicolls/\">Fred Nicolls</a>\r\nin December 2008 at the University Of Cape Town.\r\nWe would like to send out a thanks to the people who allowed their faces to be used.\r\n<p>Back to <a href=\"../index.html\">Stephen Milborrow Homepage</a></p>\r\n</body>\r\n</html>\r\n"
+  }
+}

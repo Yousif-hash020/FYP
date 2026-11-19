@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from pydantic import ValidationError
 
@@ -17,8 +19,8 @@ from neuroproctor.common.config import Settings
 def test_deployed_identity_configuration_fails_closed(
     override: dict[str, object], message: str
 ) -> None:
-    values: dict[str, object] = {
-        "_env_file": None,
+    # Deliberately invalid, heterogeneous settings exercise runtime validation.
+    values: dict[str, Any] = {
         "environment": "production",
         "oidc_issuer": "https://idp.example",
         "oidc_redirect_uri": "https://app.example/api/v1/auth/callback",
@@ -27,4 +29,4 @@ def test_deployed_identity_configuration_fails_closed(
     }
     values.update(override)
     with pytest.raises(ValidationError, match=message):
-        Settings(**values)
+        Settings(_env_file=None, **values)

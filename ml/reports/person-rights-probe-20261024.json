@@ -1,0 +1,10 @@
+{
+  "url": "https://www.flickr.com/photos/istolethetv/15507988566",
+  "maximum_body_bytes": 524288,
+  "image_bodies_requested": 0,
+  "status_code": 502,
+  "content_type": "text/html",
+  "status": "SOURCE_NOT_VERIFIED",
+  "error_type": "HTTPStatusError",
+  "received_body_bytes": 0
+}

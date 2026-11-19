@@ -1,0 +1,10 @@
+{
+  "service": "neuroproctor-enterprise-livekit-1",
+  "before_id": "2d0aedb79384008d1107340dbc31a41a16d856d55459b002ebce25a1f73fbef8",
+  "after_id": "172c3bd13e0bb50743532c515f21dfffce272249526558e5efc4c29150e778f4",
+  "same_cached_image": "sha256:fd2a9f2b776f5783ec99de7906f2ba573425aa89c401994a00fb59a2b04f26bc",
+  "http_ready": true,
+  "recreation_seconds": 19.766000000061467,
+  "database_or_volume_mutations": false,
+  "downloads": false
+}

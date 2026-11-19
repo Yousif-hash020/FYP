@@ -154,4 +154,3 @@ class AcceptedModelCatalog(Protocol):
     async def accepted_model_selection(
         self, institution_id: UUID, task: Task, model_revision: UUID | None = None
     ) -> AcceptedModelSelection | None: ...
-

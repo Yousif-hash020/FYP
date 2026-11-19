@@ -1,0 +1,23 @@
+{
+  "source": "NICTA ChokePoint author-linked Zenodo815657",
+  "publisher_terms_retained": true,
+  "groundtruth_MD5_verified": true,
+  "README_MD5_verified": true,
+  "source_head_status": 200,
+  "source_head_retry_after_seconds": "60",
+  "source_body_error": "httpx.ReadTimeout",
+  "native_dense_600frames_admitted": false,
+  "scoped_600frame_manifest_admitted": false,
+  "partial_prefix_bytes": 4194304,
+  "complete_unordered_frames_in_probe": 74,
+  "nested_camera_compressed_bytes": 125805716,
+  "selected_native_frame_ids_frozen": 600,
+  "fullparent_archive_MD5_verified": false,
+  "reason": "Canonical archive nests a compressedcamera archive with unordered JPEGs.4MiB prefix cannot establish consecutive-frame metrics. A bounded larger exact-range attempt timedout; no complete fixed600frame manifest exists. Sparse unknownlabels may never become negativeframes.",
+  "new_video_metrics": null,
+  "prepared_evaluator": "scripts/evaluate_video5.py NOT_EXECUTED",
+  "continuation": "After publisherbackoff, resume only samefrozen source/camera/frames using persisted complete-range cache; do not rerun metadata selection or assume partialarchive is complete. Validate innerXZ/decodedframes before invoking evaluator once. Native sessionqualification still requires a larger representative labeled rawvideo cohort.",
+  "future_IO_changes": "Prepared resume now validates frozenplan, caches completechunks, stops queued requests onfailure and boundsdecompression. These changes were not retried against the publisher in thispass.",
+  "qualified": false,
+  "application_enabled": false
+}

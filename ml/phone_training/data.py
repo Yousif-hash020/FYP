@@ -48,7 +48,8 @@ def phone_label(boxes: list[dict], labels: list[dict], phone_mid: str) -> dict:
     absent = False
     for row in labels:
         if row["LabelName"] != phone_mid or row["Source"] not in (
-            "verification", "crowdsource-verification"
+            "verification",
+            "crowdsource-verification",
         ):
             continue
         present |= row["Confidence"] == "1"
@@ -76,7 +77,7 @@ def phone_label(boxes: list[dict], labels: list[dict], phone_mid: str) -> dict:
 
 
 def assign_split(record: dict, seed: str) -> str:
-    """Preserve test; group development images by publisher author, never by frame."""
+    """Preserve publisher splits; audit_records quarantines crossing author groups."""
     if record["official_split"] == "test":
         return "test"
     if record["official_split"] == "validation":
@@ -105,6 +106,19 @@ def audit_records(records: list[dict], *, hamming_threshold: int = 6) -> tuple[l
         if row["split"] not in SPLITS:
             raise ValueError("Unknown split")
         reasons = []
+        boxes = row.get("boxes")
+        if not isinstance(boxes, list) or any(
+            not isinstance(box, list)
+            or len(box) != 4
+            or any(
+                type(x) not in (int, float) or not math.isfinite(x) or not 0 <= x <= 1 for x in box
+            )
+            or not (box[0] < box[2] and box[1] < box[3])
+            for box in (boxes if isinstance(boxes, list) else [])
+        ):
+            reasons.append("invalid_box_geometry")
+        elif len({tuple(box) for box in boxes}) != len(boxes):
+            reasons.append("duplicate_annotation_boxes")
         if row.get("license_url") != CC_BY or not row.get("rights_evidence_sha256"):
             reasons.append("license_not_verified")
         if not row.get("author_id") or not row.get("source_url"):
@@ -121,31 +135,41 @@ def audit_records(records: list[dict], *, hamming_threshold: int = 6) -> tuple[l
             rejected[key] = reasons
     leaking = {key for key, splits in group_splits.items() if len(splits) > 1}
     for row in records:
-        if any((field, row.get(field)) in leaking for field in (
-            "author_id", "source_url", "sha256", "pixel_sha256"
-        )):
+        if any(
+            (field, row.get(field)) in leaking
+            for field in ("author_id", "source_url", "sha256", "pixel_sha256")
+        ):
             rejected.setdefault(row["id"], []).append("cross_split_source_or_content")
     # A bounded initial subset makes this conservative O(n^2) scan inexpensive.
     # Near duplicates are rejected across ALL splits rather than assigned conveniently.
     for i, left in enumerate(records):
-        for right in records[i + 1:]:
+        for right in records[i + 1 :]:
             near = left["pixel_sha256"] == right["pixel_sha256"]
-            near |= (int(left["dhash"], 16) ^ int(right["dhash"], 16)).bit_count() <= hamming_threshold
+            near |= (
+                int(left["dhash"], 16) ^ int(right["dhash"], 16)
+            ).bit_count() <= hamming_threshold
             if near:
                 rejected.setdefault(left["id"], []).append("duplicate_or_near_duplicate")
                 rejected.setdefault(right["id"], []).append("duplicate_or_near_duplicate")
     accepted = sorted((r for r in records if r["id"] not in rejected), key=lambda r: r["id"])
     counts = {
-        split: dict(Counter("positive" if r["presence"] else "negative"
-                            for r in accepted if r["split"] == split))
+        split: dict(
+            Counter(
+                "positive" if r["presence"] else "negative" for r in accepted if r["split"] == split
+            )
+        )
         for split in SPLITS
     }
     return accepted, {
-        "schema_version": "1", "input_count": len(records), "usable_count": len(accepted),
-        "counts": counts, "rejected": rejected,
+        "schema_version": "1",
+        "input_count": len(records),
+        "usable_count": len(accepted),
+        "counts": counts,
+        "rejected": rejected,
         "independent_label_review": "NOT_PERFORMED",
         "subject_session_identity": "UNKNOWN_PUBLISHER_AUTHOR_PROXY_ONLY",
-        "webcam_domain_validation": "NOT_PERFORMED", "model_acceptance": "NOT_EVALUATED",
+        "webcam_domain_validation": "NOT_PERFORMED",
+        "model_acceptance": "NOT_EVALUATED",
     }
 
 
@@ -166,10 +190,14 @@ def inspect_image(path: Path) -> dict:
         bits = [gray[y * 9 + x] > gray[y * 9 + x + 1] for y in range(8) for x in range(8)]
         fingerprint = sum(int(bit) << i for i, bit in enumerate(bits))
         return {
-            "width": rgb.width, "height": rgb.height, "sha256": digest(path),
+            "width": rgb.width,
+            "height": rgb.height,
+            "sha256": digest(path),
             "pixel_sha256": hashlib.sha256(
                 f"{rgb.width}x{rgb.height}:".encode() + rgb.tobytes()
-            ).hexdigest(), "dhash": f"{fingerprint:016x}", "bytes": path.stat().st_size,
+            ).hexdigest(),
+            "dhash": f"{fingerprint:016x}",
+            "bytes": path.stat().st_size,
         }
 
 
@@ -180,13 +208,24 @@ def prepare(root: Path, raw_records: Path, output: Path) -> dict:
     for row in rows:
         row.update(inspect_image(safe_path(root, row["relative_path"])))
     accepted, report = audit_records(rows)
-    if any(not report["counts"][split].get(label) for split in SPLITS
-           for label in ("positive", "negative")):
+    if any(
+        not report["counts"][split].get(label)
+        for split in SPLITS
+        for label in ("positive", "negative")
+    ):
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.with_suffix(".rejected.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        output.with_suffix(".rejected.json").write_text(
+            json.dumps(report, indent=2), encoding="utf-8"
+        )
         raise ValueError("Each split needs audited positive AND explicit negative samples")
-    manifest = {"schema_version": "1", "task": "person_objects", "labels": ["mobile_phone"],
-                "samples": accepted, "audit": report, "audit_sha256": canonical_hash(report)}
+    manifest = {
+        "schema_version": "1",
+        "task": "person_objects",
+        "labels": ["mobile_phone"],
+        "samples": accepted,
+        "audit": report,
+        "audit_sha256": canonical_hash(report),
+    }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return report

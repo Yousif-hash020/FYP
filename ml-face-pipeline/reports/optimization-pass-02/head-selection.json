@@ -1,0 +1,1678 @@
+{
+  "records": [
+    {
+      "id": "person08210-60+45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": 45,
+      "path": "pointing08/person08210-60+45.jpg",
+      "sha256": "bb29ea2e9d959d9f9357fb2c3107724cdce4458ad5699c9583e5f539662406f0"
+    },
+    {
+      "id": "person08285+60+0.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": 0,
+      "path": "pointing08/person08285+60+0.jpg",
+      "sha256": "6a634f2683266a13596a166a20994ae18420290be4393990d9bcf8d5991168fc"
+    },
+    {
+      "id": "person08184+60-15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": -15,
+      "path": "pointing08/person08184+60-15.jpg",
+      "sha256": "203bf1d0f0b0aa0a7bf66dcd24b48350737f1f922094195f1045ef2dd96a7297"
+    },
+    {
+      "id": "person08177+30+75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": 75,
+      "path": "pointing08/person08177+30+75.jpg",
+      "sha256": "94b0991972dbde3ad1cb65e1cd3e33903f34f867dd32fad92b234d9ed007d2c5"
+    },
+    {
+      "id": "person08247+0+15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": 15,
+      "path": "pointing08/person08247+0+15.jpg",
+      "sha256": "fad881cc3f68306c7c3a7c145483915d0381d23195f13d443d6f8432232d4c44"
+    },
+    {
+      "id": "person08178+30+90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": 90,
+      "path": "pointing08/person08178+30+90.jpg",
+      "sha256": "3d41107a4fb4d68cbe93b742633e09ed44ad228724df21d51c31e627b58fba6b"
+    },
+    {
+      "id": "person08153+15-90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": -90,
+      "path": "pointing08/person08153+15-90.jpg",
+      "sha256": "651e076920708c62ba79674b2b99237aa0bca3b1a0c82496c6f9d1e22e08929e"
+    },
+    {
+      "id": "person08190+60+75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": 75,
+      "path": "pointing08/person08190+60+75.jpg",
+      "sha256": "aae106fbfc1d7b6cd5cf46d0fea6a8b3ddadf6de43fca514456567413220c9b7"
+    },
+    {
+      "id": "person08287+60+30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": 30,
+      "path": "pointing08/person08287+60+30.jpg",
+      "sha256": "1e06f843d5ea9cb128199527afd7e721cc7ebee9ebfe5c3ed539d5a25e007402"
+    },
+    {
+      "id": "person08163+15+60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": 60,
+      "path": "pointing08/person08163+15+60.jpg",
+      "sha256": "d9288a0234c21f4ce8da95025f7dc60ed206c661c2d9b89cd80c65ccb7aa53ea"
+    },
+    {
+      "id": "person08126-30+90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": 90,
+      "path": "pointing08/person08126-30+90.jpg",
+      "sha256": "9cc9dc5943ec0da15dc1adb5ed4336f2545c851405367585f4daee411f23c50c"
+    },
+    {
+      "id": "person08243+0-45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": -45,
+      "path": "pointing08/person08243+0-45.jpg",
+      "sha256": "ba75c92621e508b6e81cc9e4cf8464bc9dcefc326bb138b3391804786eec5797"
+    },
+    {
+      "id": "person08268+30-60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": -60,
+      "path": "pointing08/person08268+30-60.jpg",
+      "sha256": "2e157d657f93e506819d5362b94630f3a69c63258d608d19c506dc6c0e2f33db"
+    },
+    {
+      "id": "person08249+0+45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": 45,
+      "path": "pointing08/person08249+0+45.jpg",
+      "sha256": "552807c7ccf7e6c3e896e7fd62921699927ff4548c9660f2a25bbc11ccf57db8"
+    },
+    {
+      "id": "person08152+0+90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": 90,
+      "path": "pointing08/person08152+0+90.jpg",
+      "sha256": "5731e29afa9661a18693413cef6a7b2a67de2a4f61cf89d28932047109eb24c7"
+    },
+    {
+      "id": "person08172+30+0.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": 0,
+      "path": "pointing08/person08172+30+0.jpg",
+      "sha256": "f264dacc3d57a58f590f59a1a59e8b3c6993859a96b3602bacbcddf48d3ff1fc"
+    },
+    {
+      "id": "person08255+15-60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": -60,
+      "path": "pointing08/person08255+15-60.jpg",
+      "sha256": "601fa5240df646f8f1a800231a0da882e4fb2e6323f5bed4a3b8bf21b6550be3"
+    },
+    {
+      "id": "person08239-15+90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": 90,
+      "path": "pointing08/person08239-15+90.jpg",
+      "sha256": "9893df4c50c0d10437abb3fd60b585bcf0faf368dbaecbc341536d358b70d321"
+    },
+    {
+      "id": "person08166+30-90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": -90,
+      "path": "pointing08/person08166+30-90.jpg",
+      "sha256": "b3af8eefca8044d4c55279938e6a8943b58d38a9e892ab78a3e3df12526aeb86"
+    },
+    {
+      "id": "person08167+30-75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": -75,
+      "path": "pointing08/person08167+30-75.jpg",
+      "sha256": "b98a6b0e5d5d618cb74bde82114836aac2b31578b4b31610a6eed91d762efefe"
+    },
+    {
+      "id": "person08256+15-45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": -45,
+      "path": "pointing08/person08256+15-45.jpg",
+      "sha256": "e98811d05e39526d5a7e134e3a788442ab9dd8d9d4c474b8c3bbef470e3e96db"
+    },
+    {
+      "id": "person08275+30+45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": 45,
+      "path": "pointing08/person08275+30+45.jpg",
+      "sha256": "f6701dbd4d582c119a5e65469bdf1b9d21f840c5b00c9c475a599a93e4ee18d6"
+    },
+    {
+      "id": "person08128-15-75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": -75,
+      "path": "pointing08/person08128-15-75.jpg",
+      "sha256": "dad595e8b8e9b1c49dd628ca7a5460927b37738af89ebe7fcb960efb923ba99d"
+    },
+    {
+      "id": "person08154+15-75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": -75,
+      "path": "pointing08/person08154+15-75.jpg",
+      "sha256": "1882539e14fd764edc287d11d7bead0121031cce5424354e6322346277644079"
+    },
+    {
+      "id": "person08135-15+30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": 30,
+      "path": "pointing08/person08135-15+30.jpg",
+      "sha256": "6f475d098a146a4eba74bfb811e20858a16fce24b9b5413a180cd82a1c7616c9"
+    },
+    {
+      "id": "person08200-90+0.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -90,
+      "pan": 0,
+      "path": "pointing08/person08200-90+0.jpg",
+      "sha256": "ec8b1f3556bb0a3343713003063bfe1e88d889484e5a92b4c93115af57301d0c"
+    },
+    {
+      "id": "person08264+15+75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": 75,
+      "path": "pointing08/person08264+15+75.jpg",
+      "sha256": "9176b4381ba69fe3ad77e4d0e00db329eae15036d8c0e125e84d6d49a918e124"
+    },
+    {
+      "id": "person08292+90+0.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 90,
+      "pan": 0,
+      "path": "pointing08/person08292+90+0.jpg",
+      "sha256": "8f5681bb594053d3f48590a9e28eef77b544503b446e1bb0789692b67567c9d8"
+    },
+    {
+      "id": "person08116-30-60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": -60,
+      "path": "pointing08/person08116-30-60.jpg",
+      "sha256": "0c5a88c10cde9d77a934f7159a3748f2cc56fc4c30b6f011bb933cf94a16657e"
+    },
+    {
+      "id": "person08113-60+90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": 90,
+      "path": "pointing08/person08113-60+90.jpg",
+      "sha256": "a0117095ca849e8035e41144154cca35ce8074eef78fb64fd3aecf082d70b43a"
+    },
+    {
+      "id": "person08202-60-75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": -75,
+      "path": "pointing08/person08202-60-75.jpg",
+      "sha256": "5dbbe79f3c246238b50e46ab21f504fd464fa6d6b46374fd0452339ac2854fd1"
+    },
+    {
+      "id": "person08105-60-30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": -30,
+      "path": "pointing08/person08105-60-30.jpg",
+      "sha256": "89b2d786e3862926dcca3c291b90a7de89946d0c99a3368902f69346be4059b2"
+    },
+    {
+      "id": "person08134-15+15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": 15,
+      "path": "pointing08/person08134-15+15.jpg",
+      "sha256": "cab8a3d2237baec4be54e0e5df48abbda0b9f3bcf77c0a5b0143c0e8fa95d480"
+    },
+    {
+      "id": "person08142+0-60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": -60,
+      "path": "pointing08/person08142+0-60.jpg",
+      "sha256": "c7df4619d7fd137525956a1f6b8f306c269593d6e9350bd82c28fd82fef1198f"
+    },
+    {
+      "id": "person08233-15+0.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": 0,
+      "path": "pointing08/person08233-15+0.jpg",
+      "sha256": "023376586bba579b7044ce1e9dbe288daf8e7633af1afe1500f58b028fe6d373"
+    },
+    {
+      "id": "person08104-60-45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": -45,
+      "path": "pointing08/person08104-60-45.jpg",
+      "sha256": "ed33db27a3f92cb8c042bd4bd84ee9abfeea863753d12623ae4c398da9e80f1e"
+    },
+    {
+      "id": "person08206-60-15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": -15,
+      "path": "pointing08/person08206-60-15.jpg",
+      "sha256": "1f265db0b440f837ce8ab313bb889df9c63f5181ee8a7c4d5126e7cb4dfe37a5"
+    },
+    {
+      "id": "person08269+30-45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": -45,
+      "path": "pointing08/person08269+30-45.jpg",
+      "sha256": "8bf6f52338993aad5cefbf1e80f89d541979091e348003ee725a7197775d7237"
+    },
+    {
+      "id": "person08120-30+0.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": 0,
+      "path": "pointing08/person08120-30+0.jpg",
+      "sha256": "96827aac4bcb34f3f58b0a3b0299856764dcdb8dec9ca3e0b58033f736a4bb41"
+    },
+    {
+      "id": "person08288+60+45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": 45,
+      "path": "pointing08/person08288+60+45.jpg",
+      "sha256": "44cb747b46c991dad0c6b707bf7dd6219282e78dee5170bdf75ddcf845411eb2"
+    },
+    {
+      "id": "person08212-60+75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": 75,
+      "path": "pointing08/person08212-60+75.jpg",
+      "sha256": "f6e021f5852cb5e4c6d1b62eff82fb4db414eb8150fcce941c43b22d8e8c5344"
+    },
+    {
+      "id": "person08253+15-90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": -90,
+      "path": "pointing08/person08253+15-90.jpg",
+      "sha256": "6c0655855d8c6154f0762e4add0b3081c664a9092ed20afbc2ac13750c15a0e3"
+    },
+    {
+      "id": "person08228-15-75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": -75,
+      "path": "pointing08/person08228-15-75.jpg",
+      "sha256": "9cb1840db30cf1dbaff01e01ab52a487e3e49efcb29129d5c4d5c0b7e9422d3e"
+    },
+    {
+      "id": "person08181+60-60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": -60,
+      "path": "pointing08/person08181+60-60.jpg",
+      "sha256": "f49464c03beb867e32a0599d9c8d0afef8a05fec15917f80dcd3a803b9b5714d"
+    },
+    {
+      "id": "person08179+60-90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": -90,
+      "path": "pointing08/person08179+60-90.jpg",
+      "sha256": "408053550f87a776443d2540fa8e7911837087e62c626a38278c69d13335a893"
+    },
+    {
+      "id": "person08125-30+75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": 75,
+      "path": "pointing08/person08125-30+75.jpg",
+      "sha256": "bc66d71f04be13f987224e7a2d7653c167adad9824de493a73ceb4c8cdc53d9e"
+    },
+    {
+      "id": "person08274+30+30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": 30,
+      "path": "pointing08/person08274+30+30.jpg",
+      "sha256": "af57bf62f6c5bf608b7bbeccfc7030361d91d3f6458083b4b27547283514f33a"
+    },
+    {
+      "id": "person08204-60-45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": -45,
+      "path": "pointing08/person08204-60-45.jpg",
+      "sha256": "0a8676dce2a55deac7b5006008c83ae97b30586db59c8bcd0fc2687857139fd0"
+    },
+    {
+      "id": "person08266+30-90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": -90,
+      "path": "pointing08/person08266+30-90.jpg",
+      "sha256": "416c2346ff86c4247c1d8718b3c538be072eaa02bbb5ca6acacce2dafd3fbaf4"
+    },
+    {
+      "id": "person08214-30-90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": -90,
+      "path": "pointing08/person08214-30-90.jpg",
+      "sha256": "ff100f91b5ec923deb9b4d5bc1e7f514cd9657bf87f9daf16758895b1959ae26"
+    },
+    {
+      "id": "person08283+60-30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": -30,
+      "path": "pointing08/person08283+60-30.jpg",
+      "sha256": "35579bd05c1101e1e8e4e59fb3ac040b1d03f2338ea157d6b16da020bd0415ac"
+    },
+    {
+      "id": "person08123-30+45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": 45,
+      "path": "pointing08/person08123-30+45.jpg",
+      "sha256": "84e2cbfea6eb92f438dd3e06142ec6b926bc9703acc0b1277491fe6be9c90915"
+    },
+    {
+      "id": "person08241+0-75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": -75,
+      "path": "pointing08/person08241+0-75.jpg",
+      "sha256": "4e5d53d7877127405d310486bc50dde6ab628e1e17c3bda1aaa3242c48db8655"
+    },
+    {
+      "id": "person08112-60+75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": 75,
+      "path": "pointing08/person08112-60+75.jpg",
+      "sha256": "7c9e34535f75c932f232efa577b6a83b6b02de901c3702da076cc05ab853de9a"
+    },
+    {
+      "id": "person08281+60-60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": -60,
+      "path": "pointing08/person08281+60-60.jpg",
+      "sha256": "00b866f6c39efe45edb62f291e16b7131fd85a129a6c6717100c99f5033eb11b"
+    },
+    {
+      "id": "person08227-15-90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": -90,
+      "path": "pointing08/person08227-15-90.jpg",
+      "sha256": "fb61ddaae798c2540a42974650a4fcb6aee7a36383f23114681ea69f25d6fd65"
+    },
+    {
+      "id": "person08251+0+75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": 75,
+      "path": "pointing08/person08251+0+75.jpg",
+      "sha256": "bf1f3678863b50a78c96af09c66c2de2cbd3fff594633fdc92234a8dab848c7b"
+    },
+    {
+      "id": "person08215-30-75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": -75,
+      "path": "pointing08/person08215-30-75.jpg",
+      "sha256": "89b7f6588ba7d93be3b1135df574b1197190399f3e5ca09b67be9d80fe53e9e2"
+    },
+    {
+      "id": "person08278+30+90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": 90,
+      "path": "pointing08/person08278+30+90.jpg",
+      "sha256": "a3309ddce9701fbb05cefda9bbdb7d0e7591a84fbe857396f6cf2bdbd5488da1"
+    },
+    {
+      "id": "person08155+15-60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": -60,
+      "path": "pointing08/person08155+15-60.jpg",
+      "sha256": "b24dac8dc75ffcf6ac532859b65e5c63f6b1c269dd48be052c0f750d2ce1145c"
+    },
+    {
+      "id": "person08147+0+15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": 15,
+      "path": "pointing08/person08147+0+15.jpg",
+      "sha256": "77b6d48428889eca61208e1a68bea23e5d49dfd1c0d660491e044cbb08db6c4f"
+    },
+    {
+      "id": "person08103-60-60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": -60,
+      "path": "pointing08/person08103-60-60.jpg",
+      "sha256": "389c6be5dbb1d4f05312ed5198b9983e0dc2cc07529ca1e2b589770d4e0eff2a"
+    },
+    {
+      "id": "person08146+0+0.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": 0,
+      "path": "pointing08/person08146+0+0.jpg",
+      "sha256": "35af57e2ca7c057136799a778e79e6ada2c2f419c6ce08c3f923719a31e5e9e1"
+    },
+    {
+      "id": "person08235-15+30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": 30,
+      "path": "pointing08/person08235-15+30.jpg",
+      "sha256": "035eb472608a1a5c01412a6034e0779d4986c3b7d331efa250d71877671e7e85"
+    },
+    {
+      "id": "person08108-60+15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": 15,
+      "path": "pointing08/person08108-60+15.jpg",
+      "sha256": "6c623d5c92f8a1a266357ddabfb9945f03ee1c4808357d73c8f2eaed82af7e40"
+    },
+    {
+      "id": "person08183+60-30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": -30,
+      "path": "pointing08/person08183+60-30.jpg",
+      "sha256": "0f72881bf16fb350e4cdeca0882d7b3c5d0708977b290ee15c95f13811863e25"
+    },
+    {
+      "id": "person08137-15+60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": 60,
+      "path": "pointing08/person08137-15+60.jpg",
+      "sha256": "35ccd265692737a9139649f7e91e1d881159a5ea6a06b785db0d751dcfc533ff"
+    },
+    {
+      "id": "person08114-30-90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": -90,
+      "path": "pointing08/person08114-30-90.jpg",
+      "sha256": "b29e31b0dc96ab0a26801e48aec62b23f03cfabfed70aa3489c2a4f298204da3"
+    },
+    {
+      "id": "person08175+30+45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": 45,
+      "path": "pointing08/person08175+30+45.jpg",
+      "sha256": "7458525039f84968c153d0439d7f99634e55ad3657a0b58def930c13943c9ab1"
+    },
+    {
+      "id": "person08168+30-60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": -60,
+      "path": "pointing08/person08168+30-60.jpg",
+      "sha256": "9716a591ea57d937c67281318276f8a7d50c60160a65a8f1596c16a8154837b4"
+    },
+    {
+      "id": "person08270+30-30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": -30,
+      "path": "pointing08/person08270+30-30.jpg",
+      "sha256": "4a6a81b760086965d2a0874b37d302d44c24e9b38b2497517421eabc9ae30150"
+    },
+    {
+      "id": "person08148+0+30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": 30,
+      "path": "pointing08/person08148+0+30.jpg",
+      "sha256": "eda4f7259c77c2397fdb63b1e0458e7dc7ac32536f0edc065f03e4abf25b8ad4"
+    },
+    {
+      "id": "person08189+60+60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": 60,
+      "path": "pointing08/person08189+60+60.jpg",
+      "sha256": "dcdec11590ac960948522596e357538b770a43f551230e0fcbb819c63067dcf2"
+    },
+    {
+      "id": "person08229-15-60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": -60,
+      "path": "pointing08/person08229-15-60.jpg",
+      "sha256": "b75b0a08e4f589e25a44885e6e4ed277284ff504b9dd2fd78ab46a3e9fc1989a"
+    },
+    {
+      "id": "person08224-30+60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": 60,
+      "path": "pointing08/person08224-30+60.jpg",
+      "sha256": "450c8899ca1bd7f0176025bfe9a11a9de4f01af50a982db964261daed4ce3c65"
+    },
+    {
+      "id": "person08223-30+45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": 45,
+      "path": "pointing08/person08223-30+45.jpg",
+      "sha256": "516c9395f87c9a5daf606e51b95f4c29e98890046a5d36c269033a032b6cf9f1"
+    },
+    {
+      "id": "person08129-15-60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": -60,
+      "path": "pointing08/person08129-15-60.jpg",
+      "sha256": "861c190d2495f6acafe213f023847834963ba41ca1f3db2728abf941a6067a61"
+    },
+    {
+      "id": "person08192+90+0.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 90,
+      "pan": 0,
+      "path": "pointing08/person08192+90+0.jpg",
+      "sha256": "4764d4ac60ae5e8015549e206f209cf269d6751ca6e15c20d13c633c6bce2aa3"
+    },
+    {
+      "id": "person08124-30+60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": 60,
+      "path": "pointing08/person08124-30+60.jpg",
+      "sha256": "bceada033719c443378b8edcd8486a0e9631f4bccc6e9273def0c53677a24189"
+    },
+    {
+      "id": "person08291+60+90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": 90,
+      "path": "pointing08/person08291+60+90.jpg",
+      "sha256": "4839e2f798d9d559f0f3fc014398b5d488da72e928c6a2903115a485263bc5a4"
+    },
+    {
+      "id": "person08119-30-15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": -15,
+      "path": "pointing08/person08119-30-15.jpg",
+      "sha256": "0074a40693c0ab663166748bdd4e5ab8b1e6ee2b00e41db5c8167adae3d79811"
+    },
+    {
+      "id": "person08258+15-15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": -15,
+      "path": "pointing08/person08258+15-15.jpg",
+      "sha256": "1cb4f891aeeb8d8d3280e35f14330c02774b62b5b9535881af44edec49e1616b"
+    },
+    {
+      "id": "person08216-30-60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": -60,
+      "path": "pointing08/person08216-30-60.jpg",
+      "sha256": "be1462d7616327aba605acdc5004d8060bacd91036cd8a9f454b69982fc6230b"
+    },
+    {
+      "id": "person08132-15-15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": -15,
+      "path": "pointing08/person08132-15-15.jpg",
+      "sha256": "6c05d33cf22375bcee82b6178cc3691c4644746bb4252405d2b939e37ec20a97"
+    },
+    {
+      "id": "person08217-30-45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": -45,
+      "path": "pointing08/person08217-30-45.jpg",
+      "sha256": "e1355f615f263d2201bbc3e8af88cf9f307580f5f9449f91e5e266ff72d86924"
+    },
+    {
+      "id": "person08127-15-90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": -90,
+      "path": "pointing08/person08127-15-90.jpg",
+      "sha256": "2283240672f8dce4edf7c6faaa38c4646465856817833ed6dda3924bb6f0ee8c"
+    },
+    {
+      "id": "person08180+60-75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": -75,
+      "path": "pointing08/person08180+60-75.jpg",
+      "sha256": "c152f667186660de5c7ae92a552045ca28a997e24617b6bd5318ae8366cf3275"
+    },
+    {
+      "id": "person08145+0-15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": -15,
+      "path": "pointing08/person08145+0-15.jpg",
+      "sha256": "9af1afc46107d8fa5f403d0d49f427c8a9fb47561cd360a2aaec5c7789fefa7c"
+    },
+    {
+      "id": "person08117-30-45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": -45,
+      "path": "pointing08/person08117-30-45.jpg",
+      "sha256": "5f6640d788a3c621f9f2dcd3ac4ebc83d9691f820eac019b5b923745d771bafd"
+    },
+    {
+      "id": "person08203-60-60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": -60,
+      "path": "pointing08/person08203-60-60.jpg",
+      "sha256": "b71ee65798e949684612e5773eec098fc1807322c27c378abd841b2caf5d382a"
+    },
+    {
+      "id": "person08225-30+75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": 75,
+      "path": "pointing08/person08225-30+75.jpg",
+      "sha256": "e6eba1a631d559730033d916ffed2d896a9cad56af7a9e671446ae687bbd5694"
+    },
+    {
+      "id": "person08205-60-30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": -30,
+      "path": "pointing08/person08205-60-30.jpg",
+      "sha256": "6ceea4c6f61d229bd0235496d82eb735d6be47591ea1156bbc646ce71096c4cf"
+    },
+    {
+      "id": "person08185+60+0.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": 0,
+      "path": "pointing08/person08185+60+0.jpg",
+      "sha256": "cc8a82adc39cd2d837612882118dcec840009df9539a0ed6b0ad5c230f227e1b"
+    },
+    {
+      "id": "person08187+60+30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": 30,
+      "path": "pointing08/person08187+60+30.jpg",
+      "sha256": "71cb67b7752b13a2275302085e83e51613bd7e101c9284e044dc3b2659c296ae"
+    },
+    {
+      "id": "person08232-15-15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": -15,
+      "path": "pointing08/person08232-15-15.jpg",
+      "sha256": "05c8b6f7af998300194b1dbbe8f659c73f2e317746ee1a7c601e5fd14474c6bf"
+    },
+    {
+      "id": "person08131-15-30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": -30,
+      "path": "pointing08/person08131-15-30.jpg",
+      "sha256": "6e3ac05be75d70ef6be2a34591466da0f21285bd6950e4c9155d40d29af1bef5"
+    },
+    {
+      "id": "person08173+30+15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": 15,
+      "path": "pointing08/person08173+30+15.jpg",
+      "sha256": "8502ad9f464ed7cd53b3863f54bc8528f12f85afbc9d0d215f34ee9a38b3d2fc"
+    },
+    {
+      "id": "person08221-30+15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": 15,
+      "path": "pointing08/person08221-30+15.jpg",
+      "sha256": "915e6b6e210b4365b7e779a2726a7060d3af1f5b4ae967a919ca7a2803f9faf6"
+    },
+    {
+      "id": "person08244+0-30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": -30,
+      "path": "pointing08/person08244+0-30.jpg",
+      "sha256": "0a5997a3653ea2142a5090539fe04ef86b0b52bd03294a4bb22055877df284e4"
+    },
+    {
+      "id": "person08118-30-30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": -30,
+      "path": "pointing08/person08118-30-30.jpg",
+      "sha256": "ea5871f465b1e8591ec9d7ea818244180c5cef29b8a2e95fe3000f924f6a4738"
+    },
+    {
+      "id": "person08144+0-30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": -30,
+      "path": "pointing08/person08144+0-30.jpg",
+      "sha256": "974e5eb2509dff9d3754daadbc7a287b0f721333a91b4d6872758df565c802ff"
+    },
+    {
+      "id": "person08261+15+30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": 30,
+      "path": "pointing08/person08261+15+30.jpg",
+      "sha256": "2096b04dbc77ab2659af5b4ea6dafe00e5561a6f3c9d1a3c441aa3981ddc8b45"
+    },
+    {
+      "id": "person08289+60+60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": 60,
+      "path": "pointing08/person08289+60+60.jpg",
+      "sha256": "bb41ed4c2b2cc16f51ff8f33de8b3d58c0220a37cbab7711f70ebbe128bf3df3"
+    },
+    {
+      "id": "person08169+30-45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": -45,
+      "path": "pointing08/person08169+30-45.jpg",
+      "sha256": "f0899e79993d062ab4f3d21784d1a3b2ce4e6880d41db5f91084d9743d3425ed"
+    },
+    {
+      "id": "person08133-15+0.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": 0,
+      "path": "pointing08/person08133-15+0.jpg",
+      "sha256": "0ede6b3edfc9e2cf3b39b9c731fde21e59b2e43046e8a48bb6d0fbb8ebcf8796"
+    },
+    {
+      "id": "person08245+0-15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": -15,
+      "path": "pointing08/person08245+0-15.jpg",
+      "sha256": "cb11108aa29852fa032be8cd18177bf9708ba551b0b1af6eb899e4eaa447df4a"
+    },
+    {
+      "id": "person08284+60-15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": -15,
+      "path": "pointing08/person08284+60-15.jpg",
+      "sha256": "c04f5e552629ab9802f83823393d6f1de19394ca8c282b363c8cd66713579dbc"
+    },
+    {
+      "id": "person08238-15+75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": 75,
+      "path": "pointing08/person08238-15+75.jpg",
+      "sha256": "996f4cff3b298734cb6f823cd125de88d355612792dc25352ee1a654b58434d7"
+    },
+    {
+      "id": "person08237-15+60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": 60,
+      "path": "pointing08/person08237-15+60.jpg",
+      "sha256": "bf074ecc6ae8bf68ffe8b049ae21ba02ccdbf8595dcbc5518bdde2111bcf39d0"
+    },
+    {
+      "id": "person08139-15+90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": 90,
+      "path": "pointing08/person08139-15+90.jpg",
+      "sha256": "81e72b39d6e013fc55d2fa4bf8983874180849fcfa05bacc75086006dfdf2c34"
+    },
+    {
+      "id": "person08260+15+15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": 15,
+      "path": "pointing08/person08260+15+15.jpg",
+      "sha256": "bbd660a6debd35f3848e6b41c07bece081d05824550337cdbc083305805bac24"
+    },
+    {
+      "id": "person08226-30+90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": 90,
+      "path": "pointing08/person08226-30+90.jpg",
+      "sha256": "9e6436c497d4208e72c29e40495fe9759c918c7f57c0542823d32f19eefaa6a9"
+    },
+    {
+      "id": "person08257+15-30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": -30,
+      "path": "pointing08/person08257+15-30.jpg",
+      "sha256": "12f72444c8215050983cd4d891d57e1e7cc3f6da8440a9b70c9c3e5bd9619a92"
+    },
+    {
+      "id": "person08207-60+0.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": 0,
+      "path": "pointing08/person08207-60+0.jpg",
+      "sha256": "947d24d89b41cca7b3c264fa15d002ad5ee6dc1a8596b4d05a3f67701c110d3b"
+    },
+    {
+      "id": "person08174+30+30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": 30,
+      "path": "pointing08/person08174+30+30.jpg",
+      "sha256": "529b82552738f364fbf19696dafb31d03a1c6846a75617e6541dce392794fe20"
+    },
+    {
+      "id": "person08272+30+0.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": 0,
+      "path": "pointing08/person08272+30+0.jpg",
+      "sha256": "484c28b944935bdc4142a6f94d1c36fb51c953869f191c2d541b32792a9ad348"
+    },
+    {
+      "id": "person08286+60+15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": 15,
+      "path": "pointing08/person08286+60+15.jpg",
+      "sha256": "d56b66183849617e3371c9960a9f7955064ad10a9a4f5bd36ea6a0a887fce714"
+    },
+    {
+      "id": "person08271+30-15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": -15,
+      "path": "pointing08/person08271+30-15.jpg",
+      "sha256": "492fedad7f0fe2577d68dd2bc44f1451c2d93e0d250553f3b372034940f838c8"
+    },
+    {
+      "id": "person08157+15-30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": -30,
+      "path": "pointing08/person08157+15-30.jpg",
+      "sha256": "989f46a319f97442d6ee910d4298be923a2378340437184c0d877ff61cd8b4e8"
+    },
+    {
+      "id": "person08107-60+0.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": 0,
+      "path": "pointing08/person08107-60+0.jpg",
+      "sha256": "669ce02582ac29349e7779e0b1754922f1b8ae74d7a3406bf56b28d89e862a3d"
+    },
+    {
+      "id": "person08231-15-30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": -30,
+      "path": "pointing08/person08231-15-30.jpg",
+      "sha256": "07c66d3a47365b68cfc0724e4f2b09931d91a96dd8eb32e15d3cbb5509f57ae2"
+    },
+    {
+      "id": "person08262+15+45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": 45,
+      "path": "pointing08/person08262+15+45.jpg",
+      "sha256": "a040ae22e79329c92005ea6b72581cd2d34513e864c91f819c650e04c68ab74a"
+    },
+    {
+      "id": "person08141+0-75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": -75,
+      "path": "pointing08/person08141+0-75.jpg",
+      "sha256": "1c6b46ad049fc5644af3fa40800c17579a3cd96e3240b5d10a99f57a7e81c15e"
+    },
+    {
+      "id": "person08282+60-45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": -45,
+      "path": "pointing08/person08282+60-45.jpg",
+      "sha256": "4939fca1b661da97a35e946e1799bca8a33ad8110313b2ea455a094f495406d6"
+    },
+    {
+      "id": "person08254+15-75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": -75,
+      "path": "pointing08/person08254+15-75.jpg",
+      "sha256": "1160eb80fbb66de9d7af46f46bd0cc1731ef6aaa3bbcf7272b5e288f6493d843"
+    },
+    {
+      "id": "person08140+0-90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": -90,
+      "path": "pointing08/person08140+0-90.jpg",
+      "sha256": "0cb411b3c83038b475b1b9a07027155508f4510c4e8930fb7441b38a56e8c4be"
+    },
+    {
+      "id": "person08246+0+0.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": 0,
+      "path": "pointing08/person08246+0+0.jpg",
+      "sha256": "b4f99e9a66fbb2da3538f2497850b429b4f39e8ed189cd149271d7b13cca51b4"
+    },
+    {
+      "id": "person08222-30+30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": 30,
+      "path": "pointing08/person08222-30+30.jpg",
+      "sha256": "0487e4aa97f05af8e0f98d91dfffe9a6bd6c33bb2ee9c8fd465b8b87787e6eb2"
+    },
+    {
+      "id": "person08242+0-60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": -60,
+      "path": "pointing08/person08242+0-60.jpg",
+      "sha256": "66b7bdb18e579212b58aabb30b8848be148416139fa6779bfdd110eb62ae5a00"
+    },
+    {
+      "id": "person08236-15+45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": 45,
+      "path": "pointing08/person08236-15+45.jpg",
+      "sha256": "f5bd741141fbe1492415437a2d99f023d1dc83c7a9c40b8433969c706d8e21bd"
+    },
+    {
+      "id": "person08277+30+75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": 75,
+      "path": "pointing08/person08277+30+75.jpg",
+      "sha256": "71d25960422521d8f88c8ac8ea91906484127597025e0fe1de2b92d52d9159e9"
+    },
+    {
+      "id": "person08176+30+60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": 60,
+      "path": "pointing08/person08176+30+60.jpg",
+      "sha256": "4f92677647438690285c92ed8023366c4b94255279c0cf59c20e88ed3fa49f27"
+    },
+    {
+      "id": "person08230-15-45.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": -45,
+      "path": "pointing08/person08230-15-45.jpg",
+      "sha256": "32ea48675c856e88ff4e953b8153f35f4b3e93c6a11f2297ab218d56d4d99550"
+    },
+    {
+      "id": "person08234-15+15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -15,
+      "pan": 15,
+      "path": "pointing08/person08234-15+15.jpg",
+      "sha256": "5291f6178b16a0faa11fa356e965be733b3ee42002c2a92a07ec80cc8f304493"
+    },
+    {
+      "id": "person08213-60+90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": 90,
+      "path": "pointing08/person08213-60+90.jpg",
+      "sha256": "a2ec40727bf58c68ee29a129c94a066750cd2d987f7c49fc1dc34fd66645bc5f"
+    },
+    {
+      "id": "person08279+60-90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": -90,
+      "path": "pointing08/person08279+60-90.jpg",
+      "sha256": "56c5cfdd152b458fa29f13a9802734c65d9d69c73a5f637b5bd6c085578f476a"
+    },
+    {
+      "id": "person08138-15+75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": 75,
+      "path": "pointing08/person08138-15+75.jpg",
+      "sha256": "ab76f75d2bf406f57d5740e3eb4459c5140ce435b1ad45fa151a1ff4d0021039"
+    },
+    {
+      "id": "person08208-60+15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": 15,
+      "path": "pointing08/person08208-60+15.jpg",
+      "sha256": "bed9303601a72b2b38c67a2d0d6f288fab4e82d6ef92a2c4a91d2be8987508a8"
+    },
+    {
+      "id": "person08156+15-45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": -45,
+      "path": "pointing08/person08156+15-45.jpg",
+      "sha256": "389486816ab391dc4ff80ee5fd5c5185296e11c50dec1b70c6ab9febbcbd8c97"
+    },
+    {
+      "id": "person08171+30-15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": -15,
+      "path": "pointing08/person08171+30-15.jpg",
+      "sha256": "329b6014b4d21d827d305870a3b1a2136681f0c57ba1e57f6e1e21f51a463f54"
+    },
+    {
+      "id": "person08109-60+30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": 30,
+      "path": "pointing08/person08109-60+30.jpg",
+      "sha256": "c7a280eea013da702924a74bd6d6872d835b456e889a27568ff9f5a5933e66b8"
+    },
+    {
+      "id": "person08263+15+60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": 60,
+      "path": "pointing08/person08263+15+60.jpg",
+      "sha256": "114148770fc316540804d2dea62649d41e19bbaaa965e574076560779c89aeaa"
+    },
+    {
+      "id": "person08280+60-75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": -75,
+      "path": "pointing08/person08280+60-75.jpg",
+      "sha256": "627ffa8dbed8c5a2796074e7553062c42a239f7849e01cdf9564e4e82c6065be"
+    },
+    {
+      "id": "person08240+0-90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": -90,
+      "path": "pointing08/person08240+0-90.jpg",
+      "sha256": "2713e318b8e2746447dfd4a8d543fad11f4c4f7677ab75bf59127f1406fc1e3c"
+    },
+    {
+      "id": "person08136-15+45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": 45,
+      "path": "pointing08/person08136-15+45.jpg",
+      "sha256": "e5f32e50bf6060f980fee1056b2049382c3d1106eae763e67d6d6fd2831d5f51"
+    },
+    {
+      "id": "person08158+15-15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": -15,
+      "path": "pointing08/person08158+15-15.jpg",
+      "sha256": "c03e9a04bc4d62bb8de774de3cab2d736b6e8f66769fb340dc7d4396293d20c3"
+    },
+    {
+      "id": "person08218-30-30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": -30,
+      "path": "pointing08/person08218-30-30.jpg",
+      "sha256": "000210a1623195ccfc3d751d9444d5c1af87653bde718cecce082736a2284964"
+    },
+    {
+      "id": "person08162+15+45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": 45,
+      "path": "pointing08/person08162+15+45.jpg",
+      "sha256": "3728673d05167326bdc644ee15f4db4560784c08e6c4b561871bd54230c4f828"
+    },
+    {
+      "id": "person08220-30+0.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": 0,
+      "path": "pointing08/person08220-30+0.jpg",
+      "sha256": "ca553945fe1ad4672554c46aeac5d0d58e5a9a3261d5beb53be388a9a0952b48"
+    },
+    {
+      "id": "person08130-15-45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -15,
+      "pan": -45,
+      "path": "pointing08/person08130-15-45.jpg",
+      "sha256": "c7658a635a3beecf27eb4943bbfe6eeccb90e1fded9ccb4f58d4415e87669908"
+    },
+    {
+      "id": "person08115-30-75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": -75,
+      "path": "pointing08/person08115-30-75.jpg",
+      "sha256": "f139afd3eec521c9ac6ac617713403a21c8d2dcd0e6aeac6c88cdbc80e8d0ec6"
+    },
+    {
+      "id": "person08100-90+0.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -90,
+      "pan": 0,
+      "path": "pointing08/person08100-90+0.jpg",
+      "sha256": "d9f2f73dbc643a4ad612f477f76449d6a801c4e7e5b50126ed3b4bebb44fabe1"
+    },
+    {
+      "id": "person08182+60-45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": -45,
+      "path": "pointing08/person08182+60-45.jpg",
+      "sha256": "73b83024a268c7a5a355d3e71eddae278451364fe1ee945002e8f9a762ec42cc"
+    },
+    {
+      "id": "person08102-60-75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": -75,
+      "path": "pointing08/person08102-60-75.jpg",
+      "sha256": "4318b675c32f6f163f10ac5ebe2885322e602b833ebc532b1793cf71f38d81fe"
+    },
+    {
+      "id": "person08111-60+60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": 60,
+      "path": "pointing08/person08111-60+60.jpg",
+      "sha256": "4391bb9ea3497452d1a74e3af345494014e2ee3f1f72925751e4a9aec5c3dfae"
+    },
+    {
+      "id": "person08276+30+60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": 60,
+      "path": "pointing08/person08276+30+60.jpg",
+      "sha256": "41d2b0e827ac9901524e172dd191be9698f4188fa1d779d8292f9eef3c8ac282"
+    },
+    {
+      "id": "person08101-60-90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": -90,
+      "path": "pointing08/person08101-60-90.jpg",
+      "sha256": "f164ae5efd59738382fddfdc0f6ddf9ca3672b6dde7e3e5f418586b47d95ada3"
+    },
+    {
+      "id": "person08259+15+0.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": 0,
+      "path": "pointing08/person08259+15+0.jpg",
+      "sha256": "7c1fb1b7791d827d7b45cfe6203017b4c74966c9a8fb3c8d4727e910356eaab0"
+    },
+    {
+      "id": "person08165+15+90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": 90,
+      "path": "pointing08/person08165+15+90.jpg",
+      "sha256": "a37a32572938fd92aa0dc36b6c42f06db62cc69729ed30ae1f1e8e670c66f1a0"
+    },
+    {
+      "id": "person08106-60-15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": -15,
+      "path": "pointing08/person08106-60-15.jpg",
+      "sha256": "c4d07dcd84d470b84d26fa925f1b05a93ae15fc9d0d649c7d0a6476243f02b7d"
+    },
+    {
+      "id": "person08219-30-15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -30,
+      "pan": -15,
+      "path": "pointing08/person08219-30-15.jpg",
+      "sha256": "1854e57de36ed0a27f40b8cddad206d480e66050893965959c68c2560cdd27be"
+    },
+    {
+      "id": "person08160+15+15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": 15,
+      "path": "pointing08/person08160+15+15.jpg",
+      "sha256": "098e2a50ddce797e089ce7c8f728ccb51f1a734c32d76b9ec21cae88331401b6"
+    },
+    {
+      "id": "person08170+30-30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 30,
+      "pan": -30,
+      "path": "pointing08/person08170+30-30.jpg",
+      "sha256": "4a1469eb145987cc9eed9ae8f3a774d7fb8b12aec2b77d79ca7bae366495bcc2"
+    },
+    {
+      "id": "person08252+0+90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": 90,
+      "path": "pointing08/person08252+0+90.jpg",
+      "sha256": "5b95c2646ba318fae137f324ccacbd05f6454f7d40a23bb02873059779886de3"
+    },
+    {
+      "id": "person08164+15+75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": 75,
+      "path": "pointing08/person08164+15+75.jpg",
+      "sha256": "7b950d7077fbbfa8769f77d1748017c03fe6059f25a2b41145000b9dd1cbed11"
+    },
+    {
+      "id": "person08209-60+30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": 30,
+      "path": "pointing08/person08209-60+30.jpg",
+      "sha256": "ba56fa90c795312a3cd5b6b23948d4a7b29d1c60cc9104c4b0c38cc7bc7eb3b3"
+    },
+    {
+      "id": "person08201-60-90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": -90,
+      "path": "pointing08/person08201-60-90.jpg",
+      "sha256": "e0a5471aefaa816c9a804b4b266f5926326a0a2788f7884d6e2f6fd99523163f"
+    },
+    {
+      "id": "person08110-60+45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -60,
+      "pan": 45,
+      "path": "pointing08/person08110-60+45.jpg",
+      "sha256": "86494462f08aeb95a25540fe1d42e9648a26a392b45faff8db5ea208669e6be8"
+    },
+    {
+      "id": "person08265+15+90.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 15,
+      "pan": 90,
+      "path": "pointing08/person08265+15+90.jpg",
+      "sha256": "90837f1acc194e95c172436f8ee3371181f38b584f32095887d70ee38fa55892"
+    },
+    {
+      "id": "person08273+30+15.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": 15,
+      "path": "pointing08/person08273+30+15.jpg",
+      "sha256": "8f0aff8e05472ab500bb1c881a11607c14a1d12b36687a13dcf77d64dd6a51cd"
+    },
+    {
+      "id": "person08191+60+90.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": 90,
+      "path": "pointing08/person08191+60+90.jpg",
+      "sha256": "d2e8c92d597a0b59a7ff6e813cdb685c529a4bbc5c17bcaa44b3da4ea9dcc336"
+    },
+    {
+      "id": "person08159+15+0.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": 0,
+      "path": "pointing08/person08159+15+0.jpg",
+      "sha256": "ab646f86abc0901cc9e5d6f5d00d3d5b709521f97139378f88b3ad492430d5af"
+    },
+    {
+      "id": "person08250+0+60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": 60,
+      "path": "pointing08/person08250+0+60.jpg",
+      "sha256": "c2be67299454bfcd83499f3c7c409370e4e6f3f63f1608a2c708d3e5d4464be4"
+    },
+    {
+      "id": "person08211-60+60.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": -60,
+      "pan": 60,
+      "path": "pointing08/person08211-60+60.jpg",
+      "sha256": "163d7026611cc28519ca1380b8a8793cd9f3a676ad79145198a4b76271f55f65"
+    },
+    {
+      "id": "person08143+0-45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": -45,
+      "path": "pointing08/person08143+0-45.jpg",
+      "sha256": "5e2c40ce1321282513efa30364d45095041a20fa4915009e874e5064f9ace435"
+    },
+    {
+      "id": "person08122-30+30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": 30,
+      "path": "pointing08/person08122-30+30.jpg",
+      "sha256": "6ddaf48cca81879d2ccaad79c0e3fe1033f585a6ecc5605a721a1638801bd7a4"
+    },
+    {
+      "id": "person08121-30+15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": -30,
+      "pan": 15,
+      "path": "pointing08/person08121-30+15.jpg",
+      "sha256": "7a11369ffef85f269eef9f875980216783ecd8bb2e1ba4a8a3d333d100f19c68"
+    },
+    {
+      "id": "person08151+0+75.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": 75,
+      "path": "pointing08/person08151+0+75.jpg",
+      "sha256": "83de4a08bd4db27bfaadc9285cd84985de9693882744280bd30ada47b4427c95"
+    },
+    {
+      "id": "person08290+60+75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 60,
+      "pan": 75,
+      "path": "pointing08/person08290+60+75.jpg",
+      "sha256": "0abd4899a054ee6258ba3d3780a98ea856b8957d28b1a8bb75b1dc0b8155d0d8"
+    },
+    {
+      "id": "person08248+0+30.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 0,
+      "pan": 30,
+      "path": "pointing08/person08248+0+30.jpg",
+      "sha256": "46762af0cdafdade17fe8f506d0154b677e327bd88bc5946e8292301c08f3813"
+    },
+    {
+      "id": "person08188+60+45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": 45,
+      "path": "pointing08/person08188+60+45.jpg",
+      "sha256": "da569d8fef59f0c9030e5afa828cd2675f70b6aa5b7097b81d0dc78710a9ab2b"
+    },
+    {
+      "id": "person08150+0+60.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": 60,
+      "path": "pointing08/person08150+0+60.jpg",
+      "sha256": "9f43798975add88e4e8928bea7e8790f6cc2159bb7138089aa622c53be469c48"
+    },
+    {
+      "id": "person08161+15+30.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 15,
+      "pan": 30,
+      "path": "pointing08/person08161+15+30.jpg",
+      "sha256": "9df8cf1b01c52cb4d53a4b837550077d4e93bbb4d4dc17a631ed2f985b9f0899"
+    },
+    {
+      "id": "person08267+30-75.jpg",
+      "subject": 8,
+      "series": 2,
+      "tilt": 30,
+      "pan": -75,
+      "path": "pointing08/person08267+30-75.jpg",
+      "sha256": "6a016935cc7f2997886bef3b01dbc8ac416d4730fc53ac1f98cf8281307d89c6"
+    },
+    {
+      "id": "person08149+0+45.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 0,
+      "pan": 45,
+      "path": "pointing08/person08149+0+45.jpg",
+      "sha256": "923e8f7513d61e72b355b3bc25823a3ae2a963aa762dc50859353b7bf93c7a36"
+    },
+    {
+      "id": "person08186+60+15.jpg",
+      "subject": 8,
+      "series": 1,
+      "tilt": 60,
+      "pan": 15,
+      "path": "pointing08/person08186+60+15.jpg",
+      "sha256": "2a90408022cb6cc14d7b3088d149257ad86e666327db633ddc426ca0ab969ff5"
+    }
+  ]
+}

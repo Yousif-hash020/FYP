@@ -1,6 +1,5 @@
 """Unit tests for access-controlled reports, operational analytics, and secure exports."""
 
-import json
 from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID, uuid4
@@ -39,7 +38,7 @@ INCIDENT_ID = uuid4()
 def user_session(actor_id: UUID = ADMIN_ID) -> UserSession:
     return UserSession(
         session_id="test_session",
-        csrf_token="test_csrf",
+        csrf_token="test_csrf",  # noqa: S106 -- synthetic test value, never a credential
         issuer="https://auth.univ.edu",
         subject=str(actor_id),
         display_name="Test User",
@@ -49,7 +48,9 @@ def user_session(actor_id: UUID = ADMIN_ID) -> UserSession:
     )
 
 
-def build_repo(actor_id: UUID = ADMIN_ID, is_admin: bool = True) -> tuple[ReportRepository, AsyncMock, AsyncMock, AsyncMock, AsyncMock, AsyncMock]:
+def build_repo(
+    actor_id: UUID = ADMIN_ID, is_admin: bool = True
+) -> tuple[ReportRepository, AsyncMock, AsyncMock, AsyncMock, AsyncMock, AsyncMock]:
     access = MagicMock()
     tx = AsyncMock()
     tx.principal.institution_id = INSTITUTION_ID
@@ -214,7 +215,10 @@ async def test_get_attempt_activity_timeline_cleared_on_appeal() -> None:
             appeal_id=uuid4(),
             appeal_grounds="It was a scientific calculator approved by exam policy.",
             appeal_status="OVERTURNED",
-            appeal_rationale="Policy allows approved scientific calculators; confirmed model matches approved list.",
+            appeal_rationale=(
+                "Policy allows approved scientific calculators; "
+                "confirmed model matches approved list."
+            ),
             appeal_decided_at=now - timedelta(minutes=5),
         )
     }

@@ -1,0 +1,14 @@
+{
+  "verification": "A roughly20-minute scheduling/suspend gap inflated mean latency; NVML Unknown Error stopped the sampler partway. Preserve raw report, do not use its mean FPS/device peak as a capacity claim.",
+  "accuracy": "All1085 image attempts completed;319 ValueErrors. Eight failed development frames inspected: multiple background faces trigger single-face refusal. No errors removed or threshold retuned.",
+  "face_first_attempt": "Evaluation helper retained its original default REPORT path and failed before processing the new cohort. Fixed load binding; completed exactly one new-final inference.",
+  "gaze_candidate": {
+    "model": "hysts/ptgaze-eth-xgaze-resnet18",
+    "source": "https://huggingface.co/hysts/ptgaze-eth-xgaze-resnet18",
+    "architecture": "11.2M-parameter ResNet18, independently trained on ETH-XGaze",
+    "decision": "Do not download/run with raw face crops; publisher requires metric normalized-camera input and inverse output transform",
+    "next_prerequisite": "Pinned normalization implementation, real intrinsics/geometry, development-only camera-axis parity; no GT pose/target supplied to inference",
+    "rights": "MIT author's weights; ETH research-data restrictions need review; no commercial clearance"
+  },
+  "head": "6DRepNet360 gives +.0041 development F1 but is slower with worse yaw MAE; reject replacement, keep existing model with pitch5 candidate only."
+}

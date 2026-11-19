@@ -13,6 +13,7 @@ GazeDirection = Literal[
 ]
 PhoneOwnershipStatus = Literal["NONE", "UNASSOCIATED", "NEAR_HAND", "UNKNOWN_OWNERSHIP"]
 ObservationStatus = Literal["OBSERVED", "UNCERTAIN", "NOT_ANALYZED"]
+Capability = Literal["person", "phone", "head_pose", "eye"]
 SessionStatus = Literal["ACTIVE", "COMPLETED"]
 Source = Literal["camera", "screen_share"]
 
@@ -79,6 +80,7 @@ class ObjectObservation(Contract):
     label: ObjectLabel
     bbox: BoundingBox
     confidence: float = Field(ge=0.0, le=1.0)
+    track_id: int | None = Field(default=None, ge=0, le=1_000_000)
     association: PhoneAssociation = Field(default_factory=PhoneAssociation)
 
 
@@ -107,14 +109,17 @@ class FrameObservation(Contract):
     uncertainty: float = Field(ge=0.0, le=1.0)
     status: ObservationStatus = "OBSERVED"
     model_revision: UUID | None = None
+    # Empty preserves existing clients. New runtimes explicitly distinguish an
+    # unavailable detector from an observed negative for each capability.
+    capabilities: dict[Capability, ObservationStatus] = Field(default_factory=dict, max_length=4)
+    capability_models: dict[Capability, Digest] = Field(default_factory=dict, max_length=4)
 
     @model_validator(mode="after")
     def validate_coherence(self) -> Self:
         if self.status != "NOT_ANALYZED" and len(self.persons) != self.person_count:
             raise ValueError("Person count must match length of detected persons")
-        if self.status == "NOT_ANALYZED":
-            if self.uncertainty != 1.0:
-                raise ValueError("Unanalyzed frames must report uncertainty=1.0")
+        if self.status == "NOT_ANALYZED" and self.uncertainty != 1.0:
+            raise ValueError("Unanalyzed frames must report uncertainty=1.0")
         return self
 
 
@@ -166,13 +171,19 @@ class ObservationQuery(Contract):
     start_pts: int | None = Field(default=None, ge=0)
     end_pts: int | None = Field(default=None, ge=0)
     limit: int = Field(default=100, ge=1, le=500)
+    latest: bool = False
+    source: Source | None = None
+    worker_only: bool = False
     min_uncertainty: float | None = Field(default=None, ge=0.0, le=1.0)
 
     @model_validator(mode="after")
     def validate_range(self) -> Self:
-        if self.start_pts is not None and self.end_pts is not None:
-            if self.start_pts > self.end_pts:
-                raise ValueError("start_pts must not exceed end_pts")
+        if (
+            self.start_pts is not None
+            and self.end_pts is not None
+            and self.start_pts > self.end_pts
+        ):
+            raise ValueError("start_pts must not exceed end_pts")
         return self
 
 

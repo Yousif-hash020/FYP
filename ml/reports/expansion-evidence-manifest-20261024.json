@@ -1,0 +1,71 @@
+{
+  "scope": "EXPERIMENTAL_PHONE_EXPANSION_NOT_ACCEPTED_MODEL",
+  "date": "2026-10-24",
+  "files": [
+    {
+      "path": "ml/reports/phone-expansion-20261024.json",
+      "bytes": 37552,
+      "sha256": "ae5793c8338ae110b3ce1d1e772e8a09dc7fb7693b5412e946449c4d2fb434c6"
+    },
+    {
+      "path": "ml/reports/phone-expansion-data-20261024.json",
+      "bytes": 36005,
+      "sha256": "f2d59bd3cd9c56e49d9bdedc9de9d878e566392a562db148bf46f6e0a37a7a03"
+    },
+    {
+      "path": "ml/configs/phone-expansion-budget-proposal.json",
+      "bytes": 1096,
+      "sha256": "7d8d3e18a32feea38b47a7358bd6f6889631d8380aa5963c20db3122a3d84503"
+    },
+    {
+      "path": "ml/configs/phone-expansion-v1.json",
+      "bytes": 912,
+      "sha256": "ad433398198106b054e02a0942730d79464ae2f10fec9d8f2070ea89269e7fce"
+    },
+    {
+      "path": "ml/model_cards/mobile_phone.md",
+      "bytes": 6279,
+      "sha256": "30dd1dde3b1a5af9fe7186c08dc95d573494b206a88b451e1fd628a82d1b8bbc"
+    },
+    {
+      "path": "docs/ml/PHONE_EXPANSION_EXPERIMENT.md",
+      "bytes": 6409,
+      "sha256": "ef4fcfe264afe2d307a9819d25a0e4f173e04ed8e610b4e4a4386f09f1005dc1"
+    },
+    {
+      "path": "docs/coordination/CODEX_ML_STATUS.md",
+      "bytes": 10280,
+      "sha256": "5087bbce85d0935b2425f09cc9d9d9217db97d088cf67579ca718460623ca09f"
+    },
+    {
+      "path": "docs/ai/TRAINING_EXECUTION.md",
+      "bytes": 8101,
+      "sha256": "87aad2e4f77bee6ecca6a3af4153c94281cdb670a68932adde1b514b00ac0e7b"
+    },
+    {
+      "path": "artifacts/test-results/ml-expansion-boundaries-20261024.xml",
+      "bytes": 1437,
+      "sha256": "fcfa0cdba5c3f04e89e38dca8d84130ef222b3faa3e22c48f66258dd85489737"
+    },
+    {
+      "path": "artifacts/test-results/ml-phone-expansion-20261024-01.log",
+      "bytes": 28424,
+      "sha256": "9aab50e3bcbf11f2d7e7f1bc1cbefa05dcea6ad815c3c437f8a2b4f69dc6bbb6"
+    },
+    {
+      "path": "artifacts/test-results/ml-expansion-checkpoint-20261024.log",
+      "bytes": 982,
+      "sha256": "d7dd35e9c0492a754306abab2565e1a107aad2364d92fdc6c6b872d2ea33dacd"
+    },
+    {
+      "path": "artifacts/test-results/ml-expansion-checkpoint-20261024-02.log",
+      "bytes": 1378,
+      "sha256": "b2432902dbafa219ca19f2af38ec476052438af2ddf2f12ffd0cd39014773101"
+    },
+    {
+      "path": "artifacts/test-results/ml-expansion-finalize-20261024.log",
+      "bytes": 840,
+      "sha256": "d1160f6e12ec4e426fc0c00943ea547a58e89c5ba54d91fd4aa603703a11a078"
+    }
+  ]
+}

@@ -1,0 +1,626 @@
+[
+  {
+    "id": "16/frame_00009_pose.txt",
+    "path": "biwi/25f8c45df5d3e2a92513ee75.png",
+    "sha256": "781788b61000813835fa9ef912ecec06ba72ff6b1ac17fd1d213e9a0cbc2ccec",
+    "bytes": 362888
+  },
+  {
+    "id": "16/frame_00021_pose.txt",
+    "path": "biwi/03f13e7b1a55d33d326638bd.png",
+    "sha256": "ec190775f56ff97a8d023e6d376892af55e83c93a444458a4c8d950ecf90d4ab",
+    "bytes": 362957
+  },
+  {
+    "id": "16/frame_00047_pose.txt",
+    "path": "biwi/6d73a672b5d1efc33db6f6a7.png",
+    "sha256": "c92b3d3e9915733eafb5246b214cafd7e0e2e05f540772c1fb82985bb332738f",
+    "bytes": 362715
+  },
+  {
+    "id": "16/frame_00767_pose.txt",
+    "path": "biwi/75987707ed8b38ea5b9f6079.png",
+    "sha256": "a9f77f6f0665908c0d8cf97eb828adf8fa8144c25ac9c79ae7323a16c815cad9",
+    "bytes": 364515
+  },
+  {
+    "id": "16/frame_00082_pose.txt",
+    "path": "biwi/5476b4859ca88331027ec828.png",
+    "sha256": "ab670e7df8328b5aec08c5d699f05af95d9cbb0a05138372d47648756f025e4d",
+    "bytes": 362991
+  },
+  {
+    "id": "16/frame_00782_pose.txt",
+    "path": "biwi/5eb56bd9a1fecdca17ad77fb.png",
+    "sha256": "8ce4e6d75f22e0630d23a61e90c75538ae6af10b84256a3fdbb0d018aeaeccac",
+    "bytes": 366229
+  },
+  {
+    "id": "16/frame_00766_pose.txt",
+    "path": "biwi/149002ce883e4a84d4003c68.png",
+    "sha256": "c681a4aba02fac69b86e2d00e837f73379e94bb1e197d015705fd5e3564f5726",
+    "bytes": 365062
+  },
+  {
+    "id": "16/frame_00828_pose.txt",
+    "path": "biwi/3229fdb51825df83d1686c86.png",
+    "sha256": "8a3598dbd22f3df47842b343953a72072d1aaaac2aeabeedffff85c50a548bc9",
+    "bytes": 366092
+  },
+  {
+    "id": "16/frame_00480_pose.txt",
+    "path": "biwi/025a3b13b4e9d4f66e9163af.png",
+    "sha256": "b412f190493a8fd49cb3c8eda86de8207ab4910e9c163b59795df8b413063dd7",
+    "bytes": 364660
+  },
+  {
+    "id": "16/frame_00131_pose.txt",
+    "path": "biwi/bb5431e1a9e302cdb915addc.png",
+    "sha256": "cad5b6233439b1ccdb00d0ecc8d213aedc1522b10440f980bd19150c24251c9a",
+    "bytes": 363050
+  },
+  {
+    "id": "16/frame_00706_pose.txt",
+    "path": "biwi/367f39fa4d448ee4f5dfdd1e.png",
+    "sha256": "c009df9601224e2429ff30db5dd25ba6a14c4ace5fa2af3dd71ffb75a387e589",
+    "bytes": 362815
+  },
+  {
+    "id": "16/frame_00479_pose.txt",
+    "path": "biwi/728d58b1b8858f8bc657c877.png",
+    "sha256": "3fb08f45dfc5f73993089545caae67fe5d6a0357c90d6ce6487bd6df9756421e",
+    "bytes": 364915
+  },
+  {
+    "id": "16/frame_00608_pose.txt",
+    "path": "biwi/aa5c28451714764734212a84.png",
+    "sha256": "a465d37136505906c81f1039bcb8fcc1cda1d617144dda4cfb049d621639a2ff",
+    "bytes": 364598
+  },
+  {
+    "id": "16/frame_00419_pose.txt",
+    "path": "biwi/7fd7a0c8f550c1d19af8ec23.png",
+    "sha256": "f5bff0bdcbd2509f7b340a2043421701dfc0731461c22861b518937f9d18aba6",
+    "bytes": 364161
+  },
+  {
+    "id": "16/frame_00798_pose.txt",
+    "path": "biwi/98a91da3d4359c1234d5908d.png",
+    "sha256": "b758ba2f0a96ed0fc236f7796508eddfe77b544b54a94922a9160ee61a04d24e",
+    "bytes": 365488
+  },
+  {
+    "id": "16/frame_00843_pose.txt",
+    "path": "biwi/a9e625f2759b39479c1bb85f.png",
+    "sha256": "42146a5fe9ba840aad6132116179477a0a104f8bd582b5b2294d728793928466",
+    "bytes": 380223
+  },
+  {
+    "id": "16/frame_00627_pose.txt",
+    "path": "biwi/20b6ba87c1016c34dc6c9d79.png",
+    "sha256": "64b1ff079f527c93892fa90600d31c51b02abebbdea86aeac5b11c289821a6a4",
+    "bytes": 365286
+  },
+  {
+    "id": "16/frame_00720_pose.txt",
+    "path": "biwi/9bc146bae17776c1b92d2cb5.png",
+    "sha256": "f8ab9c3590dbace0f77631ea68acee76a4713c4d95a5a92051c87949e80a7266",
+    "bytes": 363198
+  },
+  {
+    "id": "16/frame_00655_pose.txt",
+    "path": "biwi/d393e935a2fd7b1586f182e2.png",
+    "sha256": "c17c4bd0cce793bbae08a269cfccc1d0529990ffdb796e36b740ee033689cf62",
+    "bytes": 361170
+  },
+  {
+    "id": "16/frame_00124_pose.txt",
+    "path": "biwi/5f0521b582485381aead7193.png",
+    "sha256": "0cc020807f2abf6c4bd44140563208db3ad2616eabd0ab98d290de52dde942b0",
+    "bytes": 362769
+  },
+  {
+    "id": "16/frame_00535_pose.txt",
+    "path": "biwi/40449dc9877771a299c29869.png",
+    "sha256": "5470221250c5a7ff82bb52210e85f71c57f6f3af236ba9e845dacc91db532637",
+    "bytes": 363573
+  },
+  {
+    "id": "16/frame_00700_pose.txt",
+    "path": "biwi/5f33e141566a3811efc06755.png",
+    "sha256": "d98a2ee6e7b0a849b19e5b67d71659e50bc84b6bdaf2554843567b2013a97f35",
+    "bytes": 361475
+  },
+  {
+    "id": "16/frame_00364_pose.txt",
+    "path": "biwi/2b8718a5a241eb7e093521ba.png",
+    "sha256": "fa03910aa616a5f6bdf3222202024e846a27fd1ed1cc1ebccf02f037d4cab84b",
+    "bytes": 365168
+  },
+  {
+    "id": "16/frame_00614_pose.txt",
+    "path": "biwi/3c739c217ef8c0fcc5002c77.png",
+    "sha256": "6a61832f30a71e100dd6a4fbbcb0adaaceea140e9f24e6f3c432e56143376889",
+    "bytes": 364859
+  },
+  {
+    "id": "16/frame_00726_pose.txt",
+    "path": "biwi/bf8c470a6461279a1a859e9b.png",
+    "sha256": "1ce13cefa298028f5c6197980b42d79ae409a4de993793bd08b04d5d67a05abb",
+    "bytes": 362980
+  },
+  {
+    "id": "16/frame_00779_pose.txt",
+    "path": "biwi/1501701ae8266fddd7e86d6d.png",
+    "sha256": "da20fce11d0b853b77c8fcf44ec3f76a1a38ffb412743fc1847c9d7b6f7be0ac",
+    "bytes": 365082
+  },
+  {
+    "id": "09/frame_00003_pose.txt",
+    "path": "biwi/a3104936b1dfce01b66b5641.png",
+    "sha256": "73e4646fa631ed89fab373fc173cbd4ee68798398823c62e4a3d3a061c933ca5",
+    "bytes": 395315
+  },
+  {
+    "id": "09/frame_00635_pose.txt",
+    "path": "biwi/ca99a1c84555b88e8d7248c3.png",
+    "sha256": "4c661e8110f9efdad7c1196f05fe28360c8a7c3b13d2d7689092c71d35f89a52",
+    "bytes": 393692
+  },
+  {
+    "id": "09/frame_00819_pose.txt",
+    "path": "biwi/52835a58d416ff39743f5319.png",
+    "sha256": "0e8a567aa872f32992c819ba81e6a0edb338915dc382d4b80a26b3aa64ec8ac5",
+    "bytes": 389318
+  },
+  {
+    "id": "09/frame_00578_pose.txt",
+    "path": "biwi/825c6d3bdb82e90c98bfcafa.png",
+    "sha256": "455246eed745fb6336a352e1decf821c21d98d3273cdb2beaa9311ba1fe32085",
+    "bytes": 394129
+  },
+  {
+    "id": "09/frame_00260_pose.txt",
+    "path": "biwi/99e9c188e6319870c12e7b38.png",
+    "sha256": "57922605596ccbac767116e7266d171f79759eb5ed3c931a72a35b82cd0f372a",
+    "bytes": 396583
+  },
+  {
+    "id": "09/frame_00284_pose.txt",
+    "path": "biwi/0d3091279d0abafe52558a61.png",
+    "sha256": "def88b931e186c9d5e5292fae8ccaab513c8d729c9687a25da33cd18ffe83388",
+    "bytes": 396754
+  },
+  {
+    "id": "09/frame_00584_pose.txt",
+    "path": "biwi/5d051cd289e9b37a4486b077.png",
+    "sha256": "6468fca0d5d939d17c77e524aabfa7ec8c093dc9ea0e7104caf4f936da700eb9",
+    "bytes": 394039
+  },
+  {
+    "id": "09/frame_00678_pose.txt",
+    "path": "biwi/6640f4258a1b2dfdd86addd6.png",
+    "sha256": "04a2852373f39ca23dfaa8e546b3f0c44795ab666413c15129bccc40021304ad",
+    "bytes": 393279
+  },
+  {
+    "id": "09/frame_00628_pose.txt",
+    "path": "biwi/b9f8d5a381201c4e38e4ba36.png",
+    "sha256": "5abe89ce4ef81406439a5790cf13a6ba50b7ec138a64fa7db8393f49f0015974",
+    "bytes": 394326
+  },
+  {
+    "id": "09/frame_00641_pose.txt",
+    "path": "biwi/7251d34e47f1acd9a50c57a1.png",
+    "sha256": "6b4902a1548ae57b00d477bac12e277e47fc01fd42ad4effa0e0a90b9e9dbb2c",
+    "bytes": 393970
+  },
+  {
+    "id": "09/frame_00302_pose.txt",
+    "path": "biwi/5c9c13dfbf41c55c79f726c3.png",
+    "sha256": "5db93bc04f35bd0eb1d31accb415672f051a57372c8dd2a1e88c9e148e9c3196",
+    "bytes": 396175
+  },
+  {
+    "id": "09/frame_00060_pose.txt",
+    "path": "biwi/9974c06874ce5ebdf352efc6.png",
+    "sha256": "5771b5950477f9242cd7980b2de29097f91e144a9007919c727b65507629da54",
+    "bytes": 395364
+  },
+  {
+    "id": "09/frame_00128_pose.txt",
+    "path": "biwi/6d52eb88b01a659eea80493d.png",
+    "sha256": "2756721ec879f845d50a0d945052e9eecfa589b6a611ffb067dc7e40fb713198",
+    "bytes": 395497
+  },
+  {
+    "id": "09/frame_00790_pose.txt",
+    "path": "biwi/2861dda4036b552d08239f95.png",
+    "sha256": "0a3f656e4822ff104a5b93a85c7bb787e0084cddb5a47fb8c6731f02ab3ce449",
+    "bytes": 389800
+  },
+  {
+    "id": "09/frame_00663_pose.txt",
+    "path": "biwi/d26f1fd9c3bc60c4161fe9c6.png",
+    "sha256": "844d749be8f39cd152c5edc9abc7e3f7a5669d087c75c6a7bc3217407bee96c6",
+    "bytes": 393886
+  },
+  {
+    "id": "09/frame_00376_pose.txt",
+    "path": "biwi/a3e4c31278954005ffc6b86d.png",
+    "sha256": "f259d8fc68a22979c142efb39a2e07899f3ab03fadac697a96a683944eb13756",
+    "bytes": 396140
+  },
+  {
+    "id": "09/frame_00162_pose.txt",
+    "path": "biwi/515740988759c201fb52c2ef.png",
+    "sha256": "d7f70bca75cd71ba5c738fc5757c1eaaf71202919057f5cb03e99fa66c1d1262",
+    "bytes": 396207
+  },
+  {
+    "id": "09/frame_00869_pose.txt",
+    "path": "biwi/f94b8c01a51004a0606b288a.png",
+    "sha256": "dcfbcbdadd938f7b88c8079df285caeef8b24db138ea6ba43ccf69eac7846564",
+    "bytes": 393205
+  },
+  {
+    "id": "09/frame_00295_pose.txt",
+    "path": "biwi/a7ed155e38108357c1ddec00.png",
+    "sha256": "f51b98dab94e4677a6aa8f7b97cc169f0b16ec6880426f938dbe658157251f48",
+    "bytes": 396179
+  },
+  {
+    "id": "09/frame_00103_pose.txt",
+    "path": "biwi/a05ccf73514d5eac2823e95c.png",
+    "sha256": "9f87606576326615f8fe75d086312e5cad2b9bb673c64e9981506b4ea41ce4ea",
+    "bytes": 394424
+  },
+  {
+    "id": "09/frame_00138_pose.txt",
+    "path": "biwi/1e301754314e12dca539195a.png",
+    "sha256": "fa3474313d2e7d6104a672051b945d433734a2b49e511fdf05c35027bbc573ff",
+    "bytes": 396161
+  },
+  {
+    "id": "09/frame_00692_pose.txt",
+    "path": "biwi/381f20882f67297e39363b0f.png",
+    "sha256": "58c2b6d1d84629f849e68fd4f6102635dc944e3b910fa852ec6c7d732f5eb94e",
+    "bytes": 392197
+  },
+  {
+    "id": "09/frame_00547_pose.txt",
+    "path": "biwi/d91c3c1eb8b3cfa37ce37424.png",
+    "sha256": "f03a30af90db87d59d8f17002d4b245d50c9e84e14917845a11429744b3d41ad",
+    "bytes": 394802
+  },
+  {
+    "id": "09/frame_00619_pose.txt",
+    "path": "biwi/49ddd5f7711799769c4a90cc.png",
+    "sha256": "36708495b986e9da9e11ec2f8929da5fd78409f1e712903bdaf21cda57388200",
+    "bytes": 393996
+  },
+  {
+    "id": "09/frame_00407_pose.txt",
+    "path": "biwi/bd137e90300483b5a0c2ce4f.png",
+    "sha256": "38ee7d783d273f331a93c396e0649745a69aa1cc77162d20a474563d19853876",
+    "bytes": 396226
+  },
+  {
+    "id": "09/frame_00336_pose.txt",
+    "path": "biwi/7eae8ac8ea0cd9f830add54c.png",
+    "sha256": "986744e32ea367497e3580c4ffb68b0b90fccb5fbb3c2530d782917898987e12",
+    "bytes": 395919
+  },
+  {
+    "id": "01/frame_00003_pose.txt",
+    "path": "biwi/c2c5d2f456fba3063a70b0bd.png",
+    "sha256": "4dee8f04134ec9ce4482ae27057374a56832c26c5622a7f581d6d94445a4842b",
+    "bytes": 376627
+  },
+  {
+    "id": "01/frame_00100_pose.txt",
+    "path": "biwi/0e6ce2c001e635d1ef0837a6.png",
+    "sha256": "75d6c7149c99ebf8709ca4d5d4cfc20d34543686e6efc56ff5906143dee00e62",
+    "bytes": 376344
+  },
+  {
+    "id": "01/frame_00443_pose.txt",
+    "path": "biwi/ed2d6e337f14db1525fb838a.png",
+    "sha256": "3ac5e1decf1cad88e47bc4c0c967f9f12e5fdb79e4a25817f1d92170f1a9784c",
+    "bytes": 370232
+  },
+  {
+    "id": "01/frame_00048_pose.txt",
+    "path": "biwi/98be7e89afa23abbac8058ec.png",
+    "sha256": "40e4d4c0122fcd1f71d156a7ec5ccbddf581f3e54800943623e9252bce1ac0a6",
+    "bytes": 376019
+  },
+  {
+    "id": "01/frame_00267_pose.txt",
+    "path": "biwi/b81149a39a98364c568bb4ac.png",
+    "sha256": "e74d469ca93ecce6d802e4589ed33a21f360fca7e87ac381bbf329343d8bc5ad",
+    "bytes": 376231
+  },
+  {
+    "id": "01/frame_00065_pose.txt",
+    "path": "biwi/b57114a374201c1d863d8f15.png",
+    "sha256": "faedace6b17d9e17bf5e4219031a762a91e5dcebebb9e86cf275ba31426d60b2",
+    "bytes": 376425
+  },
+  {
+    "id": "01/frame_00368_pose.txt",
+    "path": "biwi/20aa5f3725f6d3412175bb50.png",
+    "sha256": "8ee3affb5db1ca67470495962557a8f33d2a893bc5a16ba5a59665e1b6ad70b4",
+    "bytes": 374671
+  },
+  {
+    "id": "01/frame_00013_pose.txt",
+    "path": "biwi/8a39ee91b9c888e735d7444b.png",
+    "sha256": "c12b311109d6bcb6c27e8bb01c11d4deffa96e3ed6ee62c3dd848a6cea59adec",
+    "bytes": 376693
+  },
+  {
+    "id": "01/frame_00139_pose.txt",
+    "path": "biwi/224998e0b667ac394dd4486e.png",
+    "sha256": "88869d3f256528a76e3756c5e798ed1d0eafff4f53481d41767b295863180204",
+    "bytes": 376413
+  },
+  {
+    "id": "01/frame_00474_pose.txt",
+    "path": "biwi/f42b9f818239a238b0182ccf.png",
+    "sha256": "917adef540005691193ab1b685a238a2f0432547435b58dbf07d2c4fe6b11bd0",
+    "bytes": 375400
+  },
+  {
+    "id": "01/frame_00045_pose.txt",
+    "path": "biwi/14a7de6535ba9180d5cf9bee.png",
+    "sha256": "13667e63a6b60b368ab96f12f6051e4d945245d876e5acdd0bc7acad124cfd18",
+    "bytes": 376422
+  },
+  {
+    "id": "01/frame_00425_pose.txt",
+    "path": "biwi/aa5d40c8618bcef6a810625d.png",
+    "sha256": "a483155fdf86da5ef99f55d66ca29ef7225dfa59e0cc374883c79d093ba75e25",
+    "bytes": 375005
+  },
+  {
+    "id": "01/frame_00233_pose.txt",
+    "path": "biwi/8eb57081cbed71a4aa99cb33.png",
+    "sha256": "37d7bfba86d5373d1b73b330043bb436f1fd8e273318c21784951c81e398996a",
+    "bytes": 375432
+  },
+  {
+    "id": "01/frame_00215_pose.txt",
+    "path": "biwi/7d1d7ce6097831dfc0eaffc2.png",
+    "sha256": "916354a62092d3c90d63e338d8fc7aa8a942644aa945b05db567afce5685363d",
+    "bytes": 376797
+  },
+  {
+    "id": "01/frame_00491_pose.txt",
+    "path": "biwi/ff86d9078810ee961fe99d19.png",
+    "sha256": "e7562211d08af4759538dccd92bf0071b98fa5f5fb82ecfca40e7eb8b9750d60",
+    "bytes": 376445
+  },
+  {
+    "id": "01/frame_00326_pose.txt",
+    "path": "biwi/68619472de09b6aba827ec0f.png",
+    "sha256": "d1025275b103c3ad29a5e2487dcda61ce2446dbded0943e6b9dac0f419441ad1",
+    "bytes": 376851
+  },
+  {
+    "id": "01/frame_00230_pose.txt",
+    "path": "biwi/48138eb96448b50690de420d.png",
+    "sha256": "4e1c332fc01d85f9f4ece51526cb384178348b3379e1b92ca835eec3184a0ebd",
+    "bytes": 375768
+  },
+  {
+    "id": "01/frame_00138_pose.txt",
+    "path": "biwi/a342b1cd802698a60e60d1ec.png",
+    "sha256": "743939b628eb8943fe4e7140019e2b26f734bb9b5ff1bd2a85e2609366769651",
+    "bytes": 376217
+  },
+  {
+    "id": "01/frame_00075_pose.txt",
+    "path": "biwi/21a02e35d0ee663f33d0026b.png",
+    "sha256": "4eb2d5ee23c08da599b6655c5311938d83520e86e825b2dd3c28298d90dce35c",
+    "bytes": 376025
+  },
+  {
+    "id": "01/frame_00249_pose.txt",
+    "path": "biwi/4cc3b150a049c1605a075592.png",
+    "sha256": "f33b818398ef7a909b28eb4c2237e97ab78daba26657e728aa543f114abf403b",
+    "bytes": 375588
+  },
+  {
+    "id": "01/frame_00461_pose.txt",
+    "path": "biwi/b924b793714d880e766c72e5.png",
+    "sha256": "108473dd319085d647d0b98d425bb71f192077f6d0988728e81abcbba9c19457",
+    "bytes": 373938
+  },
+  {
+    "id": "01/frame_00060_pose.txt",
+    "path": "biwi/75cc23a60d51929056b47a6d.png",
+    "sha256": "69a677d67f2aaa1ccab23f4d93f140556c1e4fa1cc8086dabae0ab9167749921",
+    "bytes": 376147
+  },
+  {
+    "id": "01/frame_00245_pose.txt",
+    "path": "biwi/af9812754bd46a407615b04d.png",
+    "sha256": "4b1d419aa78b3bd9863aa0a4b74c826675a2cdec55bcf254dc2976cf652033d3",
+    "bytes": 376132
+  },
+  {
+    "id": "01/frame_00470_pose.txt",
+    "path": "biwi/a1b680b9eed0277c487d7516.png",
+    "sha256": "72a8d4e79248f0be910dcd24fafd3a4ee936c72921aab6656886fb1689edf8ad",
+    "bytes": 375107
+  },
+  {
+    "id": "01/frame_00457_pose.txt",
+    "path": "biwi/d867242cb41b8e89dd209d3a.png",
+    "sha256": "b80d40a64ba33cfb3d80e09d51757dd8082ed4abf427b98bb17aee4b3ad553e3",
+    "bytes": 372962
+  },
+  {
+    "id": "01/frame_00164_pose.txt",
+    "path": "biwi/1a00279b5049098f2a337891.png",
+    "sha256": "3168fab3c38acf4aa1325b8bab02c749a3fbfa2abe03855f83fcb8630e2a2421",
+    "bytes": 376405
+  },
+  {
+    "id": "14/frame_00010_pose.txt",
+    "path": "biwi/03d5f04589c3ec485d053065.png",
+    "sha256": "f88d52fe221d349852eb6bc7a0dcd91914a3d471bc3e0280586d2a61737b32d9",
+    "bytes": 368543
+  },
+  {
+    "id": "14/frame_00157_pose.txt",
+    "path": "biwi/2df34509137e2c5665619077.png",
+    "sha256": "184099984bcc91293d3a5c4102162b224eca2c6325ca46cba1bbd300a8adeb56",
+    "bytes": 368720
+  },
+  {
+    "id": "14/frame_00675_pose.txt",
+    "path": "biwi/ebfdccb450e9aa5a99d70d19.png",
+    "sha256": "e5bf1191b00d77e549293f3c4a1a31a01d746ce1f7369d1cc6c9a6fa3e32f316",
+    "bytes": 368110
+  },
+  {
+    "id": "14/frame_00224_pose.txt",
+    "path": "biwi/db98adf4673796169aafefe0.png",
+    "sha256": "6f666b5c3c044382b4af342b7e7a8fd0c14047ffde23c7e4c2a7ed4df1144b59",
+    "bytes": 367675
+  },
+  {
+    "id": "14/frame_00321_pose.txt",
+    "path": "biwi/0e557e15a002297407323428.png",
+    "sha256": "a1a7d51753d2f07579b6ed9f7d4f17df439c2533850a688462a1ef1999c9bf5b",
+    "bytes": 370430
+  },
+  {
+    "id": "14/frame_00217_pose.txt",
+    "path": "biwi/28adcf177dcf39e5190ff885.png",
+    "sha256": "80043a427097e04fce0d72dac51079428e289df25bd9e3bcf561f1969f8a1536",
+    "bytes": 368175
+  },
+  {
+    "id": "14/frame_00463_pose.txt",
+    "path": "biwi/2f4f23a5df6fc64f60a52ce6.png",
+    "sha256": "736ed12cf3507191881bf85cf205e42d63986bef9c053b72a8b75521d8081ff8",
+    "bytes": 368741
+  },
+  {
+    "id": "14/frame_00137_pose.txt",
+    "path": "biwi/199cbca7091fa3554313da48.png",
+    "sha256": "10337c11921316d465ed972e8b5d2b6490958b27a8eed56e9846eca3db2b87e8",
+    "bytes": 368514
+  },
+  {
+    "id": "14/frame_00051_pose.txt",
+    "path": "biwi/612479963886577847500f38.png",
+    "sha256": "16904cca518cf5d7d4227a4a1b064daf1cb921573677eb4e21307f1aad9d4565",
+    "bytes": 367693
+  },
+  {
+    "id": "14/frame_00028_pose.txt",
+    "path": "biwi/bb7f8b0c766bb70dbee4f352.png",
+    "sha256": "68667d3ae1c5df2488aabe212d46a94b11540089a1982ea0e683647c4618e003",
+    "bytes": 368261
+  },
+  {
+    "id": "14/frame_00693_pose.txt",
+    "path": "biwi/325b268dc29b3a95f0381179.png",
+    "sha256": "ef3aceb01bcb63b3c0d7c05d00cb235a901df78850c0cc1794d244ee4e89c12b",
+    "bytes": 369601
+  },
+  {
+    "id": "14/frame_00292_pose.txt",
+    "path": "biwi/c9f0246895f6b27df9c6950d.png",
+    "sha256": "a71e1d0b8dbc6223e7e1c5ea3a414d8846a9be6dcf207c618b1cfc2a789b7099",
+    "bytes": 367742
+  },
+  {
+    "id": "14/frame_00019_pose.txt",
+    "path": "biwi/7b49be1ab90e7d44e93edcdb.png",
+    "sha256": "3dae30768f27b8e75af433469a625a2068eae26ee4e6af6e82e5529102b302cf",
+    "bytes": 368261
+  },
+  {
+    "id": "14/frame_00152_pose.txt",
+    "path": "biwi/905b3babd965a63059a757bd.png",
+    "sha256": "4c99bea93079a53f7a9c08ddb691d849ee75f6970f9f3d930b69c298851e8160",
+    "bytes": 369383
+  },
+  {
+    "id": "14/frame_00789_pose.txt",
+    "path": "biwi/5ed6aadf5e63a4b43a55e890.png",
+    "sha256": "b7a4952ed5d478f0a6338482a22476a7b5bc96911b9cc90faaf8856b61932c11",
+    "bytes": 370012
+  },
+  {
+    "id": "14/frame_00079_pose.txt",
+    "path": "biwi/c6455d8981802d04519f8ca3.png",
+    "sha256": "9f5709542c212f47b7b1ade3ec50ebbae19136ed35837d48895ce5bdba7a3df7",
+    "bytes": 368124
+  },
+  {
+    "id": "14/frame_00284_pose.txt",
+    "path": "biwi/6b0e5515de82f5f8f59f5332.png",
+    "sha256": "416ab2b69c82d3d62d1eb1754ac70ec9af2cabca2929f3e6d2aa10551e12fcf2",
+    "bytes": 366977
+  },
+  {
+    "id": "14/frame_00272_pose.txt",
+    "path": "biwi/3b210ad5d68d5fd666f7ad0e.png",
+    "sha256": "624dd49fd4edc00f7e7d7778c294cde8f053b136f6eba1580113f4169fcad4c2",
+    "bytes": 367169
+  },
+  {
+    "id": "14/frame_00468_pose.txt",
+    "path": "biwi/10778f00bd549ad8196e6dd8.png",
+    "sha256": "1d68de7b1a3a740e5d51085f759e974eca5259dd262d5199ebf011c9f0a8d451",
+    "bytes": 367799
+  },
+  {
+    "id": "14/frame_00414_pose.txt",
+    "path": "biwi/8a1247aade1327641afb3485.png",
+    "sha256": "f959f11e92b096ddbc3f869968e5d3e185169bb796c91aa84c3f9e6a21bf1196",
+    "bytes": 368052
+  },
+  {
+    "id": "14/frame_00199_pose.txt",
+    "path": "biwi/f0e8751fd563e72553e903b3.png",
+    "sha256": "ed533942219bdbfbaa2e22f09bfbf490c2127a701cb4c8e151868ab5b62a27cc",
+    "bytes": 368087
+  },
+  {
+    "id": "14/frame_00249_pose.txt",
+    "path": "biwi/b94081ee7e1d716ed2dbb0f6.png",
+    "sha256": "e953371b28dbf48683b450aba54c76a9e8dd93acdbef2cfb3b81bbc494e64624",
+    "bytes": 367289
+  },
+  {
+    "id": "14/frame_00615_pose.txt",
+    "path": "biwi/4b24486682fae5629f996638.png",
+    "sha256": "cecd994756968bb8e077940d3d2a890c50306c3bba1fedab4eb9c8ee5dc26cba",
+    "bytes": 368135
+  },
+  {
+    "id": "14/frame_00186_pose.txt",
+    "path": "biwi/c3cab239118ebcb6330e6a89.png",
+    "sha256": "abaa5a0cc653b8f60a522433afdd97a2496b7ad164858506bb886579247dda2e",
+    "bytes": 368251
+  },
+  {
+    "id": "14/frame_00555_pose.txt",
+    "path": "biwi/740f8dbfd002245c0481388b.png",
+    "sha256": "542898d7cc9f42990634a5e33ac6bfd38f27cad2e103835f07fd30892873d1ea",
+    "bytes": 367421
+  },
+  {
+    "id": "14/frame_00036_pose.txt",
+    "path": "biwi/3a9de68042babd3e3adf7cc3.png",
+    "sha256": "9a1df0b8335315be80b13b122885f9a33e03427d45609799cd663e1b61ad2c70",
+    "bytes": 367820
+  }
+]

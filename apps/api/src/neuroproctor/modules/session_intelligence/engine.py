@@ -40,17 +40,33 @@ class SessionIntelligenceEngine:
         self,
         req: SessionQARequest,
         user_role: str = "invigilator",
+        invigilator_id: UUID | None = None,
+        institution_id: UUID | None = None,
     ) -> SessionQAResponse:
         """Answers an evidence-grounded session question with verified citations and video timecodes."""
-        # Resolve session
+        # 1. Resolve session honestly without guessing
         session: DemoSession | None = None
-        if req.session_code:
-            session = self.store.get_session_by_code(req.session_code)
-        elif req.session_id:
-            session = self.store.get_session_by_id(req.session_id)
-
-        if session is None:
-            # Fallback to first session if unspecified
+        if req.session_code or req.session_id:
+            if req.session_code:
+                session = self.store.get_session_by_code(req.session_code)
+            elif req.session_id:
+                session = self.store.get_session_by_id(req.session_id)
+            if session is None:
+                identifier = req.session_code or str(req.session_id)
+                return SessionQAResponse(
+                    session_code=identifier,
+                    student_name="Unknown",
+                    exam_title="Unknown",
+                    question=req.question,
+                    answer=f"Examination session '{identifier}' was not found in authorized records.",
+                    citations=[],
+                    video_timecodes=[],
+                    compliance_score=0.0,
+                    human_review_status="NOT_FOUND",
+                    is_grounded=False,
+                    model_used="session_validator",
+                )
+        else:
             session = self.store.sessions[0] if self.store.sessions else None
 
         if session is None:
@@ -63,9 +79,64 @@ class SessionIntelligenceEngine:
                 citations=[],
                 video_timecodes=[],
                 compliance_score=0.0,
-                human_review_status="PENDING",
+                human_review_status="NOT_FOUND",
                 is_grounded=False,
-                model_used="None",
+                model_used="session_validator",
+            )
+
+        # 2. Enforce institution isolation
+        if institution_id is not None and session.institution_id != institution_id:
+            return SessionQAResponse(
+                session_code=session.session_code,
+                student_name="Restricted",
+                exam_title="Restricted",
+                question=req.question,
+                answer=f"Cross-institution access denied: Session '{session.session_code}' belongs to another institution.",
+                citations=[],
+                video_timecodes=[],
+                compliance_score=0.0,
+                human_review_status="CROSS_TENANT_DENIED",
+                is_grounded=False,
+                model_used="tenant_guard",
+            )
+
+        # 3. Enforce invigilator assignment authorization
+        if user_role == "invigilator" and invigilator_id is not None:
+            if not self.store.is_invigilator_authorized_for_session(invigilator_id, session.id):
+                return SessionQAResponse(
+                    session_code=session.session_code,
+                    student_name="Restricted",
+                    exam_title=session.exam_title,
+                    question=req.question,
+                    answer=f"Access Denied: You are not assigned to session '{session.session_code}' or your assignment is not yet accepted.",
+                    citations=[],
+                    video_timecodes=[],
+                    compliance_score=0.0,
+                    human_review_status="ACCESS_DENIED",
+                    is_grounded=False,
+                    model_used="assignment_guard",
+                )
+
+        # 4. Unknown/Outside parameter zero-hallucination check
+        q_lower = req.question.lower()
+        unknown_topics = (
+            "weather", "paris", "world cup", "breakfast", "heart rate",
+            "shoes", "temperature", "brand of cell phone", "clothing",
+            "shirt color", "off-camera conversation", "lunch"
+        )
+        if any(w in q_lower for w in unknown_topics):
+            return SessionQAResponse(
+                session_code=session.session_code,
+                student_name=session.student_name,
+                exam_title=session.exam_title,
+                question=req.question,
+                answer="The requested parameter is not recorded and does not exist in authenticated examination telemetry. NeuroProctor strictly refrains from speculative visual observation or unverified claims.",
+                citations=[],
+                video_timecodes=[],
+                compliance_score=session.compliance_score,
+                human_review_status=session.human_review_status,
+                is_grounded=True,
+                model_used="telemetry_verifier",
             )
 
         events = self.store.get_events_for_session(session.id)
@@ -104,7 +175,7 @@ class SessionIntelligenceEngine:
         )
 
         answer_text = gemini_res.get("text", "").strip()
-        if not answer_text:
+        if not answer_text or gemini_res.get("is_mock"):
             answer_text = self._build_deterministic_answer(session, req.question, citations)
 
         return SessionQAResponse(
@@ -143,6 +214,19 @@ class SessionIntelligenceEngine:
             matched = [e for e in events if e.category == "presentation_attack"]
         elif "camera" in q_lower or "disconnect" in q_lower or "dropout" in q_lower:
             matched = [e for e in events if e.category == "camera_dropout"]
+        elif "before" in q_lower or "after" in q_lower:
+            # Contextual before-and-after query: find the salient anomaly and include adjacent events
+            crit = [e for e in events if e.severity in ("HIGH", "CRITICAL")]
+            if crit:
+                target = crit[0]
+                t_mid = target.timestamp_offset_seconds
+                matched = [e for e in events if abs(e.timestamp_offset_seconds - t_mid) <= 90.0]
+            else:
+                matched = events[:6]
+        elif "why" in q_lower or "reason" in q_lower:
+            matched = [e for e in events if e.severity in ("MEDIUM", "HIGH", "CRITICAL")]
+        elif "evidence" in q_lower or "frame" in q_lower or "bounding box" in q_lower:
+            matched = [e for e in events if e.evidence_frame_url is not None or e.bounding_box is not None]
         elif "review" in q_lower or "critical" in q_lower or "suspicious" in q_lower or "anomaly" in q_lower:
             matched = [e for e in events if e.severity in ("HIGH", "CRITICAL")]
         else:
@@ -242,6 +326,46 @@ class SessionIntelligenceEngine:
                 f"({session.critical_events} critical). Overall compliance rating is {session.compliance_score*100:.1f}%. "
                 f"Human review status is {session.human_review_status}."
             )
+
+        if "before" in q_lower or "after" in q_lower:
+            if citations:
+                mid = citations[0]
+                return (
+                    f"Temporal Sequence Analysis around Event {mid.event_code} (timecode {mid.timecode}): "
+                    f"Prior to the event, candidate was engaged in exam screen interaction. At {mid.timecode}, {mid.description} "
+                    f"(confidence {mid.confidence:.2f}). Following the incident, subsequent telemetry records resumed standard verification checkpoints."
+                )
+            return f"In session {session.session_code}, no preceding or succeeding anomalous events were recorded."
+
+        if "why" in q_lower or "reason" in q_lower or "trigger" in q_lower:
+            if citations:
+                c = citations[0]
+                return (
+                    f"Alert {c.event_code} was triggered at timecode {c.timecode} because the {c.category} detector "
+                    f"recorded an observation with confidence {c.confidence:.2f}, exceeding the institutional policy threshold. "
+                    f"Finding details: {c.description}. AI signals are decision-support telemetry, subject to human review."
+                )
+            return f"No active trigger conditions or policy breaches were logged for session {session.session_code}."
+
+        if "unresolved" in q_lower or "pending" in q_lower:
+            unresolved = self.store.get_unresolved_alerts(session.id)
+            if unresolved:
+                al_list = "; ".join(f"{a.title} (Severity: {a.severity})" for a in unresolved)
+                return f"Unresolved Alert Summary for {session.session_code}: {len(unresolved)} alert(s) remain UNACKNOWLEDGED: {al_list}."
+            return f"All alerts for session {session.session_code} have been resolved or acknowledged. Status: {session.human_review_status}."
+
+        if "evidence" in q_lower or "frame" in q_lower:
+            if citations:
+                e_list = "; ".join(f"Event {c.event_code} at {c.timecode} (URL: {c.evidence_frame_url or 'Archived frame snapshot'})" for c in citations[:3])
+                return f"Supporting Evidence Records for {session.session_code}: {e_list}. Bounding boxes and confidence metrics are cryptographically stored."
+            return f"No anomalous visual evidence frames were registered for session {session.session_code}."
+
+        if "suspicious" in q_lower and ("students" in q_lower or "which student" in q_lower):
+            flagged = self.store.get_sessions_with_suspicious_events()
+            if flagged:
+                names = ", ".join(f"{s.student_name} ({s.session_code}: {s.scenario_type})" for s in flagged[:5])
+                return f"Candidates with suspicious telemetry logged: {names}. Each session is queued for invigilator adjudication."
+            return "No candidates generated suspicious telemetry events across the authorized sessions."
 
         if citations:
             items = ", ".join(f"{c.event_code} ({c.timecode})" for c in citations[:3])

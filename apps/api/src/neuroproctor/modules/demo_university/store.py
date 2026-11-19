@@ -6,6 +6,7 @@ import logging
 from typing import Any
 from uuid import UUID
 
+from neuroproctor.modules.alerts.contracts import InvigilatorAlert
 from neuroproctor.modules.demo_university.generator import (
     INSTITUTION_ID,
     INSTITUTION_NAME,
@@ -16,6 +17,7 @@ from neuroproctor.modules.demo_university.models import (
     DemoAIEvent,
     DemoCourse,
     DemoExam,
+    DemoGroupSession,
     DemoInvigilator,
     DemoKnowledgeDoc,
     DemoReport,
@@ -41,6 +43,8 @@ class DemoUniversityStore:
         self.courses: list[DemoCourse] = []
         self.exams: list[DemoExam] = []
         self.sessions: list[DemoSession] = []
+        self.group_sessions: list[DemoGroupSession] = []
+        self.alerts: list[InvigilatorAlert] = []
         self.events: list[DemoAIEvent] = []
         self.reports: list[DemoReport] = []
         self.knowledge_docs: list[DemoKnowledgeDoc] = []
@@ -81,6 +85,10 @@ class DemoUniversityStore:
         self.events = data["events"]
         self.reports = data["reports"]
         self.knowledge_docs = data["knowledge_docs"]
+        if not self.group_sessions or not self.alerts:
+            gen = DemoDataGenerator(seed=42)
+            self.group_sessions = gen.generate_group_sessions(self.exams, self.invigilators, self.students)
+            self.alerts = gen.generate_alerts(self.sessions, self.events)
         return self.stats()
 
     def seed(self, seed: int = 42) -> dict[str, int]:
@@ -94,6 +102,8 @@ class DemoUniversityStore:
         self.courses = data["courses"]
         self.exams = data["exams"]
         self.sessions = data["sessions"]
+        self.group_sessions = data["group_sessions"]
+        self.alerts = data["alerts"]
         self.events = data["events"]
         self.reports = data["reports"]
         self.knowledge_docs = data["knowledge_docs"]
@@ -128,6 +138,8 @@ class DemoUniversityStore:
             "courses": len(self.courses),
             "exams": len(self.exams),
             "sessions": len(self.sessions),
+            "group_sessions": len(self.group_sessions),
+            "alerts": len(self.alerts),
             "events": len(self.events),
             "reports": len(self.reports),
             "knowledge_docs": len(self.knowledge_docs),
@@ -225,3 +237,62 @@ class DemoUniversityStore:
             if s.student_number == student_number:
                 return s
         return None
+
+    def get_student_by_id(self, student_id: UUID) -> DemoStudent | None:
+        for s in self.students:
+            if s.id == student_id:
+                return s
+        return None
+
+    def get_alerts_for_session(self, session_id: UUID) -> list[InvigilatorAlert]:
+        return [a for a in self.alerts if a.attempt_id == session_id]
+
+    def get_unresolved_alerts(self, session_id: UUID | None = None) -> list[InvigilatorAlert]:
+        if session_id:
+            return [a for a in self.alerts if a.attempt_id == session_id and a.status == "UNACKNOWLEDGED"]
+        return [a for a in self.alerts if a.status == "UNACKNOWLEDGED"]
+
+    def get_group_sessions(self, invigilator_id: UUID | None = None) -> list[DemoGroupSession]:
+        if invigilator_id:
+            return [g for g in self.group_sessions if g.primary_invigilator_id == invigilator_id]
+        return self.group_sessions
+
+    def get_sessions_for_student(self, student_id_or_number: UUID | str) -> list[DemoSession]:
+        res = []
+        for s in self.sessions:
+            if isinstance(student_id_or_number, UUID) and s.student_id == student_id_or_number:
+                res.append(s)
+            elif isinstance(student_id_or_number, str) and (s.student_number == student_id_or_number or str(s.student_id) == student_id_or_number):
+                res.append(s)
+        return res
+
+    def get_sessions_with_suspicious_events(self) -> list[DemoSession]:
+        return [s for s in self.sessions if s.critical_events > 0 or s.status == "FLAGGED_FOR_REVIEW"]
+
+    def is_invigilator_authorized_for_session(
+        self,
+        invigilator_id: UUID | None,
+        session_id_or_code: UUID | str,
+    ) -> bool:
+        """Verifies if an invigilator is assigned to the session with an ACCEPTED assignment."""
+        if invigilator_id is None:
+            return True  # System/admin scope bypass or unconstrained query handled by caller
+        sess = None
+        if isinstance(session_id_or_code, str):
+            sess = self.get_session_by_code(session_id_or_code)
+        if sess is None:
+            sess = self.get_session_by_id(UUID(str(session_id_or_code)))
+        if sess is None:
+            return False
+
+        # Direct individual session assignment
+        if sess.invigilator_id == invigilator_id:
+            return True
+
+        # Group session assignment matching exam_id
+        for g in self.group_sessions:
+            if g.exam_id == sess.exam_id and g.primary_invigilator_id == invigilator_id:
+                if g.assignment_status == "ACCEPTED":
+                    return True
+
+        return False

@@ -34,6 +34,7 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
   onSeekVideoTimecode,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [currentScope, setCurrentScope] = useState<'session_specific' | 'system_wide'>('session_specific');
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string; data?: AIChatResponse }>>([
     {
       role: 'assistant',
@@ -52,12 +53,19 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
-  const quickPrompts = [
+  const quickPrompts = currentScope === 'session_specific' ? [
     'Summarize this examination session',
     'How many phone detections occurred?',
     'When did multiple people appear?',
-    'Explain the active computer vision models',
+    'What happened before and after the alert?',
+    'Why was this alert generated?',
+    'Which alerts remain unresolved?',
     'Generate full 15-point invigilator report',
+  ] : [
+    'Explain the active computer vision models',
+    'What is the institutional system architecture?',
+    'Show operational statistics and review backlog',
+    'Explain student biometric enrollment policy',
   ];
 
   const handleSend = async (textToSend?: string) => {
@@ -70,7 +78,13 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
     setIsLoading(true);
 
     try {
-      const response = await chatWithAI(text, [], currentSessionCode, userRole);
+      const response = await chatWithAI(
+        text,
+        [],
+        currentScope === 'session_specific' ? currentSessionCode : undefined,
+        userRole,
+        currentScope
+      );
       setActiveIntent(response.intent);
       setMessages((prev) => [
         ...prev,
@@ -148,6 +162,40 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
             >
               <X className="w-5 h-5" />
             </button>
+          </div>
+
+          {/* Scope Toggle & Distinction Notice */}
+          <div className="px-4 py-2 border-b border-slate-700/60 bg-slate-800/30 flex items-center justify-between gap-2">
+            <div className="flex rounded-lg bg-slate-900/80 p-0.5 border border-slate-700/60 text-xs">
+              <button
+                onClick={() => setCurrentScope('session_specific')}
+                className={`px-2.5 py-1 rounded-md font-medium transition ${
+                  currentScope === 'session_specific'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Session Scope ({currentSessionCode})
+              </button>
+              <button
+                onClick={() => setCurrentScope('system_wide')}
+                className={`px-2.5 py-1 rounded-md font-medium transition ${
+                  currentScope === 'system_wide'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                System-Wide Scope
+              </button>
+            </div>
+            <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+              {currentScope === 'session_specific' ? 'Invigilator QA' : 'Admin Hub'}
+            </span>
+          </div>
+
+          <div className="px-4 py-1.5 bg-amber-500/10 border-b border-amber-500/20 text-[11px] text-amber-300/90 flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>AI findings are preliminary decision support. Adjudications require human review.</span>
           </div>
 
           {/* Quick Prompts Bar */}

@@ -45,9 +45,11 @@ class VectorIndex:
         institution_id: UUID,
         top_k: int = 10,
         allowed_scopes: set[str] | None = None,
+        session_code: str | None = None,
+        student_id: UUID | None = None,
         min_similarity: float = 0.15,
     ) -> list[tuple[DocumentChunk, float]]:
-        """Search top-k chunks by cosine similarity with mandatory tenant isolation."""
+        """Search top-k chunks by cosine similarity with mandatory tenant isolation and session filtering."""
         if institution_id is None:
             raise ValueError("MANDATORY_TENANT_ISOLATION: institution_id is required for Vector retrieval.")
 
@@ -61,6 +63,14 @@ class VectorIndex:
             if not (is_own or is_global):
                 continue
             if allowed_scopes and chunk.scope not in allowed_scopes:
+                continue
+
+            # Cross-session isolation: if session_code is provided, reject chunks from other sessions
+            if session_code and chunk.session_code and chunk.session_code != session_code:
+                continue
+
+            # Student isolation: if student_id is provided, reject chunks from other students
+            if student_id and chunk.student_id and chunk.student_id != student_id:
                 continue
 
             sim = cosine_similarity(query_vector, chunk.embedding)

@@ -15,6 +15,16 @@ def _clean_str(val: str | None) -> str | None:
     return cleaned if cleaned else None
 
 
+def normalize_model_identifier(model: str) -> str:
+    """Ensures model identifier has canonical 'models/' prefix."""
+    m = model.strip()
+    if not m:
+        return "models/gemini-2.5-flash"
+    if not m.startswith("models/"):
+        return f"models/{m}"
+    return m
+
+
 def _load_env_file(path: Path) -> dict[str, str]:
     data: dict[str, str] = {}
     if not path.is_file():
@@ -36,8 +46,9 @@ class GeminiConfig(BaseModel):
     """Configuration for official Google Gemini Developer API."""
 
     api_key: str | None = None
-    chat_model: str = "models/gemini-3.5-flash"
-    reasoning_model: str = "models/gemini-3.5-flash"
+    gemini_model: str | None = None
+    chat_model: str = "models/gemini-2.5-flash"
+    reasoning_model: str = "models/gemini-2.5-flash"
     escalation_model: str = "models/gemini-3.1-pro-preview"
     router_model: str = "models/gemini-3.1-flash-lite"
     embedding_model: str = "models/gemini-embedding-001"
@@ -71,11 +82,38 @@ class GeminiConfig(BaseModel):
             or os.environ.get("GEMINI_API_KEY")
         )
 
-        chat_model = _clean_str(merged.get("GEMINI_CHAT_MODEL")) or "models/gemini-3.5-flash"
-        reasoning_model = _clean_str(merged.get("GEMINI_REASONING_MODEL")) or "models/gemini-3.5-flash"
-        escalation_model = _clean_str(merged.get("GEMINI_ESCALATION_MODEL")) or "models/gemini-3.1-pro-preview"
-        router_model = _clean_str(merged.get("GEMINI_ROUTER_MODEL")) or "models/gemini-3.1-flash-lite"
-        embedding_model = _clean_str(merged.get("GEMINI_EMBEDDING_MODEL")) or "models/gemini-embedding-001"
+        # Primary model selection via GEMINI_MODEL as standard configuration
+        configured_base_model = (
+            _clean_str(merged.get("GEMINI_MODEL"))
+            or _clean_str(os.environ.get("GEMINI_MODEL"))
+        )
+        default_model = normalize_model_identifier(configured_base_model) if configured_base_model else "models/gemini-2.5-flash"
+
+        chat_model = (
+            normalize_model_identifier(_clean_str(merged.get("GEMINI_CHAT_MODEL")))
+            if _clean_str(merged.get("GEMINI_CHAT_MODEL"))
+            else default_model
+        )
+        reasoning_model = (
+            normalize_model_identifier(_clean_str(merged.get("GEMINI_REASONING_MODEL")))
+            if _clean_str(merged.get("GEMINI_REASONING_MODEL"))
+            else default_model
+        )
+        escalation_model = (
+            normalize_model_identifier(_clean_str(merged.get("GEMINI_ESCALATION_MODEL")))
+            if _clean_str(merged.get("GEMINI_ESCALATION_MODEL"))
+            else "models/gemini-3.1-pro-preview"
+        )
+        router_model = (
+            normalize_model_identifier(_clean_str(merged.get("GEMINI_ROUTER_MODEL")))
+            if _clean_str(merged.get("GEMINI_ROUTER_MODEL"))
+            else "models/gemini-3.1-flash-lite"
+        )
+        embedding_model = (
+            normalize_model_identifier(_clean_str(merged.get("GEMINI_EMBEDDING_MODEL")))
+            if _clean_str(merged.get("GEMINI_EMBEDDING_MODEL"))
+            else "models/gemini-embedding-001"
+        )
 
         streaming = merged.get("GEMINI_ENABLE_STREAMING", "true").lower() in ("true", "1", "yes")
         routing = merged.get("GEMINI_ENABLE_MODEL_ROUTING", "true").lower() in ("true", "1", "yes")
@@ -83,6 +121,7 @@ class GeminiConfig(BaseModel):
 
         return cls(
             api_key=api_key,
+            gemini_model=configured_base_model,
             chat_model=chat_model,
             reasoning_model=reasoning_model,
             escalation_model=escalation_model,

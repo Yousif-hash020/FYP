@@ -21,6 +21,11 @@ class DocumentChunk(BaseModel):
     institution_id: UUID
     is_global: bool = False
     is_demo: bool = True
+    session_id: UUID | None = None
+    session_code: str | None = None
+    student_id: UUID | None = None
+    student_number: str | None = None
+    event_code: str | None = None
     content: str
     embedding: list[float] | None = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
@@ -34,6 +39,9 @@ class Citation(BaseModel):
     chunk_index: int
     snippet: str
     relevance_score: float
+    session_code: str | None = None
+    event_code: str | None = None
+    source_reference: str | None = None
 
 
 class RAGQueryResult(BaseModel):

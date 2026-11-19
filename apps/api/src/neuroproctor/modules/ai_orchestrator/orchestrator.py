@@ -14,6 +14,7 @@ from neuroproctor.modules.ai_orchestrator.contracts import (
     AIChatResponse,
     IntentCategory,
 )
+from neuroproctor.modules.ai_orchestrator.tools import AIToolExecutor
 from neuroproctor.modules.demo_university.generator import INSTITUTION_ID
 from neuroproctor.modules.demo_university.store import DemoUniversityStore
 from neuroproctor.modules.gemini.client import GeminiClient
@@ -44,6 +45,7 @@ class CentralAIOrchestrator:
         self.session_engine = session_engine or SessionIntelligenceEngine(gemini_client=self.client)
         self.report_gen = report_generator or ReportIntelligenceGenerator(gemini_client=self.client)
         self.store = DemoUniversityStore.get_instance()
+        self.tools = AIToolExecutor(store=self.store, report_generator=self.report_gen)
         self._rag_initialized = False
 
     async def ensure_rag_ready(self) -> None:
@@ -99,6 +101,11 @@ class CentralAIOrchestrator:
         start_time = time.perf_counter()
         await self.ensure_rag_ready()
 
+        # Determine effective context scope
+        effective_scope = req.scope or (
+            "session_specific" if (req.session_id or req.session_code) else "system_wide"
+        )
+
         intent = self.classify_intent(req.message, bool(req.session_id or req.session_code))
 
         # Role-based restriction checks
@@ -108,6 +115,7 @@ class CentralAIOrchestrator:
                 intent="UNAUTHORIZED_ATTEMPT",
                 model_used="security_filter",
                 routing_reason="Restricted query blocked by role-based integrity guard",
+                context_scope=effective_scope,
                 citations=[],
                 is_grounded=True,
                 latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
@@ -126,6 +134,7 @@ class CentralAIOrchestrator:
                 intent="SYSTEM_KNOWLEDGE",
                 model_used="telemetry_verifier",
                 routing_reason="Outside unknown question hedged against hallucination",
+                context_scope=effective_scope,
                 citations=[],
                 is_grounded=True,
                 latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
@@ -136,8 +145,8 @@ class CentralAIOrchestrator:
         session_code: str | None = req.session_code
         followups: list[str] = []
 
-        # 1. Routing to Session Intelligence
-        if intent == "SESSION_INTELLIGENCE":
+        # 1. Routing to Session Intelligence (Session-Specific Scope)
+        if intent == "SESSION_INTELLIGENCE" or effective_scope == "session_specific":
             qa_res = await self.session_engine.answer_session_question(
                 SessionQARequest(
                     session_id=req.session_id,
@@ -145,6 +154,8 @@ class CentralAIOrchestrator:
                     question=req.message,
                 ),
                 user_role=user_role,
+                invigilator_id=req.invigilator_id,
+                institution_id=institution_id,
             )
             followups = [
                 "Show all phone detection timestamps",
@@ -153,9 +164,10 @@ class CentralAIOrchestrator:
             ]
             return AIChatResponse(
                 answer=qa_res.answer,
-                intent=intent,
+                intent="SESSION_INTELLIGENCE",
                 model_used=qa_res.model_used,
                 routing_reason="Query routed to Session Intelligence Video & Telemetry Engine",
+                context_scope="session_specific",
                 citations=[],
                 event_citations=qa_res.citations,
                 session_code=qa_res.session_code,
@@ -164,7 +176,7 @@ class CentralAIOrchestrator:
                 latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
             )
 
-        # 2. Routing to Operational Queries
+        # 2. Routing to Operational Queries (System-Wide Scope for Admin / Invigilator)
         if intent == "OPERATIONAL_QUERY":
             stats = self.store.stats()
             answer = (
@@ -183,6 +195,7 @@ class CentralAIOrchestrator:
                 intent=intent,
                 model_used="database_operational_tool",
                 routing_reason="Structured database query executed directly without LLM latency",
+                context_scope="system_wide",
                 citations=[],
                 suggested_followups=["Which sessions require manual review?", "Show AI model diagnostics"],
                 is_grounded=True,
@@ -191,7 +204,6 @@ class CentralAIOrchestrator:
 
         # 3. Routing to Report Intelligence
         if intent == "REPORT_INTELLIGENCE":
-            # Generate or retrieve report
             sess_code = req.session_code or "SESS-2026-001"
             rep = await self.report_gen.generate_report_for_session(sess_code)
             answer = (
@@ -207,8 +219,9 @@ class CentralAIOrchestrator:
             return AIChatResponse(
                 answer=answer,
                 intent=intent,
-                model_used="gemini-3.5-flash",
+                model_used="gemini-2.5-flash",
                 routing_reason="Report Intelligence Engine synthesized structured 15-point review",
+                context_scope=effective_scope,
                 citations=[],
                 session_code=rep.session_code,
                 suggested_followups=["Export report to CSV", "Compare with another session"],
@@ -251,6 +264,7 @@ class CentralAIOrchestrator:
             intent=intent,
             model_used=model,
             routing_reason=reason,
+            context_scope=effective_scope,
             citations=citations,
             suggested_followups=[
                 "Explain the computer vision models active in NeuroProctor",

@@ -30,6 +30,8 @@ class AIChatRequest(BaseModel):
     session_id: UUID | None = None
     session_code: str | None = None
     institution_id: UUID | None = None
+    invigilator_id: UUID | None = None
+    scope: Literal["system_wide", "session_specific"] | None = None
     stream: bool = False
     context_hint: str | None = None
 
@@ -39,6 +41,7 @@ class AIChatResponse(BaseModel):
     intent: IntentCategory
     model_used: str
     routing_reason: str
+    context_scope: Literal["system_wide", "session_specific"] = "system_wide"
     citations: list[Citation] = Field(default_factory=list)
     event_citations: list[EventCitation] = Field(default_factory=list)
     session_code: str | None = None

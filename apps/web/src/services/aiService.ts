@@ -36,6 +36,7 @@ export interface AIChatResponse {
   intent: string;
   model_used: string;
   routing_reason: string;
+  context_scope?: 'system_wide' | 'session_specific';
   citations: Citation[];
   event_citations: EventCitation[];
   session_code?: string;
@@ -111,7 +112,9 @@ export async function chatWithAI(
   message: string,
   history: AIChatMessage[] = [],
   sessionCode?: string,
-  role: string = 'invigilator'
+  role: string = 'invigilator',
+  scope?: 'system_wide' | 'session_specific',
+  invigilatorId?: string
 ): Promise<AIChatResponse> {
   const res = await fetch(`${BASE_URL}/chat?role=${encodeURIComponent(role)}`, {
     method: 'POST',
@@ -120,6 +123,8 @@ export async function chatWithAI(
       message,
       conversation_history: history,
       session_code: sessionCode,
+      scope: scope,
+      invigilator_id: invigilatorId,
     }),
   });
   if (!res.ok) {
@@ -161,6 +166,77 @@ export async function generate15PointReport(sessionCode: string = 'SESS-2026-001
   });
   if (!res.ok) {
     throw new Error(`Report generation failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function generateExaminationSessionSummary(sessionCode: string = 'SESS-2026-001') {
+  const res = await fetch(`${BASE_URL}/reports/session-summary?session_code=${encodeURIComponent(sessionCode)}`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    throw new Error(`Session summary report failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function generateStudentActivitySummary(sessionCode: string = 'SESS-2026-001') {
+  const res = await fetch(`${BASE_URL}/reports/student-activity?session_code=${encodeURIComponent(sessionCode)}`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    throw new Error(`Student activity summary failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function generateSuspiciousIncidentSummary(sessionCode: string = 'SESS-2026-001') {
+  const res = await fetch(`${BASE_URL}/reports/suspicious-incidents?session_code=${encodeURIComponent(sessionCode)}`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    throw new Error(`Suspicious incident summary failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function generateAlertTimelineSummary(sessionCode: string = 'SESS-2026-001') {
+  const res = await fetch(`${BASE_URL}/reports/alert-timeline?session_code=${encodeURIComponent(sessionCode)}`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    throw new Error(`Alert timeline summary failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function generateInstitutionAdminSummary(institutionId?: string) {
+  const url = institutionId
+    ? `${BASE_URL}/reports/institution-summary?institution_id=${encodeURIComponent(institutionId)}`
+    : `${BASE_URL}/reports/institution-summary`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Institution admin summary failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function executeAITool(actionName: string, params: Record<string, any> = {}, role: string = 'invigilator') {
+  const res = await fetch(`${BASE_URL}/tools/execute?role=${encodeURIComponent(role)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action_name: actionName, params }),
+  });
+  if (!res.ok) {
+    throw new Error(`Tool execution failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function getAIToolsCatalog(role: string = 'invigilator') {
+  const res = await fetch(`${BASE_URL}/tools/catalog?role=${encodeURIComponent(role)}`);
+  if (!res.ok) {
+    throw new Error(`Tool catalog request failed: ${res.statusText}`);
   }
   return res.json();
 }

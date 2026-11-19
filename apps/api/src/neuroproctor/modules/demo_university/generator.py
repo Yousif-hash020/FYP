@@ -6,15 +6,18 @@ import random
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
+from neuroproctor.modules.alerts.contracts import InvigilatorAlert
 from neuroproctor.modules.demo_university.models import (
     DemoAdministrator,
     DemoAIEvent,
     DemoCourse,
     DemoExam,
+    DemoGroupSession,
     DemoInvigilator,
     DemoKnowledgeDoc,
     DemoReport,
     DemoSession,
+    DemoSessionParticipant,
     DemoStudent,
 )
 
@@ -87,6 +90,8 @@ class DemoDataGenerator:
         courses = self.generate_courses()
         exams = self.generate_exams(courses, invigilators)
         sessions, events = self.generate_sessions_and_events(exams, students, invigilators, 60)
+        group_sessions = self.generate_group_sessions(exams, invigilators, students)
+        alerts = self.generate_alerts(sessions, events)
         reports = self.generate_reports(sessions, events, 35)
         docs = self.generate_knowledge_docs()
 
@@ -97,10 +102,126 @@ class DemoDataGenerator:
             "courses": courses,
             "exams": exams,
             "sessions": sessions,
+            "group_sessions": group_sessions,
+            "alerts": alerts,
             "events": events,
             "reports": reports,
             "knowledge_docs": docs,
         }
+
+    def generate_group_sessions(
+        self,
+        exams: list[DemoExam],
+        invigilators: list[DemoInvigilator],
+        students: list[DemoStudent],
+    ) -> list[DemoGroupSession]:
+        group_sessions = []
+        for i, exam in enumerate(exams):
+            inv = invigilators[i % len(invigilators)]
+            # Distinct assignment statuses: accepted vs pending vs declined
+            if i < 7:
+                assign_status = "ACCEPTED"
+                responded = exam.scheduled_start - timedelta(days=2)
+            elif i < 10:
+                assign_status = "PENDING"
+                responded = None
+            else:
+                assign_status = "DECLINED"
+                responded = exam.scheduled_start - timedelta(days=1)
+
+            group_sess = DemoGroupSession(
+                institution_id=INSTITUTION_ID,
+                session_code=f"GRP-2026-{i+1:03d}",
+                title=f"{exam.title} - Group Proctoring Session",
+                exam_id=exam.id,
+                exam_title=exam.title,
+                course_id=exam.course_id,
+                course_code=exam.course_code,
+                primary_invigilator_id=inv.id,
+                primary_invigilator_name=inv.full_name,
+                scheduled_start=exam.scheduled_start,
+                scheduled_end=exam.scheduled_end,
+                duration_minutes=exam.duration_minutes,
+                status=exam.status,
+                assignment_status=assign_status,
+                decline_reason="Schedule conflict with department meeting" if assign_status == "DECLINED" else None,
+                assigned_at=exam.scheduled_start - timedelta(days=5),
+                responded_at=responded,
+                room_location=f"Examination Hall {chr(65 + (i % 4))}",
+                is_demo=True,
+            )
+            group_sessions.append(group_sess)
+        return group_sessions
+
+    def generate_alerts(
+        self,
+        sessions: list[DemoSession],
+        events: list[DemoAIEvent],
+    ) -> list[InvigilatorAlert]:
+        alerts: list[InvigilatorAlert] = []
+        # Map session_id to session
+        sess_map = {s.id: s for s in sessions}
+
+        for ev in events:
+            if ev.severity in ("MEDIUM", "HIGH", "CRITICAL"):
+                sess = sess_map.get(ev.session_id)
+                if not sess:
+                    continue
+
+                # Varied alert statuses: unacknowledged (unresolved), acknowledged, dismissed
+                hash_val = hash(ev.event_code) % 100
+                if hash_val < 55:
+                    status = "UNACKNOWLEDGED"
+                    ack_time = None
+                    ack_by = None
+                elif hash_val < 85:
+                    status = "ACKNOWLEDGED"
+                    ack_time = ev.wall_clock_time + timedelta(minutes=3)
+                    ack_by = sess.invigilator_id
+                else:
+                    status = "DISMISSED"
+                    ack_time = ev.wall_clock_time + timedelta(minutes=5)
+                    ack_by = sess.invigilator_id
+
+                alert_type = (
+                    "INCIDENT_FLAG"
+                    if ev.category in ("multiple_persons", "phone_detected", "presentation_attack")
+                    else "TEMPORAL_SIGNAL"
+                )
+
+                mins = int(ev.timestamp_offset_seconds // 60)
+                secs = int(ev.timestamp_offset_seconds % 60)
+                timecode = f"{mins:02d}:{secs:02d}"
+
+                alerts.append(
+                    InvigilatorAlert(
+                        institution_id=sess.institution_id,
+                        exam_id=sess.exam_id,
+                        attempt_id=sess.id,
+                        student_id=sess.student_id,
+                        severity=ev.severity,
+                        alert_type=alert_type,
+                        title=f"{ev.category.replace('_', ' ').title()} Flagged ({ev.event_code})",
+                        message=f"{ev.description} Observed at timecode {timecode} (confidence: {ev.confidence:.2f}).",
+                        source_id=sess.id,
+                        payload={
+                            "event_code": ev.event_code,
+                            "category": ev.category,
+                            "confidence": ev.confidence,
+                            "timecode": timecode,
+                            "session_code": sess.session_code,
+                            "student_name": sess.student_name,
+                            "student_number": sess.student_number,
+                            "evidence_frame_url": ev.evidence_frame_url,
+                        },
+                        status=status,
+                        requires_action=(status == "UNACKNOWLEDGED"),
+                        created_at=ev.wall_clock_time,
+                        acknowledged_at=ack_time,
+                        acknowledged_by=ack_by,
+                    )
+                )
+        return alerts
 
     def generate_students(self, count: int = 50) -> list[DemoStudent]:
         students = []

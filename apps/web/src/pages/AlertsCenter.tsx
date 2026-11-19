@@ -74,17 +74,11 @@ export default function AlertsCenter() {
   const { authorization: rawAuthorization } = useContext(AuthContext);
   const authorization = rawAuthorization as AuthorizationContext | null;
   const assignments = authorization?.assignments ?? [];
-  const assignedIds = useMemo(
-    () =>
-      new Set(
-        assignments
-          .filter(
-            (item) => item.role === "invigilator" && item.scope_type === "exam",
-          )
-          .map((item) => item.scope_id),
-      ),
+  const roles = useMemo(
+    () => new Set(assignments.map((a) => a.role)),
     [assignments],
   );
+  const isAdmin = roles.has("university_admin") || roles.has("exam_admin");
 
   const [exams, setExams] = useState<Exam[]>([]);
   const [examOffset, setExamOffset] = useState(0);
@@ -92,6 +86,20 @@ export default function AlertsCenter() {
   const [examLoading, setExamLoading] = useState(true);
   const [examError, setExamError] = useState("");
   const [examId, setExamId] = useState("");
+
+  const assignedIds = useMemo(
+    () =>
+      new Set(
+        isAdmin
+          ? exams.map((item) => item.id)
+          : assignments
+              .filter(
+                (item) => item.role === "invigilator" && item.scope_type === "exam",
+              )
+              .map((item) => item.scope_id),
+      ),
+    [assignments, exams, isAdmin],
+  );
 
   const [alerts, setAlerts] = useState<InvigilatorAlert[]>([]);
   const [status, setStatus] = useState<AlertStatus | "ALL">("ALL");
@@ -126,7 +134,16 @@ export default function AlertsCenter() {
     try {
       const result = await listExams(examOffset);
       if (stamp !== generation.current) return;
-      setExams(result.items.filter((exam) => assignedIds.has(exam.id)));
+      if (isAdmin) {
+        setExams(result.items);
+      } else {
+        const invigilatorAllowed = new Set(
+          assignments
+            .filter((a) => a.role === "invigilator" && a.scope_type === "exam")
+            .map((a) => a.scope_id),
+        );
+        setExams(result.items.filter((exam) => invigilatorAllowed.has(exam.id)));
+      }
       setMoreExams(result.items.length === 20);
     } catch (cause) {
       if (stamp !== generation.current) return;
@@ -135,7 +152,7 @@ export default function AlertsCenter() {
     } finally {
       if (stamp === generation.current) setExamLoading(false);
     }
-  }, [assignedKey, examOffset]);
+  }, [assignments, examOffset, isAdmin]);
 
   useEffect(() => {
     void refreshExams();

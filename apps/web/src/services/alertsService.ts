@@ -162,6 +162,27 @@ export async function createManualAlert(
   ).data;
 }
 
+export async function createAlert(
+  examId: string,
+  payload: {
+    attempt_id: string;
+    alert_type: "TEMPORAL_SIGNAL" | "INCIDENT_FLAG" | "CONTINUITY_GAP" | "MANUAL_PROCTOR_DISPATCH";
+    severity?: AlertSeverity;
+    title: string;
+    message: string;
+    payload?: Record<string, unknown>;
+  },
+): Promise<InvigilatorAlert> {
+  const csrfToken = await getCsrfToken();
+  return (
+    await httpClient.post<InvigilatorAlert>(
+      examPath(examId),
+      payload,
+      { headers: { "X-CSRF-Token": csrfToken } },
+    )
+  ).data;
+}
+
 export async function acknowledgeAlert(
   alertId: string,
   dismiss = false,

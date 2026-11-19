@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
 import {
   Sparkles,
   Bot,
@@ -15,8 +15,12 @@ import {
   CheckCircle2,
   AlertTriangle,
   Download,
+  Shield,
+  User,
+  Info,
 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { hasRole } from '../services/authorizationService';
 import {
   chatWithAI,
   getAIDiagnostics,
@@ -32,12 +36,21 @@ import {
   DemoStats,
   AIChatResponse,
 } from '../services/aiService';
+import { listGroupSessions, type GroupSessionResponse } from '../services/groupSessionService';
 
 export default function AIAssistantPage() {
   const auth = useContext(AuthContext);
-  const userRole = (auth?.user as any)?.role || 'invigilator';
+  const authorization = auth?.authorization as any;
+
+  // Determine user role and administration scope
+  const isAdmin =
+    hasRole(authorization, ['university_admin', 'exam_admin']) ||
+    (auth?.user as any)?.role === 'university_admin' ||
+    (auth?.user as any)?.role === 'admin';
+  const userRole = isAdmin ? 'university_admin' : 'invigilator';
 
   const [activeTab, setActiveTab] = useState<'session' | 'system' | 'reports' | 'support'>('session');
+  const [sessions, setSessions] = useState<GroupSessionResponse[]>([]);
   const [selectedSession, setSelectedSession] = useState('SESS-2026-001');
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -45,12 +58,33 @@ export default function AIAssistantPage() {
   const [demoStats, setDemoStats] = useState<DemoStats | null>(null);
   const [reportData, setReportData] = useState<any | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
-  const [chatHistory, setChatHistory] = useState<Array<{ role: 'user' | 'assistant'; text: string; data?: AIChatResponse }>>([
+  const [chatHistory, setChatHistory] = useState<
+    Array<{ role: 'user' | 'assistant'; text: string; data?: AIChatResponse }>
+  >([
     {
       role: 'assistant',
-      text: 'Welcome to the NeuroProctor AI Intelligence Hub. How can I assist you with session investigation, platform architecture, or invigilator reports today?',
+      text: isAdmin
+        ? 'Welcome, Administrator. I am connected to the centralized Gemini AI Ecosystem. You can query institutional policies, cross-session metrics, LMS sync state, or individual session intelligence.'
+        : 'Welcome, Invigilator. I am connected to the centralized Gemini AI Ecosystem. I can assist you with session-specific event investigation, student activity explanations, and 15-point report compilation for your accepted duties.',
     },
   ]);
+
+  // Load real group sessions from server
+  useEffect(() => {
+    void listGroupSessions()
+      .then((data) => {
+        const available = data || [];
+        // Invigilator only gets sessions they've accepted
+        const permitted = isAdmin
+          ? available
+          : available.filter((s) => s.assignment_status === 'ACCEPTED');
+        setSessions(permitted);
+        if (permitted.length > 0 && !permitted.some((s) => s.session_code === selectedSession)) {
+          setSelectedSession(permitted[0].session_code);
+        }
+      })
+      .catch(() => {});
+  }, [isAdmin, selectedSession]);
 
   useEffect(() => {
     void getAIDiagnostics().then(setDiagnostics).catch(() => {});
@@ -110,6 +144,24 @@ export default function AIAssistantPage() {
     }
   };
 
+  // Suggestion prompts
+  const suggestions = useMemo(() => {
+    if (isAdmin) {
+      return [
+        `Summarize session compliance for ${selectedSession}`,
+        'What are the institutional policies on multiple face detections?',
+        `Explain any critical alerts for ${selectedSession}`,
+        'What is the current LMS integration synchronization status?',
+      ];
+    }
+    return [
+      `Summarize candidate compliance in ${selectedSession}`,
+      `Explain anomaly alerts in session ${selectedSession}`,
+      'Were any unauthorized cell phones or secondary devices flagged?',
+      'Explain the distinction between unverified flags and proven cheating',
+    ];
+  }, [isAdmin, selectedSession]);
+
   return (
     <div className="space-y-6">
       {/* Top Header & Diagnostics Bar */}
@@ -120,14 +172,18 @@ export default function AIAssistantPage() {
             NeuroProctor AI Intelligence Hub
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Official Gemini 3.5 Flash & 3.1 Flash-Lite Multimodal Examination Intelligence
+            Official Gemini Multimodal AI Assistant · Session Investigation & 15-Point Analytics
           </p>
         </div>
 
         {diagnostics && (
           <div className="flex flex-wrap items-center gap-3 text-xs bg-slate-900/60 p-3 rounded-xl border border-slate-800">
             <div className="flex items-center gap-1.5">
-              <span className={`w-2.5 h-2.5 rounded-full ${diagnostics.status.includes('HEALTHY') ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${
+                  diagnostics.status.includes('HEALTHY') ? 'bg-emerald-400' : 'bg-amber-400'
+                }`}
+              />
               <span className="font-semibold text-slate-200">{diagnostics.status}</span>
             </div>
             <span className="text-slate-600">|</span>
@@ -140,6 +196,16 @@ export default function AIAssistantPage() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Legal & Ethical Notice */}
+      <div className="p-3.5 bg-blue-950/20 border border-blue-500/30 text-blue-200 text-xs font-mono rounded-lg flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+        <span>
+          <strong>ASSISTIVE AI NOTICE:</strong> NeuroProctor AI Assistant provides context-grounded analysis of telemetry
+          observations and session records. AI observations are review prompts for human invigilators and do not establish
+          academic misconduct.
+        </span>
       </div>
 
       {/* Main Grid: Left Controls & Right AI Workspace */}
@@ -203,22 +269,39 @@ export default function AIAssistantPage() {
               Examination Target
             </h3>
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Target Examination Session</label>
+              <label className="text-xs text-slate-400 block mb-1">
+                {isAdmin ? 'Target Institutional Session' : 'Your Accepted Session'}
+              </label>
               <select
                 value={selectedSession}
                 onChange={(e) => setSelectedSession(e.target.value)}
-                className="w-full bg-slate-900/90 text-sm text-slate-200 border border-slate-700 rounded-lg p-2 focus:outline-none focus:border-blue-500"
+                className="w-full bg-slate-900/90 text-sm text-slate-200 border border-slate-700 rounded-lg p-2 focus:outline-none focus:border-blue-500 font-mono"
               >
-                {Array.from({ length: 15 }, (_, i) => {
-                  const code = `SESS-2026-${String(i + 1).padStart(3, '0')}`;
-                  return (
-                    <option key={code} value={code}>
-                      {code} (Demo Session #{i + 1})
+                {sessions.length > 0 ? (
+                  sessions.map((s) => (
+                    <option key={s.id} value={s.session_code}>
+                      {s.session_code} — {s.title} ({s.course_code})
                     </option>
-                  );
-                })}
+                  ))
+                ) : (
+                  Array.from({ length: 15 }, (_, i) => {
+                    const code = `SESS-2026-${String(i + 1).padStart(3, '0')}`;
+                    return (
+                      <option key={code} value={code}>
+                        {code} (Demo Session #{i + 1})
+                      </option>
+                    );
+                  })
+                )}
               </select>
             </div>
+
+            {!isAdmin && sessions.length === 0 && (
+              <p className="text-[11px] text-amber-300 font-mono">
+                Notice: Invigilators query sessions assigned and accepted by them. Review your assignments in Examination
+                Sessions.
+              </p>
+            )}
 
             {demoStats && (
               <div className="mt-3 pt-3 border-t border-slate-700/60 grid grid-cols-2 gap-2 text-xs">
@@ -293,11 +376,25 @@ export default function AIAssistantPage() {
                   </div>
                 ))}
                 {loading && (
-                  <div className="flex gap-2 items-center text-slate-400 text-sm">
+                  <div className="flex gap-2 items-center text-slate-400 text-sm font-mono">
                     <RefreshCw className="w-4 h-4 animate-spin text-blue-400" />
-                    <span>NeuroProctor AI is generating response...</span>
+                    <span>NeuroProctor AI is analyzing session telemetry...</span>
                   </div>
                 )}
+              </div>
+
+              {/* Suggestion Pills */}
+              <div className="px-4 py-2 bg-slate-950/40 border-t border-slate-800/80 flex flex-wrap gap-2 overflow-x-auto">
+                {suggestions.map((sugg, i) => (
+                  <button
+                    key={i}
+                    onClick={() => void handleSend(sugg)}
+                    disabled={loading}
+                    className="px-2.5 py-1 text-[11px] rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 hover:text-white transition whitespace-nowrap font-mono"
+                  >
+                    {sugg}
+                  </button>
+                ))}
               </div>
 
               {/* Input Form */}
@@ -305,7 +402,7 @@ export default function AIAssistantPage() {
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    handleSend();
+                    void handleSend();
                   }}
                   className="flex items-center gap-2"
                 >
@@ -335,13 +432,13 @@ export default function AIAssistantPage() {
           ) : (
             /* 15-Point Report Viewer Workspace */
             <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-700/60">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-700/60">
                 <div>
                   <h2 className="text-lg font-bold text-white flex items-center gap-2">
                     <FileText className="w-5 h-5 text-purple-400" />
                     Authoritative 15-Point Invigilator Report
                   </h2>
-                  <p className="text-xs text-slate-400">Target Session: {selectedSession}</p>
+                  <p className="text-xs text-slate-400 font-mono mt-0.5">Target Session: {selectedSession}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -365,62 +462,94 @@ export default function AIAssistantPage() {
 
               {reportData ? (
                 <div className="space-y-4 max-h-[520px] overflow-y-auto pr-2">
-                  {/* Summary Callout */}
                   <div className="p-4 rounded-xl bg-purple-950/30 border border-purple-500/30 text-purple-200 text-sm">
                     <h4 className="font-bold text-purple-300 mb-1">AI Executive Summary</h4>
                     <p className="text-xs leading-relaxed">{reportData.ai_generated_summary}</p>
                   </div>
 
-                  {/* 15 Point Sections Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">1. Student Information</h5>
-                      <p className="text-slate-400 mt-1">{reportData.student_info.full_name} ({reportData.student_info.student_number})</p>
+                      <p className="text-slate-400 mt-1">
+                        {reportData.student_info?.full_name} ({reportData.student_info?.student_number})
+                      </p>
                     </div>
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">2. Examination Information</h5>
-                      <p className="text-slate-400 mt-1">{reportData.exam_info.exam_title} ({reportData.exam_info.course_code})</p>
+                      <p className="text-slate-400 mt-1">
+                        {reportData.exam_info?.exam_title} ({reportData.exam_info?.course_code})
+                      </p>
                     </div>
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">3. Identity Verification (ArcFace)</h5>
-                      <p className="text-emerald-400 mt-1 font-semibold">{reportData.identity_verification.status} ({(reportData.identity_verification.mean_cosine_similarity * 100).toFixed(1)}% match)</p>
+                      <p className="text-emerald-400 mt-1 font-semibold">
+                        {reportData.identity_verification?.status} (
+                        {((reportData.identity_verification?.mean_cosine_similarity || 0) * 100).toFixed(1)}% match)
+                      </p>
                     </div>
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">4. Face Presence Tracking (SCRFD)</h5>
-                      <p className="text-slate-400 mt-1">Rate: {reportData.face_presence.tracking_rate_percent}% • Absences: {reportData.face_presence.face_absent_incidents_count}</p>
+                      <p className="text-slate-400 mt-1">
+                        Rate: {reportData.face_presence?.tracking_rate_percent}% • Absences:{' '}
+                        {reportData.face_presence?.face_absent_incidents_count}
+                      </p>
                     </div>
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">5. Multiple Persons Detection (YOLO11n)</h5>
-                      <p className={`${reportData.multiple_person_detection.detected ? 'text-red-400 font-semibold' : 'text-slate-400'} mt-1`}>
-                        {reportData.multiple_person_detection.detected ? `FLAGGED (${reportData.multiple_person_detection.incident_count} incidents)` : 'None detected'}
+                      <p
+                        className={`${
+                          reportData.multiple_person_detection?.detected
+                            ? 'text-red-400 font-semibold'
+                            : 'text-slate-400'
+                        } mt-1`}
+                      >
+                        {reportData.multiple_person_detection?.detected
+                          ? `FLAGGED (${reportData.multiple_person_detection?.incident_count} incidents)`
+                          : 'None detected'}
                       </p>
                     </div>
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">6. Cell Phone Detection (YOLO11n)</h5>
-                      <p className={`${reportData.phone_detection.detected ? 'text-red-400 font-semibold' : 'text-slate-400'} mt-1`}>
-                        {reportData.phone_detection.detected ? `FLAGGED (${reportData.phone_detection.incident_count} incidents)` : 'None detected'}
+                      <p
+                        className={`${
+                          reportData.phone_detection?.detected
+                            ? 'text-red-400 font-semibold'
+                            : 'text-slate-400'
+                        } mt-1`}
+                      >
+                        {reportData.phone_detection?.detected
+                          ? `FLAGGED (${reportData.phone_detection?.incident_count} incidents)`
+                          : 'None detected'}
                       </p>
                     </div>
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">7. Head Pose Analysis (6DRepNet)</h5>
-                      <p className="text-slate-400 mt-1">Deviations: {reportData.head_pose_analysis.deviations_count}</p>
+                      <p className="text-slate-400 mt-1">
+                        Deviations: {reportData.head_pose_analysis?.deviations_count}
+                      </p>
                     </div>
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">8. Gaze Monitoring (L2CS-Net)</h5>
-                      <p className="text-slate-400 mt-1">Screen Focus: {reportData.gaze_monitoring.screen_focus_percent}%</p>
+                      <p className="text-slate-400 mt-1">
+                        Screen Focus: {reportData.gaze_monitoring?.screen_focus_percent}%
+                      </p>
                     </div>
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">9. Anti-Spoofing (Dual-Branch PAD)</h5>
-                      <p className="text-emerald-400 mt-1 font-semibold">{reportData.anti_spoofing_results.status}</p>
+                      <p className="text-emerald-400 mt-1 font-semibold">
+                        {reportData.anti_spoofing_results?.status}
+                      </p>
                     </div>
                     <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-700/60">
                       <h5 className="font-semibold text-slate-300">14. Human Review & Decision</h5>
-                      <p className="text-blue-400 mt-1 font-semibold">{reportData.human_review_status}</p>
+                      <p className="text-blue-400 mt-1 font-semibold">
+                        {reportData.human_review_status}
+                      </p>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="p-12 text-center text-slate-400 text-sm">
+                <div className="p-12 text-center text-slate-400 text-sm font-mono">
                   Click "Generate Report" above to compile the full 15-point invigilator intelligence report for {selectedSession}.
                 </div>
               )}

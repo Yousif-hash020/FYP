@@ -26,6 +26,7 @@ import Enrollment from "./pages/Enrollment";
 import AlertsCenter from "./pages/AlertsCenter";
 import AIAssistantPage from "./pages/AIAssistantPage";
 import AcceptInvitation from "./pages/AcceptInvitation";
+import ExamManagement from "./pages/ExamManagement";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { SessionProvider } from "./context/SessionContext";
@@ -69,12 +70,17 @@ function App() {
                   }
                 >
                   <Route path="sessions" element={<SessionManagement />} />
-                </Route>
-                <Route
-                  element={<ProtectedRoute allowedRoles={["invigilator"]} />}
-                >
                   <Route path="live-monitoring" element={<LiveMonitoring />} />
                   <Route path="alerts" element={<AlertsCenter />} />
+                </Route>
+                <Route
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={["exam_admin", "university_admin"]}
+                    />
+                  }
+                >
+                  <Route path="exams" element={<ExamManagement />} />
                 </Route>
                 <Route
                   element={
@@ -104,6 +110,7 @@ function App() {
                     <ProtectedRoute
                       allowedRoles={[
                         "reviewer",
+                        "invigilator",
                         "exam_admin",
                         "university_admin",
                       ]}

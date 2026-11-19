@@ -154,6 +154,9 @@ class AlertRepository:
         if getattr(current, "role", None) == "student":
             raise ApiError("FORBIDDEN", "Students are not permitted to submit telemetry events", 403)
 
+        if current.institution_id and event.institution_id and current.institution_id != event.institution_id:
+            raise ApiError("CROSS_INSTITUTION_FORBIDDEN", "Cross-institution telemetry ingestion is prohibited", 403)
+
         decision = self.engine.evaluate_event(event)
 
         if not decision.should_alert or decision.is_suppressed:

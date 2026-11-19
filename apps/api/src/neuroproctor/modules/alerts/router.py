@@ -1,11 +1,26 @@
 """API router for real-time assigned-invigilator alerts, lifecycle management, and recovery streams."""
 
+import hmac
+import logging
+import os
+import time
 from datetime import datetime
 from typing import Annotated, Any, cast
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Cookie, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
+
+logger = logging.getLogger("neuroproctor.alerts")
+
+DEFAULT_DEV_AI_KEY = "neuroproctor-internal-ai-service-key-2026"
+
+
+def get_configured_ai_service_key() -> str:
+    key = os.environ.get("NEUROPROCTOR_AI_SERVICE_KEY")
+    if key and key.strip():
+        return key.strip()
+    return DEFAULT_DEV_AI_KEY
 
 from neuroproctor.common.errors import ApiError
 from neuroproctor.modules.alerts.contracts import (
@@ -142,17 +157,112 @@ async def create_manual_alert(
     return await repo.create_manual_alert(current, body)
 
 
+async def verify_ai_service_ingest(
+    request: Request,
+    x_ai_service_key: Annotated[str | None, Header(alias="X-AI-Service-Key")] = None,
+    x_ai_timestamp: Annotated[str | None, Header(alias="X-AI-Timestamp")] = None,
+    authorization: Annotated[str | None, Header(alias="Authorization")] = None,
+    session_cookie: Annotated[str | None, Cookie(alias=SESSION_COOKIE)] = None,
+) -> UserSession:
+    """Authenticates server-to-server AI telemetry ingestion independently from browser user sessions.
+
+    Enforces:
+    1. Students are strictly prohibited from submitting AI telemetry events.
+    2. Invigilators cannot bypass manual alerts by calling AI ingestion.
+    3. Dedicated AI service key verification using constant-time comparison.
+    4. Request timestamp validation within bounded sliding window for replay protection.
+    """
+    user_session = await _optional_session(request, session_id=session_cookie, authorization=authorization)
+    if user_session is not None:
+        if getattr(user_session, "role", None) == "student":
+            logger.warning(
+                "SECURITY_AUDIT: Student '%s' attempted to submit AI telemetry", user_session.subject
+            )
+            raise ApiError("FORBIDDEN", "Students are strictly prohibited from submitting AI telemetry events", 403)
+        if getattr(user_session, "role", None) in ("university_admin", "admin", "superadmin") and not x_ai_service_key:
+            return user_session
+        elif getattr(user_session, "role", None) == "invigilator" and not x_ai_service_key:
+            logger.warning(
+                "SECURITY_AUDIT: Invigilator '%s' attempted to call /ingest without AI service credentials",
+                user_session.subject,
+            )
+            raise ApiError(
+                "FORBIDDEN",
+                "Invigilators cannot impersonate the AI inference service; manual alerts must be raised via /api/v1/alerts/manual",
+                403,
+            )
+
+    provided_key = None
+    if x_ai_service_key:
+        provided_key = x_ai_service_key.strip()
+    elif authorization and authorization.lower().startswith("bearer "):
+        candidate = authorization[7:].strip()
+        expected = get_configured_ai_service_key()
+        if hmac.compare_digest(candidate.encode("utf-8"), expected.encode("utf-8")):
+            provided_key = candidate
+
+    if not provided_key:
+        logger.warning("SECURITY_AUDIT: Telemetry ingest rejected: missing AI service key")
+        raise ApiError("UNAUTHORIZED", "Missing AI service authentication credential", 401)
+
+    expected_key = get_configured_ai_service_key()
+    if not hmac.compare_digest(provided_key.encode("utf-8"), expected_key.encode("utf-8")):
+        logger.warning("SECURITY_AUDIT: Telemetry ingest rejected: invalid AI service key")
+        raise ApiError("UNAUTHORIZED", "Invalid AI service authentication credential", 401)
+
+    if x_ai_timestamp:
+        try:
+            ts_val = float(x_ai_timestamp)
+            if ts_val > 1e11:
+                ts_val /= 1000.0
+            if abs(time.time() - ts_val) > 300.0:
+                logger.warning(
+                    "SECURITY_AUDIT: Telemetry ingest rejected: expired or drifted timestamp (%s vs now %s)",
+                    ts_val,
+                    time.time(),
+                )
+                raise ApiError("UNAUTHORIZED", "Expired or out-of-bounds telemetry timestamp", 401)
+        except (ValueError, TypeError):
+            raise ApiError("BAD_REQUEST", "Invalid X-AI-Timestamp header format", 400)
+
+    return UserSession(
+        session_id=str(uuid4()),
+        csrf_token="server-to-server-ai",
+        issuer="neuroproctor:ai_service",
+        subject="neuroproctor-face-ai",
+        email="ai-inference-service@neuroproctor.internal",
+        display_name="NeuroProctor Face AI Inference Service",
+        authenticated_at=int(time.time()),
+        expires_at=int(time.time()) + 3600,
+        role="ai_service",
+        institution_id=UUID("00000000-0000-0000-0000-000000000001"),
+    )
+
+
 @router.post(
     "/ingest",
     response_model=dict[str, Any],
 )
 async def ingest_ai_telemetry(
     body: UnifiedTelemetryEvent,
-    current: Current,
     repo: Repository,
+    ai_session: Annotated[UserSession, Depends(verify_ai_service_ingest)],
 ) -> dict[str, Any]:
     """Ingest standardized telemetry from the Face AI pipeline and apply the Intelligent Alert Engine."""
-    decision, alert = await repo.ingest_telemetry(current, body)
+    if ai_session.role == "ai_service":
+        ai_session = UserSession(
+            session_id=ai_session.session_id,
+            csrf_token=ai_session.csrf_token,
+            issuer=ai_session.issuer,
+            subject=ai_session.subject,
+            email=ai_session.email,
+            display_name=ai_session.display_name,
+            authenticated_at=ai_session.authenticated_at,
+            expires_at=ai_session.expires_at,
+            role=ai_session.role,
+            institution_id=body.institution_id,
+        )
+    decision, alert = await repo.ingest_telemetry(ai_session, body)
     return {
         "should_alert": decision.should_alert,
         "is_suppressed": decision.is_suppressed,

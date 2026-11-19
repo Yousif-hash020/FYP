@@ -19,6 +19,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torchvision.models as tv_models
+from .model_paths import get_model_path
 
 
 @dataclass
@@ -220,16 +221,18 @@ class AntiSpoofingEngine:
         device: Optional[str] = None,
     ):
         if weights_path is None:
-            default_path = Path(__file__).resolve().parent.parent / "models" / "anti_spoofing" / "pad_dual_v4.pth"
-            if not default_path.exists():
-                default_path = Path(__file__).resolve().parent.parent / "models" / "anti_spoofing" / "minifas-v2.pth"
-            weights_path = str(default_path)
+            cand_dual = get_model_path("anti_spoofing/pad_dual_v4.pth")
+            if cand_dual.exists():
+                weights_path = str(cand_dual)
+            else:
+                weights_path = str(get_model_path("anti_spoofing/minifas-v2.pth"))
 
         if device is None:
             device = "cuda" if torch.cuda.is_available() else "cpu"
 
         self.weights_path = str(weights_path)
         self.device = device
+        self.score_history: List[float] = []
 
         ckpt = torch.load(self.weights_path, map_location="cpu", weights_only=True)
         if isinstance(ckpt, dict) and "state_dict" in ckpt:

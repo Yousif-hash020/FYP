@@ -1,10 +1,15 @@
 """
-NeuroProctor AI — L2CS-Net Eye Gaze Direction Estimator.
+NeuroProctor AI — Examination-Aware L2CS-Net Eye Gaze Direction Estimator.
 Primary Engine: Appearance-based L2CS-Net (ResNet-50) fine-tuned on strictly
 subject-disjoint Gaze360 SCRFD crops (canonical 3D gaze vector).
-Legacy Fallback: Head-Compensated NICR + 3D Head Pose Geometry when called with
-(head_pose, landmarks) only. Output direction enum:
-SCREEN, LOOKING_LEFT, LOOKING_RIGHT, LOOKING_DOWN, LOOKING_UP, UNKNOWN.
+Legacy Fallback: Head-Compensated NICR + 3D Head Pose Geometry.
+
+Examination Gaze Semantics:
+- 'SCREEN': Gaze focused on exam question monitor.
+- 'ANSWER_SHEET': Normal downward gaze focused on physical writing workspace.
+- 'LOOKING_LEFT' / 'LOOKING_RIGHT': Off-screen lateral gaze.
+- 'LOOKING_UP' / 'LOOKING_DOWN': Off-screen vertical gaze.
+- 'UNKNOWN': Ambiguous or occluded gaze (does not generate suspicious conclusion).
 """
 
 from dataclasses import dataclass
@@ -20,6 +25,7 @@ from torchvision.models.resnet import Bottleneck
 
 from .head_pose import HeadPoseResult
 from .facial_landmarks import LandmarkResult
+from .model_paths import get_model_path
 
 
 class L2CSNet(nn.Module):
@@ -69,23 +75,25 @@ class GazeResult:
     gaze_pitch: float      # gaze pitch in degrees (canonical arcsin(-y))
     iris_h_ratio: float    # horizontal iris ratio [0=left, 1=right] or 0.5 in appearance mode
     iris_v_ratio: float    # vertical iris ratio [0=top, 1=bottom] or 0.5 in appearance mode
-    direction: str         # SCREEN, LOOKING_LEFT, LOOKING_RIGHT, LOOKING_DOWN, LOOKING_UP, UNKNOWN
+    direction: str         # SCREEN, ANSWER_SHEET, LOOKING_LEFT, LOOKING_RIGHT, LOOKING_DOWN, LOOKING_UP, UNKNOWN
     is_on_screen: bool
     confidence: float
+    is_answer_sheet: bool = False
+    is_normal_exam_gaze: bool = True
 
 
 _LEGACY_DIR_MAP = {
     "LEFT": "LOOKING_LEFT",
     "RIGHT": "LOOKING_RIGHT",
     "UP": "LOOKING_UP",
-    "DOWN": "LOOKING_DOWN",
+    "DOWN": "ANSWER_SHEET",
     "FORWARD": "SCREEN",
     "TILTED": "UNKNOWN",
 }
 
 
 class GazeEstimator:
-    """Hybrid Appearance + Geometric Gaze Direction Estimator."""
+    """Hybrid Appearance + Geometric Examination-Aware Gaze Direction Estimator."""
 
     def __init__(
         self,
@@ -94,11 +102,13 @@ class GazeEstimator:
         eye_pitch_gain: float = 30.0,
         screen_yaw_tolerance: float = 18.0,
         screen_pitch_tolerance: float = 14.0,
+        desk_pitch_min: float = -55.0,
+        desk_pitch_max: float = -12.0,
+        desk_yaw_max: float = 28.0,
         device: Optional[str] = None,
     ):
         if weights_path is None:
-            default_path = Path(__file__).resolve().parent.parent / "models" / "gaze" / "l2cs_scrfd_ft.pth"
-            weights_path = str(default_path)
+            weights_path = str(get_model_path("gaze/l2cs_scrfd_ft.pth"))
 
         if device is None:
             device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -109,6 +119,9 @@ class GazeEstimator:
         self.eye_pitch_gain = eye_pitch_gain
         self.screen_yaw_tolerance = screen_yaw_tolerance
         self.screen_pitch_tolerance = screen_pitch_tolerance
+        self.desk_pitch_min = desk_pitch_min
+        self.desk_pitch_max = desk_pitch_max
+        self.desk_yaw_max = desk_yaw_max
 
         self.model: Optional[L2CSNet] = None
         self.crop_scale = 0.75
@@ -129,12 +142,34 @@ class GazeEstimator:
             self._mean = torch.tensor([0.485, 0.456, 0.406], device=self.device).view(1, 3, 1, 1)
             self._std = torch.tensor([0.229, 0.224, 0.225], device=self.device).view(1, 3, 1, 1)
 
-    def _classify_5way(self, yaw_deg: float, pitch_deg: float) -> Tuple[str, bool]:
+    def _classify_exam_gaze(self, yaw_deg: float, pitch_deg: float, conf: float = 1.0) -> Tuple[str, bool, bool, bool]:
+        """
+        Classifies gaze direction into exam-aware categories.
+        Returns: (direction, is_on_screen, is_answer_sheet, is_normal_exam_gaze)
+        """
+        # Low confidence fallback to UNKNOWN to avoid generating false suspicious classifications
+        if conf < 0.38:
+            return "UNKNOWN", False, False, True
+
+        # Screen focused
         if abs(yaw_deg) <= self.screen_yaw_tolerance and abs(pitch_deg) <= self.screen_pitch_tolerance:
-            return "SCREEN", True
-        if (abs(yaw_deg) / self.screen_yaw_tolerance) >= (abs(pitch_deg) / self.screen_pitch_tolerance):
-            return ("LOOKING_LEFT" if yaw_deg > 0 else "LOOKING_RIGHT"), False
-        return ("LOOKING_UP" if pitch_deg > 0 else "LOOKING_DOWN"), False
+            return "SCREEN", True, False, True
+
+        # Downward focused toward physical answer sheet on desk
+        if (self.desk_pitch_min <= pitch_deg <= self.desk_pitch_max) and (abs(yaw_deg) <= self.desk_yaw_max):
+            return "ANSWER_SHEET", False, True, True
+
+        # Lateral off-screen gaze
+        if abs(yaw_deg) > self.screen_yaw_tolerance and abs(yaw_deg) >= abs(pitch_deg):
+            direction = "LOOKING_LEFT" if yaw_deg > 0 else "LOOKING_RIGHT"
+            return direction, False, False, False
+
+        # Vertical off-screen gaze
+        if pitch_deg > self.screen_pitch_tolerance:
+            return "LOOKING_UP", False, False, False
+        else:
+            # Deep downward gaze (further down than desk)
+            return "LOOKING_DOWN", False, True, True
 
     def estimate_from_frame(
         self,
@@ -153,6 +188,8 @@ class GazeEstimator:
                 direction="UNKNOWN",
                 is_on_screen=True,
                 confidence=0.5,
+                is_answer_sheet=False,
+                is_normal_exam_gaze=True,
             )
 
         if (
@@ -165,7 +202,7 @@ class GazeEstimator:
         ):
             if head_pose is not None and landmarks is not None:
                 return self.estimate(head_pose, landmarks)
-            return GazeResult(0.0, 0.0, 0.5, 0.5, "UNKNOWN", False, 0.0)
+            return GazeResult(0.0, 0.0, 0.5, 0.5, "UNKNOWN", False, 0.0, False, True)
 
         h, w = frame.shape[:2]
         x1, y1, x2, y2 = [float(v) for v in bbox]
@@ -173,7 +210,7 @@ class GazeEstimator:
         if bw < 8.0 or bh < 8.0 or h < 12 or w < 12:
             if head_pose is not None and landmarks is not None:
                 return self.estimate(head_pose, landmarks)
-            return GazeResult(0.0, 0.0, 0.5, 0.5, "UNKNOWN", False, 0.0)
+            return GazeResult(0.0, 0.0, 0.5, 0.5, "UNKNOWN", False, 0.0, False, True)
 
         cx = (x1 + x2) / 2.0
         cy = (y1 + y2) / 2.0 + self.crop_dy_frac * bh
@@ -194,7 +231,8 @@ class GazeEstimator:
             pitch_deg = float(-((pp * self._bins_raw).sum(dim=1)).item())
             conf = float(min(1.0, 0.5 * (float(yp.max().item()) + float(pp.max().item())) * 1.6 + 0.35))
 
-        direction, is_on_screen = self._classify_5way(yaw_deg, pitch_deg)
+        direction, is_on_screen, is_answer_sheet, is_normal = self._classify_exam_gaze(yaw_deg, pitch_deg, conf)
+
         return GazeResult(
             gaze_yaw=round(yaw_deg, 2),
             gaze_pitch=round(pitch_deg, 2),
@@ -203,6 +241,8 @@ class GazeEstimator:
             direction=direction,
             is_on_screen=is_on_screen,
             confidence=round(conf, 3),
+            is_answer_sheet=is_answer_sheet,
+            is_normal_exam_gaze=is_normal,
         )
 
     def estimate(
@@ -225,20 +265,26 @@ class GazeEstimator:
                 direction="UNKNOWN",
                 is_on_screen=True,
                 confidence=0.5,
+                is_answer_sheet=False,
+                is_normal_exam_gaze=True,
             )
 
         if abs(head_pose.yaw) > 48.0 or abs(head_pose.pitch) > 40.0:
             mapped_dir = _LEGACY_DIR_MAP.get(head_pose.direction, head_pose.direction)
-            if mapped_dir not in {"SCREEN", "LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_DOWN", "LOOKING_UP", "UNKNOWN"}:
+            if mapped_dir not in {"SCREEN", "ANSWER_SHEET", "LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_DOWN", "LOOKING_UP", "UNKNOWN"}:
                 mapped_dir = "UNKNOWN"
+            is_on_screen = (mapped_dir == "SCREEN")
+            is_answer_sheet = (mapped_dir in ("ANSWER_SHEET", "LOOKING_DOWN"))
             return GazeResult(
                 gaze_yaw=head_pose.yaw,
                 gaze_pitch=head_pose.pitch,
                 iris_h_ratio=0.5,
                 iris_v_ratio=0.5,
                 direction=mapped_dir,
-                is_on_screen=False,
+                is_on_screen=is_on_screen,
                 confidence=0.6,
+                is_answer_sheet=is_answer_sheet,
+                is_normal_exam_gaze=is_on_screen or is_answer_sheet,
             )
 
         l_inner, l_outer = landmarks.left_canthi
@@ -263,7 +309,7 @@ class GazeEstimator:
         total_gaze_yaw = float(head_pose.yaw + eye_yaw_offset)
         total_gaze_pitch = float(head_pose.pitch + eye_pitch_offset)
 
-        direction, is_on_screen = self._classify_5way(total_gaze_yaw, total_gaze_pitch)
+        direction, is_on_screen, is_answer_sheet, is_normal = self._classify_exam_gaze(total_gaze_yaw, total_gaze_pitch)
         return GazeResult(
             gaze_yaw=round(total_gaze_yaw, 2),
             gaze_pitch=round(total_gaze_pitch, 2),
@@ -272,4 +318,6 @@ class GazeEstimator:
             direction=direction,
             is_on_screen=is_on_screen,
             confidence=0.88 if is_on_screen else 0.82,
+            is_answer_sheet=is_answer_sheet,
+            is_normal_exam_gaze=is_normal,
         )

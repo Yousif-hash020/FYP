@@ -17,6 +17,7 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 from .face_detection import FaceDetection
+from .model_paths import get_model_path
 
 
 # Canonical 112x112 ArcFace landmark reference points
@@ -117,8 +118,7 @@ class FaceVerificationEngine:
         input_color_format: str = "BGR",
     ):
         if weights_path is None:
-            default_path = Path(__file__).resolve().parent.parent / "models" / "face_verification" / "w600k_r50.onnx"
-            weights_path = str(default_path)
+            weights_path = str(get_model_path("face_verification/w600k_r50.onnx"))
 
         self.weights_path = str(weights_path)
         self.match_threshold = match_threshold
@@ -128,8 +128,18 @@ class FaceVerificationEngine:
         self.device = device
         self.input_color_format = _validate_color_format(input_color_format)
 
-        providers = ["CPUExecutionProvider"]
-        self.sess = ort.InferenceSession(self.weights_path, providers=providers)
+        opts = ort.SessionOptions()
+        opts.inter_op_num_threads = 4
+        opts.intra_op_num_threads = 4
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+
+        available = ort.get_available_providers()
+        if device == "cuda" and "CUDAExecutionProvider" in available:
+            providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        else:
+            providers = ["CPUExecutionProvider"]
+
+        self.sess = ort.InferenceSession(self.weights_path, sess_options=opts, providers=providers)
         self.input_name = self.sess.get_inputs()[0].name
         self.output_name = self.sess.get_outputs()[0].name
 

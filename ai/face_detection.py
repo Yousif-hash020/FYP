@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import cv2
 import onnxruntime as ort
+from .model_paths import get_model_path
 
 
 @dataclass
@@ -51,8 +52,7 @@ class FaceDetector:
         device: str = "cpu"
     ):
         if weights_path is None:
-            default_path = Path(__file__).resolve().parent.parent / "models" / "face_detection" / "det_10g.onnx"
-            weights_path = str(default_path)
+            weights_path = str(get_model_path("face_detection/det_10g.onnx"))
 
         self.weights_path = str(weights_path)
         self.input_size = input_size
@@ -70,11 +70,19 @@ class FaceDetector:
             pts = np.stack([xv * stride, yv * stride], axis=-1).reshape(-1, 2).astype(np.float32)
             self.anchors_by_stride[stride] = np.repeat(pts, 2, axis=0)
 
-        # ONNX Runtime Session
+        # ONNX Runtime Session with Hardware Optimization
         opts = ort.SessionOptions()
         opts.inter_op_num_threads = 4
         opts.intra_op_num_threads = 4
-        self.sess = ort.InferenceSession(self.weights_path, sess_options=opts, providers=["CPUExecutionProvider"])
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+
+        available = ort.get_available_providers()
+        if device == "cuda" and "CUDAExecutionProvider" in available:
+            providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        else:
+            providers = ["CPUExecutionProvider"]
+
+        self.sess = ort.InferenceSession(self.weights_path, sess_options=opts, providers=providers)
         self.input_name = self.sess.get_inputs()[0].name
         self.output_names = [o.name for o in self.sess.get_outputs()]
 

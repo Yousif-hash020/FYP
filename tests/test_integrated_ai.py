@@ -35,6 +35,7 @@ from ai import (
     ObjectDetectionResult,
     UnifiedFacialAIAdapter,
     ProctoringUnifiedTelemetry,
+    resolve_models_dir,
 )
 from ml.monitoring.unified_bridge import (
     YoloPersonDetectorBridge,
@@ -45,7 +46,7 @@ from ml.monitoring.unified_bridge import (
 
 @pytest.fixture(scope="session")
 def models_root():
-    p = FYP_ROOT / "models"
+    p = resolve_models_dir()
     assert p.exists(), f"Models root does not exist: {p}"
     return p
 
@@ -222,7 +223,7 @@ class TestGazeEstimator:
         assert isinstance(res, GazeResult)
         assert -180.0 <= res.gaze_yaw <= 180.0
         assert -180.0 <= res.gaze_pitch <= 180.0
-        assert res.direction in ("SCREEN", "LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_UP", "LOOKING_DOWN", "UNKNOWN")
+        assert res.direction in ("SCREEN", "ANSWER_SHEET", "LOOKING_LEFT", "LOOKING_RIGHT", "LOOKING_UP", "LOOKING_DOWN", "UNKNOWN")
         assert isinstance(res.is_on_screen, bool)
 
 

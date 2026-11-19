@@ -44,13 +44,17 @@ class MultiFrameFaceTracker:
 
     def __init__(
         self,
-        max_missed_frames: int = 15,          # ~0.5s at 30fps before dropping a track
-        max_occlusion_frames: int = 60,       # ~2.0s grace period for writing head-down occlusion
+        max_missed_frames: int = 15,          # Fallback frame count when timestamps absent
+        max_occlusion_frames: int = 60,       # Fallback frame count for writing head-down occlusion
+        max_missed_seconds: float = 1.0,      # Real-time elapsed threshold before dropping track
+        max_occlusion_seconds: float = 2.5,   # Real-time grace period for writing posture occlusion
         iou_threshold: float = 0.25,
         max_distance_norm: float = 0.20,       # 20% of image diagonal
     ):
         self.max_missed_frames = max_missed_frames
         self.max_occlusion_frames = max_occlusion_frames
+        self.max_missed_seconds = max_missed_seconds
+        self.max_occlusion_seconds = max_occlusion_seconds
         self.iou_threshold = iou_threshold
         self.max_distance_norm = max_distance_norm
 
@@ -133,17 +137,25 @@ class MultiFrameFaceTracker:
                 matched_dets.add(best_det_idx)
 
         # Step 2: Handle unmatched tracks (missed detections)
-        allowed_missed = self.max_occlusion_frames if is_writing_posture else self.max_missed_frames
+        allowed_missed_frames = self.max_occlusion_frames if is_writing_posture else self.max_missed_frames
+        allowed_missed_seconds = self.max_occlusion_seconds if is_writing_posture else self.max_missed_seconds
         dead_tracks = []
         for t_id, track in self.tracks.items():
             if t_id not in matched_tracks:
                 track.frames_missed += 1
-                if is_writing_posture and track.frames_missed <= self.max_occlusion_frames:
-                    track.status = "OCCLUDED"
+                has_valid_time = (track.last_seen_timestamp_ms > 0.0 and now_ms >= track.last_seen_timestamp_ms)
+                elapsed_s = (now_ms - track.last_seen_timestamp_ms) / 1000.0 if has_valid_time else 0.0
+
+                # Check occlusion grace period: prioritize elapsed seconds if timestamps valid, else frame count
+                if is_writing_posture:
+                    is_occluded = (elapsed_s <= allowed_missed_seconds) if has_valid_time else (track.frames_missed <= allowed_missed_frames)
+                    track.status = "OCCLUDED" if is_occluded else "LOST"
                 else:
                     track.status = "LOST"
 
-                if track.frames_missed > allowed_missed:
+                # Drop dead tracks exceeding grace limits
+                is_dead = (elapsed_s > allowed_missed_seconds) if has_valid_time else (track.frames_missed > allowed_missed_frames)
+                if is_dead:
                     dead_tracks.append(t_id)
 
         for d_id in dead_tracks:

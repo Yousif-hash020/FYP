@@ -227,7 +227,7 @@ class GazeEstimator:
             yl, pl = self.model(t)
             yp = F.softmax(yl, dim=1)
             pp = F.softmax(pl, dim=1)
-            yaw_deg = float(-((yp * self._bins_raw).sum(dim=1)).item())
+            yaw_deg = float(((yp * self._bins_raw).sum(dim=1)).item())
             pitch_deg = float(-((pp * self._bins_raw).sum(dim=1)).item())
             conf = float(min(1.0, 0.5 * (float(yp.max().item()) + float(pp.max().item())) * 1.6 + 0.35))
 

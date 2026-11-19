@@ -77,7 +77,8 @@ class ExaminationTemporalFusionEngine:
 
     def __init__(
         self,
-        window_size_frames: int = 45,            # ~1.5 to 3.0s window depending on FPS
+        window_size_frames: int = 45,            # Upper bound on frame count in window
+        window_size_seconds: float = 4.0,         # Maximum time duration covered by observation window
         absence_threshold_seconds: float = 3.0,   # Face missing confirmation threshold
         offscreen_gaze_threshold_seconds: float = 2.5, # Looking away from screen & paper
         phone_confirm_frames: int = 3,            # Requires 3 confirmed frames in window
@@ -86,6 +87,7 @@ class ExaminationTemporalFusionEngine:
         event_cooldown_seconds: float = 8.0,      # Cooldown between duplicate review alerts
     ):
         self.window_size_frames = window_size_frames
+        self.window_size_seconds = window_size_seconds
         self.absence_threshold_seconds = absence_threshold_seconds
         self.offscreen_gaze_threshold_seconds = offscreen_gaze_threshold_seconds
         self.phone_confirm_frames = phone_confirm_frames
@@ -130,6 +132,12 @@ class ExaminationTemporalFusionEngine:
         """
         now_ms = signals.timestamp_ms
         self.buffer.append(signals)
+
+        # Time-based window pruning: keep frames within window_size_seconds
+        if self.window_size_seconds > 0.0 and len(self.buffer) > 1:
+            cutoff_ms = now_ms - (self.window_size_seconds * 1000.0)
+            while len(self.buffer) > 1 and self.buffer[0].timestamp_ms < cutoff_ms:
+                self.buffer.popleft()
 
         frames = list(self.buffer)
         n = len(frames)

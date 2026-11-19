@@ -161,11 +161,23 @@ class GeometricPaperDetector:
                     mean_val = float(cv2.mean(val, mask=mask_cand)[0])
                     mean_sat = float(cv2.mean(sat, mask=mask_cand)[0])
 
+                    # Strict photometric reject for colored non-paper objects (e.g. red binders, books, dark screens)
+                    if mean_sat > self.config.saturation_threshold:
+                        continue
+
+                    # Verify internal photometric fill (surface must be predominantly light/paper, not hollow edge)
+                    cand_mask_area = float(cv2.countNonZero(mask_cand))
+                    cand_paper_pixels = float(cv2.countNonZero(cv2.bitwise_and(closed, closed, mask=mask_cand)))
+                    fill_ratio = (cand_paper_pixels / cand_mask_area) if cand_mask_area > 0 else 0.0
+                    if fill_ratio < 0.35:
+                        continue
+
                     # Score candidate based on brightness, low saturation, and reasonable area
                     score = (
-                        0.40 * min(1.0, area_ratio / 0.15) +
-                        0.35 * min(1.0, mean_val / 200.0) +
-                        0.25 * max(0.0, 1.0 - (mean_sat / 100.0))
+                        0.35 * min(1.0, area_ratio / 0.15) +
+                        0.30 * min(1.0, mean_val / 200.0) +
+                        0.20 * max(0.0, 1.0 - (mean_sat / 100.0)) +
+                        0.15 * fill_ratio
                     )
 
                     if score > best_score:

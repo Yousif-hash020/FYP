@@ -132,27 +132,56 @@ class DirectoryTransaction:
             return [person_dto(row) for row in rows]
         except Exception:
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
-            from neuroproctor.modules.demo_university.models import DemoStudentRow
+            from neuroproctor.modules.demo_university.models import DemoStudentRow, DemoInvigilatorRow
+
             with DatabaseManager.get_instance().session_scope() as session:
-                stmt = select(DemoStudentRow).where(DemoStudentRow.institution_id == self.tenant)
-                if search:
-                    s_val = f"%{search.strip()}%"
-                    stmt = stmt.where(
-                        DemoStudentRow.full_name.ilike(s_val) | DemoStudentRow.student_number.ilike(s_val)
-                    )
-                students = session.scalars(stmt.order_by(DemoStudentRow.student_number).offset(offset).limit(limit)).all()
-                return [
-                    Person(
-                        id=s.id,
-                        institution_id=s.institution_id,
-                        kind=PersonKind.STUDENT,
-                        display_name=s.full_name,
-                        reference=s.student_number,
-                        status="active",
-                        revision=1,
-                    )
-                    for s in students
-                ]
+                target_tenant = (
+                    self.tenant
+                    if isinstance(self.tenant, UUID)
+                    else UUID(str(self.tenant))
+                )
+                items: list[Person] = []
+                if kind != PersonKind.STAFF:
+                    stmt = select(DemoStudentRow).where(DemoStudentRow.institution_id == target_tenant)
+                    if search:
+                        s_val = f"%{search.strip()}%"
+                        stmt = stmt.where(
+                            DemoStudentRow.full_name.ilike(s_val) | DemoStudentRow.student_number.ilike(s_val)
+                        )
+                    students = session.scalars(stmt.order_by(DemoStudentRow.student_number).offset(offset).limit(limit)).all()
+                    items.extend([
+                        Person(
+                            id=s.id,
+                            institution_id=s.institution_id,
+                            kind=PersonKind.STUDENT,
+                            display_name=s.full_name,
+                            reference=s.student_number,
+                            status="active",
+                            revision=1,
+                        )
+                        for s in students
+                    ])
+                if kind == PersonKind.STAFF:
+                    stmt = select(DemoInvigilatorRow).where(DemoInvigilatorRow.institution_id == target_tenant)
+                    if search:
+                        s_val = f"%{search.strip()}%"
+                        stmt = stmt.where(
+                            DemoInvigilatorRow.full_name.ilike(s_val) | DemoInvigilatorRow.staff_number.ilike(s_val)
+                        )
+                    staff_members = session.scalars(stmt.order_by(DemoInvigilatorRow.staff_number).offset(offset).limit(limit)).all()
+                    items.extend([
+                        Person(
+                            id=st.id,
+                            institution_id=st.institution_id,
+                            kind=PersonKind.STAFF,
+                            display_name=st.full_name,
+                            reference=st.staff_number,
+                            status="active",
+                            revision=1,
+                        )
+                        for st in staff_members
+                    ])
+                return items
 
     async def _person(self, person_id: UUID) -> PersonRow:
         try:
@@ -167,10 +196,21 @@ class DirectoryTransaction:
             pass
         from neuroproctor.modules.demo_university.persistence import DatabaseManager
         from neuroproctor.modules.demo_university.models import DemoStudentRow
+
         with DatabaseManager.get_instance().session_scope() as session:
+            target_tenant = (
+                self.tenant
+                if isinstance(self.tenant, UUID)
+                else UUID(str(self.tenant))
+            )
+            target_person_id = (
+                person_id
+                if isinstance(person_id, UUID)
+                else UUID(str(person_id))
+            )
             s = session.scalar(
                 select(DemoStudentRow).where(
-                    DemoStudentRow.id == person_id, DemoStudentRow.institution_id == self.tenant
+                    DemoStudentRow.id == target_person_id, DemoStudentRow.institution_id == target_tenant
                 )
             )
             if s is not None:

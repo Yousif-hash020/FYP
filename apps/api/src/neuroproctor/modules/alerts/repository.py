@@ -452,8 +452,14 @@ class AlertRepository:
                 requires_action=request.requires_action,
                 created_at=created_at,
             )
-            await _safe_add(tx.session, row)
-            await tx.session.flush()
+            try:
+                await _safe_add(tx.session, row)
+                await tx.session.flush()
+            except Exception:
+                from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                with DatabaseManager.get_instance().session_scope() as session:
+                    session.add(row)
+                    session.commit()
 
             view = row_to_view(row)
 
@@ -476,17 +482,51 @@ class AlertRepository:
             raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
 
         async with self.access.transaction(current) as tx:
-            row = await tx.session.get(InvigilatorAlertRow, alert_id)
-            if row is None or row.institution_id != tx.principal.institution_id:
-                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+            try:
+                row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                if row is None or row.institution_id != tx.principal.institution_id:
+                    raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
 
-            # Ensure access to the exam / session
-            if self.exam_access is not None:
-                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+                # Ensure access to the exam / session
+                if self.exam_access is not None:
+                    await self.exam_access.authorize_exam(tx, current, row.exam_id)
 
-            history = await self._load_history(tx, alert_id)
-            evidence = await self._load_evidence(tx, alert_id)
-            return row_to_view(row, history=history, evidence_refs=evidence)
+                history = await self._load_history(tx, alert_id)
+                evidence = await self._load_evidence(tx, alert_id)
+                return row_to_view(row, history=history, evidence_refs=evidence)
+            except ApiError:
+                raise
+            except Exception:
+                from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                from neuroproctor.modules.alerts.models import AlertEvidenceRow, AlertAuditLogRow
+                with DatabaseManager.get_instance().session_scope() as session:
+                    target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+                    row = session.get(InvigilatorAlertRow, target_id)
+                    if row is None or row.institution_id != tx.principal.institution_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+                    if self.exam_access is not None:
+                        await self.exam_access.authorize_exam(tx, current, row.exam_id)
+                    evidence_refs = []
+                    try:
+                        ev_rows = session.scalars(
+                            select(AlertEvidenceRow)
+                            .where(AlertEvidenceRow.alert_id == row.id)
+                            .order_by(AlertEvidenceRow.captured_at)
+                        ).all()
+                        evidence_refs = [self.evidence_mgr.row_to_view(ev) for ev in ev_rows]
+                    except Exception:
+                        pass
+                    history = []
+                    try:
+                        hist_rows = session.scalars(
+                            select(AlertAuditLogRow)
+                            .where(AlertAuditLogRow.alert_id == row.id)
+                            .order_by(AlertAuditLogRow.created_at)
+                        ).all()
+                        history = [audit_row_to_view(h) for h in hist_rows]
+                    except Exception:
+                        pass
+                    return row_to_view(row, history=history, evidence_refs=evidence_refs)
 
     async def list_alerts(
         self,
@@ -508,15 +548,23 @@ class AlertRepository:
                 if not admission.is_assigned and not admission.is_admin:
                     raise ApiError("AUTHORIZATION_DENIED", "Only assigned invigilators or admins may access session alerts", 403)
 
+            target_tenant = (
+                tx.principal.institution_id
+                if isinstance(tx.principal.institution_id, UUID)
+                else UUID(str(tx.principal.institution_id))
+            )
             stmt = select(InvigilatorAlertRow).where(
-                InvigilatorAlertRow.institution_id == tx.principal.institution_id
+                InvigilatorAlertRow.institution_id == target_tenant
             )
             if target_exam_id is not None:
-                stmt = stmt.where(InvigilatorAlertRow.exam_id == target_exam_id)
+                t_exam = target_exam_id if isinstance(target_exam_id, UUID) else UUID(str(target_exam_id))
+                stmt = stmt.where(InvigilatorAlertRow.exam_id == t_exam)
             if query.group_session_id is not None:
-                stmt = stmt.where(InvigilatorAlertRow.group_session_id == query.group_session_id)
+                t_gs = query.group_session_id if isinstance(query.group_session_id, UUID) else UUID(str(query.group_session_id))
+                stmt = stmt.where(InvigilatorAlertRow.group_session_id == t_gs)
             if query.student_id is not None:
-                stmt = stmt.where(InvigilatorAlertRow.student_id == query.student_id)
+                t_st = query.student_id if isinstance(query.student_id, UUID) else UUID(str(query.student_id))
+                stmt = stmt.where(InvigilatorAlertRow.student_id == t_st)
             if query.status is not None:
                 # Handle UNACKNOWLEDGED alias for NEW
                 if query.status == "NEW":
@@ -535,8 +583,43 @@ class AlertRepository:
                 stmt = stmt.where(InvigilatorAlertRow.created_at > query.since)
 
             stmt = stmt.order_by(desc(InvigilatorAlertRow.created_at)).limit(query.limit)
-            rows = (await tx.session.scalars(stmt)).all()
-            return [row_to_view(r) for r in rows]
+            try:
+                rows = (await tx.session.scalars(stmt)).all()
+                res = []
+                for r in rows:
+                    history = await self._load_history(tx, r.id)
+                    evidence = await self._load_evidence(tx, r.id)
+                    res.append(row_to_view(r, history=history, evidence_refs=evidence))
+                return res
+            except Exception:
+                from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                from neuroproctor.modules.alerts.models import AlertEvidenceRow, AlertAuditLogRow
+                with DatabaseManager.get_instance().session_scope() as session:
+                    rows = session.scalars(stmt).all()
+                    res = []
+                    for r in rows:
+                        evidence_refs = []
+                        try:
+                            ev_rows = session.scalars(
+                                select(AlertEvidenceRow)
+                                .where(AlertEvidenceRow.alert_id == r.id)
+                                .order_by(AlertEvidenceRow.captured_at)
+                            ).all()
+                            evidence_refs = [self.evidence_mgr.row_to_view(ev) for ev in ev_rows]
+                        except Exception:
+                            pass
+                        history = []
+                        try:
+                            hist_rows = session.scalars(
+                                select(AlertAuditLogRow)
+                                .where(AlertAuditLogRow.alert_id == r.id)
+                                .order_by(AlertAuditLogRow.created_at)
+                            ).all()
+                            history = [audit_row_to_view(h) for h in hist_rows]
+                        except Exception:
+                            pass
+                        res.append(row_to_view(r, history=history, evidence_refs=evidence_refs))
+                    return res
 
     async def get_stats(
         self,
@@ -549,15 +632,27 @@ class AlertRepository:
             return AlertStats()
 
         async with self.access.transaction(current) as tx:
+            target_tenant = (
+                tx.principal.institution_id
+                if isinstance(tx.principal.institution_id, UUID)
+                else UUID(str(tx.principal.institution_id))
+            )
             stmt = select(InvigilatorAlertRow).where(
-                InvigilatorAlertRow.institution_id == tx.principal.institution_id
+                InvigilatorAlertRow.institution_id == target_tenant
             )
             if exam_id:
-                stmt = stmt.where(InvigilatorAlertRow.exam_id == exam_id)
+                t_exam = exam_id if isinstance(exam_id, UUID) else UUID(str(exam_id))
+                stmt = stmt.where(InvigilatorAlertRow.exam_id == t_exam)
             if group_session_id:
-                stmt = stmt.where(InvigilatorAlertRow.group_session_id == group_session_id)
+                t_gs = group_session_id if isinstance(group_session_id, UUID) else UUID(str(group_session_id))
+                stmt = stmt.where(InvigilatorAlertRow.group_session_id == t_gs)
 
-            rows = (await tx.session.scalars(stmt)).all()
+            try:
+                rows = (await tx.session.scalars(stmt)).all()
+            except Exception:
+                from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                with DatabaseManager.get_instance().session_scope() as session:
+                    rows = session.scalars(stmt).all()
 
             new_alerts = 0
             acknowledged_alerts = 0

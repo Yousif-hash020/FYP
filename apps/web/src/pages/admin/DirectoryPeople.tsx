@@ -235,7 +235,7 @@ export default function DirectoryPeople({ kind }: { kind: PersonKind }) {
         aria-label="Directory records"
       >
         <h2 className="text-xs font-bold tracking-widest uppercase text-white/70">
-          Registered {kind === "student" ? "Students" : "Staff"}
+          Registered {kind === "student" ? "Students" : "Staff"} ({items.length} records shown)
         </h2>
         {loading && (
           <p role="status" className="text-white/50">
@@ -248,6 +248,8 @@ export default function DirectoryPeople({ kind }: { kind: PersonKind }) {
         {items.map((person) => (
           <div
             key={person.id}
+            role="row"
+            data-testid={kind === "student" ? "student-row" : "staff-row"}
             className="flex flex-col md:flex-row justify-between gap-3 p-4 border border-white/10 bg-white/5 clip-chamfer"
           >
             <div className="min-w-0">

@@ -4,7 +4,7 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from typing import Protocol
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -608,35 +608,93 @@ class SQLAuthorizationRepository:
         if current.issuer == "neuroproctor:local":
             from neuroproctor.modules.identity.admin_service import AdminAuthService
             admin = AdminAuthService().get_admin_by_email(current.email) if current.email else None
-            if admin is None:
-                raise ApiError(
-                    "PRINCIPAL_NOT_PROVISIONED", "Institutional access is not provisioned", 403
-                )
-            if admin.status != "active":
-                raise ApiError("PRINCIPAL_DISABLED", "Institutional access is disabled", 403)
-            principal = Principal(
-                id=admin.id,
-                institution_id=admin.institution_id,
-                status=PrincipalStatus.ACTIVE,
-            )
-            assignments = [
-                Assignment(
+            if admin is not None:
+                if admin.status != "active":
+                    raise ApiError("PRINCIPAL_DISABLED", "Institutional access is disabled", 403)
+                principal = Principal(
                     id=admin.id,
-                    principal_id=admin.id,
                     institution_id=admin.institution_id,
-                    role=Role(admin.role),
-                    scope_type=ScopeType.INSTITUTION,
-                    scope_id=admin.institution_id,
+                    status=PrincipalStatus.ACTIVE,
                 )
-            ]
-            async with self.sessions() as session:
-                yield SQLAuthorizationTransaction(
-                    session,
-                    principal,
-                    assignments,
-                    self.scope_resolver,
+                assignments = [
+                    Assignment(
+                        id=admin.id,
+                        principal_id=admin.id,
+                        institution_id=admin.institution_id,
+                        role=Role(admin.role),
+                        scope_type=ScopeType.INSTITUTION,
+                        scope_id=admin.institution_id,
+                    )
+                ]
+                async with self.sessions() as session:
+                    yield SQLAuthorizationTransaction(
+                        session,
+                        principal,
+                        assignments,
+                        self.scope_resolver,
+                    )
+                return
+
+            from neuroproctor.modules.invigilators.service import InvigilatorService
+            invig_service = InvigilatorService()
+            invigilator = invig_service.get_invigilator_by_email(current.email) if current.email else None
+            if invigilator is not None:
+                if invigilator.status.upper() not in ("ACTIVE", "INVITED", "PENDING_ACTIVATION"):
+                    raise ApiError("PRINCIPAL_DISABLED", "Institutional access is disabled", 403)
+                principal = Principal(
+                    id=invigilator.id,
+                    institution_id=invigilator.institution_id,
+                    status=PrincipalStatus.ACTIVE,
                 )
-            return
+                assignments = [
+                    Assignment(
+                        id=invigilator.id,
+                        principal_id=invigilator.id,
+                        institution_id=invigilator.institution_id,
+                        role=Role.INVIGILATOR,
+                        scope_type=ScopeType.INSTITUTION,
+                        scope_id=invigilator.institution_id,
+                    )
+                ]
+                # Populate exam-level scopes for all sessions assigned to this invigilator
+                try:
+                    assigned_refs = invig_service.get_assigned_session_references(
+                        invigilator.institution_id, invigilator.email
+                    )
+                    seen_exams = set()
+                    for ref in assigned_refs:
+                        eid_str = ref.get("exam_id")
+                        if eid_str and eid_str not in seen_exams:
+                            seen_exams.add(eid_str)
+                            try:
+                                eid = UUID(str(eid_str))
+                                assignments.append(
+                                    Assignment(
+                                        id=uuid4(),
+                                        principal_id=invigilator.id,
+                                        institution_id=invigilator.institution_id,
+                                        role=Role.INVIGILATOR,
+                                        scope_type=ScopeType.EXAM,
+                                        scope_id=eid,
+                                    )
+                                )
+                            except (ValueError, TypeError):
+                                pass
+                except Exception:
+                    pass
+
+                async with self.sessions() as session:
+                    yield SQLAuthorizationTransaction(
+                        session,
+                        principal,
+                        assignments,
+                        self.scope_resolver,
+                    )
+                return
+
+            raise ApiError(
+                "PRINCIPAL_NOT_PROVISIONED", "Institutional access is not provisioned", 403
+            )
 
         try:
             async with self.sessions() as session, session.begin():

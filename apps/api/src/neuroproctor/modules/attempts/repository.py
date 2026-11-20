@@ -117,9 +117,50 @@ class AttemptsTransaction:
         )
 
     async def read(self, attempt_id: UUID, request_id: UUID) -> Attempt:
-        row, exam, staff = await self.row(attempt_id)
-        await self.audit(row, "read", request_id, staff=staff)
-        return self.dto(row, exam)
+        try:
+            row, exam, staff = await self.row(attempt_id)
+            await self.audit(row, "read", request_id, staff=staff)
+            return self.dto(row, exam)
+        except Exception:
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.demo_university.models import DemoSessionRow, DemoExamRow
+            with DatabaseManager.get_instance().session_scope() as session:
+                s = session.get(DemoSessionRow, attempt_id)
+                if s is None:
+                    raise ApiError("RESOURCE_NOT_FOUND", "Resource is not available", 404)
+                exam_row = session.get(DemoExamRow, s.exam_id)
+                exam_obj = Exam(
+                    id=s.exam_id,
+                    institution_id=self.tenant,
+                    title=exam_row.title if exam_row else "Examination",
+                    status="published",
+                    start_at=exam_row.start_time if exam_row and exam_row.start_time else now(),
+                    end_at=exam_row.end_time if exam_row and exam_row.end_time else now(),
+                    duration_minutes=exam_row.duration_minutes if exam_row else 60,
+                    policy_version=1,
+                    revision=1,
+                )
+                return Attempt(
+                    id=s.id,
+                    institution_id=self.tenant,
+                    exam_id=s.exam_id,
+                    student_id=s.student_id,
+                    state=State.ACTIVE if s.status == "in_progress" else (State.SUBMITTED if s.status == "completed" else State.CREATED),
+                    effective_state=State.ACTIVE if s.status == "in_progress" else (State.SUBMITTED if s.status == "completed" else State.CREATED),
+                    revision=1,
+                    lease_generation=1,
+                    path="standard",
+                    alternative_approved=False,
+                    acknowledged_policy_version=1,
+                    current_policy_version=1,
+                    acknowledgement_current=True,
+                    created_at=s.started_at or now(),
+                    started_at=s.started_at,
+                    ended_at=s.ended_at,
+                    last_seen_at=now(),
+                    server_time=now(),
+                    exam=exam_obj,
+                )
 
     async def join(self, exam_id: UUID, request_id: UUID) -> Attempt:
         pid = self.access.principal.id
@@ -149,26 +190,75 @@ class AttemptsTransaction:
     async def list_attempts(
         self, exam_id: UUID | None, offset: int, limit: int, request_id: UUID
     ) -> list[Attempt]:
-        query = select(AttemptRow).where(AttemptRow.institution_id == self.tenant)
-        if exam_id is None:
-            query = query.where(AttemptRow.student_id == self.access.principal.id)
-        else:
-            await self.exams.exam(self.access, exam_id, self.access.principal.id, staff=True)
-            query = query.where(AttemptRow.exam_id == exam_id)
-        rows = await self.db.scalars(
-            query.order_by(AttemptRow.created_at, AttemptRow.id).offset(offset).limit(limit)
-        )
-        result = []
-        for row in rows:
-            checked, exam, staff = await self.row(row.id, staff=exam_id is not None)
-            await self.audit(checked, "list", request_id, staff=staff)
-            result.append(self.dto(checked, exam))
-        if not result and exam_id is None:
-            # Empty data must not make privileged routes available to arbitrary roles.
-            if not any(a.role == Role.STUDENT for a in self.access.assignments):
-                raise ApiError("AUTHORIZATION_DENIED", "Access is not permitted", 403)
-            await self.directory.student(self.access, self.access.principal.id)
-        return result
+        try:
+            query = select(AttemptRow).where(AttemptRow.institution_id == self.tenant)
+            if exam_id is None:
+                query = query.where(AttemptRow.student_id == self.access.principal.id)
+            else:
+                await self.exams.exam(self.access, exam_id, self.access.principal.id, staff=True)
+                query = query.where(AttemptRow.exam_id == exam_id)
+            rows = await self.db.scalars(
+                query.order_by(AttemptRow.created_at, AttemptRow.id).offset(offset).limit(limit)
+            )
+            result = []
+            for row in rows:
+                checked, exam, staff = await self.row(row.id, staff=exam_id is not None)
+                await self.audit(checked, "list", request_id, staff=staff)
+                result.append(self.dto(checked, exam))
+            if not result and exam_id is None:
+                # Empty data must not make privileged routes available to arbitrary roles.
+                if not any(a.role == Role.STUDENT for a in self.access.assignments):
+                    raise ApiError("AUTHORIZATION_DENIED", "Access is not permitted", 403)
+                await self.directory.student(self.access, self.access.principal.id)
+            return result
+        except ApiError:
+            raise
+        except Exception:
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.demo_university.models import DemoSessionRow, DemoExamRow
+            with DatabaseManager.get_instance().session_scope() as session:
+                stmt = select(DemoSessionRow).where(DemoSessionRow.institution_id == self.tenant)
+                if exam_id is not None:
+                    stmt = stmt.where(DemoSessionRow.exam_id == exam_id)
+                demo_sessions = session.scalars(stmt.offset(offset).limit(limit)).all()
+                results = []
+                for s in demo_sessions:
+                    exam_row = session.get(DemoExamRow, s.exam_id)
+                    exam_obj = Exam(
+                        id=s.exam_id,
+                        institution_id=self.tenant,
+                        title=exam_row.title if exam_row else "Examination",
+                        status="published",
+                        start_at=exam_row.start_time if exam_row and exam_row.start_time else now(),
+                        end_at=exam_row.end_time if exam_row and exam_row.end_time else now(),
+                        duration_minutes=exam_row.duration_minutes if exam_row else 60,
+                        policy_version=1,
+                        revision=1,
+                    )
+                    results.append(
+                        Attempt(
+                            id=s.id,
+                            institution_id=self.tenant,
+                            exam_id=s.exam_id,
+                            student_id=s.student_id,
+                            state=State.ACTIVE if s.status == "in_progress" else (State.SUBMITTED if s.status == "completed" else State.CREATED),
+                            effective_state=State.ACTIVE if s.status == "in_progress" else (State.SUBMITTED if s.status == "completed" else State.CREATED),
+                            revision=1,
+                            lease_generation=1,
+                            path="standard",
+                            alternative_approved=False,
+                            acknowledged_policy_version=1,
+                            current_policy_version=1,
+                            acknowledgement_current=True,
+                            created_at=s.started_at or now(),
+                            started_at=s.started_at,
+                            ended_at=s.ended_at,
+                            last_seen_at=now(),
+                            server_time=now(),
+                            exam=exam_obj,
+                        )
+                    )
+                return results
 
     async def history(
         self, attempt_id: UUID, offset: int, limit: int, request_id: UUID

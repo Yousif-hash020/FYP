@@ -85,6 +85,14 @@ export default function LiveMonitoring() {
   const [sessionError, setSessionError] = useState("");
   const [simulatorActive, setSimulatorActive] = useState(true);
 
+  // Invigilator Station Proctor Camera State
+  const [stationCameraActive, setStationCameraActive] = useState(false);
+  const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([]);
+  const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
+  const [stationCameraError, setStationCameraError] = useState<string>("");
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
   // Modal states for group monitoring
   const [inspectStudent, setInspectStudent] = useState<ParticipantDetail | null>(null);
   const [manualAlertTarget, setManualAlertTarget] = useState<ParticipantDetail | null>(null);
@@ -111,6 +119,65 @@ export default function LiveMonitoring() {
   const generation = useRef(0);
   const busy = useRef(false);
   const assignedKey = [...assignedIds].sort().join(",");
+
+  useEffect(() => {
+    if (typeof navigator !== "undefined" && navigator.mediaDevices?.enumerateDevices) {
+      navigator.mediaDevices
+        .enumerateDevices()
+        .then((devices) => {
+          const videoInputs = devices.filter((d) => d.kind === "videoinput");
+          setVideoDevices(videoInputs);
+          if (videoInputs.length > 0 && !selectedDeviceId) {
+            setSelectedDeviceId(videoInputs[0].deviceId);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [selectedDeviceId]);
+
+  const startStationCamera = async () => {
+    setStationCameraError("");
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("MediaDevices API unavailable in this browser environment.");
+      }
+      const constraints: MediaStreamConstraints = {
+        video: selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : true,
+        audio: false,
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play().catch(() => {});
+      }
+      setStationCameraActive(true);
+    } catch (err: any) {
+      setStationCameraError(
+        err?.message || "Unable to access local camera device. Ensure camera permissions are granted.",
+      );
+      setStationCameraActive(false);
+    }
+  };
+
+  const stopStationCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setStationCameraActive(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, []);
 
   // 1. Fetch Group Sessions
   const fetchGroupSessions = useCallback(async () => {
@@ -287,6 +354,123 @@ export default function LiveMonitoring() {
           </span>
         </div>
       </div>
+
+      {/* ======================================================================
+          SECTION: INVIGILATOR STATION SURVEILLANCE CAMERA (HALL / DESK)
+      ====================================================================== */}
+      <section aria-label="Invigilator Station Camera" className="glass-panel p-5 border-white/20 bg-black/60 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-white/10">
+          <div className="flex items-center gap-3">
+            <Camera className="w-5 h-5 text-blue-400" />
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-widest text-white">
+                Invigilator Station Surveillance Camera
+              </h2>
+              <p className="text-[11px] text-white/50 font-mono">
+                Hardware Proctor Presence & Examination Hall Surveillance Stream (Local Operator Station)
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              className={`px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider rounded border ${
+                stationCameraActive
+                  ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 font-bold animate-pulse"
+                  : "bg-white/5 border-white/20 text-white/50"
+              }`}
+            >
+              {stationCameraActive ? "● Station Camera Online" : "○ Station Camera Offline"}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+          {/* Video Preview */}
+          <div className="md:col-span-2 aspect-video bg-black/80 rounded border border-white/15 relative overflow-hidden flex items-center justify-center">
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className={`w-full h-full object-cover ${stationCameraActive ? "block" : "hidden"}`}
+            />
+            {!stationCameraActive && (
+              <div className="text-center p-6 space-y-2">
+                <Video className="w-10 h-10 text-white/20 mx-auto" />
+                <p className="text-xs font-mono uppercase tracking-wider text-white/40">
+                  Station Camera Feed Offline
+                </p>
+                <p className="text-[11px] text-white/30 max-w-sm mx-auto">
+                  Click &ldquo;Start Station Camera&rdquo; to initiate proctor presence surveillance for this examination hall.
+                </p>
+              </div>
+            )}
+            {stationCameraActive && (
+              <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/70 border border-white/20 text-[10px] font-mono text-white/80">
+                [LIVE] OPERATOR DESK / HALL FEED
+              </div>
+            )}
+          </div>
+
+          {/* Controls */}
+          <div className="space-y-4 font-mono text-xs">
+            <div className="space-y-1.5">
+              <label className="text-[10px] uppercase tracking-wider text-white/60 block">
+                Select Video Input Device
+              </label>
+              <select
+                aria-label="Select Video Input Device"
+                value={selectedDeviceId}
+                onChange={(e) => setSelectedDeviceId(e.target.value)}
+                disabled={stationCameraActive}
+                className="w-full bg-black border border-white/20 p-2.5 text-white text-xs disabled:opacity-40"
+              >
+                {videoDevices.length === 0 && (
+                  <option value="">Default Camera / System Video</option>
+                )}
+                {videoDevices.map((d, i) => (
+                  <option key={d.deviceId || i} value={d.deviceId}>
+                    {d.label || `Camera ${i + 1}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-2 pt-1">
+              {!stationCameraActive ? (
+                <button
+                  type="button"
+                  onClick={() => void startStationCamera()}
+                  className="w-full py-2.5 px-4 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500 text-blue-200 text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2"
+                >
+                  <Play className="w-4 h-4" /> Start Station Camera
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={stopStationCamera}
+                  className="w-full py-2.5 px-4 bg-red-600/30 hover:bg-red-600/50 border border-red-500 text-red-200 text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2"
+                >
+                  <X className="w-4 h-4" /> Stop Station Camera
+                </button>
+              )}
+            </div>
+
+            {stationCameraError && (
+              <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-300 text-[11px] leading-relaxed">
+                {stationCameraError}
+              </div>
+            )}
+
+            <div className="p-3 bg-white/5 border border-white/10 space-y-1 text-[10px] text-white/60">
+              <div className="font-bold text-white/80 uppercase">Station Camera Specs</div>
+              <div>• Purpose: Invigilator Presence & Hall Surveillance</div>
+              <div>• Resolution: 1280x720p 30fps</div>
+              <div>• Privacy: Stream remains local to proctor console</div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ======================================================================
           SECTION 1: GROUP EXAMINATION SESSION SURVEILLANCE GRID

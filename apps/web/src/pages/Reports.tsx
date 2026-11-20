@@ -6,7 +6,15 @@ import { listExams, type Exam } from "../services/examService";
 import type { AuthorizationContext } from "../services/authorizationService";
 import { getExamSummary, type ExamSummaryReport } from "../services/reportService";
 import { listGroupSessions, type GroupSessionResponse } from "../services/groupSessionService";
-import { getReportCSVUrl, generate15PointReport } from "../services/aiService";
+import {
+  getReportCSVUrl,
+  generate15PointReport,
+  generateExaminationSessionSummary,
+  generateStudentActivitySummary,
+  generateSuspiciousIncidentSummary,
+  generateAlertTimelineSummary,
+  generateInstitutionAdminSummary,
+} from "../services/aiService";
 import { apiErrorMessage } from "../services/httpClient";
 
 const button = "inline-flex min-h-11 items-center gap-2 border border-white/25 px-4 py-2 text-sm hover:bg-white/10";
@@ -29,6 +37,14 @@ export default function Reports() {
   const [report, setReport] = useState<ExamSummaryReport | null>(null);
   const [groupSessions, setGroupSessions] = useState<GroupSessionResponse[]>([]);
   const [selectedSessionCode, setSelectedSessionCode] = useState("SESS-2026-001");
+  const [reportType, setReportType] = useState<
+    | "15point"
+    | "session_summary"
+    | "student_activity"
+    | "suspicious_incidents"
+    | "alert_timeline"
+    | "institution_admin"
+  >("15point");
   const [aiReportData, setAiReportData] = useState<any | null>(null);
   const [generatingAiReport, setGeneratingAiReport] = useState(false);
   const [loadingExams, setLoadingExams] = useState(false);
@@ -95,8 +111,22 @@ export default function Reports() {
 
   const handleGenerateAiReport = async () => {
     setGeneratingAiReport(true);
+    setAiReportData(null);
     try {
-      const data = await generate15PointReport(selectedSessionCode);
+      let data: any;
+      if (reportType === "15point") {
+        data = await generate15PointReport(selectedSessionCode);
+      } else if (reportType === "session_summary") {
+        data = await generateExaminationSessionSummary(selectedSessionCode);
+      } else if (reportType === "student_activity") {
+        data = await generateStudentActivitySummary(selectedSessionCode);
+      } else if (reportType === "suspicious_incidents") {
+        data = await generateSuspiciousIncidentSummary(selectedSessionCode);
+      } else if (reportType === "alert_timeline") {
+        data = await generateAlertTimelineSummary(selectedSessionCode);
+      } else if (reportType === "institution_admin") {
+        data = await generateInstitutionAdminSummary();
+      }
       setAiReportData(data);
     } catch (err: any) {
       alert(`AI report generation failed: ${err.message}`);
@@ -347,13 +377,13 @@ export default function Reports() {
       )}
 
       {/* ======================================================================
-          TAB 3: 15-POINT AI INTELLIGENCE EXPORT
+          TAB 3: AI REPORT INTELLIGENCE & MULTIMODAL EXPORTS
       ====================================================================== */}
       {activeTab === "ai_15point" && (
         <div className="space-y-6">
           <section className="glass-panel p-5 border-white/10 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex-1 max-w-md">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
                 <label className="text-xs uppercase font-mono tracking-widest text-white/70 block mb-1.5">
                   Select Target Session
                 </label>
@@ -370,52 +400,112 @@ export default function Reports() {
                 </select>
               </div>
 
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={handleGenerateAiReport}
-                  disabled={generatingAiReport}
-                  className="px-4 py-2 bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500 text-purple-200 text-xs uppercase tracking-widest font-bold flex items-center gap-2"
+              <div>
+                <label className="text-xs uppercase font-mono tracking-widest text-white/70 block mb-1.5">
+                  AI Report Intelligence Engine Type
+                </label>
+                <select
+                  value={reportType}
+                  onChange={(e) => setReportType(e.target.value as any)}
+                  className="w-full bg-black border border-white/20 p-2.5 text-white font-mono text-xs focus:outline-none focus:border-white/50"
                 >
-                  <RefreshCw className={`w-4 h-4 ${generatingAiReport ? "animate-spin" : ""}`} /> Generate 15-Point Report
-                </button>
-                <a
-                  href={getReportCSVUrl(selectedSessionCode)}
-                  download
-                  className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/20 text-white text-xs uppercase tracking-widest font-bold flex items-center gap-2"
-                >
-                  <Download className="w-4 h-4" /> Download CSV
-                </a>
+                  <option value="15point">15-Point AI Intelligence Review (Full Invigilator Report)</option>
+                  <option value="session_summary">Examination Session Summary</option>
+                  <option value="student_activity">Student-wise Activity Summary</option>
+                  <option value="suspicious_incidents">Suspicious Incident Summary</option>
+                  <option value="alert_timeline">Alert Timeline & Status Summary</option>
+                  <option value="institution_admin">Institution Administrative Summary</option>
+                </select>
               </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                onClick={handleGenerateAiReport}
+                disabled={generatingAiReport}
+                className="px-4 py-2 bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500 text-purple-200 text-xs uppercase tracking-widest font-bold flex items-center gap-2"
+              >
+                <RefreshCw className={`w-4 h-4 ${generatingAiReport ? "animate-spin" : ""}`} />
+                {generatingAiReport ? "Synthesizing Report..." : "Generate AI Report"}
+              </button>
+              <a
+                href={getReportCSVUrl(selectedSessionCode)}
+                download
+                className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/20 text-white text-xs uppercase tracking-widest font-bold flex items-center gap-2"
+              >
+                <Download className="w-4 h-4" /> Download CSV
+              </a>
             </div>
 
             {aiReportData && (
               <div className="space-y-4 pt-4 border-t border-white/10 font-mono text-xs">
+                {/* AI Summary or Overview */}
                 <div className="p-4 bg-purple-950/20 border border-purple-500/30 text-purple-200">
                   <h4 className="font-bold uppercase tracking-wider text-purple-300 mb-1">
-                    AI Multimodal Session Summary
+                    AI Report Intelligence Synthesis
                   </h4>
-                  <p className="text-xs leading-relaxed">{aiReportData.ai_generated_summary}</p>
+                  <p className="text-xs leading-relaxed">
+                    {aiReportData.ai_generated_summary ||
+                      aiReportData.summary ||
+                      aiReportData.overview ||
+                      JSON.stringify(aiReportData.metrics || {}, null, 2)}
+                  </p>
                 </div>
 
+                {/* Statutory notices and legal disclaimers */}
+                {aiReportData.distinction_notice && (
+                  <div className="p-3 bg-blue-950/20 border border-blue-500/30 text-blue-300 text-[11px]">
+                    <strong className="block text-blue-200 uppercase mb-0.5">Distinction Notice:</strong>
+                    {aiReportData.distinction_notice}
+                  </div>
+                )}
+                {aiReportData.legal_disclaimer && (
+                  <div className="p-3 bg-amber-950/20 border border-amber-500/30 text-amber-300 text-[11px]">
+                    <strong className="block text-amber-200 uppercase mb-0.5">Legal Disclaimer:</strong>
+                    {aiReportData.legal_disclaimer}
+                  </div>
+                )}
+
+                {/* Metrics Breakdown */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="p-3 border border-white/10 bg-white/5">
-                    <span className="text-white/40 block text-[10px] uppercase">Identity Verification</span>
-                    <span className="text-emerald-400 font-bold">{aiReportData.identity_verification?.status}</span>
-                  </div>
-                  <div className="p-3 border border-white/10 bg-white/5">
-                    <span className="text-white/40 block text-[10px] uppercase">Face Presence Tracking</span>
-                    <span className="text-white font-bold">{aiReportData.face_presence?.tracking_rate_percent}%</span>
-                  </div>
-                  <div className="p-3 border border-white/10 bg-white/5">
-                    <span className="text-white/40 block text-[10px] uppercase">Cell Phone Detection</span>
-                    <span className={aiReportData.phone_detection?.detected ? "text-red-400 font-bold" : "text-white"}>
-                      {aiReportData.phone_detection?.detected ? "FLAGGED" : "None detected"}
-                    </span>
-                  </div>
-                  <div className="p-3 border border-white/10 bg-white/5">
-                    <span className="text-white/40 block text-[10px] uppercase">Gaze Monitoring Screen Focus</span>
-                    <span className="text-white font-bold">{aiReportData.gaze_monitoring?.screen_focus_percent}%</span>
-                  </div>
+                  {aiReportData.identity_verification && (
+                    <div className="p-3 border border-white/10 bg-white/5">
+                      <span className="text-white/40 block text-[10px] uppercase">Identity Verification</span>
+                      <span className="text-emerald-400 font-bold">{aiReportData.identity_verification?.status}</span>
+                    </div>
+                  )}
+                  {aiReportData.face_presence && (
+                    <div className="p-3 border border-white/10 bg-white/5">
+                      <span className="text-white/40 block text-[10px] uppercase">Face Presence Tracking</span>
+                      <span className="text-white font-bold">{aiReportData.face_presence?.tracking_rate_percent}%</span>
+                    </div>
+                  )}
+                  {aiReportData.phone_detection && (
+                    <div className="p-3 border border-white/10 bg-white/5">
+                      <span className="text-white/40 block text-[10px] uppercase">Cell Phone Detection</span>
+                      <span className={aiReportData.phone_detection?.detected ? "text-red-400 font-bold" : "text-white"}>
+                        {aiReportData.phone_detection?.detected ? "FLAGGED" : "None detected"}
+                      </span>
+                    </div>
+                  )}
+                  {aiReportData.gaze_monitoring && (
+                    <div className="p-3 border border-white/10 bg-white/5">
+                      <span className="text-white/40 block text-[10px] uppercase">Gaze Monitoring Screen Focus</span>
+                      <span className="text-white font-bold">{aiReportData.gaze_monitoring?.screen_focus_percent}%</span>
+                    </div>
+                  )}
+                  {aiReportData.total_alerts !== undefined && (
+                    <div className="p-3 border border-white/10 bg-white/5">
+                      <span className="text-white/40 block text-[10px] uppercase">Total Alerts</span>
+                      <span className="text-amber-400 font-bold">{aiReportData.total_alerts}</span>
+                    </div>
+                  )}
+                  {aiReportData.total_students !== undefined && (
+                    <div className="p-3 border border-white/10 bg-white/5">
+                      <span className="text-white/40 block text-[10px] uppercase">Total Enrolled Students</span>
+                      <span className="text-blue-300 font-bold">{aiReportData.total_students}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

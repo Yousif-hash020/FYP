@@ -191,6 +191,7 @@ const Sidebar = ({ isOpen }) => {
           <NavLink
             key={item.name}
             to={item.path}
+            end={item.path === "/app/admin"}
             aria-label={item.name}
             title={isOpen ? undefined : item.name}
             className={({ isActive }) =>

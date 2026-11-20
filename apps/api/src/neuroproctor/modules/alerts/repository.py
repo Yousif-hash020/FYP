@@ -456,6 +456,9 @@ class AlertRepository:
                 await _safe_add(tx.session, row)
                 await tx.session.flush()
             except Exception:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
                 from neuroproctor.modules.demo_university.persistence import DatabaseManager
                 with DatabaseManager.get_instance().session_scope() as session:
                     session.add(row)
@@ -497,6 +500,9 @@ class AlertRepository:
             except ApiError:
                 raise
             except Exception:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
                 from neuroproctor.modules.demo_university.persistence import DatabaseManager
                 from neuroproctor.modules.alerts.models import AlertEvidenceRow, AlertAuditLogRow
                 with DatabaseManager.get_instance().session_scope() as session:
@@ -592,6 +598,9 @@ class AlertRepository:
                     res.append(row_to_view(r, history=history, evidence_refs=evidence))
                 return res
             except Exception:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
                 from neuroproctor.modules.demo_university.persistence import DatabaseManager
                 from neuroproctor.modules.alerts.models import AlertEvidenceRow, AlertAuditLogRow
                 with DatabaseManager.get_instance().session_scope() as session:
@@ -650,6 +659,9 @@ class AlertRepository:
             try:
                 rows = (await tx.session.scalars(stmt)).all()
             except Exception:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
                 from neuroproctor.modules.demo_university.persistence import DatabaseManager
                 with DatabaseManager.get_instance().session_scope() as session:
                     rows = session.scalars(stmt).all()

@@ -122,6 +122,9 @@ class AttemptsTransaction:
             await self.audit(row, "read", request_id, staff=staff)
             return self.dto(row, exam)
         except Exception:
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
             from neuroproctor.modules.demo_university.models import DemoSessionRow, DemoExamRow
             with DatabaseManager.get_instance().session_scope() as session:
@@ -214,6 +217,9 @@ class AttemptsTransaction:
         except ApiError:
             raise
         except Exception:
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
             from neuroproctor.modules.demo_university.models import DemoSessionRow, DemoExamRow
             with DatabaseManager.get_instance().session_scope() as session:

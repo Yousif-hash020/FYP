@@ -1,9 +1,29 @@
+import os
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
+
+from neuroproctor.common.config import get_settings
 
 
 class Base(DeclarativeBase):
     """Shared persistence metadata; domain adapters own their individual tables."""
+
+
+def is_production_mode() -> bool:
+    """Determine whether the active environment requires strict production database enforcement.
+
+    In production or staging, silent fallback to SQLite is strictly forbidden.
+    Any database connection failure or write failure must raise an error rather than
+    silently redirecting writes or reads to the SQLite development database.
+    """
+    env = os.environ.get("NEUROPROCTOR_ENVIRONMENT", os.environ.get("APP_ENV", ""))
+    if env:
+        return env.strip().lower() in ("production", "staging")
+    try:
+        settings = get_settings()
+        return settings.environment in ("production", "staging")
+    except Exception:
+        return False
 
 
 def create_database(url: str) -> AsyncEngine:

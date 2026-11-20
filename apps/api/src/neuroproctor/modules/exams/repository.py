@@ -135,6 +135,9 @@ class ExamsTransaction:
             await self.access.record_exam_audit("exam.read", exam_id, request_id)
             return await self.dto(row)
         except Exception:
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
             from neuroproctor.modules.demo_university.models import DemoExamRow
             with DatabaseManager.get_instance().session_scope() as session:
@@ -175,6 +178,9 @@ class ExamsTransaction:
                 result.append(await self.dto(row))
             return result
         except Exception:
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
             from neuroproctor.modules.demo_university.models import DemoExamRow
             with DatabaseManager.get_instance().session_scope() as session:
@@ -214,6 +220,9 @@ class ExamsTransaction:
             await self.access.record_exam_audit("exam.created", row.id, request_id)
             return await self.dto(row)
         except Exception:
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
             from uuid import uuid4
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
             from neuroproctor.modules.demo_university.models import DemoExamRow, DemoCourseRow

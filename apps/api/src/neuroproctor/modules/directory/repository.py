@@ -75,7 +75,9 @@ class DirectoryTransaction:
                     id=row.id, code=row.code, display_name=row.display_name, revision=row.revision
                 )
         except Exception:
-            pass
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
         from neuroproctor.modules.demo_university.persistence import DatabaseManager
         from neuroproctor.modules.demo_university.models import DemoInstitutionRow
         with DatabaseManager.get_instance().session_scope() as session:
@@ -101,6 +103,9 @@ class DirectoryTransaction:
             await self.access.record_audit("directory.institution.updated", self.tenant, request_id)
             return await self.institution()
         except Exception:
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
             from neuroproctor.modules.demo_university.models import DemoInstitutionRow
             with DatabaseManager.get_instance().session_scope() as session:
@@ -131,6 +136,9 @@ class DirectoryTransaction:
             )
             return [person_dto(row) for row in rows]
         except Exception:
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
             from neuroproctor.modules.demo_university.models import DemoStudentRow, DemoInvigilatorRow
 
@@ -193,7 +201,9 @@ class DirectoryTransaction:
             if row is not None:
                 return row
         except Exception:
-            pass
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
         from neuroproctor.modules.demo_university.persistence import DatabaseManager
         from neuroproctor.modules.demo_university.models import DemoStudentRow
 
@@ -354,6 +364,9 @@ class DirectoryTransaction:
             )
             return [roster_dto(row) for row in rows]
         except Exception:
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
             from neuroproctor.modules.demo_university.models import DemoCourseRow
             with DatabaseManager.get_instance().session_scope() as session:

@@ -53,7 +53,9 @@ class SQLAttemptAlertAccess(AttemptAlertAccessPort):
         except ApiError:
             raise
         except Exception:
-            pass
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
 
         from neuroproctor.modules.demo_university.persistence import DatabaseManager
         from neuroproctor.modules.demo_university.models import DemoSessionRow

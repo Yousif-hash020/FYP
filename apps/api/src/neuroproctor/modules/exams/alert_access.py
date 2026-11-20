@@ -68,7 +68,9 @@ class SQLExamAlertAccess(ExamAlertAccessPort):
         except ApiError:
             raise
         except Exception:
-            pass
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise
 
         # 2. Resilient SQLite development fallback via DatabaseManager
         from neuroproctor.modules.demo_university.persistence import DatabaseManager

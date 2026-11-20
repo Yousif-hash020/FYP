@@ -27,6 +27,7 @@ import AlertsCenter from "./pages/AlertsCenter";
 import AIAssistantPage from "./pages/AIAssistantPage";
 import AcceptInvitation from "./pages/AcceptInvitation";
 import ExamManagement from "./pages/ExamManagement";
+import MobileCameraStream from "./pages/MobileCameraStream";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { SessionProvider } from "./context/SessionContext";
@@ -41,6 +42,7 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/accept-invitation" element={<AcceptInvitation />} />
+            <Route path="/mobile-camera" element={<MobileCameraStream />} />
 
             {/* Protected Routes Wrapper */}
             <Route

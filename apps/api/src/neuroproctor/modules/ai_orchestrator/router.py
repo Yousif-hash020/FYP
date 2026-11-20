@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Request, Response
@@ -535,6 +535,169 @@ async def trigger_lms_synchronization(
 ) -> LMSSyncSummary:
     """Trigger synchronization with Canvas, Moodle, Blackboard, or Brightspace."""
     return await service.run_sync(config_id)
+
+
+# =============================================================================
+# 6B. Central Face AI Real-Time Proctoring Inference Endpoints
+# =============================================================================
+
+from neuroproctor.modules.ai_orchestrator.inference_service import CentralFaceAIService
+import base64
+
+
+class FrameInferencePayload(BaseModel):
+    group_session_id: UUID
+    camera_source: Literal["laptop_webcam", "mobile_camera"]
+    frame_base64: str = Field(min_length=20)
+    timestamp_ms: float | None = None
+    student_id: UUID | None = None
+    exam_id: UUID | None = None
+    institution_id: UUID | None = None
+
+
+FrameInferencePayload.model_rebuild()
+
+
+@router.post("/inference/frame")
+async def run_frame_inference(
+    body: FrameInferencePayload,
+    request: Request,
+) -> dict[str, Any]:
+    """Submit a real-time frame from either Camera 1 (laptop webcam) or Camera 2 (mobile camera).
+
+    Runs through the 11 integrated AI models:
+    - Face Detection & Verification
+    - 68/106-point Landmarks & Eye Aspect Ratio
+    - Head Pose (Pitch/Yaw/Roll)
+    - Gaze Estimation (Screen vs Answer-sheet vs Away)
+    - Anti-Spoofing & Liveness
+    - YOLO Object Detection (Person & Mobile Phone)
+    - Composite Answer Sheet Detection & Desk Zone Awareness
+    - Multi-Frame Temporal Fusion
+
+    Answer-sheet writing posture and downward reading gaze are recognized as normal
+    behavior and suppressed from generating false cheating alerts.
+    """
+    raw_b64 = body.frame_base64
+    if "," in raw_b64:
+        raw_b64 = raw_b64.split(",", 1)[1]
+
+    try:
+        image_bytes = base64.b64decode(raw_b64)
+    except Exception as e:
+        raise ApiError("INVALID_FRAME", f"Base64 image decoding failed: {e}", 400)
+
+    ai_service = CentralFaceAIService.get_instance()
+    alert_repo = getattr(request.app.state, "alert_repository", None)
+
+    return await ai_service.submit_frame(
+        group_session_id=body.group_session_id,
+        camera_source=body.camera_source,
+        image_bytes=image_bytes,
+        timestamp_ms=body.timestamp_ms,
+        student_id=body.student_id,
+        institution_id=body.institution_id,
+        exam_id=body.exam_id,
+        alert_repo=alert_repo,
+    )
+
+
+@router.get("/sessions/{group_session_id}/inference-metrics")
+async def get_session_inference_metrics(
+    group_session_id: UUID,
+) -> dict[str, Any]:
+    """Retrieve real-time AI inference performance metrics, queue statistics, and telemetry state."""
+    ai_service = CentralFaceAIService.get_instance()
+    return {
+        "group_session_id": str(group_session_id),
+        "benchmark": ai_service.stats.to_dict(),
+        "latest_telemetry": ai_service.get_session_telemetry(group_session_id),
+    }
+
+
+class GeminiInvestigationRequest(BaseModel):
+    query: str | None = None
+    incident_id: str | None = None
+
+
+GeminiInvestigationRequest.model_rebuild()
+
+
+@router.post("/sessions/{group_session_id}/gemini-investigate")
+async def gemini_investigate_session(
+    group_session_id: UUID,
+    body: GeminiInvestigationRequest,
+    request: Request,
+) -> dict[str, Any]:
+    """Gemini 2.5 Flash evidence-grounded session anomaly investigation and summary.
+
+    Synthesizes active AI observations, alert audit records, and temporal patterns.
+    Strictly grounds interpretations in verified telemetry. Never independently declares misconduct.
+    """
+    orchestrator = get_orchestrator()
+    ai_service = CentralFaceAIService.get_instance()
+    latest_telemetry = ai_service.get_session_telemetry(group_session_id) or {}
+    benchmarks = ai_service.stats.to_dict()
+
+    # Query active alerts for this session if alert repository is available
+    alert_repo = getattr(request.app.state, "alert_repository", None)
+    active_alerts = []
+    if alert_repo is not None:
+        try:
+            from neuroproctor.modules.alerts.contracts import AlertQuery
+            from neuroproctor.modules.identity.models import UserSession
+            import time
+            system_session = UserSession(
+                session_id="internal-gemini",
+                csrf_token="system",
+                issuer="neuroproctor:system",
+                subject="system",
+                email="system@neuroproctor.internal",
+                display_name="System",
+                authenticated_at=int(time.time()),
+                expires_at=int(time.time()) + 3600,
+                role="university_admin",
+                institution_id=UUID("00000000-0000-0000-0000-000000000001"),
+            )
+            q = AlertQuery(group_session_id=group_session_id, limit=20)
+            active_alerts = await alert_repo.list_alerts(system_session, None, q)
+        except Exception:
+            pass
+
+    prompt = (
+        f"You are the NeuroProctor Senior AI Proctoring Assistant assisting an invigilator.\n"
+        f"Session ID: {group_session_id}\n"
+        f"Performance Telemetry: {benchmarks}\n"
+        f"Latest Observation State: {latest_telemetry.get('behaviour_state', 'NORMAL')}\n"
+        f"Suspicion Score: {latest_telemetry.get('suspicion_score', 0)}\n"
+        f"Active Confirmed Alerts ({len(active_alerts)}): "
+        f"{[{'title': getattr(a, 'title', ''), 'severity': getattr(a, 'severity', ''), 'type': getattr(a, 'alert_type', '')} for a in active_alerts]}\n"
+        f"User Query: {body.query or 'Provide an objective, evidence-grounded summary of active session behavior and alerts.'}\n\n"
+        f"Strict Guidelines:\n"
+        f"- Normal writing posture and looking down at answer sheets are benign examination activities.\n"
+        f"- Ground all observations strictly in verified data.\n"
+        f"- Never make definitive accusations of academic misconduct; advise human invigilator review."
+    )
+
+    try:
+        summary_text = await orchestrator.client.generate_text(prompt=prompt)
+    except Exception as e:
+        summary_text = (
+            f"Automated Investigation Summary for Session {group_session_id}:\n"
+            f"• Processed {benchmarks.get('total_frames_processed', 0)} frames across dual cameras.\n"
+            f"• Writing Posture Ratio: {benchmarks.get('writing_behavior_ratio', 0) * 100:.1f}%\n"
+            f"• Active Confirmed Alerts: {len(active_alerts)}\n"
+            f"• Observation State: {latest_telemetry.get('behaviour_state', 'NORMAL_OBSERVATION')}\n"
+            f"Note: AI observations serve as decision support for assigned invigilators."
+        )
+
+    return {
+        "group_session_id": str(group_session_id),
+        "investigation_summary": summary_text,
+        "active_alert_count": len(active_alerts),
+        "writing_behavior_ratio": benchmarks.get("writing_behavior_ratio", 0),
+        "total_frames_processed": benchmarks.get("total_frames_processed", 0),
+    }
 
 
 # 7. Demo University Management

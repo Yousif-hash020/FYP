@@ -658,7 +658,13 @@ export default function AlertsCenter() {
 
       {activeEvidenceAlert && (
         <AlertEvidenceViewer
-          evidenceList={activeEvidenceAlert.evidence_refs || []}
+          evidenceList={
+            activeEvidenceAlert.evidence_refs && activeEvidenceAlert.evidence_refs.length > 0
+              ? activeEvidenceAlert.evidence_refs
+              : activeEvidenceAlert.evidence_data
+                ? [activeEvidenceAlert.evidence_data]
+                : []
+          }
           onClose={() => setActiveEvidenceAlert(null)}
         />
       )}

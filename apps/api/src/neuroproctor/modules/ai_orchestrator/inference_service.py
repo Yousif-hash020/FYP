@@ -66,11 +66,11 @@ class CandidateObservation:
     gaze_direction: str
     identity_status: str
     identity_confidence: float
-    identity_reason: str = ""
     suspicion_score: float
     associated_phone: bool
     requires_review: bool
     behavior_state: str
+    identity_reason: str = ""
     is_fresh_inference: bool = True
     observation_type: str = "FRESH_INFERENCE"
     observation_timestamp_ms: float = 0.0

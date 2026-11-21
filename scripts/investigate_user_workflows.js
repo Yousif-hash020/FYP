@@ -10,13 +10,13 @@ const BASE_URL = 'http://127.0.0.1:5173';
 const API_URL = 'http://127.0.0.1:8000';
 
 const ADMIN_CRED = {
-  email: 'admin.samina@demo.neuroproctor.edu',
-  pass: 'SaminaSecure#9872!',
+  email: process.env.ADMIN_EMAIL || 'admin.samina@demo.neuroproctor.edu',
+  pass: process.env.ADMIN_PASSWORD || 'SaminaSecure#9872!',
 };
 
 const INVIG_CRED = {
-  email: 'prof.mustafa@demo.neuroproctor.edu',
-  pass: 'MustafaSecure#9872!',
+  email: process.env.INVIG_EMAIL || 'prof.noor@demo.neuroproctor.edu',
+  pass: process.env.INVIG_PASSWORD || 'ProctorSecure#9821!A',
 };
 
 const findings = [];

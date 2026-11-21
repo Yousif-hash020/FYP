@@ -12,13 +12,13 @@ const API_URL = 'http://127.0.0.1:8000';
 const SCREENSHOT_DIR = path.resolve(__dirname, '../artifacts/screenshots');
 
 const ADMIN_CRED = {
-  email: 'admin.samina@demo.neuroproctor.edu',
-  pass: 'SaminaSecure#9872!',
+  email: process.env.ADMIN_EMAIL || 'admin.samina@demo.neuroproctor.edu',
+  pass: process.env.ADMIN_PASSWORD || 'SaminaSecure#9872!',
 };
 
 const INVIG_CRED = {
-  email: 'prof.noor@demo.neuroproctor.edu',
-  pass: 'ProctorSecure#9821!A',
+  email: process.env.INVIG_EMAIL || 'prof.noor@demo.neuroproctor.edu',
+  pass: process.env.INVIG_PASSWORD || 'ProctorSecure#9821!A',
 };
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {

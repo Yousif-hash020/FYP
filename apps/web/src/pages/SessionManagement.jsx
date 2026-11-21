@@ -845,7 +845,22 @@ function SessionCard({
           </>
         )}
 
-        {isAccepted && (
+        {s.status === "COMPLETED" ? (
+          <div className="flex items-center gap-2 w-full">
+            <Link
+              to={`/app/reports?session=${s.session_code}`}
+              className="flex-1 py-2 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500 text-blue-200 text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-1.5"
+            >
+              <FileText className="w-3.5 h-3.5" /> View Report
+            </Link>
+            <Link
+              to={`/app/alerts?session=${s.session_code}`}
+              className="flex-1 py-2 bg-slate-700/40 hover:bg-slate-700/60 border border-slate-500 text-slate-200 text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-1.5"
+            >
+              <AlertTriangle className="w-3.5 h-3.5" /> Incident Archive
+            </Link>
+          </div>
+        ) : isAccepted ? (
           <>
             <button
               onClick={onViewRoster}
@@ -862,7 +877,7 @@ function SessionCard({
               </button>
             )}
           </>
-        )}
+        ) : null}
 
         {isDeclined && (
           <span className="text-[10px] text-white/40 font-mono italic">

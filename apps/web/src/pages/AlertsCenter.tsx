@@ -1,4 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   BellRing,
   CheckCircle2,
@@ -72,6 +73,10 @@ function formatTime(value?: string): string {
 }
 
 export default function AlertsCenter() {
+  const [searchParams] = useSearchParams();
+  const sessionQuery = searchParams.get("session") || "";
+  const examQuery = searchParams.get("exam") || "";
+
   const { user, authorization: rawAuthorization } = useContext(AuthContext);
   const authorization = rawAuthorization as AuthorizationContext | null;
   const assignments = authorization?.assignments ?? [];
@@ -163,9 +168,27 @@ export default function AlertsCenter() {
         ? result.items
         : result.items.filter((exam) => invigilatorAllowed.has(exam.id));
       setExams(availableExams);
+
+      if (sessionQuery) {
+        const matched = allSessions.find(
+          (s) => s.session_code === sessionQuery || s.id === sessionQuery
+        );
+        if (matched) {
+          setSelectedSessionId(matched.id);
+          setExamId(matched.exam_id);
+          setMoreExams(result.items.length === 20);
+          return;
+        }
+      }
+      if (examQuery) {
+        setExamId(examQuery);
+        setMoreExams(result.items.length === 20);
+        return;
+      }
+
       setExamId((prev) => {
-        if (prev) return prev;
-        return availableExams[0]?.id || "";
+        if (prev && (isAdmin || invigilatorAllowed.has(prev))) return prev;
+        return "";
       });
       setMoreExams(result.items.length === 20);
     } catch (cause) {
@@ -320,7 +343,7 @@ export default function AlertsCenter() {
   };
 
   const moreThanOnePage = exams.length > 0 && examOffset > 0;
-  const selectedExamAllowed = Boolean(examId && assignedIds.has(examId));
+  const selectedExamAllowed = Boolean(examId && (isAdmin || assignedIds.has(examId)));
 
   return (
     <div className="space-y-6">
@@ -590,9 +613,7 @@ export default function AlertsCenter() {
           </p>
           <p className="text-xs text-white/60">
             {alerts.length === 0
-              ? selectedSessionId
-                ? "All candidate observations remain compliant and within authorized thresholds."
-                : "No active anomaly alerts have been recorded."
+              ? "No alerts recorded in this scope. (Note: Zero alerts does not guarantee candidate compliance; continuous invigilator vigilance remains required.)"
               : "Try adjusting your search query, status, or severity filter."}
           </p>
         </div>

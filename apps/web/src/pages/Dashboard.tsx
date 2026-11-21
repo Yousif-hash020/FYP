@@ -14,20 +14,29 @@ const time = (value: string) => new Date(value).toLocaleString();
 export default function Dashboard() {
   const auth = useContext(AuthContext);
   const authorization = auth.authorization as AuthorizationContext | null;
-  const userRole = ((auth.user as { role?: string } | null)?.role || "").toLowerCase();
+  const rawRole = ((auth.user as { role?: string } | null)?.role || "").toLowerCase();
   const roles = useMemo(() => {
     const set = new Set(authorization?.assignments.map((assignment) => assignment.role) ?? []);
-    if (userRole) {
-      set.add(userRole);
-      if (userRole === "admin") set.add("university_admin");
+    if (rawRole) {
+      set.add(rawRole);
+      if (rawRole === "admin" || rawRole === "university_admin") {
+        set.add("university_admin");
+        set.add("admin");
+      }
+      if (rawRole === "invigilator") {
+        set.add("invigilator");
+      }
     }
     return set;
-  }, [authorization, userRole]);
-  const isStudent = roles.has("student");
+  }, [authorization, rawRole]);
+
+  const isAdmin = roles.has("university_admin") || roles.has("admin");
+  const isInvigilator = roles.has("invigilator") || rawRole === "invigilator";
+  const isStudent = roles.has("student") && !isAdmin && !isInvigilator;
   const canManageExams =
-    roles.has("university_admin") ||
-    roles.has("exam_admin") ||
-    roles.has("invigilator");
+    isAdmin ||
+    isInvigilator ||
+    roles.has("exam_admin");
   const isReviewer = roles.has("reviewer");
   const [exams, setExams] = useState<Exam[]>([]);
   const [available, setAvailable] = useState<Exam[]>([]);
@@ -77,21 +86,23 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (canManageExams) {
-      void listGroupSessions().then((s) => setGroupSessions(s || [])).catch(() => {});
+      void listGroupSessions().then((s) => setGroupSessions(s || [])).catch(() => { });
     }
   }, [canManageExams]);
 
   const activeAttempts = attempts.filter((attempt) => attempt.effective_state === "ACTIVE").length;
   const publishedExams = exams.filter((exam) => exam.status === "published").length;
-  const title = roles.has("university_admin")
+  const title = isAdmin
     ? "University Administration Overview"
-    : isStudent
-    ? "My exam access"
-    : canManageExams
-      ? "Exam overview"
-      : isReviewer
-        ? "Human review"
-        : "Institutional access";
+    : isInvigilator
+      ? "My Examination Duties"
+      : isStudent
+        ? "My exam access"
+        : canManageExams
+          ? "My Examination Duties"
+          : isReviewer
+            ? "Human review"
+            : "Institutional access";
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -99,15 +110,17 @@ export default function Dashboard() {
         <div>
           <h1 className="text-2xl font-bold uppercase tracking-widest">{title}</h1>
           <p className="mt-2 text-sm text-white/70">
-            {roles.has("university_admin")
+            {isAdmin
               ? "Institutional administration: monitor campus examinations, invigilators, and real-time proctoring."
-              : isStudent
-              ? "Your examination access and attempt status from the server."
-              : canManageExams
-                ? "Exams visible to your current institutional assignment."
-                : isReviewer
-                  ? "Open assigned evidence to review recorded events. No combined review summary is available here."
-                  : "Your account does not have an examination overview."}
+              : isInvigilator
+                ? "Assigned invigilation duties, session schedules, and live proctoring monitoring."
+                : isStudent
+                  ? "Your examination access and attempt status from the server."
+                  : canManageExams
+                    ? "Exams visible to your current institutional assignment."
+                    : isReviewer
+                      ? "Open assigned evidence to review recorded events. No combined review summary is available here."
+                      : "Your account does not have an examination overview."}
           </p>
         </div>
         {(isStudent || canManageExams) && (

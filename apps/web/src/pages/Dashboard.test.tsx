@@ -67,7 +67,7 @@ describe("role-specific server-backed dashboard", () => {
 
   it("shows only scoped exam data and authorized staff actions", async () => {
     renderDashboard("invigilator");
-    expect(await screen.findByRole("heading", { name: "Exam overview" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "My Examination Duties" })).toBeInTheDocument();
     expect(screen.getByText("Exam status: published")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open live monitoring" })).toHaveAttribute("href", "/app/live-monitoring");
     expect(listExams).toHaveBeenCalledWith(0);

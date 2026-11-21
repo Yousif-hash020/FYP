@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
+  AlertTriangle,
   CalendarClock,
   Check,
   CheckCircle2,
@@ -546,6 +547,23 @@ export default function AdminSessions() {
                   >
                     <Eye className="w-3 h-3 text-white/60" /> Details
                   </button>
+
+                  {s.status === "COMPLETED" && (
+                    <>
+                      <Link
+                        to={`/app/reports?session=${s.session_code}`}
+                        className="px-2.5 py-1.5 bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500/40 text-blue-300 text-[10px] uppercase font-bold tracking-wider flex items-center gap-1"
+                      >
+                        <FileText className="w-3 h-3" /> Report
+                      </Link>
+                      <Link
+                        to={`/app/alerts?session=${s.session_code}`}
+                        className="px-2.5 py-1.5 bg-slate-700/30 hover:bg-slate-700/50 border border-slate-500/40 text-slate-300 text-[10px] uppercase font-bold tracking-wider flex items-center gap-1"
+                      >
+                        <AlertTriangle className="w-3 h-3" /> Alerts
+                      </Link>
+                    </>
+                  )}
 
                   {!isCancelled && (
                     <button

@@ -335,6 +335,8 @@ class UnifiedFacialAIAdapter:
         self.candidate_last_telemetry: Dict[int, CandidateTelemetry] = {}
         self.candidate_last_frame_analyzed: Dict[int, int] = {}
         self.max_candidate_biometrics_per_frame: int = 4
+        self.verification_cadence_frames: int = 30
+        self.candidate_identity_cache: Dict[int, Dict[str, Any]] = {}
 
         print("[UnifiedAI] All AI models and examination fusion layers initialized successfully.")
 
@@ -348,6 +350,7 @@ class UnifiedFacialAIAdapter:
         self.candidate_temporal_engines.clear()
         self.candidate_last_telemetry.clear()
         self.candidate_last_frame_analyzed.clear()
+        self.candidate_identity_cache.clear()
 
     # -------------------------------------------------------------------------
     # Core Method Implementations
@@ -794,56 +797,80 @@ class UnifiedFacialAIAdapter:
                 c_cand_id = tf.student_id
 
                 if best_det is not None and self.enrolled_templates:
-                    aligned_c = align_face_112(frame, best_det.landmarks)
-                    probe_c = self.verification.extract_embedding(aligned_c, input_color_format="BGR")
-                    
-                    if len(tracked_faces) <= 1 and target_cand_id and target_cand_id in self.enrolled_templates:
-                        # Single-examinee exam: directly verify face against expected student
-                        sim_target = float(np.dot(probe_c, self.enrolled_templates[target_cand_id]))
-                        c_similarity = max(0.0, sim_target)
-                        c_cand_id = target_cand_id
-                        if sim_target >= self.production_threshold:
-                            c_ver_status = "MATCH"
-                            c_is_verified = True
-                        elif sim_target < self.mismatch_threshold:
-                            c_ver_status = "MISMATCH"
-                            c_is_verified = False
-                        else:
-                            c_ver_status = "UNCERTAIN"
-                            c_is_verified = False
+                    cached_id = self.candidate_identity_cache.get(t_id)
+                    should_verify = (
+                        cached_id is None
+                        or (frame_idx - cached_id.get("last_verified_frame", -999)) >= self.verification_cadence_frames
+                        or (target_cand_id and cached_id.get("target_cand_id") != target_cand_id)
+                    )
+
+                    if not should_verify and cached_id is not None:
+                        c_cand_id = cached_id["candidate_id"]
+                        c_similarity = cached_id["similarity"]
+                        c_ver_status = cached_id["status"]
+                        c_is_verified = cached_id["is_verified"]
                     else:
-                        # Multi-examinee hall or general identification:
-                        # First check if this face matches the targeted student
-                        if target_cand_id and target_cand_id in self.enrolled_templates:
-                            sim_target = float(np.dot(probe_c, self.enrolled_templates[target_cand_id]))
-                            if sim_target >= self.production_threshold:
-                                c_cand_id = target_cand_id
-                                c_similarity = sim_target
-                                c_ver_status = "MATCH"
-                                c_is_verified = True
+                        t_sub = time.perf_counter()
+                        aligned_c = align_face_112(frame, best_det.landmarks)
+                        probe_c = self.verification.extract_embedding(aligned_c, input_color_format="BGR")
+                        latencies["verification_ms"] = round((time.perf_counter() - t_sub) * 1000.0, 2)
                         
-                        if not c_is_verified:
-                            # Match against all enrolled candidates in the hall
-                            best_sim = -1.0
-                            best_eid = None
-                            for eid, etemplate in self.enrolled_templates.items():
-                                sim_val = float(np.dot(probe_c, etemplate))
-                                if sim_val > best_sim:
-                                    best_sim = sim_val
-                                    best_eid = eid
-                            c_similarity = max(0.0, best_sim)
-                            if best_sim >= self.production_threshold:
-                                c_cand_id = best_eid
+                        if len(tracked_faces) <= 1 and target_cand_id and target_cand_id in self.enrolled_templates:
+                            # Single-examinee exam: directly verify face against expected student
+                            sim_target = float(np.dot(probe_c, self.enrolled_templates[target_cand_id]))
+                            c_similarity = max(0.0, sim_target)
+                            c_cand_id = target_cand_id
+                            if sim_target >= self.production_threshold:
                                 c_ver_status = "MATCH"
                                 c_is_verified = True
-                            elif best_sim < self.mismatch_threshold:
-                                c_cand_id = f"Unknown-{t_id}"
+                            elif sim_target < self.mismatch_threshold:
                                 c_ver_status = "MISMATCH"
                                 c_is_verified = False
                             else:
-                                c_cand_id = f"Uncertain-{t_id}"
                                 c_ver_status = "UNCERTAIN"
                                 c_is_verified = False
+                        else:
+                            # Multi-examinee hall or general identification:
+                            # First check if this face matches the targeted student
+                            if target_cand_id and target_cand_id in self.enrolled_templates:
+                                sim_target = float(np.dot(probe_c, self.enrolled_templates[target_cand_id]))
+                                if sim_target >= self.production_threshold:
+                                    c_cand_id = target_cand_id
+                                    c_similarity = sim_target
+                                    c_ver_status = "MATCH"
+                                    c_is_verified = True
+                            
+                            if not c_is_verified:
+                                # Match against all enrolled candidates in the hall
+                                best_sim = -1.0
+                                best_eid = None
+                                for eid, etemplate in self.enrolled_templates.items():
+                                    sim_val = float(np.dot(probe_c, etemplate))
+                                    if sim_val > best_sim:
+                                        best_sim = sim_val
+                                        best_eid = eid
+                                c_similarity = max(0.0, best_sim)
+                                if best_sim >= self.production_threshold:
+                                    c_cand_id = best_eid
+                                    c_ver_status = "MATCH"
+                                    c_is_verified = True
+                                elif best_sim < self.mismatch_threshold:
+                                    c_cand_id = f"Unknown-{t_id}"
+                                    c_ver_status = "MISMATCH"
+                                    c_is_verified = False
+                                else:
+                                    c_cand_id = f"Uncertain-{t_id}"
+                                    c_ver_status = "UNCERTAIN"
+                                    c_is_verified = False
+
+                        self.candidate_identity_cache[t_id] = {
+                            "candidate_id": c_cand_id,
+                            "similarity": c_similarity,
+                            "status": c_ver_status,
+                            "is_verified": c_is_verified,
+                            "last_verified_frame": frame_idx,
+                            "target_cand_id": target_cand_id,
+                        }
                 elif target_cand_id and len(tracked_faces) == 1:
                     c_cand_id = target_cand_id
 

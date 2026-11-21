@@ -1006,11 +1006,11 @@ export default function LiveMonitoring() {
     try {
       const result = await listExams(examOffset);
       const allowed = new Set(assignedKey.split(",").filter(Boolean));
-      const rows = result.items.filter((exam) => allowed.has(exam.id));
-      const records =
-        examId && allowed.has(examId)
-          ? await listAttempts(examId, offset)
-          : { items: [] };
+      const rows = isAdmin ? result.items : result.items.filter((exam) => allowed.has(exam.id));
+      const isAllowedExam = Boolean(examId && (isAdmin || allowed.has(examId)));
+      const records = isAllowedExam
+        ? await listAttempts(examId, offset)
+        : { items: [] };
       if (stamp !== generation.current) return;
       setExams(rows);
       setMoreExams(result.items.length === 20);
@@ -1024,7 +1024,7 @@ export default function LiveMonitoring() {
     } finally {
       busy.current = false;
     }
-  }, [examId, examOffset, offset, assignedKey]);
+  }, [examId, examOffset, offset, assignedKey, isAdmin]);
 
   useEffect(() => {
     generation.current += 1;

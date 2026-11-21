@@ -16,7 +16,7 @@ import cv2
 import numpy as np
 import torch
 from PIL import Image
-from sixdrepnet import SixDRepNet
+from sixdrepnet import SixDRepNet, utils
 
 from .model_paths import get_model_path
 
@@ -114,11 +114,10 @@ class HeadPoseEstimator:
         with torch.inference_mode():
             rot_mat = self.model.model(img_tensor)
             R = rot_mat[0].cpu().numpy()
-
-        p, y, r = self.model.predict(crop)
-        pitch = float(np.asarray(p).item())
-        yaw = float(np.asarray(y).item())
-        roll = float(np.asarray(r).item())
+            euler = utils.compute_euler_angles_from_rotation_matrices(rot_mat) * 180 / np.pi
+            pitch = float(euler[:, 0].cpu().item())
+            yaw = float(euler[:, 1].cpu().item())
+            roll = float(euler[:, 2].cpu().item())
 
         # Examination-aware posture classification
         # Pitch: negative values correspond to nodding down toward desk

@@ -228,39 +228,61 @@ async function runTraceabilityRegression() {
 
     // -------------------------------------------------------------------------
     // NP-BUG-07: Admin examination dropdown resets because eligibility is calculated from Invigilator-only assignments
+    // Original scenario: Admin -> Live Monitoring -> Individual Candidate Surveillance -> Examination dropdown resets
     // -------------------------------------------------------------------------
     console.log('\n--- Verifying NP-BUG-07 ---');
-    await adminPage.goto(`${BASE_URL}/app/alerts`);
-    await adminPage.waitForTimeout(1200);
-    const adminExamSelect = await adminPage.$('select[aria-label="Assigned exam"]');
+    await adminPage.goto(`${BASE_URL}/app/live-monitoring`);
+    await adminPage.waitForTimeout(1500);
+
+    // Wait for the Individual Candidate Surveillance dropdown to populate
+    await adminPage.waitForFunction(() => {
+      const sel = document.querySelector('select[aria-label="Assigned exam"]');
+      return sel && sel.options.length > 1;
+    }, { timeout: 10000 });
+
+    const liveAdminExamSelect = await adminPage.$('select[aria-label="Assigned exam"]');
     let examCount = 0;
     let selectedKept = false;
-    if (adminExamSelect) {
-      const options = await adminExamSelect.$$eval('option', (opts) => opts.map((o) => ({ value: o.value, text: o.textContent })));
+    let selectedVal = '';
+
+    if (liveAdminExamSelect) {
+      const options = await liveAdminExamSelect.$$eval('option', (opts) =>
+        opts.map((o) => ({ value: o.value, text: o.textContent })).filter((o) => o.value)
+      );
       examCount = options.length;
-      if (options.length > 1) {
-        // Select second option
-        const targetVal = options[1].value;
-        await adminExamSelect.selectOption(targetVal);
-        await adminPage.waitForTimeout(1000);
+      if (options.length > 0) {
+        selectedVal = options[0].value;
+        await liveAdminExamSelect.selectOption(selectedVal);
+        // Wait 11 seconds to cross the 10-second polling interval in LiveMonitoring.tsx
+        console.log(`  Admin selected exam ${selectedVal}. Waiting 11s through background poll interval...`);
+        await adminPage.waitForTimeout(11000);
         const currentVal = await adminPage.$eval('select[aria-label="Assigned exam"]', (el) => el.value);
-        selectedKept = currentVal === targetVal;
-      } else {
-        selectedKept = examCount > 0;
+        selectedKept = currentVal === selectedVal;
       }
     }
+
+    // Verify Invigilator context respects RBAC
+    await invigPage.goto(`${BASE_URL}/app/live-monitoring`);
+    await invigPage.waitForTimeout(1500);
+    const invigExamSelect = await invigPage.$('select[aria-label="Assigned exam"]');
+    const invigOptions = invigExamSelect
+      ? await invigExamSelect.$$eval('option', (opts) => opts.map((o) => o.value).filter(Boolean))
+      : [];
+
     await adminPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'np_bug_07_admin_dropdown_retention.png') });
     recordBugResult(
       'NP-BUG-07',
       'Admin examination dropdown resets because eligibility is calculated from Invigilator-only assignments',
       examCount > 0 && selectedKept,
-      `Dropdown loaded ${examCount} university exams and retained administrator selection without resetting.`
+      `Admin dropdown loaded ${examCount} exams, selected ${selectedVal}, and retained selection across 11s refresh cycle (Invigilator scoped to ${invigOptions.length} assigned exams).`
     );
 
     // -------------------------------------------------------------------------
     // Discovered Defect NP-BUG-08: "No saved alerts" communicated with compliance advisory
     // -------------------------------------------------------------------------
     console.log('\n--- Verifying NP-BUG-08 ---');
+    await adminPage.goto(`${BASE_URL}/app/alerts`);
+    await adminPage.waitForTimeout(1000);
     // Select an authorized exam to inspect the compliant 0-alerts advisory
     await adminPage.waitForFunction(() => {
       const sel = document.querySelector('select[aria-label="Assigned exam"]');

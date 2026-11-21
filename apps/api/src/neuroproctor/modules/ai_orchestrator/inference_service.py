@@ -343,8 +343,8 @@ class CentralFaceAIService:
             # Individual Head Pose & Gaze Estimation
             try:
                 lm_res = self.adapter.landmarks.extract(frame, tf.bbox)
-                hp_res = self.adapter.head_pose.estimate(frame, lm_res.landmarks)
-                gz_res = self.adapter.gaze.estimate(frame, lm_res.landmarks)
+                hp_res = self.adapter.head_pose.estimate(frame, tf.bbox)
+                gz_res = self.adapter.gaze.estimate_from_frame(frame, tf.bbox, head_pose=hp_res, landmarks=lm_res)
                 pitch = float(hp_res.pitch)
                 yaw = float(hp_res.yaw)
                 roll = float(hp_res.roll)

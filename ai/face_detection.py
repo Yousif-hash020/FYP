@@ -85,6 +85,7 @@ class FaceDetector:
         self.sess = ort.InferenceSession(self.weights_path, sess_options=opts, providers=providers)
         self.input_name = self.sess.get_inputs()[0].name
         self.output_names = [o.name for o in self.sess.get_outputs()]
+        self._canvas = np.zeros((self.input_size, self.input_size, 3), dtype=np.uint8)
 
     def detect(
         self,
@@ -104,10 +105,16 @@ class FaceDetector:
         nh = int(round(h_orig * scale))
 
         resized = cv2.resize(frame, (nw, nh), interpolation=cv2.INTER_LINEAR)
-        canvas = np.zeros((self.input_size, self.input_size, 3), dtype=np.uint8)
-        canvas[:nh, :nw] = resized
+        self._canvas.fill(0)
+        self._canvas[:nh, :nw] = resized
 
-        blob = ((canvas.transpose(2, 0, 1).astype(np.float32) - 127.5) / 128.0)[None]
+        blob = cv2.dnn.blobFromImage(
+            self._canvas,
+            1.0 / 128.0,
+            (self.input_size, self.input_size),
+            (127.5, 127.5, 127.5),
+            swapRB=False,
+        )
 
         t1 = time.perf_counter()
         outputs = self.sess.run(self.output_names, {self.input_name: blob})

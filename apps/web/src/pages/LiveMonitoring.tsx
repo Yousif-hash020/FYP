@@ -72,6 +72,22 @@ import {
 import { type AuthorizationContext, hasRole } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 
+export interface LiveAlertWarning {
+  id: string;
+  alertId?: string;
+  type: string;
+  severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | string;
+  title: string;
+  message: string;
+  cameraSource: string;
+  timestamp: string;
+  evidenceBase64?: string | null;
+  candidateTrackId?: number;
+  studentId?: string;
+  isTestMode?: boolean;
+  status: "NEW" | "UNACKNOWLEDGED" | "ACKNOWLEDGED" | "UNDER_REVIEW" | "RESOLVED" | "DISMISSED";
+}
+
 const button =
   "glass-button border border-white/20 px-4 py-2 text-sm disabled:opacity-40";
 const input = "bg-black border border-white/20 p-3 text-white w-full text-sm";
@@ -446,22 +462,6 @@ export default function LiveMonitoring() {
   const isEarly = scheduledStartTime > 0 && currentTime < scheduledStartTime;
   const countdownSeconds = Math.max(0, Math.floor((scheduledStartTime - currentTime) / 1000));
   const countdownStr = `${Math.floor(countdownSeconds / 60)}m ${countdownSeconds % 60}s`;
-
-  export interface LiveAlertWarning {
-    id: string;
-    alertId?: string;
-    type: string;
-    severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | string;
-    title: string;
-    message: string;
-    cameraSource: string;
-    timestamp: string;
-    evidenceBase64?: string | null;
-    candidateTrackId?: number;
-    studentId?: string;
-    isTestMode?: boolean;
-    status: "NEW" | "UNACKNOWLEDGED" | "ACKNOWLEDGED" | "UNDER_REVIEW" | "RESOLVED" | "DISMISSED";
-  }
 
   // Real-Time Active Proctoring Alerts & Evidence Review
   const [activeAiAlert, setActiveAiAlert] = useState<{

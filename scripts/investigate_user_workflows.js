@@ -9,15 +9,45 @@ const path = require('path');
 const BASE_URL = 'http://127.0.0.1:5173';
 const API_URL = 'http://127.0.0.1:8000';
 
-const ADMIN_CRED = {
-  email: process.env.ADMIN_EMAIL || 'admin.samina@demo.neuroproctor.edu',
-  pass: process.env.ADMIN_PASSWORD || 'SaminaSecure#9872!',
-};
+function loadSecureCredentials() {
+  let adminEmail = process.env.ADMIN_EMAIL;
+  let adminPassword = process.env.ADMIN_PASSWORD;
+  let invigEmail = process.env.INVIG_EMAIL;
+  let invigPassword = process.env.INVIG_PASSWORD;
 
-const INVIG_CRED = {
-  email: process.env.INVIG_EMAIL || 'prof.noor@demo.neuroproctor.edu',
-  pass: process.env.INVIG_PASSWORD || 'ProctorSecure#9821!A',
-};
+  const envTestPath = path.resolve(__dirname, '../.env.test');
+  if ((!adminPassword || !invigPassword) && fs.existsSync(envTestPath)) {
+    const lines = fs.readFileSync(envTestPath, 'utf-8').split('\n');
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const idx = trimmed.indexOf('=');
+      if (idx !== -1) {
+        const key = trimmed.slice(0, idx).trim();
+        const val = trimmed.slice(idx + 1).trim();
+        if (key === 'ADMIN_EMAIL' && !adminEmail) adminEmail = val;
+        if (key === 'ADMIN_PASSWORD' && !adminPassword) adminPassword = val;
+        if (key === 'INVIG_EMAIL' && !invigEmail) invigEmail = val;
+        if (key === 'INVIG_PASSWORD' && !invigPassword) invigPassword = val;
+      }
+    }
+  }
+
+  if (!adminEmail || !adminPassword || !invigEmail || !invigPassword) {
+    throw new Error(
+      'Missing required test credentials: Set ADMIN_EMAIL, ADMIN_PASSWORD, INVIG_EMAIL, and INVIG_PASSWORD in environment variables or untracked .env.test. Plaintext credentials are not committed.'
+    );
+  }
+
+  return {
+    admin: { email: adminEmail, pass: adminPassword },
+    invig: { email: invigEmail, pass: invigPassword },
+  };
+}
+
+const SECURE_CREDS = loadSecureCredentials();
+const ADMIN_CRED = SECURE_CREDS.admin;
+const INVIG_CRED = SECURE_CREDS.invig;
 
 const findings = [];
 const workflowStats = {

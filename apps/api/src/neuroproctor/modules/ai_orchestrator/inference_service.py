@@ -66,6 +66,7 @@ class CandidateObservation:
     gaze_direction: str
     identity_status: str
     identity_confidence: float
+    identity_reason: str = ""
     suspicion_score: float
     associated_phone: bool
     requires_review: bool
@@ -100,6 +101,7 @@ class CandidateObservation:
             "gaze_direction": self.gaze_direction,
             "identity_status": self.identity_status,
             "identity_confidence": round(self.identity_confidence, 2),
+            "identity_reason": self.identity_reason,
             "suspicion_score": round(self.suspicion_score, 1),
             "associated_phone": self.associated_phone,
             "requires_review": self.requires_review,
@@ -318,6 +320,7 @@ class CentralFaceAIService:
         h_img, w_img = frame.shape[:2]
         diag = np.sqrt(w_img ** 2 + h_img ** 2)
         t_start = time.perf_counter()
+        is_test_mode = str(req.camera_source).upper() in ("RECORDED_TEST_FIXTURE", "RECORDED_FIXTURE", "RECORDED_MODE") or "TEST" in str(req.camera_source).upper()
 
         # 1. Low-Level Computer Vision Pipeline
         # A. Face Detections
@@ -460,15 +463,18 @@ class CentralFaceAIService:
                 c_suspicion = 85.0
                 requires_review = True
 
-            # Identity Verification: match against enrolled biometric templates
-            id_status = "UNVERIFIED_PENDING_PROCTOR_REVIEW"
-            id_conf = 0.70
+            # Identity Verification: match against enrolled biometric templates (NP-BUG-16)
+            id_status = "NOT_ENROLLED"
+            id_conf = 0.0
+            id_reason = "No enrolled reference biometric template in session"
+
             if tf.verified and tf.student_id:
                 id_status = "MATCH_VERIFIED"
                 id_conf = tf.smoothed_similarity
+                id_reason = f"Biometric identity verified: {tf.student_id}"
             elif hasattr(self.adapter, "enrolled_templates") and self.adapter.enrolled_templates:
                 try:
-                    from ai.face_detection import align_face_112
+                    from ai.face_recognition import align_face_112
                     aligned_probe = align_face_112(frame, lm_res.landmarks_106[:5] if hasattr(lm_res, "landmarks_106") else tf.landmarks)
                     probe_emb = self.adapter.verification.extract_embedding(aligned_probe, input_color_format="BGR")
                     best_sim = -1.0
@@ -478,20 +484,84 @@ class CentralFaceAIService:
                         if sim > best_sim:
                             best_sim = sim
                             matched_id = sid
-                    if best_sim >= getattr(self.adapter, "production_threshold", 0.35):
+
+                    prod_thresh = getattr(self.adapter, "production_threshold", 0.35)
+                    mismatch_thresh = getattr(self.adapter, "mismatch_threshold", 0.25)
+
+                    if best_sim >= prod_thresh:
                         tf.verified = True
                         tf.student_id = matched_id
                         tf.similarity_history.append(best_sim)
                         id_status = "MATCH_VERIFIED"
                         id_conf = round(best_sim, 3)
-                    elif best_sim < getattr(self.adapter, "mismatch_threshold", 0.25):
+                        id_reason = f"Biometric identity verified: {matched_id} (sim: {best_sim:.2f})"
+                    elif best_sim < mismatch_thresh and best_sim >= 0.0:
                         id_status = "MISMATCH_ALERT"
                         id_conf = round(best_sim, 3)
+                        id_reason = f"Confirmed identity mismatch: similarity {best_sim:.2f} < {mismatch_thresh:.2f}"
+                        ev_b64 = self._encode_evidence_frame(frame)
+                        alert_payload = {
+                            "event_id": str(uuid4()),
+                            "candidate_track_id": tf.track_id,
+                            "student_id": tf.student_id or f"Track-{tf.track_id}",
+                            "group_session_id": str(req.group_session_id),
+                            "camera_source": req.camera_source,
+                            "event_type": "identity_mismatch",
+                            "severity": "HIGH",
+                            "title": f"Identity Mismatch: Track #{tf.track_id}",
+                            "message": f"Biometric face probe failed verification (similarity {best_sim:.2f} < {mismatch_thresh:.2f}). Requires invigilator review.",
+                            "evidence_snapshot": ev_b64,
+                            "timestamp": datetime.now(UTC).isoformat(),
+                            "is_test_mode": is_test_mode,
+                        }
+                        generated_alerts.append(alert_payload)
+                        self.stats.suspicious_alert_count += 1
+                        if alert_repo:
+                            await self._ingest_alert(alert_repo, req, alert_payload, "identity_mismatch")
                     else:
-                        id_status = "UNCERTAIN"
-                        id_conf = round(best_sim, 3)
+                        id_status = "INCONCLUSIVE"
+                        id_conf = round(best_sim, 3) if best_sim >= 0 else 0.0
+                        id_reason = f"Inconclusive face match: similarity {id_conf:.2f} (threshold: {prod_thresh:.2f})"
+                        ev_b64 = self._encode_evidence_frame(frame)
+                        alert_payload = {
+                            "event_id": str(uuid4()),
+                            "candidate_track_id": tf.track_id,
+                            "student_id": tf.student_id or f"Track-{tf.track_id}",
+                            "group_session_id": str(req.group_session_id),
+                            "camera_source": req.camera_source,
+                            "event_type": "unverified_face",
+                            "severity": "MEDIUM",
+                            "title": f"Unverified Face: Track #{tf.track_id}",
+                            "message": f"Candidate face match is inconclusive (similarity {id_conf:.2f} vs {prod_thresh:.2f} threshold). Proctor inspection requested.",
+                            "evidence_snapshot": ev_b64,
+                            "timestamp": datetime.now(UTC).isoformat(),
+                            "is_test_mode": is_test_mode,
+                        }
+                        generated_alerts.append(alert_payload)
                 except Exception as ex_ver:
                     logger.debug("Biometric matching failed for track %s: %s", tf.track_id, ex_ver)
+                    id_status = "UNAVAILABLE"
+                    id_conf = 0.0
+                    id_reason = "Face landmark extraction unavailable"
+            else:
+                id_status = "NOT_ENROLLED"
+                id_conf = 0.0
+                id_reason = "No enrolled template in session"
+                alert_payload = {
+                    "event_id": str(uuid4()),
+                    "candidate_track_id": tf.track_id,
+                    "student_id": tf.student_id or f"Track-{tf.track_id}",
+                    "group_session_id": str(req.group_session_id),
+                    "camera_source": req.camera_source,
+                    "event_type": "unverified_face",
+                    "severity": "MEDIUM",
+                    "title": f"Candidate Not Enrolled: Track #{tf.track_id}",
+                    "message": f"Candidate #{tf.track_id} has no registered facial enrollment profile. Invigilator inspection requested.",
+                    "evidence_snapshot": None,
+                    "timestamp": datetime.now(UTC).isoformat(),
+                    "is_test_mode": is_test_mode,
+                }
+                generated_alerts.append(alert_payload)
 
             obs = CandidateObservation(
                 track_id=tf.track_id,
@@ -506,6 +576,7 @@ class CentralFaceAIService:
                 gaze_direction=gaze_dir,
                 identity_status=id_status,
                 identity_confidence=id_conf,
+                identity_reason=id_reason,
                 suspicion_score=c_suspicion,
                 associated_phone=candidate_phone,
                 requires_review=requires_review,
@@ -533,6 +604,7 @@ class CentralFaceAIService:
                     "message": f"Suspicious mobile device detected in Candidate #{tf.track_id}'s desk workspace.",
                     "evidence_snapshot": ev_b64,
                     "timestamp": datetime.now(UTC).isoformat(),
+                    "is_test_mode": is_test_mode,
                 }
                 generated_alerts.append(alert_payload)
                 self.stats.suspicious_alert_count += 1
@@ -659,7 +731,17 @@ class CentralFaceAIService:
         base_event_type: str,
     ) -> None:
         try:
-            # Check session status: SCHEDULED sessions must NOT persist live incident alerts (NP-BUG-15)
+            # 1. RECORDED TEST MODE: Suppress production alert persistence to isolate from formal incidents (NP-BUG-16)
+            is_test_fixture = (
+                str(getattr(req, "camera_source", "")).upper() in ("RECORDED_TEST_FIXTURE", "RECORDED_FIXTURE", "RECORDED_MODE")
+                or "TEST" in str(getattr(req, "camera_source", "")).upper()
+                or alert_dict.get("is_test_mode", False)
+            )
+            if is_test_fixture:
+                logger.info("Suppressed production alert persistence for RECORDED TEST MODE (%s)", req.camera_source)
+                return
+
+            # 2. Check session status: SCHEDULED or COMPLETED sessions must NOT persist live incident alerts (NP-BUG-15 / NP-BUG-16)
             if req.group_session_id:
                 try:
                     from neuroproctor.modules.demo_university.persistence import DatabaseManager
@@ -669,8 +751,8 @@ class CentralFaceAIService:
                         gs = session.scalar(
                             select(DemoGroupSessionRow).where(DemoGroupSessionRow.id == req.group_session_id)
                         )
-                        if gs and gs.status == "SCHEDULED":
-                            logger.info("Suppressed alert persistence for SCHEDULED session %s", req.group_session_id)
+                        if gs and gs.status in ("SCHEDULED", "COMPLETED"):
+                            logger.info("Suppressed alert persistence for %s session %s", gs.status, req.group_session_id)
                             return
                 except Exception as ex_sess:
                     logger.debug("Session state check bypassed: %s", ex_sess)
@@ -697,14 +779,21 @@ class CentralFaceAIService:
             if not stud_id and req.student_id:
                 stud_id = req.student_id
 
+            conf_val = float(alert_dict.get("confidence", 0.88))
             unified_ev = UnifiedTelemetryEvent.from_phase2_dict(
                 data={
                     "event_type": base_event_type,
-                    "confidence": 0.88,
+                    "confidence": conf_val,
                     "evidence_ref": alert_dict.get("evidence_snapshot"),
                     "camera_source": req.camera_source,
-                    "phone_detected": base_event_type == "phone_detected",
-                    "phone_confidence": 0.88 if base_event_type == "phone_detected" else 0.0,
+                    "phone_detected": "phone" in base_event_type,
+                    "phone_confidence": conf_val if "phone" in base_event_type else 0.0,
+                    "signals": {
+                        "severity": alert_dict.get("severity"),
+                        "title": alert_dict.get("title"),
+                        "message": alert_dict.get("message"),
+                        "track_id": alert_dict.get("candidate_track_id"),
+                    },
                 },
                 institution_id=req.institution_id or UUID("00000000-0000-0000-0000-000000000001"),
                 group_session_id=req.group_session_id,

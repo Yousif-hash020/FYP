@@ -124,10 +124,16 @@ class AlertEngine:
             event_type = "FACE_ABSENT"
         elif raw_event_type.startswith("MOBILE_PHONE_DETECTED") or raw_event_type in (
             "PHONE_DETECTED",
+            "PHONE_DETECTED_CANDIDATE",
+            "PHONE_DETECTED_HALL",
             "CELL_PHONE_DETECTED",
             "PHONE",
         ):
             event_type = "PHONE_DETECTED"
+        elif raw_event_type in ("IDENTITY_MISMATCH", "FACE_MISMATCH", "BIOMETRIC_MISMATCH"):
+            event_type = "IDENTITY_MISMATCH"
+        elif raw_event_type in ("UNVERIFIED_FACE", "INCONCLUSIVE_FACE", "NOT_ENROLLED"):
+            event_type = "UNVERIFIED_FACE"
         elif raw_event_type.startswith("MULTIPLE_FACES_DETECTED") or raw_event_type in (
             "MULTIPLE_FACES",
             "MULTIPLE_PERSONS_VISIBLE",
@@ -480,6 +486,40 @@ class AlertEngine:
                     suppression_reason="Transient gaze deviation without sustained duration or corroborating risk signals.",
                     signals=signals,
                 )
+
+        # --- F. IDENTITY MISMATCH & UNVERIFIED BIOMETRICS (NP-BUG-16) ---
+        if event_type == "IDENTITY_MISMATCH":
+            severity = signals.get("severity") or "HIGH"
+            title = signals.get("title") or "Identity Mismatch Detected"
+            message = signals.get("message") or f"Candidate facial features do not match enrolled identity profile (confidence: {confidence:.2f})."
+            return self._build_alert(
+                state=state,
+                alert_type="IDENTITY_MISMATCH",
+                severity=severity,
+                title=title,
+                message=message,
+                confidence=confidence,
+                signals=signals,
+                is_corroborated=True,
+                now_mono=now_mono,
+                evidence_ref=event.evidence_ref,
+            )
+        elif event_type == "UNVERIFIED_FACE":
+            severity = signals.get("severity") or "MEDIUM"
+            title = signals.get("title") or "Unverified Candidate Face"
+            message = signals.get("message") or f"Candidate face verification is inconclusive or pending proctor review (confidence: {confidence:.2f})."
+            return self._build_alert(
+                state=state,
+                alert_type="UNVERIFIED_FACE",
+                severity=severity,
+                title=title,
+                message=message,
+                confidence=confidence,
+                signals=signals,
+                is_corroborated=False,
+                now_mono=now_mono,
+                evidence_ref=event.evidence_ref,
+            )
 
         # Default fallback: general suspicious observation if event_type explicitly requests review
         if event.requires_human_review and event_type not in ("NORMAL", "OK", "HEARTBEAT"):

@@ -29,8 +29,11 @@ import {
   Sparkles,
   User,
   UserCheck,
+  UserX,
   Users,
   Video,
+  Volume2,
+  VolumeX,
   X,
   XCircle,
   Zap,
@@ -50,6 +53,9 @@ import {
 import { getAIDiagnostics, type AIDiagnostics } from "../services/aiService";
 import {
   createAlert,
+  listAlerts,
+  acknowledgeAlert,
+  startAlertReview,
   type AlertSeverity,
 } from "../services/alertsService";
 import {
@@ -65,6 +71,22 @@ import {
 } from "../services/dualCameraService";
 import { type AuthorizationContext, hasRole } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
+
+export interface LiveAlertWarning {
+  id: string;
+  alertId?: string;
+  type: string;
+  severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | string;
+  title: string;
+  message: string;
+  cameraSource: string;
+  timestamp: string;
+  evidenceBase64?: string | null;
+  candidateTrackId?: number;
+  studentId?: string;
+  isTestMode?: boolean;
+  status: "NEW" | "UNACKNOWLEDGED" | "ACKNOWLEDGED" | "UNDER_REVIEW" | "RESOLVED" | "DISMISSED";
+}
 
 const button =
   "glass-button border border-white/20 px-4 py-2 text-sm disabled:opacity-40";
@@ -167,24 +189,51 @@ function drawDetectionOverlay(
       const w = (fx2 - fx1) * scaleX;
       const h = (fy2 - fy1) * scaleY;
 
-      let boxColor = "#22c55e"; // Green for verified/normal
-      if (cand.suspicion_score > 50 || cand.associated_phone) {
-        boxColor = "#ef4444"; // Red for high suspicion
-      } else if (cand.is_writing) {
-        boxColor = "#06b6d4"; // Cyan for writing posture
-      } else if (cand.identity_status === "UNVERIFIED") {
-        boxColor = "#f59e0b"; // Amber for unverified
+      // Determine status-based bounding box color and text label (NP-BUG-16 / TASK 2)
+      // GREEN (#22C55E): Identity successfully verified
+      // AMBER (#F59E0B): Identity pending, unknown or inconclusive
+      // RED (#EF4444): Phone object detection or confirmed identity mismatch requiring review
+      // GREY (#94A3B8): AI unavailable, no valid face observation or insufficient evidence
+      let boxColor = "#f59e0b"; // Default Amber (Pending/Unknown)
+      let statusTag = "PENDING";
+
+      const idStatus = (cand.identity_status || "PENDING").toUpperCase();
+
+      if (cand.associated_phone) {
+        boxColor = "#ef4444";
+        statusTag = "ALERT: PHONE";
+      } else if (idStatus.includes("MISMATCH")) {
+        boxColor = "#ef4444";
+        statusTag = "MISMATCH";
+      } else if (cand.suspicion_score > 60) {
+        boxColor = "#ef4444";
+        statusTag = "HIGH RISK";
+      } else if (idStatus === "MATCH_VERIFIED" || idStatus === "VERIFIED") {
+        boxColor = "#22c55e";
+        statusTag = "VERIFIED";
+      } else if (idStatus.includes("NOT_ENROLLED")) {
+        boxColor = "#f59e0b";
+        statusTag = "NOT ENROLLED";
+      } else if (idStatus.includes("INCONCLUSIVE") || idStatus.includes("UNCERTAIN")) {
+        boxColor = "#f59e0b";
+        statusTag = "INCONCLUSIVE";
+      } else if (idStatus.includes("UNAVAILABLE") || idStatus.includes("NO_FACE") || idStatus.includes("INSUFFICIENT")) {
+        boxColor = "#94a3b8";
+        statusTag = "UNAVAILABLE";
+      } else {
+        boxColor = "#f59e0b";
+        statusTag = "UNKNOWN FACE";
       }
 
       ctx.strokeStyle = boxColor;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.5;
       ctx.strokeRect(x, y, w, h);
 
-      const label = `CANDIDATE #${cand.track_id} [${cand.identity_status || "UNVERIFIED"}]`;
+      const label = `CANDIDATE #${cand.track_id} [${statusTag}]`;
       ctx.font = "bold 10px monospace";
       const textWidth = ctx.measureText(label).width;
 
-      ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
       ctx.fillRect(x, Math.max(0, y - 20), textWidth + 8, 18);
       ctx.fillStyle = boxColor;
       ctx.fillText(label, x + 4, Math.max(12, y - 7));
@@ -192,7 +241,7 @@ function drawDetectionOverlay(
       const gazeLabel = cand.gaze_direction === "LOOKING_DOWN" ? "DOWN" : (cand.gaze_direction || "SCREEN");
       const poseStr = `P:${(cand.head_pitch || 0).toFixed(0)}° Y:${(cand.head_yaw || 0).toFixed(0)}° | ${gazeLabel}`;
       const subWidth = ctx.measureText(poseStr).width;
-      ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
       ctx.fillRect(x, y + h + 2, subWidth + 8, 16);
       ctx.fillStyle = cand.is_writing ? "#22c55e" : "#e2e8f0";
       ctx.fillText(cand.is_writing ? "WRITING AT DESK (BENIGN)" : poseStr, x + 4, y + h + 14);
@@ -422,14 +471,191 @@ export default function LiveMonitoring() {
     cameraSource: string;
     timestamp: string;
     evidenceBase64?: string;
+    title?: string;
+    message?: string;
+    candidateTrackId?: number;
+    studentId?: string;
+    isTestMode?: boolean;
+    status?: string;
   } | null>(null);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
+  const [liveWarnings, setLiveWarnings] = useState<LiveAlertWarning[]>([]);
+  const [alertFilter, setAlertFilter] = useState<"ALL" | "CRITICAL" | "UNVERIFIED" | "UNACKNOWLEDGED">("ALL");
+  const [panelSoundMuted, setPanelSoundMuted] = useState(true);
+  const [alertAcknowledgingId, setAlertAcknowledgingId] = useState<string | null>(null);
 
   // Clock tick timer
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // Real-Time Persistent Live Alerts Synchronization (NP-BUG-16)
+  const refreshPersistedAlerts = useCallback(async () => {
+    if (!activeSession?.id) return;
+    try {
+      const remoteAlerts = await listAlerts({ groupSessionId: activeSession.id });
+      if (Array.isArray(remoteAlerts)) {
+        setLiveWarnings((prev) => {
+          const map = new Map<string, LiveAlertWarning>();
+          prev.forEach((item) => map.set(item.id, item));
+          remoteAlerts.forEach((ra) => {
+            const evRef = ra.evidence_refs?.[0]?.storage_ref || (ra.evidence_data as any)?.storage_ref;
+            map.set(ra.id, {
+              id: ra.id,
+              alertId: ra.id,
+              type: ra.alert_type,
+              severity: ra.severity,
+              title: ra.title,
+              message: ra.message,
+              cameraSource: "Session Proctor Feed",
+              timestamp: ra.created_at ? new Date(ra.created_at).toLocaleTimeString() : new Date().toLocaleTimeString(),
+              evidenceBase64: evRef && evRef.startsWith("data:") ? evRef.split(",")[1] : null,
+              candidateTrackId: undefined,
+              studentId: ra.student_id,
+              isTestMode: false,
+              status: ra.status as any,
+            });
+          });
+          return Array.from(map.values()).sort((a, b) => (b.timestamp > a.timestamp ? 1 : -1));
+        });
+      }
+    } catch {
+      // non-blocking
+    }
+  }, [activeSession?.id]);
+
+  useEffect(() => {
+    void refreshPersistedAlerts();
+    const interval = setInterval(() => {
+      void refreshPersistedAlerts();
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [refreshPersistedAlerts]);
+
+  const processTelemetryAlerts = useCallback((
+    telem: FrameInferenceTelemetry,
+    camName: string,
+    frameB64?: string
+  ) => {
+    if (telem.generated_alerts && telem.generated_alerts.length > 0) {
+      const isTest = recordedModeActive || telem.generated_alerts.some((a) => a.is_test_mode);
+      const newItems: LiveAlertWarning[] = telem.generated_alerts.map((al) => ({
+        id: al.event_id || `warn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        alertId: al.event_id,
+        type: al.event_type,
+        severity: (al.severity || "MEDIUM") as any,
+        title: al.title || al.event_type.replace(/_/g, " "),
+        message: al.message,
+        cameraSource: camName,
+        timestamp: new Date().toLocaleTimeString(),
+        evidenceBase64: al.evidence_snapshot && al.evidence_snapshot.startsWith("data:") ? al.evidence_snapshot.split(",")[1] : (al.evidence_snapshot || frameB64 || null),
+        candidateTrackId: al.candidate_track_id,
+        studentId: al.student_id,
+        isTestMode: isTest,
+        status: "NEW",
+      }));
+
+      setLiveWarnings((prev) => {
+        const existingAlertIds = new Set(prev.map((p) => p.alertId).filter(Boolean));
+        const nonDuplicates = newItems.filter((item) => !item.alertId || !existingAlertIds.has(item.alertId));
+        if (nonDuplicates.length === 0) return prev;
+        return [...nonDuplicates, ...prev].slice(0, 60);
+      });
+
+      const firstUrgent = newItems.find((i) => i.severity === "CRITICAL" || i.severity === "HIGH") || newItems[0];
+      if (firstUrgent) {
+        setActiveAiAlert({
+          alertId: firstUrgent.alertId,
+          type: firstUrgent.type,
+          severity: firstUrgent.severity,
+          cameraSource: camName,
+          timestamp: firstUrgent.timestamp,
+          evidenceBase64: firstUrgent.evidenceBase64 || frameB64,
+          title: firstUrgent.title,
+          message: firstUrgent.message,
+          candidateTrackId: firstUrgent.candidateTrackId,
+          studentId: firstUrgent.studentId,
+          isTestMode: isTest,
+          status: "NEW",
+        });
+      }
+    }
+  }, [recordedModeActive]);
+
+  const handleAcknowledgeWarning = async (warn: LiveAlertWarning) => {
+    setAlertAcknowledgingId(warn.id);
+    try {
+      if (warn.alertId && !warn.isTestMode) {
+        await acknowledgeAlert(warn.alertId, false, "Acknowledged by invigilator on Live Monitoring panel");
+      }
+      setLiveWarnings((prev) =>
+        prev.map((item) => (item.id === warn.id ? { ...item, status: "ACKNOWLEDGED" } : item))
+      );
+      if (activeAiAlert?.alertId === warn.alertId) {
+        setActiveAiAlert(null);
+      }
+    } catch (err) {
+      console.warn("Failed to acknowledge alert on backend, updating locally:", err);
+      setLiveWarnings((prev) =>
+        prev.map((item) => (item.id === warn.id ? { ...item, status: "ACKNOWLEDGED" } : item))
+      );
+    } finally {
+      setAlertAcknowledgingId(null);
+    }
+  };
+
+  const handleStartReviewWarning = async (warn: LiveAlertWarning) => {
+    setAlertAcknowledgingId(warn.id);
+    try {
+      if (warn.alertId && !warn.isTestMode) {
+        await startAlertReview(warn.alertId, "Invigilator began review on Live Monitoring panel");
+      }
+      setLiveWarnings((prev) =>
+        prev.map((item) => (item.id === warn.id ? { ...item, status: "UNDER_REVIEW" } : item))
+      );
+    } catch (err) {
+      console.warn("Failed to set alert review status on backend, updating locally:", err);
+      setLiveWarnings((prev) =>
+        prev.map((item) => (item.id === warn.id ? { ...item, status: "UNDER_REVIEW" } : item))
+      );
+    } finally {
+      setAlertAcknowledgingId(null);
+    }
+  };
+
+  const handleInspectWarningEvidence = (warn: LiveAlertWarning) => {
+    setActiveAiAlert({
+      alertId: warn.alertId,
+      type: warn.type,
+      severity: warn.severity,
+      cameraSource: warn.cameraSource,
+      timestamp: warn.timestamp,
+      evidenceBase64: warn.evidenceBase64 || undefined,
+      title: warn.title,
+      message: warn.message,
+      candidateTrackId: warn.candidateTrackId,
+      studentId: warn.studentId,
+      isTestMode: warn.isTestMode,
+      status: warn.status,
+    });
+    setEvidenceModalOpen(true);
+  };
+
+  const displayedWarnings = useMemo(() => {
+    return liveWarnings.filter((w) => {
+      if (alertFilter === "CRITICAL") {
+        return w.severity === "CRITICAL" || w.severity === "HIGH" || w.type.includes("phone") || w.type.includes("mismatch");
+      }
+      if (alertFilter === "UNVERIFIED") {
+        return w.severity === "MEDIUM" || w.type.includes("unverified") || w.type.includes("inconclusive") || w.type.includes("not_enrolled");
+      }
+      if (alertFilter === "UNACKNOWLEDGED") {
+        return w.status === "NEW" || w.status === "UNACKNOWLEDGED";
+      }
+      return true;
+    });
+  }, [liveWarnings, alertFilter]);
 
   // Recorded synthetic candidate frame render loop
   useEffect(() => {
@@ -906,17 +1132,7 @@ export default function LiveMonitoring() {
             });
 
             setLaptopTelemetry(telemetry);
-
-            if (telemetry.alert_generated) {
-              setActiveAiAlert({
-                alertId: telemetry.alert_id,
-                type: telemetry.anomaly_type || "SUSPICIOUS_BEHAVIOR",
-                severity: telemetry.anomaly_severity || "HIGH",
-                cameraSource: "Recorded Test Fixture",
-                timestamp: new Date().toLocaleTimeString(),
-                evidenceBase64: frameBase64,
-              });
-            }
+            processTelemetryAlerts(telemetry, "Recorded Test Fixture", frameBase64);
           }
         } else if (stationCameraActive && laptopVideoRef.current) {
           const video = laptopVideoRef.current;
@@ -937,17 +1153,7 @@ export default function LiveMonitoring() {
               });
 
               setLaptopTelemetry(telemetry);
-
-              if (telemetry.alert_generated) {
-                setActiveAiAlert({
-                  alertId: telemetry.alert_id,
-                  type: telemetry.anomaly_type || "SUSPICIOUS_BEHAVIOR",
-                  severity: telemetry.anomaly_severity || "HIGH",
-                  cameraSource: "Invigilator Laptop Webcam",
-                  timestamp: new Date().toLocaleTimeString(),
-                  evidenceBase64: frameBase64,
-                });
-              }
+              processTelemetryAlerts(telemetry, "Invigilator Laptop Webcam", frameBase64);
             }
           }
         }
@@ -984,17 +1190,7 @@ export default function LiveMonitoring() {
             });
 
             setMobileTelemetry(telemetry);
-
-            if (telemetry.alert_generated) {
-              setActiveAiAlert({
-                alertId: telemetry.alert_id,
-                type: telemetry.anomaly_type || "SUSPICIOUS_BEHAVIOR",
-                severity: telemetry.anomaly_severity || "HIGH",
-                cameraSource: "Invigilator Mobile Camera",
-                timestamp: new Date().toLocaleTimeString(),
-                evidenceBase64: mobileFrameBase64,
-              });
-            }
+            processTelemetryAlerts(telemetry, "Invigilator Mobile Camera", mobileFrameBase64);
           }
         }
       } catch {
@@ -1464,17 +1660,21 @@ export default function LiveMonitoring() {
           </div>
         </div>
 
-        {/* ======================================================================
-            CAMERA VIEWPORTS DISPLAY CONTAINER
-        ====================================================================== */}
-        <div
-          className={`grid gap-4 items-start ${layoutMode === "dual_split"
-            ? "grid-cols-1 md:grid-cols-2"
-            : layoutMode === "pip"
-              ? "relative grid-cols-1"
-              : "grid-cols-1 max-w-4xl mx-auto"
-            }`}
-        >
+        {/* NP-BUG-16: Main Surveillance Feed Area & Persistent Live Alerts Panel */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          {/* Main Area: Dual Camera Feeds & Controls (xl:col-span-8) */}
+          <div className="xl:col-span-8 space-y-4">
+            {/* ======================================================================
+                CAMERA VIEWPORTS DISPLAY CONTAINER
+            ====================================================================== */}
+            <div
+              className={`grid gap-4 items-start ${layoutMode === "dual_split"
+                ? "grid-cols-1 md:grid-cols-2"
+                : layoutMode === "pip"
+                  ? "relative grid-cols-1"
+                  : "grid-cols-1 max-w-4xl mx-auto"
+                }`}
+            >
           {/* ==================== CAMERA 1: LAPTOP WEBCAM ==================== */}
           {(layoutMode === "dual_split" ||
             layoutMode === "focus_laptop" ||
@@ -1909,7 +2109,190 @@ export default function LiveMonitoring() {
             </span>
           </div>
         </div>
-      </section>
+      </div>
+
+      {/* Right Side: Persistent Live Alerts & Warnings Panel (xl:col-span-4) - NP-BUG-16 */}
+      <div className="xl:col-span-4 w-full">
+        <aside
+          aria-label="Live Proctoring Warnings Panel"
+          className="glass-panel p-4 border-white/20 bg-black/85 rounded-xl space-y-3 flex flex-col h-full min-h-[500px]"
+        >
+          {/* Panel Header */}
+          <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5 text-red-400 shrink-0" />
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5 font-mono">
+                  Live Warnings Panel
+                  <span className="px-1.5 py-0.5 bg-red-600/30 border border-red-500 text-red-300 text-[10px] rounded font-bold">
+                    {liveWarnings.filter((w) => w.status === "NEW" || w.status === "UNACKNOWLEDGED").length}
+                  </span>
+                </h3>
+                <p className="text-[10px] text-white/40 font-mono">
+                  Real-time anomaly telemetry & warnings
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => setPanelSoundMuted(!panelSoundMuted)}
+                className="p-1.5 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white rounded border border-white/10 text-xs"
+                title={panelSoundMuted ? "Audio warnings muted" : "Audio warnings active"}
+              >
+                {panelSoundMuted ? <VolumeX className="w-3.5 h-3.5 text-white/40" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
+              </button>
+              <button
+                onClick={() => void refreshPersistedAlerts()}
+                className="p-1.5 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white rounded border border-white/10 text-xs"
+                title="Refresh alerts"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Filter Tabs */}
+          <div className="flex items-center gap-1 bg-white/5 p-1 rounded border border-white/10 text-[10px] font-mono">
+            {(["ALL", "CRITICAL", "UNVERIFIED", "UNACKNOWLEDGED"] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setAlertFilter(tab)}
+                className={`flex-1 py-1 px-1 rounded uppercase transition-all ${
+                  alertFilter === tab
+                    ? "bg-blue-600 text-white font-bold"
+                    : "text-white/50 hover:text-white"
+                }`}
+              >
+                {tab === "ALL" ? "All" : tab === "CRITICAL" ? "Red" : tab === "UNVERIFIED" ? "Amber" : "New"}
+              </button>
+            ))}
+          </div>
+
+          {/* Warning Cards List */}
+          <div className="space-y-2.5 overflow-y-auto max-h-[520px] pr-1 flex-1">
+            {displayedWarnings.length === 0 ? (
+              <div className="py-14 text-center space-y-2 border border-dashed border-white/10 rounded-lg">
+                <CheckCircle2 className="w-8 h-8 text-emerald-400/50 mx-auto" />
+                <p className="text-xs font-mono uppercase text-white/60 font-bold">
+                  No Active Anomalies
+                </p>
+                <p className="text-[10px] text-white/40 font-mono max-w-[200px] mx-auto">
+                  All detected candidates verified and compliant with examination regulations.
+                </p>
+              </div>
+            ) : (
+              displayedWarnings.map((warn) => {
+                const isRed =
+                  warn.severity === "CRITICAL" ||
+                  warn.severity === "HIGH" ||
+                  warn.type.toLowerCase().includes("phone") ||
+                  warn.type.toLowerCase().includes("mismatch");
+                const isAmber =
+                  warn.severity === "MEDIUM" ||
+                  warn.type.toLowerCase().includes("unverified") ||
+                  warn.type.toLowerCase().includes("inconclusive") ||
+                  warn.type.toLowerCase().includes("not_enrolled");
+                const isAcknowledged =
+                  warn.status === "ACKNOWLEDGED" ||
+                  warn.status === "RESOLVED" ||
+                  warn.status === "DISMISSED";
+
+                return (
+                  <div
+                    key={warn.id}
+                    className={`p-3 rounded-lg border transition-all text-xs font-mono space-y-2 ${
+                      isRed
+                        ? "bg-red-950/30 border-red-500/60 shadow-[0_0_15px_rgba(239,68,68,0.15)]"
+                        : isAmber
+                          ? "bg-amber-950/25 border-amber-500/60"
+                          : "bg-white/5 border-white/15"
+                    } ${isAcknowledged ? "opacity-75" : ""}`}
+                  >
+                    {/* Card Header */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className={`px-1.5 py-0.5 text-[9px] font-black uppercase rounded ${
+                            isRed
+                              ? "bg-red-600 text-white"
+                              : isAmber
+                                ? "bg-amber-500 text-black font-bold"
+                                : "bg-white/20 text-white"
+                          }`}
+                        >
+                          {warn.severity}
+                        </span>
+                        <span className="text-[11px] font-bold text-white uppercase tracking-tight">
+                          {warn.title}
+                        </span>
+                      </div>
+
+                      {warn.isTestMode && (
+                        <span className="px-1.5 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 text-[8px] rounded uppercase font-bold shrink-0">
+                          TEST MODE
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Card Message */}
+                    <p className="text-[11px] text-white/80 leading-relaxed">
+                      {warn.message}
+                    </p>
+
+                    {/* Metadata Row */}
+                    <div className="flex items-center justify-between text-[10px] text-white/50 pt-1 border-t border-white/10 flex-wrap gap-1">
+                      <span className="flex items-center gap-1">
+                        <Camera className="w-3 h-3 text-white/40" />
+                        {warn.cameraSource}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-white/40" />
+                        {warn.timestamp}
+                      </span>
+                    </div>
+
+                    {/* Actions Row */}
+                    <div className="flex items-center justify-between pt-1 gap-2">
+                      {isAcknowledged ? (
+                        <span className="text-emerald-400 text-[10px] font-bold flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3" /> {warn.status}
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => void handleAcknowledgeWarning(warn)}
+                            disabled={alertAcknowledgingId === warn.id}
+                            className="px-2 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                          >
+                            <Check className="w-3 h-3 text-emerald-400" /> Acknowledge
+                          </button>
+                          <button
+                            onClick={() => void handleStartReviewWarning(warn)}
+                            disabled={alertAcknowledgingId === warn.id}
+                            className="px-2 py-1 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-[10px] font-bold uppercase rounded"
+                          >
+                            Review
+                          </button>
+                        </div>
+                      )}
+
+                      <button
+                        onClick={() => handleInspectWarningEvidence(warn)}
+                        className="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                      >
+                        <Eye className="w-3 h-3" /> Evidence
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
 
       {/* ======================================================================
           SECTION 1: GROUP EXAMINATION SESSION SURVEILLANCE GRID
@@ -2931,7 +3314,9 @@ function StudentMonitoringCard({
           </div>
           <div className="flex justify-between">
             <span className="text-white/40">Verification:</span>
-            <span className="text-blue-300 font-bold">VERIFIED</span>
+            <span className={p.face_enrolled ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
+              {p.face_enrolled ? "VERIFIED" : "NOT ENROLLED"}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-white/40">AI Score:</span>

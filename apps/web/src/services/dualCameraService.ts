@@ -66,6 +66,7 @@ export interface CandidateTelemetryDetail {
   gaze_direction: string;
   identity_status: string;
   identity_confidence: number;
+  identity_reason?: string;
   suspicion_score: number;
   associated_phone: boolean;
   phone_detected?: boolean;
@@ -90,6 +91,10 @@ export interface FrameInferenceTelemetry {
   phones_associated_with_candidates?: number;
   authorized_phone_excluded?: boolean;
   overall_state?: string;
+  alert_generated?: boolean;
+  alert_id?: string;
+  anomaly_type?: string;
+  anomaly_severity?: string;
   generated_alerts?: Array<{
     event_id: string;
     candidate_track_id?: number;
@@ -100,6 +105,7 @@ export interface FrameInferenceTelemetry {
     message: string;
     evidence_snapshot?: string;
     timestamp: string;
+    is_test_mode?: boolean;
   }>;
   benchmark?: {
     total_frames_received: number;

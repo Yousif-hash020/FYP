@@ -47,6 +47,7 @@ export interface AIChatResponse {
 
 export interface AIDiagnostics {
   status: string;
+  device?: string;
   api_key_configured: boolean;
   api_key_preview: string;
   chat_model: string;

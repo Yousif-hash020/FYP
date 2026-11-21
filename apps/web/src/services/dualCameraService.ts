@@ -47,6 +47,7 @@ export interface ClaimPairingResponse {
   success: boolean;
   status: string;
   stream_ticket: string;
+  stream_token?: string;
   group_session_id: string;
   webrtc_signaling_url?: string;
   ice_servers?: Array<{ urls: string }>;
@@ -59,6 +60,7 @@ export interface CandidateTelemetryDetail {
   desk_roi: number[];
   has_answer_sheet: boolean;
   is_writing: boolean;
+  writing_detected?: boolean;
   head_pitch: number;
   head_yaw: number;
   gaze_direction: string;
@@ -66,7 +68,9 @@ export interface CandidateTelemetryDetail {
   identity_confidence: number;
   suspicion_score: number;
   associated_phone: boolean;
+  phone_detected?: boolean;
   requires_review: boolean;
+  proximity_warning?: boolean;
   behavior_state: string;
 }
 
@@ -78,14 +82,14 @@ export interface FrameInferenceTelemetry {
   latency_ms: number;
   total_candidates_detected: number;
   candidates: CandidateTelemetryDetail[];
-  answer_sheet_detected: boolean;
-  paper_confidence: number;
-  any_writing_posture: boolean;
-  phones_in_hall: number;
-  phones_associated_with_candidates: number;
-  authorized_phone_excluded: boolean;
-  overall_state: string;
-  generated_alerts: Array<{
+  answer_sheet_detected?: boolean;
+  paper_confidence?: number;
+  any_writing_posture?: boolean;
+  phones_in_hall?: number;
+  phones_associated_with_candidates?: number;
+  authorized_phone_excluded?: boolean;
+  overall_state?: string;
+  generated_alerts?: Array<{
     event_id: string;
     candidate_track_id?: number;
     student_id?: string;
@@ -96,7 +100,7 @@ export interface FrameInferenceTelemetry {
     evidence_snapshot?: string;
     timestamp: string;
   }>;
-  benchmark: {
+  benchmark?: {
     total_frames_received: number;
     total_frames_processed: number;
     total_frames_dropped: number;
@@ -121,6 +125,9 @@ export interface FrameInferenceTelemetry {
   anomaly_type?: string;
   anomaly_severity?: string;
   alert_id?: string;
+  excluded_proctor_phone?: boolean;
+  requires_human_review?: boolean;
+  [key: string]: unknown;
 }
 
 export interface SessionInferenceMetrics {
@@ -201,7 +208,7 @@ export async function verifyPairing(params: {
 // 5. Mobile Client: Claim Pairing and get Stream Ticket (Public)
 export async function claimPairing(payload: {
   pair_token: string;
-  device_id: string;
+  device_id?: string;
   device_label?: string;
   facing_mode?: string;
 }): Promise<ClaimPairingResponse> {

@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Activity,
   AlertTriangle,
@@ -11,6 +12,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  FileText,
   Grid,
   Layers,
   Maximize2,
@@ -207,7 +209,7 @@ function drawDetectionOverlay(
   });
 
   // 3. Authorized phone badge
-  if (telemetry.phones_in_hall > 0 && telemetry.phones_associated_with_candidates === 0) {
+  if ((telemetry.phones_in_hall ?? 0) > 0 && (telemetry.phones_associated_with_candidates ?? 0) === 0) {
     ctx.fillStyle = "rgba(59, 130, 246, 0.85)";
     ctx.fillRect(10, dstH - 30, 220, 20);
     ctx.fillStyle = "#ffffff";
@@ -870,7 +872,7 @@ export default function LiveMonitoring() {
               group_session_id: sessionId,
               camera_source: "laptop_webcam",
               frame_base64: frameBase64,
-              frame_timestamp: Date.now(),
+              timestamp_ms: Date.now(),
             });
 
             setLaptopTelemetry(telemetry);
@@ -901,7 +903,7 @@ export default function LiveMonitoring() {
                 group_session_id: sessionId,
                 camera_source: "laptop_webcam",
                 frame_base64: frameBase64,
-                frame_timestamp: Date.now(),
+                timestamp_ms: Date.now(),
               });
 
               setLaptopTelemetry(telemetry);
@@ -948,7 +950,7 @@ export default function LiveMonitoring() {
               group_session_id: sessionId,
               camera_source: "mobile_camera",
               frame_base64: mobileFrameBase64,
-              frame_timestamp: Date.now(),
+              timestamp_ms: Date.now(),
             });
 
             setMobileTelemetry(telemetry);
@@ -986,8 +988,7 @@ export default function LiveMonitoring() {
       setGeminiLoading(true);
       setSessionError("");
       const result = await triggerGeminiInvestigation(targetSessionId, {
-        reason: "Active Examination Proctoring Surveillance Audit",
-        time_window_minutes: 30,
+        query: "Active Examination Proctoring Surveillance Audit",
       });
       setGeminiResult(result);
       setGeminiModalOpen(true);
@@ -2990,7 +2991,7 @@ function SyntheticFeedCanvas({
 
       ctx.beginPath();
       ctx.moveTo(boxX + boxW - bracketLen, boxY);
-      ctx.lineTo(boxX + boxW);
+      ctx.lineTo(boxX + boxW, boxY);
       ctx.lineTo(boxX + boxW, boxY + bracketLen);
       ctx.stroke();
 

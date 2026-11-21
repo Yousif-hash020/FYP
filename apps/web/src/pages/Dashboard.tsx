@@ -16,7 +16,7 @@ export default function Dashboard() {
   const authorization = auth.authorization as AuthorizationContext | null;
   const rawRole = ((auth.user as { role?: string } | null)?.role || "").toLowerCase();
   const roles = useMemo(() => {
-    const set = new Set(authorization?.assignments.map((assignment) => assignment.role) ?? []);
+    const set = new Set<string>(authorization?.assignments.map((assignment) => assignment.role) ?? []);
     if (rawRole) {
       set.add(rawRole);
       if (rawRole === "admin" || rawRole === "university_admin") {

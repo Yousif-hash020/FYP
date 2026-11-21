@@ -82,7 +82,7 @@ export default function AlertsCenter() {
   const assignments = authorization?.assignments ?? [];
   const userRole = ((user as { role?: string } | null)?.role || "").toLowerCase();
   const roles = useMemo(() => {
-    const s = new Set(assignments.map((a) => a.role));
+    const s = new Set<string>(assignments.map((a) => a.role));
     if (userRole) {
       s.add(userRole);
       if (userRole === "admin") s.add("university_admin");
@@ -766,7 +766,18 @@ export default function AlertsCenter() {
             activeEvidenceAlert.evidence_refs && activeEvidenceAlert.evidence_refs.length > 0
               ? activeEvidenceAlert.evidence_refs
               : activeEvidenceAlert.evidence_data
-                ? [activeEvidenceAlert.evidence_data]
+                ? [
+                    {
+                      id: (activeEvidenceAlert.evidence_data.id as string) || `${activeEvidenceAlert.id}-ev-0`,
+                      alert_id: activeEvidenceAlert.id,
+                      evidence_type: (activeEvidenceAlert.evidence_data.evidence_type as string) || "FRAME",
+                      storage_ref: (activeEvidenceAlert.evidence_data.storage_ref as string) || "local://evidence-data",
+                      media_url: (activeEvidenceAlert.evidence_data.media_url as string) || null,
+                      confidence: (activeEvidenceAlert.evidence_data.confidence as number) ?? activeEvidenceAlert.confidence ?? null,
+                      captured_at: (activeEvidenceAlert.evidence_data.captured_at as string) || activeEvidenceAlert.created_at || new Date().toISOString(),
+                      metadata: activeEvidenceAlert.evidence_data,
+                    },
+                  ]
                 : []
           }
           onClose={() => setActiveEvidenceAlert(null)}

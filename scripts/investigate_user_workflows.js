@@ -16,7 +16,7 @@ const ADMIN_CRED = {
 
 const INVIG_CRED = {
   email: 'prof.mustafa@demo.neuroproctor.edu',
-  pass: 'ValidProctor#2026!',
+  pass: 'MustafaSecure#9872!',
 };
 
 const findings = [];
@@ -183,7 +183,7 @@ async function runInvestigation() {
       console.log('  Admin sessions portal loaded.');
 
       // Check if Schedule Session button exists
-      const scheduleBtn = await adminPage.$('button:has-text("Schedule Group Session"), button:has-text("Create Session"), button:has-text("New Sitting")');
+      const scheduleBtn = await adminPage.$('button:has-text("Schedule"), button:has-text("Create Session"), button:has-text("New Sitting")');
       if (scheduleBtn) {
         console.log('  Found schedule button. Clicking...');
         await scheduleBtn.click();
@@ -266,13 +266,8 @@ async function runInvestigation() {
       if (diagBtn) {
         console.log('  Clicking AI Diagnostics button...');
         await diagBtn.click();
-        let diagModalVisible = false;
-        try {
-          await adminPage.waitForSelector('text=NeuroProctor AI Diagnostics', { timeout: 8000 });
-          diagModalVisible = true;
-        } catch (e) {
-          diagModalVisible = false;
-        }
+        await adminPage.waitForTimeout(1000);
+        const diagModalVisible = await adminPage.isVisible('text=NeuroProctor AI Diagnostics');
         console.log('  AI Diagnostics Modal visible:', diagModalVisible);
         if (diagModalVisible) {
           const closeDiag = await adminPage.$('button:has-text("Close Diagnostics")');

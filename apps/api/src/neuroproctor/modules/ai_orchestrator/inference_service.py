@@ -475,7 +475,7 @@ class CentralFaceAIService:
             elif hasattr(self.adapter, "enrolled_templates") and self.adapter.enrolled_templates:
                 try:
                     from ai.face_recognition import align_face_112
-                    aligned_probe = align_face_112(frame, lm_res.landmarks_106[:5] if hasattr(lm_res, "landmarks_106") else tf.landmarks)
+                    aligned_probe = align_face_112(frame, tf.landmarks)
                     probe_emb = self.adapter.verification.extract_embedding(aligned_probe, input_color_format="BGR")
                     best_sim = -1.0
                     matched_id = None
@@ -495,7 +495,7 @@ class CentralFaceAIService:
                         id_status = "MATCH_VERIFIED"
                         id_conf = round(best_sim, 3)
                         id_reason = f"Biometric identity verified: {matched_id} (sim: {best_sim:.2f})"
-                    elif best_sim < mismatch_thresh and best_sim >= 0.0:
+                    elif matched_id is not None and best_sim < mismatch_thresh:
                         id_status = "MISMATCH_ALERT"
                         id_conf = round(best_sim, 3)
                         id_reason = f"Confirmed identity mismatch: similarity {best_sim:.2f} < {mismatch_thresh:.2f}"
@@ -742,6 +742,8 @@ class CentralFaceAIService:
                 return
 
             # 2. Check session status: SCHEDULED or COMPLETED sessions must NOT persist live incident alerts (NP-BUG-15 / NP-BUG-16)
+            resolved_exam_id = req.exam_id
+            resolved_inst_id = req.institution_id
             if req.group_session_id:
                 try:
                     from neuroproctor.modules.demo_university.persistence import DatabaseManager
@@ -751,13 +753,25 @@ class CentralFaceAIService:
                         gs = session.scalar(
                             select(DemoGroupSessionRow).where(DemoGroupSessionRow.id == req.group_session_id)
                         )
-                        if gs and gs.status in ("SCHEDULED", "COMPLETED"):
-                            logger.info("Suppressed alert persistence for %s session %s", gs.status, req.group_session_id)
-                            return
+                        if gs:
+                            if gs.status in ("SCHEDULED", "COMPLETED"):
+                                logger.info("Suppressed alert persistence for %s session %s", gs.status, req.group_session_id)
+                                return
+                            if not resolved_exam_id and gs.exam_id:
+                                try:
+                                    resolved_exam_id = UUID(str(gs.exam_id)) if not isinstance(gs.exam_id, UUID) else gs.exam_id
+                                except Exception:
+                                    pass
+                            if not resolved_inst_id and gs.institution_id:
+                                try:
+                                    resolved_inst_id = UUID(str(gs.institution_id)) if not isinstance(gs.institution_id, UUID) else gs.institution_id
+                                except Exception:
+                                    pass
                 except Exception as ex_sess:
                     logger.debug("Session state check bypassed: %s", ex_sess)
 
             from neuroproctor.modules.identity.models import UserSession
+            effective_inst_id = resolved_inst_id or UUID("00000000-0000-0000-0000-000000000001")
             system_session = UserSession(
                 session_id=str(uuid4()),
                 csrf_token="internal-ai",
@@ -768,7 +782,7 @@ class CentralFaceAIService:
                 authenticated_at=int(time.time()),
                 expires_at=int(time.time()) + 3600,
                 role="ai_service",
-                institution_id=req.institution_id or UUID("00000000-0000-0000-0000-000000000001"),
+                institution_id=effective_inst_id,
             )
             stud_id = None
             if alert_dict.get("student_id"):
@@ -795,9 +809,9 @@ class CentralFaceAIService:
                         "track_id": alert_dict.get("candidate_track_id"),
                     },
                 },
-                institution_id=req.institution_id or UUID("00000000-0000-0000-0000-000000000001"),
+                institution_id=effective_inst_id,
                 group_session_id=req.group_session_id,
-                exam_id=req.exam_id,
+                exam_id=resolved_exam_id,
                 student_id=stud_id,
             )
             if hasattr(alert_repo, "ingest_telemetry"):

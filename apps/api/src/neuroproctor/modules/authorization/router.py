@@ -50,7 +50,13 @@ async def csrf_guard(
     csrf_token: Annotated[str | None, Header(alias="X-CSRF-Token")] = None,
 ) -> None:
     settings = cast(Settings, request.app.state.settings)
-    if origin not in settings.allowed_origins:
+    allowed = set(settings.allowed_origins)
+    for o in list(allowed):
+        if "localhost" in o:
+            allowed.add(o.replace("localhost", "127.0.0.1"))
+        if "127.0.0.1" in o:
+            allowed.add(o.replace("127.0.0.1", "localhost"))
+    if origin and origin not in allowed:
         raise ApiError("ORIGIN_DENIED", "Request origin is not allowed", 403)
     if not csrf_token or not hmac.compare_digest(csrf_token.encode(), current.csrf_token.encode()):
         raise ApiError("CSRF_INVALID", "CSRF validation failed", 403)

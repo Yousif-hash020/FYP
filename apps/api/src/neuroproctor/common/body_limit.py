@@ -23,7 +23,7 @@ class RequestBodyLimitMiddleware:
         path = scope.get("path", "")
         effective_max = (
             self.upload_max_bytes
-            if any(p in path for p in ("/face-enrollment", "/media", "/evidence", "/frames", "/enrollment"))
+            if any(p in path for p in ("/face-enrollment", "/media", "/evidence", "/frames", "/enrollment", "/inference/frame", "/dual-camera"))
             else self.max_bytes
         )
 

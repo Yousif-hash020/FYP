@@ -106,7 +106,8 @@ const fmt = (d: string | null | undefined) =>
 function getInitialSessionParam(): string {
   try {
     if (typeof window !== "undefined" && window.location) {
-      return new URLSearchParams(window.location.search).get("session") || "";
+      const sp = new URLSearchParams(window.location.search);
+      return sp.get("session") || sp.get("sessionId") || "";
     }
   } catch {
     // ignore

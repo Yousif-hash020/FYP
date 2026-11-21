@@ -140,7 +140,7 @@ class HeadPoseEstimator:
                 exam_posture = "SCREEN_READING"
                 is_forward = True
         elif abs(yaw) > abs(pitch):
-            direction = "LEFT" if yaw > 0 else "RIGHT"
+            direction = "RIGHT" if yaw > 0 else "LEFT"
             exam_posture = f"HEAD_TURN_{direction}"
             is_forward = False
         else:

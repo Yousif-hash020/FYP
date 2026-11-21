@@ -141,71 +141,70 @@ export default function AlertsCenter() {
   } | null>(null);
   const [expandedTimelineId, setExpandedTimelineId] = useState<string | null>(null);
 
-  const generation = useRef(0);
   const lastCatchUp = useRef(0);
   const alertGeneration = useRef(0);
   const assignedKey = [...assignedIds].sort().join(",");
 
-  const refreshExams = useCallback(async () => {
-    const stamp = ++generation.current;
-    setExamLoading(true);
-    setExamError("");
-    try {
-      const [result, sessList] = await Promise.all([
-        listExams(examOffset),
-        listGroupSessions().catch(() => []),
-      ]);
-      if (stamp !== generation.current) return;
-      const allSessions = sessList || [];
-      setGroupSessions(allSessions);
-      const invigilatorAllowed = new Set([
-        ...assignments
-          .filter((a) => a.role === "invigilator" && a.scope_type === "exam")
-          .map((a) => a.scope_id),
-        ...allSessions.map((s) => s.exam_id),
-      ]);
-      const availableExams = isAdmin
-        ? result.items
-        : result.items.filter((exam) => invigilatorAllowed.has(exam.id));
-      setExams(availableExams);
+  useEffect(() => {
+    let cancelled = false;
+    async function loadExams() {
+      setExamLoading(true);
+      setExamError("");
+      try {
+        const [result, sessList] = await Promise.all([
+          listExams(examOffset),
+          listGroupSessions().catch(() => []),
+        ]);
+        if (cancelled) return;
+        const allSessions = sessList || [];
+        setGroupSessions(allSessions);
+        const invigilatorAllowed = new Set([
+          ...assignments
+            .filter((a) => a.role === "invigilator" && a.scope_type === "exam")
+            .map((a) => a.scope_id),
+          ...allSessions.map((s) => s.exam_id),
+        ]);
+        const availableExams = isAdmin
+          ? result.items
+          : result.items.filter((exam) => invigilatorAllowed.has(exam.id));
+        setExams(availableExams);
 
-      if (sessionQuery) {
-        const matched = allSessions.find(
-          (s) => s.session_code === sessionQuery || s.id === sessionQuery
-        );
-        if (matched) {
-          setSelectedSessionId(matched.id);
-          setExamId(matched.exam_id);
+        if (sessionQuery) {
+          const matched = allSessions.find(
+            (s) => s.session_code === sessionQuery || s.id === sessionQuery
+          );
+          if (matched) {
+            setSelectedSessionId(matched.id);
+            setExamId(matched.exam_id);
+            setMoreExams(result.items.length === 20);
+            return;
+          }
+        }
+        if (examQuery) {
+          setExamId(examQuery);
           setMoreExams(result.items.length === 20);
           return;
         }
-      }
-      if (examQuery) {
-        setExamId(examQuery);
+
+        setExamId((prev) => {
+          if (prev && (isAdmin || invigilatorAllowed.has(prev))) return prev;
+          if (availableExams.length > 0) return availableExams[0].id;
+          return "";
+        });
         setMoreExams(result.items.length === 20);
-        return;
+      } catch (cause) {
+        if (cancelled) return;
+        setExams([]);
+        setExamError(apiErrorMessage(cause));
+      } finally {
+        if (!cancelled) setExamLoading(false);
       }
-
-      setExamId((prev) => {
-        if (prev && (isAdmin || invigilatorAllowed.has(prev))) return prev;
-        return "";
-      });
-      setMoreExams(result.items.length === 20);
-    } catch (cause) {
-      if (stamp !== generation.current) return;
-      setExams([]);
-      setExamError(apiErrorMessage(cause));
-    } finally {
-      if (stamp === generation.current) setExamLoading(false);
     }
-  }, [assignments, examOffset, isAdmin]);
-
-  useEffect(() => {
-    void refreshExams();
+    void loadExams();
     return () => {
-      generation.current += 1;
+      cancelled = true;
     };
-  }, [refreshExams]);
+  }, [assignments, examOffset, examQuery, isAdmin, sessionQuery]);
 
   const refreshAlerts = useCallback(async () => {
     if (!examId || !assignedIds.has(examId)) return;

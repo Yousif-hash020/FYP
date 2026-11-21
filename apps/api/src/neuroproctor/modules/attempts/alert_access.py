@@ -25,11 +25,12 @@ class SQLAttemptAlertAccess(AttemptAlertAccessPort):
         current: UserSession,
         attempt_id: UUID,
     ) -> AttemptAlertAdmission:
-        del current
-        is_staff = any(
-            str(a.role) in {"invigilator", "reviewer", "exam_admin", "university_admin"}
-            for a in access.assignments
-        )
+        role_candidates = {
+            str(getattr(access.principal, "role", "")),
+            str(getattr(current, "role", "")),
+            *(str(a.role) for a in access.assignments),
+        }
+        is_staff = bool(role_candidates & {"invigilator", "reviewer", "exam_admin", "university_admin", "admin"})
 
         try:
             row = await access.session.scalar(

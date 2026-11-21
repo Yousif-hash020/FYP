@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import logging
 from collections.abc import AsyncIterator, Callable, Coroutine
 from datetime import UTC, datetime
 from typing import Any, cast
 from uuid import UUID, uuid4
+
+logger = logging.getLogger("neuroproctor.alerts.repository")
 
 from sqlalchemy import delete, desc, func, or_, select
 
@@ -167,133 +170,141 @@ class AlertRepository:
 
         # Deduplication and repeated-event aggregation
         if self.access is not None:
-            async with self.access.transaction(current) as tx:
-                if event.institution_id != tx.principal.institution_id:
-                    raise ApiError("CROSS_INSTITUTION_FORBIDDEN", "Cross-institution telemetry ingestion is prohibited", 403)
+            try:
+                async with self.access.transaction(current) as tx:
+                    if event.institution_id != tx.principal.institution_id:
+                        raise ApiError("CROSS_INSTITUTION_FORBIDDEN", "Cross-institution telemetry ingestion is prohibited", 403)
 
-                # Deterministic source UUID for observation ID idempotency
-                source_uuid: UUID | None = None
-                if event.event_id:
-                    try:
-                        source_uuid = UUID(str(event.event_id))
-                    except (ValueError, TypeError):
-                        import uuid as _uuid
-                        source_uuid = _uuid.uuid5(_uuid.NAMESPACE_URL, f"neuroproctor:telemetry:{event.event_id}")
+                    # Deterministic source UUID for observation ID idempotency
+                    source_uuid: UUID | None = None
+                    if event.event_id:
+                        try:
+                            source_uuid = UUID(str(event.event_id))
+                        except (ValueError, TypeError):
+                            import uuid as _uuid
+                            source_uuid = _uuid.uuid5(_uuid.NAMESPACE_URL, f"neuroproctor:telemetry:{event.event_id}")
 
-                if source_uuid is not None:
-                    existing_by_source = (
-                        await tx.session.scalars(
-                            select(InvigilatorAlertRow).where(
-                                InvigilatorAlertRow.institution_id == tx.principal.institution_id,
-                                InvigilatorAlertRow.source_id == source_uuid,
-                            ).limit(1)
+                    if source_uuid is not None:
+                        existing_by_source = (
+                            await tx.session.scalars(
+                                select(InvigilatorAlertRow).where(
+                                    InvigilatorAlertRow.institution_id == tx.principal.institution_id,
+                                    InvigilatorAlertRow.source_id == source_uuid,
+                                ).limit(1)
+                            )
+                        ).first()
+                        if existing_by_source is not None:
+                            history = await self._load_history(tx, existing_by_source.id)
+                            evidence = await self._load_evidence(tx, existing_by_source.id)
+                            return decision, row_to_view(existing_by_source, history=history, evidence_refs=evidence)
+
+                    active_alert_stmt = select(InvigilatorAlertRow).where(
+                        InvigilatorAlertRow.institution_id == tx.principal.institution_id,
+                        InvigilatorAlertRow.student_id == event.student_id,
+                        InvigilatorAlertRow.alert_type == decision.alert_type,
+                        InvigilatorAlertRow.status.in_(["NEW", "UNACKNOWLEDGED"]),
+                    ).order_by(desc(InvigilatorAlertRow.created_at)).limit(1)
+
+                    existing = (await tx.session.scalars(active_alert_stmt)).first()
+
+                    if existing is not None and self.broadcaster.is_cooldown_active(
+                        existing.attempt_id, existing.alert_type
+                    ):
+                        # Aggregate repeated event
+                        existing.occurrence_count += 1
+                        existing.last_occurred_at = now()
+                        if decision.confidence and (existing.confidence is None or decision.confidence > existing.confidence):
+                            existing.confidence = decision.confidence
+
+                        # Record audit aggregation note
+                        audit_row = AlertAuditLogRow(
+                            id=uuid4(),
+                            alert_id=existing.id,
+                            institution_id=existing.institution_id,
+                            previous_status=existing.status,
+                            new_status=existing.status,
+                            actor_name="AI_ENGINE_AGGREGATOR",
+                            actor_role="system",
+                            notes=f"Aggregated repeated observation ({existing.occurrence_count}x). Latest confidence: {decision.confidence:.2f}.",
+                            created_at=now(),
                         )
-                    ).first()
-                    if existing_by_source is not None:
-                        history = await self._load_history(tx, existing_by_source.id)
-                        evidence = await self._load_evidence(tx, existing_by_source.id)
-                        return decision, row_to_view(existing_by_source, history=history, evidence_refs=evidence)
+                        await _safe_add(tx.session, audit_row)
+                        await tx.session.flush()
 
-                active_alert_stmt = select(InvigilatorAlertRow).where(
-                    InvigilatorAlertRow.institution_id == tx.principal.institution_id,
-                    InvigilatorAlertRow.student_id == event.student_id,
-                    InvigilatorAlertRow.alert_type == decision.alert_type,
-                    InvigilatorAlertRow.status.in_(["NEW", "UNACKNOWLEDGED"]),
-                ).order_by(desc(InvigilatorAlertRow.created_at)).limit(1)
+                        view = row_to_view(existing)
+                        return decision, view
 
-                existing = (await tx.session.scalars(active_alert_stmt)).first()
+                    # Create new AI alert
+                    created_at = now()
+                    alert_id = uuid4()
+                    alert_row = InvigilatorAlertRow(
+                        id=alert_id,
+                        institution_id=tx.principal.institution_id,
+                        exam_id=exam_id,
+                        attempt_id=attempt_id,
+                        student_id=event.student_id,
+                        group_session_id=event.group_session_id,
+                        severity=decision.severity or "MEDIUM",
+                        alert_type=decision.alert_type or "SUSPICIOUS_OBSERVATION",
+                        source="AI",
+                        title=decision.title or "AI observation requiring review",
+                        message=decision.message or "Visual observation flagged by automated pipeline.",
+                        source_id=source_uuid,
+                        confidence=decision.confidence,
+                        payload={"signals": decision.signals, "is_corroborated": decision.is_corroborated},
+                        evidence_data=decision.evidence_metadata,
+                        occurrence_count=1,
+                        last_occurred_at=created_at,
+                        status="NEW",
+                        requires_action=decision.requires_action,
+                        created_at=created_at,
+                    )
+                    await _safe_add(tx.session, alert_row)
 
-                if existing is not None and self.broadcaster.is_cooldown_active(
-                    existing.attempt_id, existing.alert_type
-                ):
-                    # Aggregate repeated event
-                    existing.occurrence_count += 1
-                    existing.last_occurred_at = now()
-                    if decision.confidence and (existing.confidence is None or decision.confidence > existing.confidence):
-                        existing.confidence = decision.confidence
+                    # Attach evidence record
+                    evidence_row = self.evidence_mgr.create_evidence_record(
+                        alert_id=alert_id,
+                        institution_id=tx.principal.institution_id,
+                        evidence_type="FRAME",
+                        source_ref=event.evidence_ref,
+                        confidence=decision.confidence,
+                        metadata=dict(decision.evidence_metadata or {}, signals=decision.signals, is_corroborated=decision.is_corroborated),
+                    )
+                    await _safe_add(tx.session, evidence_row)
 
-                    # Record audit aggregation note
+                    # Append initial immutable audit log entry
                     audit_row = AlertAuditLogRow(
                         id=uuid4(),
-                        alert_id=existing.id,
-                        institution_id=existing.institution_id,
-                        previous_status=existing.status,
-                        new_status=existing.status,
-                        actor_name="AI_ENGINE_AGGREGATOR",
+                        alert_id=alert_id,
+                        institution_id=tx.principal.institution_id,
+                        previous_status=None,
+                        new_status="NEW",
+                        actor_name="AI_FACE_PIPELINE",
                         actor_role="system",
-                        notes=f"Aggregated repeated observation ({existing.occurrence_count}x). Latest confidence: {decision.confidence:.2f}.",
-                        created_at=now(),
+                        notes=f"System generated observation alert: {decision.title}. Corroborated: {decision.is_corroborated}.",
+                        created_at=created_at,
                     )
                     await _safe_add(tx.session, audit_row)
                     await tx.session.flush()
 
-                    view = row_to_view(existing)
-                    return decision, view
+                    view = row_to_view(
+                        alert_row,
+                        history=[audit_row_to_view(audit_row)],
+                        evidence_refs=[self.evidence_mgr.row_to_view(evidence_row)],
+                    )
 
-                # Create new AI alert
-                created_at = now()
-                alert_id = uuid4()
-                alert_row = InvigilatorAlertRow(
-                    id=alert_id,
-                    institution_id=tx.principal.institution_id,
-                    exam_id=exam_id,
-                    attempt_id=attempt_id,
-                    student_id=event.student_id,
-                    group_session_id=event.group_session_id,
-                    severity=decision.severity or "MEDIUM",
-                    alert_type=decision.alert_type or "SUSPICIOUS_OBSERVATION",
-                    source="AI",
-                    title=decision.title or "AI observation requiring review",
-                    message=decision.message or "Visual observation flagged by automated pipeline.",
-                    source_id=source_uuid,
-                    confidence=decision.confidence,
-                    payload={"signals": decision.signals, "is_corroborated": decision.is_corroborated},
-                    evidence_data=decision.evidence_metadata,
-                    occurrence_count=1,
-                    last_occurred_at=created_at,
-                    status="NEW",
-                    requires_action=decision.requires_action,
-                    created_at=created_at,
-                )
-                await _safe_add(tx.session, alert_row)
+                # Broadcast via real-time SSE
+                await self.broadcaster.publish(view)
+                return decision, view
+            except ApiError:
+                raise
+            except Exception as ex_db:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
+                logger.warning("Primary database unavailable for telemetry ingestion (%s); falling back to SQLite storage", ex_db)
 
-                # Attach evidence record
-                evidence_row = self.evidence_mgr.create_evidence_record(
-                    alert_id=alert_id,
-                    institution_id=tx.principal.institution_id,
-                    evidence_type="FRAME",
-                    source_ref=event.evidence_ref,
-                    confidence=decision.confidence,
-                    metadata=dict(decision.evidence_metadata or {}, signals=decision.signals, is_corroborated=decision.is_corroborated),
-                )
-                await _safe_add(tx.session, evidence_row)
-
-                # Append initial immutable audit log entry
-                audit_row = AlertAuditLogRow(
-                    id=uuid4(),
-                    alert_id=alert_id,
-                    institution_id=tx.principal.institution_id,
-                    previous_status=None,
-                    new_status="NEW",
-                    actor_name="AI_FACE_PIPELINE",
-                    actor_role="system",
-                    notes=f"System generated observation alert: {decision.title}. Corroborated: {decision.is_corroborated}.",
-                    created_at=created_at,
-                )
-                await _safe_add(tx.session, audit_row)
-                await tx.session.flush()
-
-                view = row_to_view(
-                    alert_row,
-                    history=[audit_row_to_view(audit_row)],
-                    evidence_refs=[self.evidence_mgr.row_to_view(evidence_row)],
-                )
-
-            # Broadcast via real-time SSE
-            await self.broadcaster.publish(view)
-            return decision, view
-
-        # Fallback in-memory representation and SQLite persistence if access is not attached
+        # Fallback in-memory representation and SQLite persistence if access is not attached or primary DB unavailable
         alert_id = uuid4()
         now_dt = now()
         source_uuid: UUID | None = None
@@ -319,6 +330,9 @@ class AlertRepository:
             source_id=source_uuid,
             confidence=decision.confidence,
             payload={"signals": decision.signals, "is_corroborated": decision.is_corroborated},
+            evidence_data=decision.evidence_metadata,
+            occurrence_count=1,
+            last_occurred_at=now_dt,
             status="NEW",
             requires_action=decision.requires_action,
             created_at=now_dt,
@@ -328,8 +342,8 @@ class AlertRepository:
             with DatabaseManager.get_instance().session_scope() as session:
                 session.add(alert_row)
                 session.commit()
-        except Exception:
-            pass
+        except Exception as ex_sql:
+            logger.warning("Failed to persist alert in SQLite: %s", ex_sql)
 
         view = row_to_view(alert_row)
         await self.broadcaster.publish(view)
@@ -777,47 +791,87 @@ class AlertRepository:
         request: AcknowledgeAlertRequest,
     ) -> InvigilatorAlert:
         """Transition alert to ACKNOWLEDGED (or DISMISSED)."""
-        if self.access is None:
-            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+        if self.access is not None:
+            try:
+                async with self.access.transaction(current) as tx:
+                    row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                    if row is None or row.institution_id != tx.principal.institution_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
 
-        async with self.access.transaction(current) as tx:
-            row = await tx.session.get(InvigilatorAlertRow, alert_id)
-            if row is None or row.institution_id != tx.principal.institution_id:
+                    if self.exam_access is not None:
+                        await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+                    prev_status = row.status
+                    new_status = "DISMISSED" if request.dismiss else "ACKNOWLEDGED"
+
+                    # Terminal states validation
+                    if prev_status in ("RESOLVED", "DISMISSED"):
+                        raise ApiError("INVALID_TRANSITION", f"Alert is already terminal ({prev_status}).", 400)
+
+                    action_time = now()
+                    row.status = new_status
+                    row.acknowledged_at = action_time
+                    row.acknowledged_by = tx.principal.id
+
+                    audit_row = AlertAuditLogRow(
+                        id=uuid4(),
+                        alert_id=alert_id,
+                        institution_id=tx.principal.institution_id,
+                        previous_status=prev_status,
+                        new_status=new_status,
+                        actor_id=tx.principal.id,
+                        actor_name=current.display_name or "Invigilator",
+                        actor_role=current.role or "invigilator",
+                        notes=request.notes or f"Alert {new_status.lower()} by invigilator.",
+                        created_at=action_time,
+                    )
+                    await _safe_add(tx.session, audit_row)
+                    await tx.session.flush()
+
+                    history = await self._load_history(tx, alert_id)
+                    view = row_to_view(row, history=history)
+                    await self.broadcaster.publish(view)
+                    return view
+            except ApiError:
+                raise
+            except Exception as ex_db:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
+                logger.warning("Primary database unavailable for acknowledge (%s); falling back to SQLite storage", ex_db)
+
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        from neuroproctor.modules.alerts.models import AlertAuditLogRow
+        with DatabaseManager.get_instance().session_scope() as session:
+            target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+            row = session.get(InvigilatorAlertRow, target_id)
+            if row is None:
                 raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
-
-            if self.exam_access is not None:
-                await self.exam_access.authorize_exam(tx, current, row.exam_id)
-
             prev_status = row.status
             new_status = "DISMISSED" if request.dismiss else "ACKNOWLEDGED"
-
-            # Terminal states validation
             if prev_status in ("RESOLVED", "DISMISSED"):
                 raise ApiError("INVALID_TRANSITION", f"Alert is already terminal ({prev_status}).", 400)
-
             action_time = now()
             row.status = new_status
             row.acknowledged_at = action_time
-            row.acknowledged_by = tx.principal.id
-
+            row.acknowledged_by = getattr(current, "id", None) or uuid4()
+            if request.notes:
+                row.resolution_notes = request.notes
             audit_row = AlertAuditLogRow(
                 id=uuid4(),
-                alert_id=alert_id,
-                institution_id=tx.principal.institution_id,
+                alert_id=target_id,
+                institution_id=row.institution_id,
                 previous_status=prev_status,
                 new_status=new_status,
-                actor_id=tx.principal.id,
+                actor_id=getattr(current, "id", None) or uuid4(),
                 actor_name=current.display_name or "Invigilator",
                 actor_role=current.role or "invigilator",
                 notes=request.notes or f"Alert {new_status.lower()} by invigilator.",
                 created_at=action_time,
             )
-            await _safe_add(tx.session, audit_row)
-            await tx.session.flush()
-
-            history = await self._load_history(tx, alert_id)
-            view = row_to_view(row, history=history)
-
+            session.add(audit_row)
+            session.commit()
+            view = row_to_view(row, history=[audit_row_to_view(audit_row)])
         await self.broadcaster.publish(view)
         return view
 

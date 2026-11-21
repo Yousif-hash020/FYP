@@ -28,10 +28,12 @@ class SQLExamAlertAccess(ExamAlertAccessPort):
         current: UserSession,
         exam_id: UUID,
     ) -> ExamInvigilatorAdmission:
-        del current
-        is_admin = any(
-            str(a.role) in {"exam_admin", "university_admin"} for a in access.assignments
-        )
+        role_candidates = {
+            str(getattr(access.principal, "role", "")),
+            str(getattr(current, "role", "")),
+            *(str(a.role) for a in access.assignments),
+        }
+        is_admin = bool(role_candidates & {"exam_admin", "university_admin", "admin"})
 
         try:
             # 1. Verify exam exists and belongs to tenant in primary PostgreSQL

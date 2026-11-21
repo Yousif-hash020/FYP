@@ -101,7 +101,7 @@ class GazeEstimator:
         eye_yaw_gain: float = 40.0,
         eye_pitch_gain: float = 30.0,
         screen_yaw_tolerance: float = 18.0,
-        screen_pitch_tolerance: float = 14.0,
+        screen_pitch_tolerance: float = 18.0,
         desk_pitch_min: float = -55.0,
         desk_pitch_max: float = -12.0,
         desk_yaw_max: float = 28.0,
@@ -161,7 +161,7 @@ class GazeEstimator:
 
         # Lateral off-screen gaze
         if abs(yaw_deg) > self.screen_yaw_tolerance and abs(yaw_deg) >= abs(pitch_deg):
-            direction = "LOOKING_LEFT" if yaw_deg > 0 else "LOOKING_RIGHT"
+            direction = "LOOKING_RIGHT" if yaw_deg > 0 else "LOOKING_LEFT"
             return direction, False, False, False
 
         # Vertical off-screen gaze
@@ -228,7 +228,7 @@ class GazeEstimator:
             yp = F.softmax(yl, dim=1)
             pp = F.softmax(pl, dim=1)
             yaw_deg = float(((yp * self._bins_raw).sum(dim=1)).item())
-            pitch_deg = float(-((pp * self._bins_raw).sum(dim=1)).item())
+            pitch_deg = float(((pp * self._bins_raw).sum(dim=1)).item())
             conf = float(min(1.0, 0.5 * (float(yp.max().item()) + float(pp.max().item())) * 1.6 + 0.35))
 
         direction, is_on_screen, is_answer_sheet, is_normal = self._classify_exam_gaze(yaw_deg, pitch_deg, conf)

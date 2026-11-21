@@ -43,7 +43,13 @@ def verify_csrf(
     # 1. Origin header verification
     req_origin = origin or request.headers.get("origin")
     if req_origin:
-        if req_origin not in cfg.allowed_origins:
+        allowed = set(cfg.allowed_origins)
+        for o in list(allowed):
+            if "localhost" in o:
+                allowed.add(o.replace("localhost", "127.0.0.1"))
+            if "127.0.0.1" in o:
+                allowed.add(o.replace("127.0.0.1", "localhost"))
+        if req_origin not in allowed:
             client_ip = request.client.host if request.client else "unknown"
             logger.warning(
                 "AUDIT ALERT [ORIGIN_DENIED]: Rejected request to %s with disallowed origin '%s' from IP %s",

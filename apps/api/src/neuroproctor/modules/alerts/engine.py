@@ -312,6 +312,28 @@ class AlertEngine:
         if multiple_faces or additional_person_visible or event_type in ("MULTIPLE_FACES", "ADDITIONAL_PERSON"):
             state.consecutive_multi_face_frames += 1
 
+            # Group examination check: If all detected faces are registered candidates or authorized invigilators, suppress!
+            if (
+                signals.get("all_registered_candidates", False)
+                or signals.get("group_exam_registered", False)
+                or (
+                    signals.get("registered_candidate_count", 0) > 1
+                    and signals.get("unknown_person_count", 0) == 0
+                    and not signals.get("unexpected_proximity", False)
+                )
+                or (
+                    signals.get("authorized_invigilator_present", False)
+                    and signals.get("unknown_person_count", 0) == 0
+                    and not signals.get("unexpected_proximity", False)
+                )
+            ):
+                return AlertDecision(
+                    should_alert=False,
+                    is_suppressed=True,
+                    suppression_reason="Registered candidates / authorized invigilator in group examination view — benign multi-candidate environment.",
+                    signals=signals,
+                )
+
             # Low-confidence single-frame filtering for multiple faces
             if confidence < self.config.multi_face_confidence_threshold and state.consecutive_multi_face_frames < 2:
                 return AlertDecision(

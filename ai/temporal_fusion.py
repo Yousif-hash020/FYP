@@ -48,6 +48,10 @@ class FrameSignals:
     spoof_score: float
     gaze_yaw: float = 0.0
     gaze_pitch: float = 0.0
+    registered_candidate_count: int = 1
+    authorized_invigilator_detected: bool = False
+    unknown_person_count: int = 0
+    unexpected_proximity: bool = False
 
 
 @dataclass
@@ -218,7 +222,25 @@ class ExaminationTemporalFusionEngine:
         sustained_phone = (len(phone_frames) >= self.phone_confirm_frames)
 
         multi_person_frames = [f for f in frames if f.person_count > 1 or f.face_count > 1]
-        sustained_multi_person = (len(multi_person_frames) >= self.multi_person_confirm_frames)
+        unauthorized_multi_person_frames = [
+            f for f in frames
+            if f.unknown_person_count > 0 or f.unexpected_proximity or (
+                (f.person_count > 1 or f.face_count > 1)
+                and f.registered_candidate_count <= 1
+                and not f.authorized_invigilator_detected
+            )
+        ]
+        sustained_unauthorized_person = (len(unauthorized_multi_person_frames) >= self.multi_person_confirm_frames)
+        sustained_multi_person = sustained_unauthorized_person
+
+        group_exam_benign_frames = [
+            f for f in frames
+            if (f.face_count > 1 or f.person_count > 1)
+            and f.unknown_person_count == 0
+            and not f.unexpected_proximity
+            and (f.registered_candidate_count > 1 or f.authorized_invigilator_detected)
+        ]
+        is_benign_group_exam = len(group_exam_benign_frames) >= self.multi_person_confirm_frames
 
         spoof_frames = [f for f in frames if not f.is_bona_fide and f.spoof_score > 0.65]
         sustained_spoof = (len(spoof_frames) >= self.spoof_confirm_frames)
@@ -246,15 +268,22 @@ class ExaminationTemporalFusionEngine:
                 telemetry_events.append(event)
                 self._mark_emitted("phone_detected", now_ms)
 
-        # Case B: Sustained Multiple Persons Visible
-        elif sustained_multi_person:
-            behavior_state = "MULTIPLE_PERSONS_CONFIRMED"
-            suspicion_score = 65.0
-            if not self._is_cooling_down("multiple_faces", now_ms):
+        # Case B: Sustained Unauthorized Person / Collusion Proximity
+        elif sustained_unauthorized_person:
+            has_collusion = any(f.unexpected_proximity for f in unauthorized_multi_person_frames)
+            behavior_state = "COLLUSION_PROXIMITY_CONFIRMED" if has_collusion else "UNAUTHORIZED_PERSON_CONFIRMED"
+            suspicion_score = 75.0 if has_collusion else 65.0
+            ev_type = "collusion_proximity" if has_collusion else "multiple_faces"
+            if not self._is_cooling_down(ev_type, now_ms):
                 event = ExamObservationTelemetry.create(
-                    event_type="multiple_faces",
+                    event_type=ev_type,
                     confidence=0.88,
-                    signals={"face_count": max(f.face_count for f in multi_person_frames), "person_count": max(f.person_count for f in multi_person_frames)},
+                    signals={
+                        "face_count": max(f.face_count for f in unauthorized_multi_person_frames),
+                        "person_count": max(f.person_count for f in unauthorized_multi_person_frames),
+                        "unknown_person_count": max(f.unknown_person_count for f in unauthorized_multi_person_frames),
+                        "unexpected_proximity": has_collusion,
+                    },
                     student_id=signals.student_id,
                     institution_id=institution_id,
                     group_session_id=group_session_id,
@@ -262,7 +291,12 @@ class ExaminationTemporalFusionEngine:
                     requires_human_review=True,
                 )
                 telemetry_events.append(event)
-                self._mark_emitted("multiple_faces", now_ms)
+                self._mark_emitted(ev_type, now_ms)
+
+        # Case B2: Benign Group Examination Multi-Candidate View (No Cheating Alert)
+        elif is_benign_group_exam:
+            behavior_state = "GROUP_EXAM_SURVEILLANCE_BENIGN"
+            suspicion_score = 0.0
 
         # Case C: Sustained Spoof Attempt
         elif sustained_spoof:

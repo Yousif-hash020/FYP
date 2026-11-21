@@ -466,9 +466,72 @@ class UnifiedFacialAIAdapter:
         face_count = len(dets)
         face_detected = (face_count > 0)
         is_absent = (face_count == 0)
-        multiple_faces = (face_count > 1)
 
-        primary_face = dets[0] if face_detected else None
+        # Multi-Face & Multi-Candidate Classification in Examination View
+        matched_candidates: List[str] = []
+        unknown_faces_count = 0
+        invigilator_detected = False
+        unexpected_proximity = False
+
+        if face_count > 1:
+            for i in range(len(dets)):
+                for j in range(i + 1, len(dets)):
+                    b1, b2 = dets[i].bbox, dets[j].bbox
+                    c1x, c1y = (b1[0] + b1[2]) / 2.0, (b1[1] + b1[3]) / 2.0
+                    c2x, c2y = (b2[0] + b2[2]) / 2.0, (b2[1] + b2[3]) / 2.0
+                    face_dist = np.sqrt((c1x - c2x) ** 2 + (c1y - c2y) ** 2)
+                    min_fw = min(b1[2] - b1[0], b2[2] - b2[0])
+                    if face_dist < 0.60 * min_fw:
+                        unexpected_proximity = True
+
+            if self.enrolled_templates:
+                for d_face in dets:
+                    aligned_d = align_face_112(frame, d_face.landmarks)
+                    d_emb = self.verification.extract_embedding(aligned_d, input_color_format="BGR")
+                    best_sim = -1.0
+                    best_id = None
+                    for eid, etemplate in self.enrolled_templates.items():
+                        s_val = float(np.dot(d_emb, etemplate))
+                        if s_val > best_sim:
+                            best_sim = s_val
+                            best_id = eid
+                    if best_sim >= self.production_threshold and best_id:
+                        if "invigilator" in best_id.lower() or "proctor" in best_id.lower():
+                            invigilator_detected = True
+                        else:
+                            matched_candidates.append(best_id)
+                    else:
+                        unknown_faces_count += 1
+            else:
+                unknown_faces_count = face_count - 1
+        elif face_count == 1 and student_id:
+            matched_candidates.append(student_id)
+
+        # Only flag unauthorized multiple faces when unknown person is present or desk collusion
+        multiple_faces = (unknown_faces_count > 0 or unexpected_proximity)
+        if face_count > 1 and unknown_faces_count == 0 and not unexpected_proximity:
+            events.append("GROUP_EXAM_REGISTERED_CANDIDATES")
+        elif unexpected_proximity:
+            events.append("COLLUSION_PROXIMITY_DETECTED")
+        elif unknown_faces_count > 0:
+            events.append("UNAUTHORIZED_PERSON_DETECTED")
+
+        primary_face = None
+        if face_detected:
+            if student_id and student_id in self.enrolled_templates and len(dets) > 1:
+                target_emb = self.enrolled_templates[student_id]
+                best_match_idx = 0
+                best_match_sim = -1.0
+                for d_idx, d_face in enumerate(dets):
+                    aligned_d = align_face_112(frame, d_face.landmarks)
+                    d_emb = self.verification.extract_embedding(aligned_d, input_color_format="BGR")
+                    sim_val = float(np.dot(d_emb, target_emb))
+                    if sim_val > best_match_sim:
+                        best_match_sim = sim_val
+                        best_match_idx = d_idx
+                primary_face = dets[best_match_idx]
+            else:
+                primary_face = dets[0]
         primary_bbox = primary_face.bbox if primary_face else None
 
         # 2. Face Verification
@@ -674,6 +737,10 @@ class UnifiedFacialAIAdapter:
                 spoof_score=spoof_prob,
                 gaze_yaw=gaze_yaw,
                 gaze_pitch=gaze_pitch,
+                registered_candidate_count=max(1, len(matched_candidates)),
+                authorized_invigilator_detected=invigilator_detected,
+                unknown_person_count=unknown_faces_count,
+                unexpected_proximity=unexpected_proximity,
             )
 
             temporal_res = self.temporal_engine.process_frame(
@@ -689,7 +756,7 @@ class UnifiedFacialAIAdapter:
             # CRITICAL RULE: Looking down or writing NEVER adds suspicion!
             if is_absent:
                 suspicion_score += 60.0
-            if multiple_faces or obj_res.additional_person_visible:
+            if (unknown_faces_count > 0 or unexpected_proximity) or (obj_res.additional_person_visible and len(matched_candidates) <= 1):
                 suspicion_score += 50.0
             if ver_status == "MISMATCH":
                 suspicion_score += 80.0

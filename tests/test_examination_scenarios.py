@@ -469,6 +469,79 @@ class TestTenSyntheticStudentExaminationScenarios:
         assert res.face_count >= 2 or res.person_count >= 2
         assert res.suspicion_score >= 50.0
 
+    def test_scenario_6b_three_registered_candidates_group_exam(self, adapter, enrolled_students):
+        """Scenario 6B: Three registered examinees in group examination hall view."""
+        adapter.reset_temporal_state()
+
+        # Create a realistic composite frame containing 3 enrolled students side by side
+        img1 = enrolled_students["student_001"]
+        img2 = enrolled_students["student_002"]
+        img3 = enrolled_students["student_003"]
+
+        h, w = 480, 640
+        group_frame = np.full((h, w, 3), 200, dtype=np.uint8)
+
+        # Place 3 candidate headshots across 3 desk sectors
+        sub1 = cv2.resize(img1, (160, 240))
+        sub2 = cv2.resize(img2, (160, 240))
+        sub3 = cv2.resize(img3, (160, 240))
+
+        group_frame[100:340, 30:190] = sub1
+        group_frame[100:340, 240:400] = sub2
+        group_frame[100:340, 450:610] = sub3
+
+        res = None
+        for f_idx in range(1, 12):
+            res = adapter.process_frame(group_frame, student_id="student_001", frame_idx=f_idx)
+
+        # In a group exam hall, 3 registered examinees must NOT trigger an unauthorized-person cheating alert!
+        assert res.face_count >= 2
+        assert res.suspicion_score <= 15.0
+        # Telemetry must verify benign group exam or registered candidates
+        cheat_events = [e for e in res.exam_telemetry_events if e.event_type in ("multiple_faces", "unauthorized_person") and e.requires_human_review]
+        assert len(cheat_events) == 0
+
+    def test_scenario_6c_tracking_stability_during_occlusion_and_crossing(self, adapter):
+        """Scenario 6C: Multi-candidate tracking stability during writing occlusion and crossing."""
+        from ai.face_tracker import MultiFrameFaceTracker
+        from ai.face_detection import FaceDetection
+
+        tracker = MultiFrameFaceTracker()
+        dummy_landmarks = np.zeros((106, 2), dtype=np.float32)
+
+        # Frame 1-5: 3 distinct candidates
+        for f in range(1, 6):
+            dets = [
+                FaceDetection(bbox=(50.0, 100.0, 150.0, 220.0), score=0.95, landmarks=dummy_landmarks, area=12000.0, center_dist=0.3, is_primary=True),
+                FaceDetection(bbox=(250.0, 100.0, 350.0, 220.0), score=0.95, landmarks=dummy_landmarks, area=12000.0, center_dist=0.1),
+                FaceDetection(bbox=(450.0, 100.0, 550.0, 220.0), score=0.95, landmarks=dummy_landmarks, area=12000.0, center_dist=0.3),
+            ]
+            tracks = tracker.update(dets, (480, 640), timestamp_ms=f * 100.0)
+            assert len(tracks) == 3
+
+        track_ids = sorted([t.track_id for t in tracks])
+        assert len(track_ids) == 3
+
+        # Frame 6-8: Candidate 2 enters writing posture (head-down occlusion, detection disappears)
+        for f in range(6, 9):
+            dets = [
+                FaceDetection(bbox=(50.0, 100.0, 150.0, 220.0), score=0.95, landmarks=dummy_landmarks, area=12000.0, center_dist=0.3, is_primary=True),
+                FaceDetection(bbox=(450.0, 100.0, 550.0, 220.0), score=0.95, landmarks=dummy_landmarks, area=12000.0, center_dist=0.3),
+            ]
+            tracks = tracker.update(dets, (480, 640), timestamp_ms=f * 100.0, is_writing_posture=True)
+            active_or_occluded = [t for t in tracks if t.status in ("ACTIVE", "OCCLUDED")]
+            assert len(active_or_occluded) == 3
+
+        # Frame 9: Candidate 2 looks up again
+        dets = [
+            FaceDetection(bbox=(50.0, 100.0, 150.0, 220.0), score=0.95, landmarks=dummy_landmarks, area=12000.0, center_dist=0.3, is_primary=True),
+            FaceDetection(bbox=(252.0, 102.0, 352.0, 222.0), score=0.95, landmarks=dummy_landmarks, area=12000.0, center_dist=0.1),
+            FaceDetection(bbox=(450.0, 100.0, 550.0, 220.0), score=0.95, landmarks=dummy_landmarks, area=12000.0, center_dist=0.3),
+        ]
+        tracks = tracker.update(dets, (480, 640), timestamp_ms=900.0)
+        final_ids = sorted([t.track_id for t in tracks if t.status == "ACTIVE"])
+        assert final_ids == track_ids  # Track ID preserved through occlusion!
+
     def test_scenario_7_phone_detection(self, adapter, enrolled_students):
         """Scenario 7: Cell phone appears in exam frame."""
         engine = ExaminationTemporalFusionEngine()

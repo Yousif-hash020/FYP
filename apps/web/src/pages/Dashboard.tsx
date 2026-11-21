@@ -14,10 +14,15 @@ const time = (value: string) => new Date(value).toLocaleString();
 export default function Dashboard() {
   const auth = useContext(AuthContext);
   const authorization = auth.authorization as AuthorizationContext | null;
-  const roles = useMemo(
-    () => new Set(authorization?.assignments.map((assignment) => assignment.role) ?? []),
-    [authorization],
-  );
+  const userRole = ((auth.user as { role?: string } | null)?.role || "").toLowerCase();
+  const roles = useMemo(() => {
+    const set = new Set(authorization?.assignments.map((assignment) => assignment.role) ?? []);
+    if (userRole) {
+      set.add(userRole);
+      if (userRole === "admin") set.add("university_admin");
+    }
+    return set;
+  }, [authorization, userRole]);
   const isStudent = roles.has("student");
   const canManageExams =
     roles.has("university_admin") ||
@@ -78,7 +83,9 @@ export default function Dashboard() {
 
   const activeAttempts = attempts.filter((attempt) => attempt.effective_state === "ACTIVE").length;
   const publishedExams = exams.filter((exam) => exam.status === "published").length;
-  const title = isStudent
+  const title = roles.has("university_admin")
+    ? "University Administration Overview"
+    : isStudent
     ? "My exam access"
     : canManageExams
       ? "Exam overview"
@@ -92,7 +99,9 @@ export default function Dashboard() {
         <div>
           <h1 className="text-2xl font-bold uppercase tracking-widest">{title}</h1>
           <p className="mt-2 text-sm text-white/70">
-            {isStudent
+            {roles.has("university_admin")
+              ? "Institutional administration: monitor campus examinations, invigilators, and real-time proctoring."
+              : isStudent
               ? "Your examination access and attempt status from the server."
               : canManageExams
                 ? "Exams visible to your current institutional assignment."

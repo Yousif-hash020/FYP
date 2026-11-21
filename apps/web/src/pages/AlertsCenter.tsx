@@ -72,13 +72,18 @@ function formatTime(value?: string): string {
 }
 
 export default function AlertsCenter() {
-  const { authorization: rawAuthorization } = useContext(AuthContext);
+  const { user, authorization: rawAuthorization } = useContext(AuthContext);
   const authorization = rawAuthorization as AuthorizationContext | null;
   const assignments = authorization?.assignments ?? [];
-  const roles = useMemo(
-    () => new Set(assignments.map((a) => a.role)),
-    [assignments],
-  );
+  const userRole = ((user as { role?: string } | null)?.role || "").toLowerCase();
+  const roles = useMemo(() => {
+    const s = new Set(assignments.map((a) => a.role));
+    if (userRole) {
+      s.add(userRole);
+      if (userRole === "admin") s.add("university_admin");
+    }
+    return s;
+  }, [assignments, userRole]);
   const isAdmin = roles.has("university_admin") || roles.has("exam_admin");
 
   const [exams, setExams] = useState<Exam[]>([]);
@@ -148,17 +153,20 @@ export default function AlertsCenter() {
       if (stamp !== generation.current) return;
       const allSessions = sessList || [];
       setGroupSessions(allSessions);
-      if (isAdmin) {
-        setExams(result.items);
-      } else {
-        const invigilatorAllowed = new Set([
-          ...assignments
-            .filter((a) => a.role === "invigilator" && a.scope_type === "exam")
-            .map((a) => a.scope_id),
-          ...allSessions.map((s) => s.exam_id),
-        ]);
-        setExams(result.items.filter((exam) => invigilatorAllowed.has(exam.id)));
-      }
+      const invigilatorAllowed = new Set([
+        ...assignments
+          .filter((a) => a.role === "invigilator" && a.scope_type === "exam")
+          .map((a) => a.scope_id),
+        ...allSessions.map((s) => s.exam_id),
+      ]);
+      const availableExams = isAdmin
+        ? result.items
+        : result.items.filter((exam) => invigilatorAllowed.has(exam.id));
+      setExams(availableExams);
+      setExamId((prev) => {
+        if (prev) return prev;
+        return availableExams[0]?.id || "";
+      });
       setMoreExams(result.items.length === 20);
     } catch (cause) {
       if (stamp !== generation.current) return;
@@ -528,6 +536,13 @@ export default function AlertsCenter() {
           No examination is assigned to your invigilator account yet. Contact your exam
           administrator if this is unexpected.
         </p>
+      )}
+      {!examLoading && !examError && exams.length > 0 && !selectedExamAllowed && (
+        <div role="status" className="glass-panel p-8 text-center text-white/60 font-mono text-xs border border-white/10 space-y-2">
+          <ShieldAlert className="w-8 h-8 text-blue-400 mx-auto opacity-70" />
+          <p className="font-bold text-white text-sm uppercase">Please Select an Examination</p>
+          <p>Choose an examination above to monitor real-time candidate security alerts, anomaly timelines, and biometric logs.</p>
+        </div>
       )}
       {examLoading && (
         <p role="status" className="text-sm text-white/70">

@@ -1118,10 +1118,13 @@ export default function LiveMonitoring() {
         {/* AI Diagnostics & Gemini Investigation Trigger Header Buttons */}
         <div className="flex items-center gap-3">
           <button
-            onClick={async () => {
-              const d = await getAIDiagnostics().catch(() => null);
-              if (d) setAiDiagnostics(d);
+            onClick={() => {
               setDiagnosticsModalOpen(true);
+              void getAIDiagnostics()
+                .then((d) => {
+                  if (d) setAiDiagnostics(d);
+                })
+                .catch(() => null);
             }}
             className="px-3.5 py-2 bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/50 text-emerald-200 text-xs uppercase tracking-widest font-bold flex items-center gap-2 rounded shadow-lg transition-all"
           >
@@ -1218,6 +1221,23 @@ export default function LiveMonitoring() {
               >
                 <XCircle className="w-3.5 h-3.5" /> Conclude Examination
               </button>
+            )}
+
+            {activeSession.status === "COMPLETED" && (
+              <div className="flex items-center gap-2">
+                <Link
+                  to={`/app/reports?session=${activeSession.session_code}`}
+                  className="px-3.5 py-2 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500 text-blue-200 text-xs font-mono font-bold uppercase rounded flex items-center gap-1.5"
+                >
+                  <FileText className="w-3.5 h-3.5" /> View Session Report
+                </Link>
+                <Link
+                  to={`/app/alerts?session=${activeSession.session_code}`}
+                  className="px-3.5 py-2 bg-slate-700/40 hover:bg-slate-700/60 border border-slate-500 text-slate-200 text-xs font-mono font-bold uppercase rounded flex items-center gap-1.5"
+                >
+                  <ShieldAlert className="w-3.5 h-3.5" /> Incident Archive
+                </Link>
+              </div>
             )}
 
             {/* Recorded Test Mode Quick Toggle Button */}
@@ -1481,7 +1501,7 @@ export default function LiveMonitoring() {
                 )}
 
                 {/* Central Face AI HUD Overlay */}
-                {stationCameraActive && laptopTelemetry && (
+                {(stationCameraActive || recordedModeActive) && laptopTelemetry && (
                   <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
                       {/* Candidate-wise telemetry if present */}
@@ -1675,7 +1695,7 @@ export default function LiveMonitoring() {
                 )}
 
                 {/* Central Face AI HUD Overlay for Mobile Stream */}
-                {mobileStreamActive && mobileTelemetry && (
+                {(mobileStreamActive || recordedModeActive) && mobileTelemetry && (
                   <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
                       {mobileTelemetry.candidates && mobileTelemetry.candidates.length > 0 ? (
@@ -1949,7 +1969,7 @@ export default function LiveMonitoring() {
             <select
               aria-label="Assigned exam"
               className={input}
-              value={assignedIds.has(examId) ? examId : ""}
+              value={isAdmin || assignedIds.has(examId) ? examId : ""}
               onChange={(e) => {
                 setExamId(e.target.value);
                 setOffset(0);
@@ -2062,7 +2082,7 @@ export default function LiveMonitoring() {
           {current.map((attempt) => {
             const viewing =
               visible &&
-              assignedIds.has(examId) &&
+              (isAdmin || assignedIds.has(examId)) &&
               eligible(attempt) &&
               selected.includes(attempt.id);
             return viewing ? (
@@ -2093,7 +2113,7 @@ export default function LiveMonitoring() {
                 <button
                   className={button}
                   disabled={
-                    !visible || !eligible(attempt) || !assignedIds.has(examId)
+                    !visible || !eligible(attempt) || (!isAdmin && !assignedIds.has(examId))
                   }
                   onClick={() =>
                     setSelected((ids) =>

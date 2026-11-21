@@ -69,6 +69,7 @@ class LandmarkExtractor:
         self.weights_path = str(weights_path)
         self.input_size = input_size
         self.ear_blink_threshold = ear_blink_threshold
+        self.actual_provider = "CPU"
         self.lm_model = Landmark(model_file=self.weights_path)
 
     def extract(

@@ -83,6 +83,7 @@ class FaceDetector:
             providers = ["CPUExecutionProvider"]
 
         self.sess = ort.InferenceSession(self.weights_path, sess_options=opts, providers=providers)
+        self.actual_provider = "CUDA" if "CUDAExecutionProvider" in self.sess.get_providers() else "CPU"
         self.input_name = self.sess.get_inputs()[0].name
         self.output_names = [o.name for o in self.sess.get_outputs()]
         self._canvas = np.zeros((self.input_size, self.input_size, 3), dtype=np.uint8)

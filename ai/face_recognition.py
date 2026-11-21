@@ -140,6 +140,7 @@ class FaceVerificationEngine:
             providers = ["CPUExecutionProvider"]
 
         self.sess = ort.InferenceSession(self.weights_path, sess_options=opts, providers=providers)
+        self.actual_provider = "CUDA" if "CUDAExecutionProvider" in self.sess.get_providers() else "CPU"
         self.input_name = self.sess.get_inputs()[0].name
         self.output_name = self.sess.get_outputs()[0].name
 
@@ -152,11 +153,13 @@ class FaceVerificationEngine:
         input_color_format: Optional[str] = None,
     ) -> np.ndarray:
         fmt = _validate_color_format(self.input_color_format if input_color_format is None else input_color_format)
-        img = aligned_112
-        if img.shape[:2] != (112, 112):
-            img = cv2.resize(img, (112, 112))
-        rgb = np.ascontiguousarray(img[..., ::-1]) if fmt == "BGR" else np.ascontiguousarray(img)
-        return ((rgb.transpose(2, 0, 1).astype(np.float32) - 127.5) / 128.0)[None]
+        return cv2.dnn.blobFromImage(
+            aligned_112,
+            1.0 / 128.0,
+            (112, 112),
+            (127.5, 127.5, 127.5),
+            swapRB=(fmt == "BGR"),
+        )
 
     def extract_embedding(
         self,

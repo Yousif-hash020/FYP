@@ -85,6 +85,10 @@ class CandidateTelemetry:
     events: List[str]
     last_analyzed_frame: int
     exam_telemetry_events: List[ExamObservationTelemetry] = field(default_factory=list)
+    is_fresh_inference: bool = True
+    observation_type: str = "FRESH_INFERENCE"  # "FRESH_INFERENCE", "CACHED_OBSERVATION", "TRACKER_PREDICTED", "MISSING", "EXPIRED"
+    observation_timestamp_ms: float = 0.0
+    observation_age_seconds: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -115,6 +119,10 @@ class CandidateTelemetry:
             "events": self.events,
             "last_analyzed_frame": self.last_analyzed_frame,
             "exam_telemetry_events": [e.to_dict() for e in self.exam_telemetry_events],
+            "is_fresh_inference": self.is_fresh_inference,
+            "observation_type": self.observation_type,
+            "observation_timestamp_ms": self.observation_timestamp_ms,
+            "observation_age_seconds": round(self.observation_age_seconds, 3),
         }
 
 
@@ -165,6 +173,7 @@ class ProctoringUnifiedTelemetry:
     exam_telemetry_events: List[ExamObservationTelemetry] = field(default_factory=list)
     tracked_face_id: Optional[int] = None
     candidate_telemetry: List[CandidateTelemetry] = field(default_factory=list)
+    active_execution_providers: Dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -182,6 +191,7 @@ class ProctoringUnifiedTelemetry:
         d["paper_confidence"] = round(self.paper_confidence, 4)
         d["exam_telemetry_events"] = [e.to_dict() for e in self.exam_telemetry_events]
         d["candidate_telemetry"] = [c.to_dict() if hasattr(c, "to_dict") else c for c in self.candidate_telemetry]
+        d["active_execution_providers"] = self.active_execution_providers
         return d
 
     def to_frame_context_dict(self) -> Dict[str, Any]:
@@ -335,10 +345,27 @@ class UnifiedFacialAIAdapter:
         self.candidate_last_telemetry: Dict[int, CandidateTelemetry] = {}
         self.candidate_last_frame_analyzed: Dict[int, int] = {}
         self.max_candidate_biometrics_per_frame: int = 4
-        self.verification_cadence_frames: int = 30
-        self.candidate_identity_cache: Dict[int, Dict[str, Any]] = {}
+
+        # Identity cache configuration (monotonic elapsed time + contextual validity):
+        self.max_identity_cache_age_seconds: float = 3.5  # Re-verify after 3.5s elapsed monotonic time
+        # Key: (group_session_id, camera_source, track_id) -> Dict[str, Any]
+        self.candidate_identity_cache: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
 
         print("[UnifiedAI] All AI models and examination fusion layers initialized successfully.")
+
+    def get_execution_providers(self) -> Dict[str, str]:
+        """Reports verified execution provider status for every proctoring model/engine."""
+        return {
+            "face_detection": getattr(self.detector, "actual_provider", "CPU"),
+            "face_verification": getattr(self.verification, "actual_provider", "CPU"),
+            "facial_landmarks": getattr(self.landmarks, "actual_provider", "CPU"),
+            "object_detection": "CUDA" if (torch.cuda.is_available() and getattr(self.object_detector, "device", "") != "cpu") else "CPU",
+            "head_pose": "CUDA" if (torch.cuda.is_available() and str(getattr(self.head_pose, "device", "")).startswith("cuda")) else "CPU",
+            "eye_gaze": "CUDA" if (torch.cuda.is_available() and str(getattr(self.gaze, "device", "")).startswith("cuda")) else "CPU",
+            "anti_spoofing": "CUDA" if (torch.cuda.is_available() and str(getattr(self.anti_spoof, "device", "")).startswith("cuda")) else "CPU",
+            "answer_sheet_detection": "CPU",
+            "temporal_fusion": "CPU",
+        }
 
     def reset_temporal_state(self) -> None:
         """Resets temporal tracker and fusion buffers for a new exam session."""
@@ -508,6 +535,7 @@ class UnifiedFacialAIAdapter:
         institution_id: Optional[str] = None,
         group_session_id: Optional[str] = None,
         simulate_liveness: Optional[bool] = None,
+        camera_source: str = "laptop_webcam",
     ) -> ProctoringUnifiedTelemetry:
         """Executes full unified proctoring frame pipeline returning standardized telemetry."""
         t_start = time.perf_counter()
@@ -551,6 +579,7 @@ class UnifiedFacialAIAdapter:
                 total_latency_ms=(time.perf_counter() - t_start) * 1000.0,
                 error_status="Invalid or empty frame",
                 behaviour_state="UNKNOWN_OBSERVATION",
+                active_execution_providers=self.get_execution_providers(),
             )
 
         # 1. Face Detection
@@ -797,11 +826,47 @@ class UnifiedFacialAIAdapter:
                 c_cand_id = tf.student_id
 
                 if best_det is not None and self.enrolled_templates:
-                    cached_id = self.candidate_identity_cache.get(t_id)
+                    cache_key = (str(group_session_id or "default"), str(camera_source or "laptop_webcam"), t_id)
+                    cached_id = self.candidate_identity_cache.get(cache_key)
+                    now_mono = time.monotonic()
+
+                    # Displacement check from cached position (> 0.20 diag)
+                    disp_trigger = False
+                    if cached_id is not None and "last_bbox" in cached_id:
+                        p_bbox = cached_id["last_bbox"]
+                        pc_x = (p_bbox[0] + p_bbox[2]) / 2.0
+                        pc_y = (p_bbox[1] + p_bbox[3]) / 2.0
+                        c_cx = (fx1 + fx2) / 2.0
+                        c_cy = (fy1 + fy2) / 2.0
+                        if np.sqrt((c_cx - pc_x) ** 2 + (c_cy - pc_y) ** 2) / diag > 0.20:
+                            disp_trigger = True
+
+                    # Proximity ambiguity check: another candidate face close by (< 0.18 diag)
+                    ambiguity_trigger = False
+                    for other_tf in tracked_faces:
+                        if other_tf.track_id != t_id:
+                            ox1, oy1, ox2, oy2 = other_tf.bbox
+                            ocx, ocy = (ox1 + ox2) / 2.0, (oy1 + oy2) / 2.0
+                            fcx, fcy = (fx1 + fx2) / 2.0, (fy1 + fy2) / 2.0
+                            if np.sqrt((fcx - ocx) ** 2 + (fcy - ocy) ** 2) / diag < 0.18:
+                                ambiguity_trigger = True
+                                break
+
+                    # Track continuity / re-appearance check
+                    track_continuity_trigger = (frame_idx - getattr(tf, "last_seen_frame", frame_idx) > 2)
+
+                    # Monotonic time threshold (elapsed >= 3.5s)
+                    elapsed_mono = (now_mono - cached_id.get("last_verified_mono", 0.0)) if cached_id else 999.0
+                    time_trigger = (elapsed_mono >= self.max_identity_cache_age_seconds)
+
                     should_verify = (
                         cached_id is None
-                        or (frame_idx - cached_id.get("last_verified_frame", -999)) >= self.verification_cadence_frames
+                        or time_trigger
                         or (target_cand_id and cached_id.get("target_cand_id") != target_cand_id)
+                        or track_continuity_trigger
+                        or (best_det is not None and best_det.score < 0.65)
+                        or disp_trigger
+                        or ambiguity_trigger
                     )
 
                     if not should_verify and cached_id is not None:
@@ -863,12 +928,14 @@ class UnifiedFacialAIAdapter:
                                     c_ver_status = "UNCERTAIN"
                                     c_is_verified = False
 
-                        self.candidate_identity_cache[t_id] = {
+                        self.candidate_identity_cache[cache_key] = {
                             "candidate_id": c_cand_id,
                             "similarity": c_similarity,
                             "status": c_ver_status,
                             "is_verified": c_is_verified,
                             "last_verified_frame": frame_idx,
+                            "last_verified_mono": now_mono,
+                            "last_bbox": tf.bbox,
                             "target_cand_id": target_cand_id,
                         }
                 elif target_cand_id and len(tracked_faces) == 1:
@@ -903,6 +970,10 @@ class UnifiedFacialAIAdapter:
                 c_signals = FrameSignals(
                     timestamp_ms=now_ms,
                     frame_idx=frame_idx,
+                    is_fresh_observation=True,
+                    observation_type="FRESH_INFERENCE",
+                    observation_timestamp_ms=now_ms,
+                    observation_age_seconds=0.0,
                     face_detected=True,
                     face_count=face_count,
                     student_id=c_cand_id,
@@ -968,6 +1039,10 @@ class UnifiedFacialAIAdapter:
                     events=c_events,
                     last_analyzed_frame=frame_idx,
                     exam_telemetry_events=cand_temp_res.telemetry_events,
+                    is_fresh_inference=True,
+                    observation_type="FRESH_INFERENCE",
+                    observation_timestamp_ms=now_ms,
+                    observation_age_seconds=0.0,
                 )
                 self.candidate_last_telemetry[t_id] = c_telemetry
                 self.candidate_last_frame_analyzed[t_id] = frame_idx
@@ -976,6 +1051,52 @@ class UnifiedFacialAIAdapter:
                 # Unscheduled candidate in dense hall: interpolate position, retain biometrics & update temporal state
                 prev_c = self.candidate_last_telemetry.get(t_id)
                 if prev_c is not None:
+                    prev_ts = getattr(prev_c, "observation_timestamp_ms", 0.0) or (now_ms - 100.0)
+                    obs_age = round((now_ms - prev_ts) / 1000.0, 3)
+                    obs_type = "EXPIRED" if obs_age > 4.0 else "CACHED_OBSERVATION"
+                    
+                    c_signals = FrameSignals(
+                        timestamp_ms=now_ms,
+                        frame_idx=frame_idx,
+                        is_fresh_observation=False,
+                        observation_type=obs_type,
+                        observation_timestamp_ms=prev_ts,
+                        observation_age_seconds=obs_age,
+                        face_detected=True,
+                        face_count=face_count,
+                        student_id=prev_c.candidate_id,
+                        verification_status=prev_c.verification_status,
+                        similarity=prev_c.similarity_score,
+                        head_yaw=prev_c.head_yaw,
+                        head_pitch=prev_c.head_pitch,
+                        head_roll=prev_c.head_roll,
+                        head_direction=prev_c.head_direction,
+                        gaze_direction=prev_c.gaze_direction,
+                        is_gaze_on_screen=prev_c.is_gaze_on_screen,
+                        paper_detected=has_cand_paper,
+                        paper_confidence=paper_conf if has_cand_paper else 0.0,
+                        is_writing_posture=prev_c.is_writing_posture,
+                        writing_posture_score=prev_c.writing_posture_score,
+                        person_count=obj_res.person_count,
+                        phone_detected=cand_phone,
+                        phone_count=1 if cand_phone else 0,
+                        phone_max_conf=max(obj_res.phone_scores) if cand_phone and obj_res.phone_scores else 0.0,
+                        is_bona_fide=prev_c.is_bona_fide,
+                        liveness_score=prev_c.liveness_score,
+                        spoof_score=prev_c.spoof_probability,
+                        gaze_yaw=prev_c.gaze_yaw,
+                        gaze_pitch=prev_c.gaze_pitch,
+                        registered_candidate_count=max(1, len(matched_candidates)),
+                        authorized_invigilator_detected=invigilator_detected,
+                        unknown_person_count=unknown_faces_count,
+                        unexpected_proximity=unexpected_proximity,
+                    )
+                    cand_engine = self.candidate_temporal_engines.setdefault(t_id, ExaminationTemporalFusionEngine())
+                    cand_temp_res = cand_engine.process_frame(
+                        c_signals,
+                        institution_id=institution_id,
+                        group_session_id=group_session_id,
+                    )
                     c_telemetry = CandidateTelemetry(
                         track_id=t_id,
                         candidate_id=prev_c.candidate_id,
@@ -999,11 +1120,15 @@ class UnifiedFacialAIAdapter:
                         has_answer_sheet=has_cand_paper,
                         desk_roi=desk_roi,
                         associated_phone=cand_phone,
-                        behaviour_state=prev_c.behaviour_state,
-                        suspicion_score=prev_c.suspicion_score,
+                        behaviour_state=cand_temp_res.behavior_state,
+                        suspicion_score=cand_temp_res.suspicion_score,
                         events=prev_c.events,
                         last_analyzed_frame=prev_c.last_analyzed_frame,
-                        exam_telemetry_events=[],
+                        exam_telemetry_events=cand_temp_res.telemetry_events,
+                        is_fresh_inference=False,
+                        observation_type=obs_type,
+                        observation_timestamp_ms=prev_ts,
+                        observation_age_seconds=obs_age,
                     )
                 else:
                     c_telemetry = CandidateTelemetry(
@@ -1034,6 +1159,10 @@ class UnifiedFacialAIAdapter:
                         events=[],
                         last_analyzed_frame=0,
                         exam_telemetry_events=[],
+                        is_fresh_inference=False,
+                        observation_type="TRACKER_PREDICTED",
+                        observation_timestamp_ms=now_ms,
+                        observation_age_seconds=0.0,
                     )
                 self.candidate_last_telemetry[t_id] = c_telemetry
 
@@ -1206,4 +1335,5 @@ class UnifiedFacialAIAdapter:
             exam_telemetry_events=telemetry_events,
             tracked_face_id=tracked_face_id,
             candidate_telemetry=candidate_telemetry_list,
+            active_execution_providers=self.get_execution_providers(),
         )

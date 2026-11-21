@@ -52,6 +52,10 @@ class FrameSignals:
     authorized_invigilator_detected: bool = False
     unknown_person_count: int = 0
     unexpected_proximity: bool = False
+    is_fresh_observation: bool = True
+    observation_type: str = "FRESH_INFERENCE"  # "FRESH_INFERENCE", "CACHED_OBSERVATION", "TRACKER_PREDICTED", "MISSING", "EXPIRED"
+    observation_timestamp_ms: float = 0.0
+    observation_age_seconds: float = 0.0
 
 
 @dataclass
@@ -218,17 +222,21 @@ class ExaminationTemporalFusionEngine:
         is_sustained_offscreen = (offscreen_duration >= self.offscreen_gaze_threshold_seconds)
 
         # 5. Multi-Frame Confirmations for Alerts
-        phone_frames = [f for f in frames if f.phone_detected and f.phone_max_conf >= 0.35]
+        # Distinguish fresh observations to prevent cached/interpolated frames from amplifying false alerts
+        phone_frames = [
+            f for f in frames
+            if f.phone_detected and f.phone_max_conf >= 0.35 and getattr(f, "is_fresh_observation", True)
+        ]
         sustained_phone = (len(phone_frames) >= self.phone_confirm_frames)
 
         multi_person_frames = [f for f in frames if f.person_count > 1 or f.face_count > 1]
         unauthorized_multi_person_frames = [
             f for f in frames
-            if f.unknown_person_count > 0 or f.unexpected_proximity or (
+            if (f.unknown_person_count > 0 or f.unexpected_proximity or (
                 (f.person_count > 1 or f.face_count > 1)
                 and f.registered_candidate_count <= 1
                 and not f.authorized_invigilator_detected
-            )
+            )) and getattr(f, "is_fresh_observation", True)
         ]
         sustained_unauthorized_person = (len(unauthorized_multi_person_frames) >= self.multi_person_confirm_frames)
         sustained_multi_person = sustained_unauthorized_person
@@ -242,7 +250,10 @@ class ExaminationTemporalFusionEngine:
         ]
         is_benign_group_exam = len(group_exam_benign_frames) >= self.multi_person_confirm_frames
 
-        spoof_frames = [f for f in frames if not f.is_bona_fide and f.spoof_score > 0.65]
+        spoof_frames = [
+            f for f in frames
+            if not f.is_bona_fide and f.spoof_score > 0.65 and getattr(f, "is_fresh_observation", True)
+        ]
         sustained_spoof = (len(spoof_frames) >= self.spoof_confirm_frames)
 
         # 6. Primary Behavior Classification

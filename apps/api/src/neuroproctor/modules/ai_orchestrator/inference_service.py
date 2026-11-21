@@ -70,6 +70,22 @@ class CandidateObservation:
     associated_phone: bool
     requires_review: bool
     behavior_state: str
+    is_fresh_inference: bool = True
+    observation_type: str = "FRESH_INFERENCE"
+    observation_timestamp_ms: float = 0.0
+    observation_age_seconds: float = 0.0
+
+    @property
+    def writing_detected(self) -> bool:
+        return self.is_writing
+
+    @property
+    def phone_detected(self) -> bool:
+        return self.associated_phone
+
+    @property
+    def proximity_warning(self) -> bool:
+        return self.suspicion_score >= 50.0 or "COLLUSION" in self.behavior_state
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -88,6 +104,13 @@ class CandidateObservation:
             "associated_phone": self.associated_phone,
             "requires_review": self.requires_review,
             "behavior_state": self.behavior_state,
+            "is_fresh_inference": self.is_fresh_inference,
+            "observation_type": self.observation_type,
+            "observation_timestamp_ms": self.observation_timestamp_ms,
+            "observation_age_seconds": round(self.observation_age_seconds, 3),
+            "writing_detected": self.is_writing,
+            "phone_detected": self.associated_phone,
+            "proximity_warning": self.proximity_warning,
         }
 
 
@@ -417,6 +440,10 @@ class CentralFaceAIService:
                 associated_phone=candidate_phone,
                 requires_review=requires_review,
                 behavior_state=behavior_state,
+                is_fresh_inference=True,
+                observation_type="FRESH_INFERENCE",
+                observation_timestamp_ms=req.timestamp_ms,
+                observation_age_seconds=0.0,
             )
             candidate_observations.append(obs)
 
@@ -501,6 +528,7 @@ class CentralFaceAIService:
             "behaviour_state": overall_state,
             "generated_alerts": generated_alerts,
             "benchmark": self.stats.to_dict(),
+            "execution_providers": self.adapter.get_execution_providers() if hasattr(self.adapter, "get_execution_providers") else {},
         }
 
         self._last_processed_telemetry[req.group_session_id] = output

@@ -1,9 +1,10 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Activity, CalendarDays, ClipboardCheck, RefreshCw } from "lucide-react";
+import { Activity, CalendarDays, ClipboardCheck, Clock, Radio, RefreshCw, Shield, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { eligibleExams, listAttempts, type Attempt } from "../services/attemptService";
 import { listExams, type Exam } from "../services/examService";
+import { listGroupSessions, type GroupSessionResponse } from "../services/groupSessionService";
 import type { AuthorizationContext } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 
@@ -26,6 +27,7 @@ export default function Dashboard() {
   const [exams, setExams] = useState<Exam[]>([]);
   const [available, setAvailable] = useState<Exam[]>([]);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [groupSessions, setGroupSessions] = useState<GroupSessionResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -41,6 +43,7 @@ export default function Dashboard() {
         setAvailable(eligible.items);
         setAttempts(ownAttempts.items);
         setExams([]);
+        setGroupSessions([]);
       } else if (canManageExams) {
         const page = await listExams(0);
         setExams(page.items);
@@ -50,11 +53,13 @@ export default function Dashboard() {
         setExams([]);
         setAvailable([]);
         setAttempts([]);
+        setGroupSessions([]);
       }
     } catch (cause) {
       setExams([]);
       setAvailable([]);
       setAttempts([]);
+      setGroupSessions([]);
       setError(apiErrorMessage(cause));
     } finally {
       setLoading(false);
@@ -64,6 +69,12 @@ export default function Dashboard() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    if (canManageExams) {
+      void listGroupSessions().then((s) => setGroupSessions(s || [])).catch(() => {});
+    }
+  }, [canManageExams]);
 
   const activeAttempts = attempts.filter((attempt) => attempt.effective_state === "ACTIVE").length;
   const publishedExams = exams.filter((exam) => exam.status === "published").length;
@@ -154,6 +165,52 @@ export default function Dashboard() {
 
       {!loading && !error && canManageExams && (
         <>
+          {/* Live Examination Duty Notification */}
+          {groupSessions.filter((s) => s.status === "LIVE").length > 0 && (
+            <div className="p-4 bg-emerald-950/40 border border-emerald-500/60 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono shadow-lg">
+              <div className="flex items-center gap-3">
+                <Radio className="w-6 h-6 text-emerald-400 shrink-0 animate-pulse" />
+                <div>
+                  <span className="text-emerald-300 font-bold uppercase text-xs tracking-wider block">
+                    ● Examination Session Currently Live
+                  </span>
+                  <p className="text-white text-sm font-semibold">
+                    {groupSessions.filter((s) => s.status === "LIVE")[0].title} ({groupSessions.filter((s) => s.status === "LIVE")[0].session_code})
+                  </p>
+                </div>
+              </div>
+              <Link
+                to={`/app/live-monitoring?session=${groupSessions.filter((s) => s.status === "LIVE")[0].session_code}`}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-widest rounded text-center shrink-0"
+              >
+                Launch Live Monitoring →
+              </Link>
+            </div>
+          )}
+
+          {/* Pending Duty Invigilator Notification */}
+          {roles.has("invigilator") && groupSessions.filter((s) => s.assignment_status === "PENDING").length > 0 && (
+            <div className="p-4 bg-amber-950/40 border border-amber-500/60 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono">
+              <div className="flex items-center gap-3">
+                <Clock className="w-5 h-5 text-amber-400 shrink-0" />
+                <div>
+                  <span className="text-amber-300 font-bold uppercase text-xs tracking-wider block">
+                    Duty Assignment Response Required
+                  </span>
+                  <p className="text-white/80 text-xs">
+                    You have {groupSessions.filter((s) => s.assignment_status === "PENDING").length} pending examination duty assignment(s) waiting for confirmation.
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/app/sessions?tab=PENDING"
+                className="px-4 py-2 bg-amber-600/40 hover:bg-amber-600/60 border border-amber-500 text-amber-200 font-bold text-xs uppercase tracking-wider rounded text-center shrink-0"
+              >
+                Review Duties
+              </Link>
+            </div>
+          )}
+
           <section aria-label="Exam summary" className="grid gap-4 sm:grid-cols-2">
             <Summary label="Exams on this page" value={exams.length} icon={CalendarDays} />
             <Summary label="Published on this page" value={publishedExams} icon={Activity} />

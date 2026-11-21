@@ -33,130 +33,38 @@ const Sidebar = ({ isOpen }) => {
     }
   };
 
-  const allNavItems = [
-    { name: "Institutional Access", path: "/app/access", icon: Shield },
-    {
-      name: "Dashboard",
-      path: "/app/dashboard",
-      icon: LayoutDashboard,
-      roles: [
-        "university_admin",
-        "exam_admin",
-        "invigilator",
-        "reviewer",
-        "student",
-      ],
-    },
-    {
-      name: "AI Intelligence Hub",
-      path: "/app/assistant",
-      icon: Sparkles,
-      roles: [
-        "university_admin",
-        "exam_admin",
-        "invigilator",
-        "reviewer",
-        "student",
-      ],
-    },
-    { name: "Admin Panel", path: "/app/admin", icon: Users, roles: ["university_admin"] },
-    {
-      name: "Students",
-      path: "/app/admin/students",
-      icon: Users,
-      roles: ["university_admin"],
-    },
-    {
-      name: "Staff Directory",
-      path: "/app/admin/invigilators",
-      icon: Users,
-      roles: ["university_admin"],
-    },
-    {
-      name: "Institution & Rosters",
-      path: "/app/admin/directory",
-      icon: Users,
-      roles: ["university_admin"],
-    },
-    {
-      name: "Live Monitoring",
-      path: "/app/live-monitoring",
-      icon: Activity,
-      roles: ["invigilator"],
-    },
-    {
-      name: "Alerts",
-      path: "/app/alerts",
-      icon: Bell,
-      roles: ["invigilator", "exam_admin", "university_admin"],
-    },
-    {
-      name: "Sessions",
-      path: "/app/sessions",
-      icon: Video,
-      roles: ["invigilator", "exam_admin", "university_admin"],
-    },
-    {
-      name: "Profile",
-      path: "/app/profile",
-      icon: UserCircle2,
-      roles: ["admin", "invigilator", "university_admin", "exam_admin"],
-    },
-    {
-      name: "Attempts",
-      path: "/app/attempts",
-      icon: Activity,
-      roles: ["student", "invigilator", "exam_admin", "university_admin"],
-    },
-    {
-      name: "Reports",
-      path: "/app/reports",
-      icon: FileText,
-      roles: ["reviewer", "invigilator", "exam_admin", "university_admin"],
-    },
-    {
-      name: "Enrollment",
-      path: "/app/enrollment",
-      icon: HandHelping,
-      roles: ["student", "university_admin"],
-    },
-    {
-      name: "Recording evidence",
-      path: "/app/evidence",
-      icon: FileText,
-      roles: ["reviewer", "invigilator", "exam_admin", "university_admin"],
-    },
-    {
-      name: "Settings",
-      path: "/app/settings",
-      icon: Settings,
-      roles: ["admin", "university_admin"],
-    },
-  ];
+  const userRole = (user?.role || "").toLowerCase();
+  const isAdmin =
+    hasRole(authorization, ["university_admin", "exam_admin"]) ||
+    userRole === "university_admin" ||
+    userRole === "exam_admin" ||
+    userRole === "admin";
+  const isInvigilator =
+    hasRole(authorization, ["invigilator"]) || userRole === "invigilator";
 
-  // Future module links remain unavailable until their owning sprint implements them.
-  const navItems = allNavItems.filter(
-    (item) =>
-      user &&
-      (["Institutional Access", "Profile"].includes(item.name) ||
-        ([
-          "Dashboard",
-          "AI Intelligence Hub",
-          "Admin Panel",
-          "Students",
-          "Staff Directory",
-          "Institution & Rosters",
-          "Sessions",
-          "Attempts",
-          "Live Monitoring",
-          "Alerts",
-          "Reports",
-          "Recording evidence",
-          "Enrollment",
-          "Settings",
-        ].includes(item.name) &&
-          hasRole(authorization, item.roles))),
-  );
+  const allNavItems = isAdmin
+    ? [
+        { name: "Overview", path: "/app/dashboard", icon: LayoutDashboard },
+        { name: "Examinations", path: "/app/exams", icon: FileText },
+        { name: "Sessions", path: "/app/sessions", icon: Video },
+        { name: "Students", path: "/app/admin/students", icon: Users },
+        { name: "Invigilators", path: "/app/admin/invigilators", icon: UserCircle2 },
+        { name: "Alerts", path: "/app/alerts", icon: Bell },
+        { name: "Reports", path: "/app/reports", icon: Activity },
+        { name: "Settings", path: "/app/settings", icon: Settings },
+        { name: "NeuroProctor AI", path: "/app/assistant", icon: Sparkles },
+      ]
+    : [
+        { name: "Dashboard", path: "/app/dashboard", icon: LayoutDashboard },
+        { name: "My Duties", path: "/app/sessions", icon: Video },
+        { name: "Live Monitoring", path: "/app/live-monitoring", icon: Activity },
+        { name: "Alerts", path: "/app/alerts", icon: Bell },
+        { name: "Reports", path: "/app/reports", icon: FileText },
+        { name: "NeuroProctor AI", path: "/app/assistant", icon: Sparkles },
+      ];
+
+  const navItems = allNavItems;
+
 
   return (
     <aside
@@ -191,7 +99,7 @@ const Sidebar = ({ isOpen }) => {
           <NavLink
             key={item.name}
             to={item.path}
-            end={item.path === "/app/admin"}
+            end={item.path === "/app/dashboard"}
             aria-label={item.name}
             title={isOpen ? undefined : item.name}
             className={({ isActive }) =>

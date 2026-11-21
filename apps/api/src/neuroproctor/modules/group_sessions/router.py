@@ -25,10 +25,12 @@ from neuroproctor.modules.group_sessions.models import (
     CreateExamRequest,
     CreateGroupSessionRequest,
     ExamSummary,
+    FinishGroupSessionRequest,
     GroupSessionResponse,
     InvigilatorSummary,
     ReassignGroupSessionRequest,
     RespondAssignmentRequest,
+    StartGroupSessionRequest,
     StudentSummary,
 )
 from neuroproctor.modules.group_sessions.service import GroupSessionService
@@ -244,3 +246,52 @@ async def cancel_group_session(
         admin_id=admin_id,
         reason=body.reason,
     )
+
+
+@router.post("/{session_id}/start", response_model=GroupSessionResponse)
+async def start_group_session(
+    session_id: str,
+    body: StartGroupSessionRequest | None = None,
+    session: CurrentSession = None,
+    request: Request = None,
+    service: Service = None,
+) -> GroupSessionResponse:
+    """Start an examination session and transition it to LIVE.
+
+    Authorized assigned invigilators (or administrators with explicit override)
+    activate monitoring once the scheduled start time has arrived.
+    """
+    role = await resolve_session_role(session, request)
+    return service.start_group_session(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
+        user_id=session.subject,
+        user_email=session.email,
+        role=role,
+        req=body,
+    )
+
+
+@router.post("/{session_id}/finish", response_model=GroupSessionResponse)
+async def finish_group_session(
+    session_id: str,
+    body: FinishGroupSessionRequest | None = None,
+    session: CurrentSession = None,
+    request: Request = None,
+    service: Service = None,
+) -> GroupSessionResponse:
+    """Finalize an examination session and transition it to COMPLETED.
+
+    Authorized assigned invigilators or administrators complete monitoring.
+    Historical telemetry, alerts, and evidence remain permanently accessible for review.
+    """
+    role = await resolve_session_role(session, request)
+    return service.finish_group_session(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
+        user_id=session.subject,
+        user_email=session.email,
+        role=role,
+        req=body,
+    )
+

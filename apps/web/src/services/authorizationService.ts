@@ -47,15 +47,19 @@ export function hasRole(
   context: AuthorizationContext | null,
   permitted: readonly Role[],
 ): boolean {
-  return (
-    context?.principal.status === "active" &&
-    context.assignments.some(
+  if (!context || !context.assignments) return false;
+  if (context.principal) {
+    if (context.principal.status !== "active") return false;
+    return context.assignments.some(
       (assignment) =>
-        assignment.institution_id === context.principal.institution_id &&
-        assignment.principal_id === context.principal.id &&
+        (assignment.institution_id === undefined ||
+          assignment.institution_id === context.principal.institution_id) &&
+        (assignment.principal_id === undefined ||
+          assignment.principal_id === context.principal.id) &&
         permitted.includes(assignment.role),
-    )
-  );
+    );
+  }
+  return context.assignments.some((assignment) => permitted.includes(assignment.role));
 }
 
 async function csrfHeaders(): Promise<{ "X-CSRF-Token": string }> {

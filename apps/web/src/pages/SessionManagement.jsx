@@ -105,7 +105,7 @@ export default function SessionManagement() {
   const pendingSessions = sessions.filter((s) => s.assignment_status === "PENDING");
   const acceptedSessions = sessions.filter((s) => s.assignment_status === "ACCEPTED");
   const activeSessions = acceptedSessions.filter(
-    (s) => s.status === "IN_PROGRESS" || s.status === "SCHEDULED",
+    (s) => s.status === "LIVE" || s.status === "IN_PROGRESS" || s.status === "SCHEDULED",
   );
   const completedSessions = sessions.filter((s) => s.status === "COMPLETED");
   const declinedSessions = sessions.filter((s) => s.assignment_status === "DECLINED");

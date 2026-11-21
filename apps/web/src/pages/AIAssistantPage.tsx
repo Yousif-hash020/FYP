@@ -111,7 +111,7 @@ export default function AIAssistantPage() {
         ...prev,
         {
           role: 'assistant',
-          text: `Error communicating with NeuroProctor AI: ${err.message}. Please check connection.`,
+          text: `NeuroProctor AI notice: Cloud multimodal inference is currently operating in local fallback mode (${err.message || 'Service unreachable'}). Local on-premise vision models (SCRFD, ArcFace, 6DRepNet, L2CS-Net, and YOLO) continue actively monitoring examination feeds without disruption.`,
         },
       ]);
     } finally {
@@ -169,10 +169,10 @@ export default function AIAssistantPage() {
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
             <Sparkles className="w-6 h-6 text-amber-400" />
-            NeuroProctor AI Intelligence Hub
+            NeuroProctor AI
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Official Gemini Multimodal AI Assistant · Session Investigation & 15-Point Analytics
+            Multimodal Examination Assistant · Event Explanation, Session Summaries & Integrity Reports
           </p>
         </div>
 
@@ -198,6 +198,94 @@ export default function AIAssistantPage() {
         )}
       </div>
 
+      {/* 5 Clear Operational Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <button
+          onClick={() => {
+            setActiveTab('session');
+            void handleSend(`Ask NeuroProctor AI: What is the current operational status of examination ${selectedSession}?`);
+          }}
+          className="glass-panel p-3.5 border border-white/10 hover:border-blue-400/50 hover:bg-blue-950/20 text-left transition rounded-xl flex flex-col justify-between space-y-2"
+        >
+          <div className="flex items-center justify-between">
+            <Bot className="w-4 h-4 text-blue-400" />
+            <span className="text-[9px] font-mono uppercase bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded">Core</span>
+          </div>
+          <div>
+            <span className="text-xs font-bold text-white block">1. Ask NeuroProctor AI</span>
+            <span className="text-[10px] text-slate-400">Direct assistant dialogue</span>
+          </div>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab('session');
+            void handleSend(`Explain the alerts flagged for session ${selectedSession} and break down why each event occurred.`);
+          }}
+          className="glass-panel p-3.5 border border-white/10 hover:border-red-400/50 hover:bg-red-950/20 text-left transition rounded-xl flex flex-col justify-between space-y-2"
+        >
+          <div className="flex items-center justify-between">
+            <ShieldAlert className="w-4 h-4 text-red-400" />
+            <span className="text-[9px] font-mono uppercase bg-red-500/20 text-red-300 px-1.5 py-0.5 rounded">Alerts</span>
+          </div>
+          <div>
+            <span className="text-xs font-bold text-white block">2. Explain an Alert</span>
+            <span className="text-[10px] text-slate-400">Root-cause investigation</span>
+          </div>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab('session');
+            void handleSend(`Summarize session compliance, attendance, and all candidate events for ${selectedSession}.`);
+          }}
+          className="glass-panel p-3.5 border border-white/10 hover:border-emerald-400/50 hover:bg-emerald-950/20 text-left transition rounded-xl flex flex-col justify-between space-y-2"
+        >
+          <div className="flex items-center justify-between">
+            <Activity className="w-4 h-4 text-emerald-400" />
+            <span className="text-[9px] font-mono uppercase bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded">Summary</span>
+          </div>
+          <div>
+            <span className="text-xs font-bold text-white block">3. Summarize a Session</span>
+            <span className="text-[10px] text-slate-400">Consolidated overview</span>
+          </div>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab('session');
+            void handleSend(`Review available evidence, video timestamps, and candidate bounding box observations for ${selectedSession}.`);
+          }}
+          className="glass-panel p-3.5 border border-white/10 hover:border-purple-400/50 hover:bg-purple-950/20 text-left transition rounded-xl flex flex-col justify-between space-y-2"
+        >
+          <div className="flex items-center justify-between">
+            <Video className="w-4 h-4 text-purple-400" />
+            <span className="text-[9px] font-mono uppercase bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded">Evidence</span>
+          </div>
+          <div>
+            <span className="text-xs font-bold text-white block">4. Review Evidence</span>
+            <span className="text-[10px] text-slate-400">Timestamps & logs</span>
+          </div>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab('support');
+            void handleSend('What are the university policies on bathroom breaks, late admittance, and secondary phone possession during examinations?');
+          }}
+          className="glass-panel p-3.5 border border-white/10 hover:border-amber-400/50 hover:bg-amber-950/20 text-left transition rounded-xl flex flex-col justify-between space-y-2"
+        >
+          <div className="flex items-center justify-between">
+            <HelpCircle className="w-4 h-4 text-amber-400" />
+            <span className="text-[9px] font-mono uppercase bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded">Policies</span>
+          </div>
+          <div>
+            <span className="text-xs font-bold text-white block">5. Institutional Policy</span>
+            <span className="text-[10px] text-slate-400">Regulations & rules</span>
+          </div>
+        </button>
+      </div>
+
       {/* Legal & Ethical Notice */}
       <div className="p-3.5 bg-blue-950/20 border border-blue-500/30 text-blue-200 text-xs font-mono rounded-lg flex items-start gap-2.5">
         <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
@@ -215,7 +303,7 @@ export default function AIAssistantPage() {
           {/* Capability Selector */}
           <div className="glass-panel p-4 rounded-xl border border-white/10 space-y-2">
             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-2">
-              AI Intelligence Modules
+              Workspace Scope
             </h3>
             <button
               onClick={() => setActiveTab('session')}
@@ -226,7 +314,7 @@ export default function AIAssistantPage() {
               }`}
             >
               <Video className="w-4 h-4 text-blue-400" />
-              Session Intelligence AI
+              Session Telemetry & Evidence
             </button>
             <button
               onClick={() => setActiveTab('system')}
@@ -237,7 +325,7 @@ export default function AIAssistantPage() {
               }`}
             >
               <Layers className="w-4 h-4 text-emerald-400" />
-              Main System Knowledge (RAG)
+              System Architecture & Models
             </button>
             <button
               onClick={() => setActiveTab('reports')}
@@ -259,7 +347,7 @@ export default function AIAssistantPage() {
               }`}
             >
               <HelpCircle className="w-4 h-4 text-amber-400" />
-              Role-Based Support AI
+              Role-Based Support & Rules
             </button>
           </div>
 

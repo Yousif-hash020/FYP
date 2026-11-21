@@ -32,10 +32,12 @@ from neuroproctor.modules.group_sessions.models import (
     CreateExamRequest,
     CreateGroupSessionRequest,
     ExamSummary,
+    FinishGroupSessionRequest,
     GroupSessionResponse,
     InvigilatorConflictDetail,
     InvigilatorSummary,
     ParticipantDetail,
+    StartGroupSessionRequest,
     StudentConflictDetail,
     StudentSummary,
 )
@@ -1208,3 +1210,218 @@ class GroupSessionService:
             )
 
         return self.get_group_session(institution_id, sess_str, role="university_admin")
+
+    def start_group_session(
+        self,
+        institution_id: UUID,
+        session_identifier: str | UUID,
+        user_id: UUID | str | None,
+        user_email: str | None,
+        role: str,
+        req: StartGroupSessionRequest | None = None,
+    ) -> GroupSessionResponse:
+        sess_str = str(session_identifier).strip()
+        parsed_id = _parse_uuid(sess_str)
+        role_lower = role.lower()
+        if role_lower not in {"university_admin", "exam_admin", "admin", "superadmin", "invigilator"}:
+            raise ApiError("ACCESS_DENIED", "Unauthorized role for starting examination session.", 403)
+
+        req = req or StartGroupSessionRequest()
+        now = datetime.now(UTC)
+
+        with self.db_manager.session_scope() as session:
+            gs_conds = [DemoGroupSessionRow.session_code == sess_str]
+            if parsed_id:
+                gs_conds.append(DemoGroupSessionRow.id == parsed_id)
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    or_(*gs_conds),
+                )
+            )
+            if not gs:
+                raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
+
+            # Check existing status
+            if gs.status in ("LIVE", "IN_PROGRESS"):
+                raise ApiError("SESSION_ALREADY_STARTED", f"Session '{sess_str}' is already LIVE.", 409)
+            if gs.status in ("COMPLETED", "CANCELLED"):
+                raise ApiError("INVALID_SESSION_STATE", f"Cannot start session in '{gs.status}' status.", 400)
+
+            # Check assignment status
+            if gs.assignment_status != "ACCEPTED":
+                raise ApiError(
+                    "DUTY_NOT_ACCEPTED",
+                    f"Examination session duty has not been accepted (current assignment status: '{gs.assignment_status}'). An assigned invigilator must accept duty before starting.",
+                    400,
+                )
+
+            # Role Authorization check
+            is_admin = role_lower in {"university_admin", "exam_admin", "admin", "superadmin"}
+            if not is_admin:
+                parsed_user_id = _parse_uuid(user_id)
+                cred_conds = [func.lower(InvigilatorCredentialRow.email) == (user_email or "").lower().strip()]
+                if parsed_user_id:
+                    cred_conds.append(InvigilatorCredentialRow.id == parsed_user_id)
+                    cred_conds.append(InvigilatorCredentialRow.invigilator_id == parsed_user_id)
+
+                invig_cred = session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        InvigilatorCredentialRow.institution_id == institution_id,
+                        or_(*cred_conds),
+                    )
+                )
+                target_ids = []
+                if invig_cred:
+                    target_ids.append(invig_cred.id)
+                    if invig_cred.invigilator_id:
+                        target_ids.append(invig_cred.invigilator_id)
+                elif parsed_user_id:
+                    target_ids.append(parsed_user_id)
+
+                if gs.primary_invigilator_id not in target_ids:
+                    raise ApiError(
+                        "ACCESS_DENIED",
+                        f"Forbidden: You are not the assigned invigilator for examination session '{sess_str}'.",
+                        403,
+                    )
+
+            # Scheduled start time validation
+            sched_start = _to_utc(gs.scheduled_start)
+            if sched_start and now < sched_start:
+                if not is_admin:
+                    raise ApiError(
+                        "EARLY_START_PROHIBITED",
+                        f"Examination cannot be started before its scheduled start time ({sched_start.isoformat()}). Current server time: {now.isoformat()}.",
+                        400,
+                    )
+                else:
+                    if not req.early_start_override or not req.override_reason:
+                        raise ApiError(
+                            "EARLY_START_OVERRIDE_REQUIRED",
+                            f"Session scheduled start time is {sched_start.isoformat()}. Admin early start requires 'early_start_override: true' and an audit-logged 'override_reason'.",
+                            400,
+                        )
+                    logger.warning(
+                        "AUDIT OVERRIDE [ADMIN_EARLY_START]: Admin %s started session %s early (reason: %s)",
+                        user_id,
+                        gs.session_code,
+                        req.override_reason,
+                    )
+
+            # Transition to LIVE
+            gs.status = "LIVE"
+            gs.actual_start = now
+            session.flush()
+
+            # Update parent exam status to IN_PROGRESS if SCHEDULED
+            exam = session.scalar(
+                select(DemoExamRow).where(DemoExamRow.id == gs.exam_id)
+            )
+            if exam and exam.status == "SCHEDULED":
+                exam.status = "IN_PROGRESS"
+
+            logger.info(
+                "AUDIT SUCCESS [GROUP_SESSION_STARTED]: Session %s transitioned to LIVE at %s by %s",
+                gs.session_code,
+                now.isoformat(),
+                user_email or user_id,
+            )
+
+        return self.get_group_session(institution_id, sess_str, role=role)
+
+    def finish_group_session(
+        self,
+        institution_id: UUID,
+        session_identifier: str | UUID,
+        user_id: UUID | str | None,
+        user_email: str | None,
+        role: str,
+        req: FinishGroupSessionRequest | None = None,
+    ) -> GroupSessionResponse:
+        sess_str = str(session_identifier).strip()
+        parsed_id = _parse_uuid(sess_str)
+        role_lower = role.lower()
+        if role_lower not in {"university_admin", "exam_admin", "admin", "superadmin", "invigilator"}:
+            raise ApiError("ACCESS_DENIED", "Unauthorized role for completing examination session.", 403)
+
+        now = datetime.now(UTC)
+
+        with self.db_manager.session_scope() as session:
+            gs_conds = [DemoGroupSessionRow.session_code == sess_str]
+            if parsed_id:
+                gs_conds.append(DemoGroupSessionRow.id == parsed_id)
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    or_(*gs_conds),
+                )
+            )
+            if not gs:
+                raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
+
+            # Check status
+            if gs.status not in ("LIVE", "IN_PROGRESS"):
+                raise ApiError(
+                    "INVALID_SESSION_STATE",
+                    f"Cannot finish session with status '{gs.status}'. Session must be LIVE to complete.",
+                    400,
+                )
+
+            # Check invigilator authorization
+            is_admin = role_lower in {"university_admin", "exam_admin", "admin", "superadmin"}
+            if not is_admin:
+                parsed_user_id = _parse_uuid(user_id)
+                cred_conds = [func.lower(InvigilatorCredentialRow.email) == (user_email or "").lower().strip()]
+                if parsed_user_id:
+                    cred_conds.append(InvigilatorCredentialRow.id == parsed_user_id)
+                    cred_conds.append(InvigilatorCredentialRow.invigilator_id == parsed_user_id)
+
+                invig_cred = session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        InvigilatorCredentialRow.institution_id == institution_id,
+                        or_(*cred_conds),
+                    )
+                )
+                target_ids = []
+                if invig_cred:
+                    target_ids.append(invig_cred.id)
+                    if invig_cred.invigilator_id:
+                        target_ids.append(invig_cred.invigilator_id)
+                elif parsed_user_id:
+                    target_ids.append(parsed_user_id)
+
+                if gs.primary_invigilator_id not in target_ids:
+                    raise ApiError(
+                        "ACCESS_DENIED",
+                        f"Forbidden: You are not the assigned invigilator for examination session '{sess_str}'.",
+                        403,
+                    )
+
+            # Transition to COMPLETED
+            gs.status = "COMPLETED"
+            gs.actual_end = now
+            session.flush()
+
+            # Update parent exam status to COMPLETED if all sessions finished
+            other_active = session.scalar(
+                select(func.count(DemoGroupSessionRow.id)).where(
+                    DemoGroupSessionRow.exam_id == gs.exam_id,
+                    DemoGroupSessionRow.status.in_(["SCHEDULED", "LIVE", "IN_PROGRESS"]),
+                )
+            ) or 0
+            if other_active == 0:
+                exam = session.scalar(
+                    select(DemoExamRow).where(DemoExamRow.id == gs.exam_id)
+                )
+                if exam:
+                    exam.status = "COMPLETED"
+
+            logger.info(
+                "AUDIT SUCCESS [GROUP_SESSION_COMPLETED]: Session %s completed at %s by %s",
+                gs.session_code,
+                now.isoformat(),
+                user_email or user_id,
+            )
+
+        return self.get_group_session(institution_id, sess_str, role=role)

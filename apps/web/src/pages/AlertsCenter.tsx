@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import { listExams, type Exam } from "../services/examService";
+import { listGroupSessions, type GroupSessionResponse } from "../services/groupSessionService";
 import type { AuthorizationContext } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 import {
@@ -81,25 +82,33 @@ export default function AlertsCenter() {
   const isAdmin = roles.has("university_admin") || roles.has("exam_admin");
 
   const [exams, setExams] = useState<Exam[]>([]);
+  const [groupSessions, setGroupSessions] = useState<GroupSessionResponse[]>([]);
+  const [selectedSessionId, setSelectedSessionId] = useState<string>("");
   const [examOffset, setExamOffset] = useState(0);
   const [moreExams, setMoreExams] = useState(false);
   const [examLoading, setExamLoading] = useState(true);
   const [examError, setExamError] = useState("");
   const [examId, setExamId] = useState("");
 
-  const assignedIds = useMemo(
-    () =>
-      new Set(
-        isAdmin
-          ? exams.map((item) => item.id)
-          : assignments
-              .filter(
-                (item) => item.role === "invigilator" && item.scope_type === "exam",
-              )
-              .map((item) => item.scope_id),
-      ),
-    [assignments, exams, isAdmin],
-  );
+  const assignedIds = useMemo(() => {
+    if (isAdmin) {
+      return new Set([
+        ...exams.map((item) => item.id),
+        ...groupSessions.map((item) => item.id),
+        ...groupSessions.map((item) => item.exam_id),
+      ]);
+    }
+    const invigilatorAllowed = new Set(
+      assignments
+        .filter((item) => item.role === "invigilator" && item.scope_type === "exam")
+        .map((item) => item.scope_id),
+    );
+    groupSessions.forEach((s) => {
+      invigilatorAllowed.add(s.exam_id);
+      invigilatorAllowed.add(s.id);
+    });
+    return invigilatorAllowed;
+  }, [assignments, exams, groupSessions, isAdmin]);
 
   const [alerts, setAlerts] = useState<InvigilatorAlert[]>([]);
   const [status, setStatus] = useState<AlertStatus | "ALL">("ALL");
@@ -132,16 +141,22 @@ export default function AlertsCenter() {
     setExamLoading(true);
     setExamError("");
     try {
-      const result = await listExams(examOffset);
+      const [result, sessList] = await Promise.all([
+        listExams(examOffset),
+        listGroupSessions().catch(() => []),
+      ]);
       if (stamp !== generation.current) return;
+      const allSessions = sessList || [];
+      setGroupSessions(allSessions);
       if (isAdmin) {
         setExams(result.items);
       } else {
-        const invigilatorAllowed = new Set(
-          assignments
+        const invigilatorAllowed = new Set([
+          ...assignments
             .filter((a) => a.role === "invigilator" && a.scope_type === "exam")
             .map((a) => a.scope_id),
-        );
+          ...allSessions.map((s) => s.exam_id),
+        ]);
         setExams(result.items.filter((exam) => invigilatorAllowed.has(exam.id)));
       }
       setMoreExams(result.items.length === 20);
@@ -170,6 +185,7 @@ export default function AlertsCenter() {
       const result = await listAlerts(examId, {
         ...(status === "ALL" ? {} : { status }),
         ...(severity === "ALL" ? {} : { severity }),
+        ...(selectedSessionId ? { groupSessionId: selectedSessionId } : {}),
         limit: 200,
       });
       if (stamp === alertGeneration.current) setAlerts(result);
@@ -178,7 +194,7 @@ export default function AlertsCenter() {
     } finally {
       if (stamp === alertGeneration.current) setLoading(false);
     }
-  }, [assignedKey, examId, severity, status]);
+  }, [assignedKey, examId, selectedSessionId, severity, status]);
 
   useEffect(() => {
     setAlerts([]);
@@ -189,9 +205,12 @@ export default function AlertsCenter() {
     setConnection("connecting");
 
     const close = subscribeToAlerts(
-      examId,
+      selectedSessionId ? { examId, groupSessionId: selectedSessionId } : examId,
       (incoming) => {
         if (incoming.exam_id !== examId) return;
+        if (selectedSessionId && incoming.group_session_id && incoming.group_session_id !== selectedSessionId) {
+          return;
+        }
         setConnection("live");
         setAlerts((current) => {
           const withoutDuplicate = current.filter((item) => item.id !== incoming.id);
@@ -213,7 +232,8 @@ export default function AlertsCenter() {
       close();
       setConnection("idle");
     };
-  }, [assignedKey, examId, refreshAlerts]);
+  }, [assignedKey, examId, refreshAlerts, selectedSessionId]);
+
 
   const visible = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
@@ -324,14 +344,18 @@ export default function AlertsCenter() {
         className="glass-panel grid gap-4 p-5 md:grid-cols-4"
         aria-label="Alert filters"
       >
-        <label className="space-y-1 text-xs text-white/80 md:col-span-2">
+        <label className="space-y-1 text-xs text-white/80 md:col-span-1">
           Assigned exam
           <select
             aria-label="Assigned exam"
             className={input}
             value={selectedExamAllowed ? examId : ""}
             disabled={examLoading || exams.length === 0}
-            onChange={(event) => setExamId(event.target.value)}
+            onChange={(event) => {
+              const newExamId = event.target.value;
+              setExamId(newExamId);
+              setSelectedSessionId("");
+            }}
           >
             <option value="">
               {examLoading ? "Loading assigned exams…" : "Select an exam"}
@@ -339,6 +363,38 @@ export default function AlertsCenter() {
             {exams.map((exam) => (
               <option key={exam.id} value={exam.id}>
                 {exam.title} — {exam.course}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="space-y-1 text-xs text-white/80 md:col-span-1">
+          Group session
+          <select
+            aria-label="Group session"
+            className={input}
+            value={selectedSessionId}
+            disabled={!selectedExamAllowed && groupSessions.length === 0}
+            onChange={(event) => {
+              const newSessId = event.target.value;
+              setSelectedSessionId(newSessId);
+              if (newSessId) {
+                const match = groupSessions.find((s) => s.id === newSessId);
+                if (match && match.exam_id && match.exam_id !== examId) {
+                  setExamId(match.exam_id);
+                }
+              }
+            }}
+          >
+            <option value="">
+              {examId ? "All sessions in selected exam" : "All authorized sessions"}
+            </option>
+            {(examId
+              ? groupSessions.filter((s) => s.exam_id === examId)
+              : groupSessions
+            ).map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.title} [{s.session_code}] ({s.status})
               </option>
             ))}
           </select>
@@ -508,11 +564,23 @@ export default function AlertsCenter() {
       )}
 
       {selectedExamAllowed && !loading && visible.length === 0 && (
-        <p role="status" className="glass-panel p-5 text-sm text-white/75">
-          {alerts.length === 0
-            ? "No saved alerts for this exam."
-            : "No alerts match these filters."}
-        </p>
+        <div role="status" className="glass-panel p-6 text-sm text-white/80 space-y-1.5 border border-white/10">
+          <p className="font-semibold text-emerald-300 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            {alerts.length === 0
+              ? selectedSessionId
+                ? "No alerts recorded for this session."
+                : "No saved alerts for this exam."
+              : "No alerts match these filters."}
+          </p>
+          <p className="text-xs text-white/60">
+            {alerts.length === 0
+              ? selectedSessionId
+                ? "All candidate observations remain compliant and within authorized thresholds."
+                : "No active anomaly alerts have been recorded."
+              : "Try adjusting your search query, status, or severity filter."}
+          </p>
+        </div>
       )}
 
       {/* Alert Feed List */}

@@ -1088,3 +1088,93 @@ def test_18_session_intelligence_and_reports_assignment_status_enforcement():
     res_unassigned_rep = unassigned_client.post(f"/api/v1/ai/reports/generate?session_code={sess_code}")
     assert res_unassigned_rep.status_code == 403
     assert res_unassigned_rep.json()["code"] == "ACCESS_DENIED"
+
+
+def test_group_session_lifecycle_start_finish(app_client):
+    """Verify session lifecycle:
+    1. Early start by invigilator before scheduled start is rejected (400 EARLY_START_PROHIBITED).
+    2. Admin early start with early_start_override=True and override_reason succeeds.
+    3. Session transitions to LIVE and actual_start is recorded.
+    4. Concluding the session transitions to COMPLETED and actual_end is recorded.
+    """
+    settings = Settings(environment="test")
+    db = DatabaseManager.get_instance()
+
+    future_start = datetime.now(UTC) + timedelta(minutes=45)
+    future_end = future_start + timedelta(hours=2)
+
+    with db.session_scope() as session:
+        course = session.scalar(select(DemoCourseRow))
+        exam = session.scalar(select(DemoExamRow))
+        invig = session.scalar(select(DemoInvigilatorRow))
+        cred = _ensure_invig_cred(session, invig, status="ACTIVE")
+
+        sess_code = f"LIFECYCLE-{secrets.token_hex(4).upper()}"
+        gs = DemoGroupSessionRow(
+            id=uuid4(),
+            institution_id=course.institution_id,
+            course_id=course.id,
+            course_code=course.code,
+            exam_id=exam.id,
+            exam_title=exam.title,
+            session_code=sess_code,
+            title="Lifecycle Test Sitting",
+            primary_invigilator_id=invig.id,
+            primary_invigilator_name=invig.full_name,
+            scheduled_start=future_start,
+            scheduled_end=future_end,
+            duration_minutes=90,
+            status="SCHEDULED",
+            assignment_status="ACCEPTED",
+            is_demo=False,
+            created_at=datetime.now(UTC),
+        )
+        session.add(gs)
+
+    # 1. Invigilator logs in and attempts to start session early -> 400 EARLY_START_PROHIBITED
+    invig_client = TestClient(create_app(settings), raise_server_exceptions=False)
+    _, invig_csrf = _login(invig_client, cred.email, INVIG_PASS)
+
+    start_early_res = invig_client.post(
+        f"/api/v1/group-sessions/{sess_code}/start",
+        headers={"X-CSRF-Token": invig_csrf},
+        json={"early_start_override": False},
+    )
+    assert start_early_res.status_code == 400
+    assert start_early_res.json()["code"] == "EARLY_START_PROHIBITED"
+
+    # 2. Invigilator attempts override (blocked: ordinary invigilator cannot override early start)
+    invig_override_res = invig_client.post(
+        f"/api/v1/group-sessions/{sess_code}/start",
+        headers={"X-CSRF-Token": invig_csrf},
+        json={"early_start_override": True, "override_reason": "Invigilator trying early start"},
+    )
+    assert invig_override_res.status_code in (400, 403)
+
+    # 3. Admin logs in and performs authorized early start with override_reason
+    admin_client = TestClient(create_app(settings), raise_server_exceptions=False)
+    _, admin_csrf = _login(admin_client, ADMIN_EMAIL, ADMIN_PASSWORD)
+
+    admin_start_res = admin_client.post(
+        f"/api/v1/group-sessions/{sess_code}/start",
+        headers={"X-CSRF-Token": admin_csrf},
+        json={
+            "early_start_override": True,
+            "override_reason": "Authorized Chief Invigilator early commencement.",
+        },
+    )
+    assert admin_start_res.status_code == 200
+    started_data = admin_start_res.json()
+    assert started_data["status"] == "LIVE"
+    assert started_data["actual_start"] is not None
+
+    # 4. Finish session
+    finish_res = admin_client.post(
+        f"/api/v1/group-sessions/{sess_code}/finish",
+        headers={"X-CSRF-Token": admin_csrf},
+        json={"summary_notes": "Concluded normally."},
+    )
+    assert finish_res.status_code == 200
+    finished_data = finish_res.json()
+    assert finished_data["status"] == "COMPLETED"
+    assert finished_data["actual_end"] is not None

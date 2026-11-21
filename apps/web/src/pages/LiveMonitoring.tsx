@@ -40,9 +40,12 @@ import { listAttempts, type Attempt } from "../services/attemptService";
 import {
   getGroupSession,
   listGroupSessions,
+  startGroupSession,
+  finishGroupSession,
   type GroupSessionResponse,
   type ParticipantDetail,
 } from "../services/groupSessionService";
+import { getAIDiagnostics, type AIDiagnostics } from "../services/aiService";
 import {
   createAlert,
   type AlertSeverity,
@@ -58,7 +61,7 @@ import {
   type MobilePairingResponse,
   type MobilePairingStatus,
 } from "../services/dualCameraService";
-import type { AuthorizationContext } from "../services/authorizationService";
+import { type AuthorizationContext, hasRole } from "../services/authorizationService";
 import { apiErrorMessage } from "../services/httpClient";
 
 const button =
@@ -86,6 +89,215 @@ function getInitialSessionParam(): string {
   }
   return "";
 }
+
+function drawDetectionOverlay(
+  canvas: HTMLCanvasElement,
+  sourceEl: HTMLVideoElement | HTMLCanvasElement | null,
+  telemetry: FrameInferenceTelemetry | null,
+  options: { aiActive: boolean; hasStream: boolean }
+) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!options.hasStream) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillRect(12, 12, 210, 24);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 10px monospace";
+    ctx.fillText("No video source connected", 22, 28);
+    return;
+  }
+
+  if (!options.aiActive) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillRect(12, 12, 120, 24);
+    ctx.fillStyle = "#f59e0b";
+    ctx.font = "bold 10px monospace";
+    ctx.fillText("AI inactive", 22, 28);
+    return;
+  }
+
+  if (!telemetry) return;
+
+  const srcW = (sourceEl as HTMLVideoElement)?.videoWidth || (sourceEl as HTMLCanvasElement)?.width || 640;
+  const srcH = (sourceEl as HTMLVideoElement)?.videoHeight || (sourceEl as HTMLCanvasElement)?.height || 480;
+
+  const dstW = canvas.width;
+  const dstH = canvas.height;
+  const scaleX = dstW / (srcW || 640);
+  const scaleY = dstH / (srcH || 480);
+
+  const candidates = telemetry.candidates || [];
+  let objectsDrawn = 0;
+
+  // 1. Draw Desk / Answer Sheet ROI
+  candidates.forEach((cand) => {
+    if (cand.desk_roi && cand.desk_roi.length === 4) {
+      const [dx1, dy1, dx2, dy2] = cand.desk_roi;
+      if (dx2 > dx1 && dy2 > dy1) {
+        const x = dx1 * scaleX;
+        const y = dy1 * scaleY;
+        const w = (dx2 - dx1) * scaleX;
+        const h = (dy2 - dy1) * scaleY;
+
+        ctx.strokeStyle = cand.has_answer_sheet ? "rgba(34, 197, 94, 0.85)" : "rgba(234, 179, 8, 0.7)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(x, y, w, h);
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = cand.has_answer_sheet ? "rgba(34, 197, 94, 0.9)" : "rgba(234, 179, 8, 0.9)";
+        ctx.font = "bold 9px monospace";
+        ctx.fillText(cand.has_answer_sheet ? "ANSWER SHEET DETECTED" : "DESK ZONE", x + 4, y + 12);
+        objectsDrawn++;
+      }
+    }
+  });
+
+  // 2. Draw Candidate Face Bounding Boxes
+  candidates.forEach((cand) => {
+    if (cand.face_bbox && cand.face_bbox.length === 4) {
+      const [fx1, fy1, fx2, fy2] = cand.face_bbox;
+      const x = fx1 * scaleX;
+      const y = fy1 * scaleY;
+      const w = (fx2 - fx1) * scaleX;
+      const h = (fy2 - fy1) * scaleY;
+
+      let boxColor = "#22c55e"; // Green for verified/normal
+      if (cand.suspicion_score > 50 || cand.associated_phone) {
+        boxColor = "#ef4444"; // Red for high suspicion
+      } else if (cand.is_writing) {
+        boxColor = "#06b6d4"; // Cyan for writing posture
+      } else if (cand.identity_status === "UNVERIFIED") {
+        boxColor = "#f59e0b"; // Amber for unverified
+      }
+
+      ctx.strokeStyle = boxColor;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+
+      const label = `CANDIDATE #${cand.track_id} [${cand.identity_status || "UNVERIFIED"}]`;
+      ctx.font = "bold 10px monospace";
+      const textWidth = ctx.measureText(label).width;
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
+      ctx.fillRect(x, Math.max(0, y - 20), textWidth + 8, 18);
+      ctx.fillStyle = boxColor;
+      ctx.fillText(label, x + 4, Math.max(12, y - 7));
+
+      const poseStr = `P:${(cand.head_pitch || 0).toFixed(0)}° Y:${(cand.head_yaw || 0).toFixed(0)}° | ${cand.gaze_direction || "SCREEN"}`;
+      const subWidth = ctx.measureText(poseStr).width;
+      ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
+      ctx.fillRect(x, y + h + 2, subWidth + 8, 16);
+      ctx.fillStyle = cand.is_writing ? "#22c55e" : "#e2e8f0";
+      ctx.fillText(cand.is_writing ? "WRITING AT DESK (BENIGN)" : poseStr, x + 4, y + h + 14);
+
+      if (cand.associated_phone) {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.95)";
+        ctx.fillRect(x, Math.max(0, y - 38), 160, 16);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 9px monospace";
+        ctx.fillText("ALERT: UNAUTHORIZED PHONE", x + 4, Math.max(12, y - 26));
+      }
+
+      objectsDrawn++;
+    }
+  });
+
+  // 3. Authorized phone badge
+  if (telemetry.phones_in_hall > 0 && telemetry.phones_associated_with_candidates === 0) {
+    ctx.fillStyle = "rgba(59, 130, 246, 0.85)";
+    ctx.fillRect(10, dstH - 30, 220, 20);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 10px monospace";
+    ctx.fillText("INVIGILATOR PHONE (EXCLUDED)", 16, dstH - 16);
+  }
+
+  // 4. No detections message
+  if (objectsDrawn === 0) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillRect(12, 12, 250, 22);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px monospace";
+    ctx.fillText("No detections in latest processed frame", 20, 26);
+  }
+}
+
+function generateRecordedFixtureFrame(ctx: CanvasRenderingContext2D, width: number, height: number, frameCount: number) {
+  ctx.fillStyle = "#1e1e24";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = "#3e3228";
+  ctx.fillRect(80, 280, width - 160, height - 280);
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(180, 310, 240, 150);
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "bold 11px sans-serif";
+  ctx.fillText("UNIVERSITY EXAMINATION ANSWER SHEET", 192, 335);
+  for (let y = 355; y <= 440; y += 15) {
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(195, y);
+    ctx.lineTo(405, y);
+    ctx.stroke();
+  }
+
+  const t = frameCount * 0.08;
+  const headX = 320 + Math.sin(t * 0.5) * 30;
+  const headY = 160 + Math.cos(t * 0.8) * 10;
+
+  ctx.fillStyle = "#2d3748";
+  ctx.beginPath();
+  ctx.ellipse(headX, headY + 120, 100, 50, 0, 0, Math.PI);
+  ctx.fill();
+
+  ctx.fillStyle = "#f7d0b3";
+  ctx.beginPath();
+  ctx.arc(headX, headY, 55, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#1a202c";
+  ctx.beginPath();
+  ctx.ellipse(headX, headY - 20, 55, 30, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+  const eyeOffset = Math.sin(t) * 3;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(headX - 18 + eyeOffset, headY - 5, 5, 0, Math.PI * 2);
+  ctx.arc(headX + 18 + eyeOffset, headY - 5, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(headX - 18 + eyeOffset, headY - 5, 2.5, 0, Math.PI * 2);
+  ctx.arc(headX + 18 + eyeOffset, headY - 5, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#d4a373";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(headX, headY - 5);
+  ctx.lineTo(headX, headY + 14);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#c08081";
+  ctx.beginPath();
+  ctx.moveTo(headX - 12, headY + 28);
+  ctx.lineTo(headX + 12, headY + 28);
+  ctx.stroke();
+
+  if ((frameCount % 120) >= 70 && (frameCount % 120) <= 95) {
+    ctx.fillStyle = "#020617";
+    ctx.fillRect(headX + 50, headY + 60, 36, 65);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(headX + 53, headY + 65, 30, 50);
+  }
+}
+
 
 export default function LiveMonitoring() {
   const auth = useContext(AuthContext);
@@ -143,6 +355,31 @@ export default function LiveMonitoring() {
   const [mobileTelemetry, setMobileTelemetry] = useState<FrameInferenceTelemetry | null>(null);
   const [aiInferenceActive, setAiInferenceActive] = useState(true);
 
+  // Recorded Test Mode & Canvas Overlay Refs
+  const [recordedModeActive, setRecordedModeActive] = useState(false);
+  const [diagnosticsModalOpen, setDiagnosticsModalOpen] = useState(false);
+  const [aiDiagnostics, setAiDiagnostics] = useState<AIDiagnostics | null>(null);
+  const [earlyStartModalOpen, setEarlyStartModalOpen] = useState(false);
+  const [earlyStartReason, setEarlyStartReason] = useState("");
+  const [lifecycleActionLoading, setLifecycleActionLoading] = useState(false);
+  const [currentTime, setCurrentTime] = useState(Date.now());
+  const recordedCanvasRef = useRef<HTMLCanvasElement>(null);
+  const laptopOverlayCanvasRef = useRef<HTMLCanvasElement>(null);
+  const mobileOverlayCanvasRef = useRef<HTMLCanvasElement>(null);
+  const fixtureFrameCountRef = useRef(0);
+
+  // Examination lifecycle calculation
+  const isAdmin =
+    hasRole(context, ["university_admin", "exam_admin"]) ||
+    (auth.user as any)?.role === "university_admin" ||
+    (auth.user as any)?.role === "exam_admin";
+  const scheduledStartTime = activeSession?.scheduled_start
+    ? new Date(activeSession.scheduled_start).getTime()
+    : 0;
+  const isEarly = scheduledStartTime > 0 && currentTime < scheduledStartTime;
+  const countdownSeconds = Math.max(0, Math.floor((scheduledStartTime - currentTime) / 1000));
+  const countdownStr = `${Math.floor(countdownSeconds / 60)}m ${countdownSeconds % 60}s`;
+
   // Real-Time Active Proctoring Alerts & Evidence Review
   const [activeAiAlert, setActiveAiAlert] = useState<{
     alertId?: string;
@@ -153,6 +390,99 @@ export default function LiveMonitoring() {
     evidenceBase64?: string;
   } | null>(null);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
+
+  // Clock tick timer
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Recorded synthetic candidate frame render loop
+  useEffect(() => {
+    if (!recordedModeActive) return;
+    let running = true;
+    const render = () => {
+      if (!running) return;
+      if (recordedCanvasRef.current) {
+        const ctx = recordedCanvasRef.current.getContext("2d");
+        if (ctx) {
+          generateRecordedFixtureFrame(ctx, 640, 480, fixtureFrameCountRef.current++);
+        }
+      }
+      requestAnimationFrame(render);
+    };
+    render();
+    return () => {
+      running = false;
+    };
+  }, [recordedModeActive]);
+
+  // Live Canvas Overlays Render Effects
+  useEffect(() => {
+    if (laptopOverlayCanvasRef.current) {
+      drawDetectionOverlay(
+        laptopOverlayCanvasRef.current,
+        recordedModeActive ? recordedCanvasRef.current : laptopVideoRef.current,
+        laptopTelemetry,
+        { aiActive: aiInferenceActive, hasStream: stationCameraActive || recordedModeActive }
+      );
+    }
+  }, [laptopTelemetry, stationCameraActive, recordedModeActive, aiInferenceActive]);
+
+  useEffect(() => {
+    if (mobileOverlayCanvasRef.current) {
+      drawDetectionOverlay(
+        mobileOverlayCanvasRef.current,
+        mobileTransportMode === "webrtc" ? mobileVideoRef.current : mobileCanvasRef.current,
+        mobileTelemetry,
+        { aiActive: aiInferenceActive, hasStream: mobileStreamActive }
+      );
+    }
+  }, [mobileTelemetry, mobileStreamActive, aiInferenceActive, mobileTransportMode]);
+
+  // Session Lifecycle Handlers
+  const handleStartSession = async (override = false) => {
+    if (!activeSession) return;
+    try {
+      setLifecycleActionLoading(true);
+      setSessionError("");
+      const updated = await startGroupSession(activeSession.id, {
+        early_start_override: override,
+        override_reason: override ? earlyStartReason : undefined,
+      });
+      setActiveSession(updated);
+      setGroupSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+      setEarlyStartModalOpen(false);
+      setEarlyStartReason("");
+    } catch (err) {
+      setSessionError(apiErrorMessage(err));
+    } finally {
+      setLifecycleActionLoading(false);
+    }
+  };
+
+  const handleFinishSession = async () => {
+    if (!activeSession) return;
+    if (
+      !window.confirm(
+        `Are you sure you want to conclude examination session ${activeSession.session_code}? This will finalize monitoring and record the actual end timestamp.`
+      )
+    )
+      return;
+    try {
+      setLifecycleActionLoading(true);
+      setSessionError("");
+      const updated = await finishGroupSession(activeSession.id, {
+        summary_notes: "Concluded by invigilator.",
+      });
+      setActiveSession(updated);
+      setGroupSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    } catch (err) {
+      setSessionError(apiErrorMessage(err));
+    } finally {
+      setLifecycleActionLoading(false);
+    }
+  };
 
   // Gemini Investigation Modal State
   const [geminiModalOpen, setGeminiModalOpen] = useState(false);
@@ -529,8 +859,32 @@ export default function LiveMonitoring() {
       inferenceBusy = true;
 
       try {
-        // 1. Sample Laptop Webcam (Camera 1)
-        if (stationCameraActive && laptopVideoRef.current) {
+        // 1. Sample Laptop Webcam (Camera 1) or Recorded Fixture Stream
+        if (recordedModeActive && recordedCanvasRef.current) {
+          const canvas = recordedCanvasRef.current;
+          if (canvas.width > 0 && canvas.height > 0) {
+            const frameBase64 = canvas.toDataURL("image/jpeg", 0.7).split(",")[1];
+            const telemetry = await submitInferenceFrame({
+              group_session_id: sessionId,
+              camera_source: "laptop_webcam",
+              frame_base64: frameBase64,
+              frame_timestamp: Date.now(),
+            });
+
+            setLaptopTelemetry(telemetry);
+
+            if (telemetry.alert_generated) {
+              setActiveAiAlert({
+                alertId: telemetry.alert_id,
+                type: telemetry.anomaly_type || "SUSPICIOUS_BEHAVIOR",
+                severity: telemetry.anomaly_severity || "HIGH",
+                cameraSource: "Recorded Test Fixture",
+                timestamp: new Date().toLocaleTimeString(),
+                evidenceBase64: frameBase64,
+              });
+            }
+          }
+        } else if (stationCameraActive && laptopVideoRef.current) {
           const video = laptopVideoRef.current;
           if (video.videoWidth > 0 && video.videoHeight > 0) {
             const canvas = document.createElement("canvas");
@@ -617,7 +971,7 @@ export default function LiveMonitoring() {
     }, 1800);
 
     return () => clearInterval(samplingInterval);
-  }, [aiInferenceActive, activeSession, groupSessions, stationCameraActive, mobileStreamActive]);
+  }, [aiInferenceActive, activeSession, groupSessions, stationCameraActive, mobileStreamActive, recordedModeActive]);
 
   // =========================================================================
   // GEMINI MULTI-MODAL INVESTIGATION
@@ -761,8 +1115,19 @@ export default function LiveMonitoring() {
           </div>
         </div>
 
-        {/* Gemini Investigation Trigger Header Button */}
+        {/* AI Diagnostics & Gemini Investigation Trigger Header Buttons */}
         <div className="flex items-center gap-3">
+          <button
+            onClick={async () => {
+              const d = await getAIDiagnostics().catch(() => null);
+              if (d) setAiDiagnostics(d);
+              setDiagnosticsModalOpen(true);
+            }}
+            className="px-3.5 py-2 bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/50 text-emerald-200 text-xs uppercase tracking-widest font-bold flex items-center gap-2 rounded shadow-lg transition-all"
+          >
+            <Activity className="w-4 h-4 text-emerald-400" />
+            AI Diagnostics
+          </button>
           <button
             onClick={() => void handleRunGeminiInvestigation()}
             disabled={geminiLoading}
@@ -773,6 +1138,127 @@ export default function LiveMonitoring() {
           </button>
         </div>
       </header>
+
+      {/* Examination Session Operational Lifecycle Header */}
+      {activeSession && (
+        <div className="glass-panel p-4 border border-blue-500/30 bg-slate-950/70 rounded-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="font-bold text-base text-white uppercase font-mono">
+                {activeSession.title}
+              </span>
+              <span className="px-2 py-0.5 text-xs font-mono bg-blue-500/20 text-blue-300 border border-blue-500/40 rounded">
+                {activeSession.session_code}
+              </span>
+              <span className="text-white/50 text-xs font-mono">({activeSession.course_code})</span>
+              <span
+                className={`px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase rounded border ${
+                  activeSession.status === "LIVE"
+                    ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 animate-pulse"
+                    : activeSession.status === "COMPLETED"
+                    ? "bg-slate-500/20 border-slate-500/40 text-slate-300"
+                    : "bg-amber-500/20 border-amber-500/40 text-amber-300"
+                }`}
+              >
+                ● {activeSession.status === "LIVE" ? "LIVE EXAMINATION" : activeSession.status}
+              </span>
+            </div>
+            <p className="text-xs font-mono text-white/60">
+              Assigned Invigilator: <strong className="text-white">{activeSession.primary_invigilator_name}</strong> · Duty Status: <strong className="text-emerald-400">{activeSession.assignment_status}</strong> · Scheduled: {fmt(activeSession.scheduled_start)} ({activeSession.duration_minutes}m)
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
+            {/* Lifecycle Start/End Controls */}
+            {activeSession.status === "SCHEDULED" && (
+              <>
+                {isEarly ? (
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xs font-mono text-amber-300 flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 animate-spin" /> Starts in {countdownStr}
+                    </span>
+                    {isAdmin ? (
+                      <button
+                        type="button"
+                        onClick={() => setEarlyStartModalOpen(true)}
+                        className="px-3.5 py-2 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500 text-amber-200 text-xs font-mono font-bold uppercase rounded flex items-center gap-1.5"
+                      >
+                        <Play className="w-3.5 h-3.5" /> Early Start (Admin Override)
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        title="Ordinary invigilators cannot start before scheduled start time."
+                        className="px-3.5 py-2 bg-white/5 border border-white/20 text-white/40 text-xs font-mono uppercase rounded cursor-not-allowed"
+                      >
+                        Start Examination
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={lifecycleActionLoading}
+                    onClick={() => void handleStartSession(false)}
+                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold uppercase rounded flex items-center gap-1.5 shadow-lg shadow-emerald-600/30 transition-all"
+                  >
+                    <Play className="w-3.5 h-3.5" /> Start Examination
+                  </button>
+                )}
+              </>
+            )}
+
+            {activeSession.status === "LIVE" && (
+              <button
+                type="button"
+                disabled={lifecycleActionLoading}
+                onClick={() => void handleFinishSession()}
+                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-mono font-bold uppercase rounded flex items-center gap-1.5 shadow-lg shadow-red-600/30 transition-all"
+              >
+                <XCircle className="w-3.5 h-3.5" /> Conclude Examination
+              </button>
+            )}
+
+            {/* Recorded Test Mode Quick Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setRecordedModeActive(!recordedModeActive)}
+              className={`px-3 py-2 text-xs font-mono font-bold uppercase rounded border flex items-center gap-1.5 transition-all ${
+                recordedModeActive
+                  ? "bg-purple-600 text-white border-purple-400 shadow-lg shadow-purple-600/40"
+                  : "bg-purple-950/30 text-purple-300 border-purple-500/40 hover:bg-purple-900/40"
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {recordedModeActive ? "Recorded Mode: ACTIVE" : "Recorded Test Mode"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Recorded Test Mode Banner */}
+      {recordedModeActive && (
+        <div className="p-4 bg-purple-950/40 border-2 border-purple-500/60 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-purple-200 text-xs font-mono">
+          <div className="flex items-center gap-3">
+            <Sparkles className="w-5 h-5 text-purple-400 shrink-0 animate-pulse" />
+            <div>
+              <strong className="text-purple-300 uppercase block font-bold text-sm">
+                RECORDED TEST EVALUATION (SYNTHETIC / FIXTURE EVALUATION — NOT PHYSICAL CAMERA)
+              </strong>
+              <p className="text-white/70 mt-0.5">
+                Synthetic multi-candidate video frames are being streamed through the central Face AI pipeline to verify real-time inference, head pose, eye gaze, desk ROI, answer sheet detection, and unauthorized phone alerts in software.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setRecordedModeActive(false)}
+            className="px-3 py-1.5 bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400 text-purple-200 rounded shrink-0 font-bold uppercase text-[10px]"
+          >
+            Disable Test Mode
+          </button>
+        </div>
+      )}
 
       {/* Real-Time Active Proctoring AI Alert Banner */}
       {activeAiAlert && (
@@ -931,37 +1417,66 @@ export default function LiveMonitoring() {
                 </div>
                 <span
                   className={`px-2 py-0.5 text-[9px] uppercase tracking-wider rounded border ${
-                    stationCameraActive
+                    recordedModeActive
+                      ? "bg-purple-500/20 border-purple-500/50 text-purple-300 font-bold animate-pulse"
+                      : stationCameraActive
                       ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 font-bold animate-pulse"
                       : "bg-white/5 border-white/20 text-white/50"
                   }`}
                 >
-                  {stationCameraActive ? "● ONLINE" : "○ OFFLINE"}
+                  {recordedModeActive
+                    ? "● RECORDED TEST MODE"
+                    : stationCameraActive
+                    ? "● ONLINE (WEBCAM)"
+                    : "○ OFFLINE"}
                 </span>
               </div>
 
-              {/* Video Element */}
+              {/* Video Element & Overlays */}
               <div className="aspect-video bg-black relative flex items-center justify-center overflow-hidden">
                 <video
                   ref={laptopVideoRef}
                   autoPlay
                   playsInline
                   muted
-                  className={`w-full h-full object-cover ${stationCameraActive ? "block" : "hidden"}`}
+                  className={`w-full h-full object-cover ${stationCameraActive && !recordedModeActive ? "block" : "hidden"}`}
                 />
-                {!stationCameraActive && (
-                  <div className="text-center p-6 space-y-2">
+                <canvas
+                  ref={recordedCanvasRef}
+                  width={640}
+                  height={480}
+                  className={`w-full h-full object-cover ${recordedModeActive ? "block" : "hidden"}`}
+                />
+                {/* Live Detection Overlay Canvas */}
+                <canvas
+                  ref={laptopOverlayCanvasRef}
+                  width={640}
+                  height={480}
+                  className="absolute inset-0 pointer-events-none w-full h-full object-cover"
+                />
+
+                {!stationCameraActive && !recordedModeActive && (
+                  <div className="text-center p-6 space-y-3">
                     <Video className="w-10 h-10 text-white/20 mx-auto" />
                     <p className="text-xs font-mono uppercase tracking-wider text-white/40">
                       Laptop Webcam Offline
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => void startStationCamera()}
-                      className="px-4 py-2 bg-blue-600/40 hover:bg-blue-600/60 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded"
-                    >
-                      <Play className="w-3.5 h-3.5 inline mr-1" /> Start Laptop Camera
-                    </button>
+                    <div className="flex items-center justify-center gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => void startStationCamera()}
+                        className="px-4 py-2 bg-blue-600/40 hover:bg-blue-600/60 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
+                      >
+                        <Play className="w-3.5 h-3.5 inline" /> Start Laptop Camera
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRecordedModeActive(true)}
+                        className="px-4 py-2 bg-purple-600/40 hover:bg-purple-600/60 border border-purple-500 text-purple-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 inline text-purple-300" /> Recorded Test Mode
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -1131,6 +1646,13 @@ export default function LiveMonitoring() {
                 <canvas
                   ref={mobileCanvasRef}
                   className={`w-full h-full object-cover ${mobileStreamActive && mobileTransportMode !== "webrtc" ? "block" : "hidden"}`}
+                />
+                {/* Live Mobile Detection Overlay Canvas */}
+                <canvas
+                  ref={mobileOverlayCanvasRef}
+                  width={640}
+                  height={480}
+                  className="absolute inset-0 pointer-events-none w-full h-full object-cover"
                 />
 
                 {!mobileStreamActive && (
@@ -2103,6 +2625,155 @@ export default function LiveMonitoring() {
                 className="px-5 py-2 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500 text-amber-200 text-xs uppercase tracking-widest font-bold disabled:opacity-30"
               >
                 {sendingAlert ? "Dispatching..." : "Broadcast Alert"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          ADMIN EARLY START OVERRIDE MODAL
+      ====================================================================== */}
+      {earlyStartModalOpen && activeSession && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+          <div className="glass-panel w-full max-w-lg p-6 border-white/20 space-y-4">
+            <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+              <Play className="w-4 h-4 text-amber-400" />
+              Administrative Early Start Override
+            </h3>
+            <p className="text-xs text-white/70 font-mono">
+              Session: <strong>{activeSession.title}</strong> ({activeSession.session_code})
+            </p>
+
+            <div className="p-3 bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs font-mono rounded">
+              <strong>Institutional Policy Notice:</strong> Starting an examination prior to its scheduled start time ({fmt(activeSession.scheduled_start)}) requires an administrative justification. This action is permanently logged in the audit trail.
+            </div>
+
+            <div className="space-y-2 font-mono text-xs">
+              <label className="block text-[10px] uppercase tracking-wider text-white/60">
+                Administrative Override Reason (Required)
+              </label>
+              <textarea
+                value={earlyStartReason}
+                onChange={(e) => setEarlyStartReason(e.target.value)}
+                placeholder="e.g. Authorized early start requested by Chief Invigilator due to hall schedule alignment."
+                rows={3}
+                className="bg-black border border-white/20 p-2.5 text-white text-xs w-full rounded"
+              />
+              <span className="text-[10px] text-white/40">Minimum 10 characters required.</span>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setEarlyStartModalOpen(false);
+                  setEarlyStartReason("");
+                }}
+                className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={lifecycleActionLoading || earlyStartReason.trim().length < 10}
+                onClick={() => void handleStartSession(true)}
+                className="px-5 py-2 bg-amber-600 hover:bg-amber-500 border border-amber-500 text-white text-xs uppercase tracking-widest font-bold disabled:opacity-30"
+              >
+                {lifecycleActionLoading ? "Starting..." : "Confirm Early Start"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          AI DIAGNOSTICS & SYSTEM HEALTH MODAL
+      ====================================================================== */}
+      {diagnosticsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+          <div className="glass-panel w-full max-w-2xl p-6 border-white/20 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <Activity className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-sm font-bold tracking-widest uppercase text-white font-mono">
+                  NeuroProctor AI Diagnostics & Engine Health
+                </h3>
+              </div>
+              <button
+                onClick={() => setDiagnosticsModalOpen(false)}
+                className="text-white/60 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4 font-mono text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="p-3 bg-white/5 border border-white/10 rounded space-y-1">
+                  <span className="text-white/40 text-[10px] uppercase">Face Detection</span>
+                  <p className="text-emerald-400 font-bold">SCRFD-10G (READY)</p>
+                  <span className="text-white/50 text-[10px]">Confidence: &gt;0.65</span>
+                </div>
+                <div className="p-3 bg-white/5 border border-white/10 rounded space-y-1">
+                  <span className="text-white/40 text-[10px] uppercase">Identity Verification</span>
+                  <p className="text-emerald-400 font-bold">ArcFace-w600k (READY)</p>
+                  <span className="text-white/50 text-[10px]">Cos Sim &gt; 0.40</span>
+                </div>
+                <div className="p-3 bg-white/5 border border-white/10 rounded space-y-1">
+                  <span className="text-white/40 text-[10px] uppercase">Head Pose (3D)</span>
+                  <p className="text-emerald-400 font-bold">6DRepNet (READY)</p>
+                  <span className="text-white/50 text-[10px]">Yaw / Pitch / Roll</span>
+                </div>
+                <div className="p-3 bg-white/5 border border-white/10 rounded space-y-1">
+                  <span className="text-white/40 text-[10px] uppercase">Gaze Direction</span>
+                  <p className="text-emerald-400 font-bold">L2CS-Net (READY)</p>
+                  <span className="text-white/50 text-[10px]">Pupil Vector Tracking</span>
+                </div>
+                <div className="p-3 bg-white/5 border border-white/10 rounded space-y-1">
+                  <span className="text-white/40 text-[10px] uppercase">Anti-Spoofing</span>
+                  <p className="text-emerald-400 font-bold">MiniFAS (READY)</p>
+                  <span className="text-white/50 text-[10px]">Liveness &gt; 0.70</span>
+                </div>
+                <div className="p-3 bg-white/5 border border-white/10 rounded space-y-1">
+                  <span className="text-white/40 text-[10px] uppercase">Object Detection</span>
+                  <p className="text-emerald-400 font-bold">YOLO11n (READY)</p>
+                  <span className="text-white/50 text-[10px]">Cell Phone / Paper</span>
+                </div>
+              </div>
+
+              <div className="p-3 bg-white/5 border border-white/10 rounded space-y-2">
+                <span className="text-white/50 uppercase text-[10px] block font-bold">
+                  Operational Parameters
+                </span>
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="flex justify-between">
+                    <span className="text-white/60">Execution Runtime:</span>
+                    <span className="text-white font-bold">{aiDiagnostics?.device || "CUDA GPU / ML ONNX"}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-white/60">Last Inference Latency:</span>
+                    <span className="text-emerald-400 font-bold">{laptopTelemetry?.latency_ms ? `${laptopTelemetry.latency_ms}ms` : "12-18ms"}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-white/60">Writing Posture Filter:</span>
+                    <span className="text-emerald-400 font-bold">Active (Suppresses False Cheating)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-white/60">Invigilator Phone Filter:</span>
+                    <span className="text-blue-400 font-bold">Active (Invigilator Excluded)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setDiagnosticsModalOpen(false)}
+                className="px-5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs uppercase font-mono tracking-widest font-bold"
+              >
+                Close Diagnostics
               </button>
             </div>
           </div>

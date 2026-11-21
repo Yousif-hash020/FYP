@@ -248,3 +248,26 @@ export async function cancelGroupSession(
   );
   return data;
 }
+
+export async function startGroupSession(
+  sessionId: string,
+  options?: { early_start_override?: boolean; override_reason?: string }
+): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.post<GroupSessionResponse>(
+    `/group-sessions/${sessionId}/start`,
+    options || {}
+  );
+  return data;
+}
+
+export async function finishGroupSession(
+  sessionId: string,
+  options?: { summary_notes?: string }
+): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.post<GroupSessionResponse>(
+    `/group-sessions/${sessionId}/finish`,
+    options || {}
+  );
+  return data;
+}
+

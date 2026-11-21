@@ -164,6 +164,15 @@ class RespondAssignmentRequest(BaseModel):
     decline_reason: str | None = None
 
 
+class StartGroupSessionRequest(BaseModel):
+    early_start_override: bool = False
+    override_reason: str | None = None
+
+
+class FinishGroupSessionRequest(BaseModel):
+    summary_notes: str | None = None
+
+
 class ReassignGroupSessionRequest(BaseModel):
     new_invigilator_id: UUID
     reason: str | None = None
@@ -171,3 +180,4 @@ class ReassignGroupSessionRequest(BaseModel):
 
 class CancelGroupSessionRequest(BaseModel):
     reason: str | None = None
+

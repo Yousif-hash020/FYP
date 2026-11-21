@@ -71,9 +71,11 @@ class LandmarkExtractor:
         self.input_size = input_size
         self.ear_blink_threshold = ear_blink_threshold
         self.device = device
-        self.lm_model = Landmark(model_file=self.weights_path)
+        providers = ["CPUExecutionProvider"] if device == "cpu" else ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        session = ort.InferenceSession(self.weights_path, providers=providers)
+        self.lm_model = Landmark(model_file=self.weights_path, session=session)
         sess = getattr(self.lm_model, "session", None)
-        self.actual_provider = "CUDA" if (sess and "CUDAExecutionProvider" in sess.get_providers()) else "CPU"
+        self.actual_provider = "CUDA" if (sess and "CUDAExecutionProvider" in sess.get_providers() and device != "cpu") else "CPU"
 
     def extract(
         self,

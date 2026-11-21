@@ -228,6 +228,8 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/group-sessions/{session_id}/respond",
         "/api/v1/group-sessions/{session_id}/reassign",
         "/api/v1/group-sessions/{session_id}/cancel",
+        "/api/v1/group-sessions/{session_id}/start",
+        "/api/v1/group-sessions/{session_id}/finish",
         "/api/v1/ai/inference/frame",
         "/api/v1/ai/sessions/{group_session_id}/inference-metrics",
         "/api/v1/ai/sessions/{group_session_id}/gemini-investigate",

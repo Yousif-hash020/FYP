@@ -143,8 +143,5 @@ def test_each_directory_route_denies_without_identity(method: str, path: str) ->
     result = TestClient(create_app(Settings(environment="test", oidc_issuer=None))).request(
         method, f"/api/v1/directory{path}"
     )
-    assert result.status_code in (401, 503)
-    if result.status_code == 503:
-        assert result.json()["code"] == "OIDC_NOT_CONFIGURED"
-    else:
-        assert result.json()["code"] in ("AUTHENTICATION_REQUIRED", "OIDC_NOT_CONFIGURED")
+    assert result.status_code == 401
+    assert result.json()["code"] == "AUTHENTICATION_REQUIRED"

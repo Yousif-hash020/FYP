@@ -117,7 +117,7 @@ class ReportRepository:
             pass
 
         from neuroproctor.modules.demo_university.persistence import DatabaseManager
-        from neuroproctor.modules.demo_university.models import DemoExamRow, DemoSessionRow, DemoAIAlertEventRow
+        from neuroproctor.modules.demo_university.models import DemoExamRow, DemoSessionRow, DemoAIEventRow
         with DatabaseManager.get_instance().session_scope() as session:
             exam_row = session.get(DemoExamRow, exam_id)
             if exam_row is None:
@@ -127,9 +127,12 @@ class ReportRepository:
             active_attempts = sum(1 for s in sessions if s.status == "in_progress")
             completed_attempts = sum(1 for s in sessions if s.status == "completed")
             
-            alert_count = session.scalar(
-                select(func.count(DemoAIAlertEventRow.id)).where(DemoAIAlertEventRow.exam_id == exam_id)
-            ) or 0
+            session_ids = [s.id for s in sessions]
+            alert_count = 0
+            if session_ids:
+                alert_count = session.scalar(
+                    select(func.count(DemoAIEventRow.id)).where(DemoAIEventRow.session_id.in_(session_ids))
+                ) or 0
             
             return ExamSummaryReport(
                 exam_id=exam_id,

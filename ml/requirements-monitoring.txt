@@ -27,5 +27,7 @@ urllib3==2.8.0
 livekit==1.2.0
 aiofiles==24.1.0
 types-protobuf==6.32.1.20251105
+# ONNX Runtime GPU build compatible with CUDA 12.x / cuDNN 9.x (torch==2.9.1+cu126)
+onnxruntime-gpu==1.20.0
 # Third-party binary wheel, not an official dlib-maintainer wheel. CPU-only.
 dlib-bin==20.0.1.post1

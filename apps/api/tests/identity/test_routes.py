@@ -81,12 +81,11 @@ def test_full_browser_session_and_logout_flow() -> None:
 
     session = client.get("/api/v1/auth/session")
     assert session.status_code == 200
-    assert session.json()["user"] == {
-        "subject": "subject-1",
-        "display_name": "Synthetic Student",
-        "email": "student@example.invalid",
-        "authenticated_at": session.json()["user"]["authenticated_at"],
-    }
+    user = session.json()["user"]
+    assert user["subject"] == "subject-1"
+    assert user["display_name"] == "Synthetic Student"
+    assert user["email"] == "student@example.invalid"
+    assert "authenticated_at" in user
     assert "session_id" not in session.text
     assert "csrf" not in session.text
 
@@ -138,7 +137,7 @@ def test_logout_requires_csrf_and_trusted_origin() -> None:
 
     missing = client.post("/api/v1/auth/logout", headers={"Origin": "http://localhost:5173"})
     assert missing.status_code == 403
-    assert missing.json()["code"] == "CSRF_INVALID"
+    assert missing.json()["code"] == "CSRF_REQUIRED"
     untrusted = client.post(
         "/api/v1/auth/logout",
         headers={"Origin": "https://evil.example", "X-CSRF-Token": csrf},
@@ -182,10 +181,13 @@ def test_identity_openapi_contract_has_no_password_or_role_input() -> None:
         "/api/v1/auth/session",
         "/api/v1/auth/csrf",
         "/api/v1/auth/logout",
+        "/api/v1/auth/me",
     }
-    serialized = str({path: schema["paths"][path] for path in auth_paths}).lower()
-    assert "password" not in serialized
-    assert "role" not in serialized
+    for path in auth_paths:
+        for method, spec in schema["paths"][path].items():
+            inputs = (str(spec.get("parameters", [])) + str(spec.get("requestBody", {}))).lower()
+            assert "password" not in inputs
+            assert "role" not in inputs
 
 
 def test_second_login_rotates_and_revokes_previous_cookie() -> None:

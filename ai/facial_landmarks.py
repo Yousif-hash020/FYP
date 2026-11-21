@@ -61,7 +61,8 @@ class LandmarkExtractor:
         self,
         weights_path: Optional[str] = None,
         input_size: int = 192,
-        ear_blink_threshold: float = 0.18
+        ear_blink_threshold: float = 0.18,
+        device: str = "cuda",
     ):
         if weights_path is None:
             weights_path = str(get_model_path("facial_landmarks/2d106det.onnx"))
@@ -69,8 +70,10 @@ class LandmarkExtractor:
         self.weights_path = str(weights_path)
         self.input_size = input_size
         self.ear_blink_threshold = ear_blink_threshold
-        self.actual_provider = "CPU"
+        self.device = device
         self.lm_model = Landmark(model_file=self.weights_path)
+        sess = getattr(self.lm_model, "session", None)
+        self.actual_provider = "CUDA" if (sess and "CUDAExecutionProvider" in sess.get_providers()) else "CPU"
 
     def extract(
         self,

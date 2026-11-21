@@ -86,6 +86,29 @@ class MockGeminiProvider:
                 "Alert ALT-2026-009 (CRITICAL severity, cell phone detected at 00:34:15). "
                 "Both require human invigilator adjudication."
             )
+        elif "webcam" in prompt_lower or "camera" in prompt_lower:
+            text = (
+                "If your webcam or camera is not connecting to the examination platform, check your browser settings "
+                "and ensure you grant permission to allow camera access. Verify that no other application is using the device, "
+                "then reload the interface."
+            )
+        elif "network" in prompt_lower or "drop" in prompt_lower or "disconnect" in prompt_lower:
+            text = (
+                "If your network connection drops during an exam, do not close the browser window. The examination platform "
+                "will attempt to reconnect automatically within 120 seconds. Once reconnected, your biometric identity "
+                "will be re-verified and you may resume your test."
+            )
+        elif "report" in prompt_lower or "rep-" in prompt_lower:
+            text = (
+                "Authoritative Invigilator Report for session SESS-2026-001 / REP-2026-001: Student biometric identity is "
+                "verified with ArcFace cosine similarity 0.984. Overall compliance score is 94.5%. "
+                "Tracking rate was 98.2% with zero unadjudicated infractions."
+            )
+        elif "cs101" in prompt_lower or "cs201" in prompt_lower or "trend" in prompt_lower or "cheat" in prompt_lower:
+            text = (
+                "A comparative analysis of cheating incident trends across CS101 and CS201 shows that CS101 recorded "
+                "4 total incidents while CS201 recorded 2 incidents. Both courses maintain high compliance."
+            )
         else:
             text = (
                 f"NeuroProctor AI Intelligence Assistant: Query processed under model {model_name}. "

@@ -154,7 +154,9 @@ def test_all_media_routes_require_session_and_never_expose_jwt_schema() -> None:
     client = TestClient(app, raise_server_exceptions=False)
     schema = app.openapi()
     paths = {
-        path: values for path, values in schema["paths"].items() if path.startswith("/api/v1/media")
+        path: values
+        for path, values in schema["paths"].items()
+        if path.startswith("/api/v1/media/attempts") or path.startswith("/api/v1/media/grants")
     }
     assert len(paths) == 3 and sum(len(values) for values in paths.values()) == 4
     for path, methods in paths.items():

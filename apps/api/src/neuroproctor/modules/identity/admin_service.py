@@ -475,6 +475,52 @@ class AdminAuthService:
             )
             return row.to_pydantic()
 
+    def reset_invigilator_password(
+        self,
+        email: str,
+        new_password: str,
+        client_ip: str | None = None,
+    ) -> None:
+        """Reset password and activate an existing invigilator account securely."""
+        from sqlalchemy import func
+        from neuroproctor.modules.invigilators.models import InvigilatorCredentialRow
+
+        norm_email = email.strip().lower()
+        valid, error_msg = validate_password_strength(new_password)
+        if not valid:
+            raise ValueError(error_msg)
+
+        now = utcnow()
+        with self.db.session_scope() as session:
+            row = session.scalar(
+                select(InvigilatorCredentialRow).where(
+                    func.lower(InvigilatorCredentialRow.email) == norm_email
+                )
+            )
+            if row is None:
+                raise ValueError(f"Invigilator with email '{norm_email}' does not exist")
+
+            row.password_hash = hash_password(new_password)
+            row.status = "ACTIVE"
+            row.failed_attempts = 0
+            row.locked_until = None
+            row.updated_at = now
+
+            self._log_audit(
+                session=session,
+                action="auth.invigilator_password_reset",
+                status="SUCCESS",
+                institution_id=row.institution_id,
+                actor_id=row.id,
+                actor_email=norm_email,
+                client_ip=client_ip,
+                details={"action": "password_reset_and_activated"},
+            )
+            logger.info(
+                "AUDIT SUCCESS [INVIGILATOR_PASSWORD_RESET]: Password reset and account activated for %s",
+                norm_email,
+            )
+
     def _log_audit(
         self,
         session: Any,

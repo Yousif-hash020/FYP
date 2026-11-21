@@ -5,6 +5,21 @@ eye gaze tracking, presentation attack detection (PAD), proctoring object detect
 examination-aware answer-sheet detection, face tracking, and temporal behavior fusion.
 """
 
+import os
+import sys
+
+# Ensure Windows finds CUDA 12 and cuDNN 9 runtime DLLs bundled with PyTorch
+if sys.platform == "win32":
+    try:
+        import torch
+        torch_lib = os.path.join(os.path.dirname(torch.__file__), "lib")
+        if os.path.exists(torch_lib):
+            if hasattr(os, "add_dll_directory"):
+                os.add_dll_directory(torch_lib)
+            os.environ["PATH"] = torch_lib + os.pathsep + os.environ.get("PATH", "")
+    except Exception:
+        pass
+
 from .telemetry_contract import (
     ExamObservationTelemetry,
     VALID_EVENT_TYPES,

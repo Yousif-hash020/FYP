@@ -312,14 +312,14 @@ class UnifiedFacialAIAdapter:
 
         # Initialize engines
         print(f"[UnifiedAI] Initializing NeuroProctor AI Models on {self.device.upper()} from {self.models_dir}...")
-        self.detector = FaceDetector(str(det_weights), conf_threshold=0.45, device="cpu")
+        self.detector = FaceDetector(str(det_weights), conf_threshold=0.45, device=self.device)
         self.verification = FaceVerificationEngine(
             str(arc_weights),
             match_threshold=production_threshold,
             mismatch_threshold=mismatch_threshold,
-            device="cpu"
+            device=self.device
         )
-        self.landmarks = LandmarkExtractor(str(lm_weights))
+        self.landmarks = LandmarkExtractor(str(lm_weights), device=self.device)
         self.head_pose = HeadPoseEstimator(str(hp_weights), device=self.device)
         self.gaze = GazeEstimator(weights_path=str(gaze_weights), device=self.device)
         self.anti_spoof = AntiSpoofingEngine(weights_path=str(pad_weights), device=self.device)
@@ -341,17 +341,40 @@ class UnifiedFacialAIAdapter:
         self.enrolled_templates: Dict[str, np.ndarray] = {}
 
         # Multi-candidate independent temporal states and adaptive scheduling caches
-        self.candidate_temporal_engines: Dict[int, ExaminationTemporalFusionEngine] = {}
-        self.candidate_last_telemetry: Dict[int, CandidateTelemetry] = {}
-        self.candidate_last_frame_analyzed: Dict[int, int] = {}
+        # Scoped strictly by 4-tuple: (institution_id, group_session_id, camera_source, track_id)
+        self.candidate_temporal_engines: Dict[Tuple[str, str, str, int], ExaminationTemporalFusionEngine] = {}
+        self.candidate_last_telemetry: Dict[Tuple[str, str, str, int], CandidateTelemetry] = {}
+        self.candidate_last_frame_analyzed: Dict[Tuple[str, str, str, int], int] = {}
         self.max_candidate_biometrics_per_frame: int = 4
 
         # Identity cache configuration (monotonic elapsed time + contextual validity):
         self.max_identity_cache_age_seconds: float = 3.5  # Re-verify after 3.5s elapsed monotonic time
-        # Key: (group_session_id, camera_source, track_id) -> Dict[str, Any]
-        self.candidate_identity_cache: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
+        # Key: (institution_id, group_session_id, camera_source, track_id) -> Dict[str, Any]
+        self.candidate_identity_cache: Dict[Tuple[str, str, str, int], Dict[str, Any]] = {}
+        self._active_ephemeral_session: Optional[str] = None
 
         print("[UnifiedAI] All AI models and examination fusion layers initialized successfully.")
+
+    def _scoped_candidate_key(
+        self,
+        t_id: int,
+        institution_id: Optional[str] = None,
+        group_session_id: Optional[str] = None,
+        camera_source: str = "laptop_webcam",
+        student_id: Optional[str] = None,
+    ) -> Tuple[str, str, str, int]:
+        """Derives a fully qualified, collision-free candidate state key."""
+        inst = str(institution_id or "default_institution")
+        if group_session_id:
+            sess = str(group_session_id)
+        elif student_id:
+            sess = f"student_scoped_{student_id}"
+        else:
+            if not getattr(self, "_active_ephemeral_session", None):
+                self._active_ephemeral_session = uuid.uuid4().hex
+            sess = f"ephemeral_session_{self._active_ephemeral_session}"
+        cam = str(camera_source or "laptop_webcam")
+        return (inst, sess, cam, t_id)
 
     def get_execution_providers(self) -> Dict[str, str]:
         """Reports verified execution provider status for every proctoring model/engine."""
@@ -378,6 +401,7 @@ class UnifiedFacialAIAdapter:
         self.candidate_last_telemetry.clear()
         self.candidate_last_frame_analyzed.clear()
         self.candidate_identity_cache.clear()
+        self._active_ephemeral_session = None
 
     # -------------------------------------------------------------------------
     # Core Method Implementations
@@ -712,10 +736,11 @@ class UnifiedFacialAIAdapter:
         else:
             urgency_list = []
             for t in tracked_faces:
-                frames_since = frame_idx - self.candidate_last_frame_analyzed.get(t.track_id, -100)
+                cand_k = self._scoped_candidate_key(t.track_id, institution_id, group_session_id, camera_source, student_id)
+                frames_since = frame_idx - self.candidate_last_frame_analyzed.get(cand_k, -100)
                 last_susp = 0.0
-                if t.track_id in self.candidate_last_telemetry:
-                    last_susp = self.candidate_last_telemetry[t.track_id].suspicion_score
+                if cand_k in self.candidate_last_telemetry:
+                    last_susp = self.candidate_last_telemetry[cand_k].suspicion_score
                 urgency = frames_since * 10.0 + last_susp
                 urgency_list.append((urgency, t.track_id))
             urgency_list.sort(reverse=True)
@@ -726,6 +751,7 @@ class UnifiedFacialAIAdapter:
 
         for tf in tracked_faces:
             t_id = tf.track_id
+            cand_key = self._scoped_candidate_key(t_id, institution_id, group_session_id, camera_source, target_cand_id)
             fx1, fy1, fx2, fy2 = tf.bbox
             fw = max(1.0, fx2 - fx1)
             fh = max(1.0, fy2 - fy1)
@@ -826,7 +852,7 @@ class UnifiedFacialAIAdapter:
                 c_cand_id = tf.student_id
 
                 if best_det is not None and self.enrolled_templates:
-                    cache_key = (str(group_session_id or "default"), str(camera_source or "laptop_webcam"), t_id)
+                    cache_key = cand_key
                     cached_id = self.candidate_identity_cache.get(cache_key)
                     now_mono = time.monotonic()
 
@@ -1004,7 +1030,7 @@ class UnifiedFacialAIAdapter:
                     unexpected_proximity=unexpected_proximity,
                 )
 
-                cand_engine = self.candidate_temporal_engines.setdefault(t_id, ExaminationTemporalFusionEngine())
+                cand_engine = self.candidate_temporal_engines.setdefault(cand_key, ExaminationTemporalFusionEngine())
                 cand_temp_res = cand_engine.process_frame(
                     c_signals,
                     institution_id=institution_id,
@@ -1044,12 +1070,12 @@ class UnifiedFacialAIAdapter:
                     observation_timestamp_ms=now_ms,
                     observation_age_seconds=0.0,
                 )
-                self.candidate_last_telemetry[t_id] = c_telemetry
-                self.candidate_last_frame_analyzed[t_id] = frame_idx
+                self.candidate_last_telemetry[cand_key] = c_telemetry
+                self.candidate_last_frame_analyzed[cand_key] = frame_idx
 
             else:
                 # Unscheduled candidate in dense hall: interpolate position, retain biometrics & update temporal state
-                prev_c = self.candidate_last_telemetry.get(t_id)
+                prev_c = self.candidate_last_telemetry.get(cand_key)
                 if prev_c is not None:
                     prev_ts = getattr(prev_c, "observation_timestamp_ms", 0.0) or (now_ms - 100.0)
                     obs_age = round((now_ms - prev_ts) / 1000.0, 3)
@@ -1091,7 +1117,7 @@ class UnifiedFacialAIAdapter:
                         unknown_person_count=unknown_faces_count,
                         unexpected_proximity=unexpected_proximity,
                     )
-                    cand_engine = self.candidate_temporal_engines.setdefault(t_id, ExaminationTemporalFusionEngine())
+                    cand_engine = self.candidate_temporal_engines.setdefault(cand_key, ExaminationTemporalFusionEngine())
                     cand_temp_res = cand_engine.process_frame(
                         c_signals,
                         institution_id=institution_id,
@@ -1164,7 +1190,7 @@ class UnifiedFacialAIAdapter:
                         observation_timestamp_ms=now_ms,
                         observation_age_seconds=0.0,
                     )
-                self.candidate_last_telemetry[t_id] = c_telemetry
+                self.candidate_last_telemetry[cand_key] = c_telemetry
 
             candidate_telemetry_list.append(c_telemetry)
 

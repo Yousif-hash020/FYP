@@ -588,6 +588,31 @@ async def run_frame_inference(
     except Exception as e:
         raise ApiError("INVALID_FRAME", f"Base64 image decoding failed: {e}", 400)
 
+    # Production Session Isolation:
+    # Validate required authorized institution/session context and fail closed when missing or invalid
+    from neuroproctor.modules.demo_university.persistence import DatabaseManager
+    from neuroproctor.modules.demo_university.models import DemoGroupSessionRow
+
+    eff_institution_id = body.institution_id
+    db = DatabaseManager.get_instance()
+    with db.session_scope() as db_session:
+        session_row = db_session.get(DemoGroupSessionRow, body.group_session_id)
+        if session_row is None:
+            raise ApiError(
+                "SESSION_NOT_FOUND",
+                f"Group session '{body.group_session_id}' not found in active examination directory.",
+                404,
+            )
+        if eff_institution_id is None:
+            eff_institution_id = session_row.institution_id
+
+    if not eff_institution_id:
+        raise ApiError(
+            "INSTITUTION_CONTEXT_REQUIRED",
+            "Institution identity is required for examination session inference.",
+            400,
+        )
+
     ai_service = CentralFaceAIService.get_instance()
     alert_repo = getattr(request.app.state, "alert_repository", None)
 
@@ -597,7 +622,7 @@ async def run_frame_inference(
         image_bytes=image_bytes,
         timestamp_ms=body.timestamp_ms,
         student_id=body.student_id,
-        institution_id=body.institution_id,
+        institution_id=eff_institution_id,
         exam_id=body.exam_id,
         alert_repo=alert_repo,
     )

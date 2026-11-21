@@ -616,6 +616,63 @@ class InvigilatorService:
             )
             session.add(audit)
 
+    def reset_invigilator_password(
+        self,
+        institution_id: UUID,
+        invigilator_id: UUID,
+        new_password: str,
+        actor_admin_id: UUID,
+        actor_admin_email: str,
+        client_ip: str | None = None,
+    ) -> InvigilatorProfile:
+        """Administrative password reset for an invigilator account.
+
+        Strictly initiated by authorized University Administrator.
+        Audit log strictly records the admin principal as actor and invigilator as target.
+        """
+        is_valid, err_msg = validate_password_strength(new_password)
+        if not is_valid:
+            raise ApiError("WEAK_PASSWORD", err_msg or "Password does not meet complexity requirements.", 400)
+
+        with self._db.session_scope() as session:
+            cred_row = session.scalar(
+                select(InvigilatorCredentialRow).where(
+                    InvigilatorCredentialRow.id == invigilator_id,
+                    InvigilatorCredentialRow.institution_id == institution_id,
+                )
+            )
+            if not cred_row:
+                raise ApiError("INVIGILATOR_NOT_FOUND", "Invigilator record not found", 404)
+
+            now = datetime.now(UTC)
+            cred_row.password_hash = hash_password(new_password)
+            cred_row.status = "ACTIVE"
+            cred_row.failed_attempts = 0
+            cred_row.locked_until = None
+            cred_row.updated_at = now
+
+            audit = AdminAuditLogRow(
+                id=uuid4(),
+                actor_id=actor_admin_id,
+                actor_email=actor_admin_email,
+                action="auth.invigilator_password_reset",
+                status="SUCCESS",
+                institution_id=institution_id,
+                client_ip=client_ip,
+                details={
+                    "action": "admin_reset_invigilator_password",
+                    "target_invigilator_id": str(cred_row.id),
+                    "target_email": cred_row.email,
+                    "target_status": cred_row.status,
+                },
+                created_at=now,
+            )
+            session.add(audit)
+            session.flush()
+
+            assigned_count = self._count_assigned_sessions(session, cred_row.id, cred_row.invigilator_id)
+            return cred_row.to_pydantic(assigned_sessions_count=assigned_count)
+
     # -------------------------------------------------------------------------
     # Assignment-Level Queries & Validation
     # -------------------------------------------------------------------------

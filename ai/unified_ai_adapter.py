@@ -331,6 +331,7 @@ class UnifiedFacialAIAdapter:
 
         # Multi-Frame Face Tracker
         self.face_tracker = MultiFrameFaceTracker()
+        self._session_trackers: Dict[Tuple[str, str, str], MultiFrameFaceTracker] = {}
 
         # Answer Sheet Detector
         self.answer_sheet_detector = CompositeAnswerSheetDetector() if enable_answer_sheet else None
@@ -391,8 +392,29 @@ class UnifiedFacialAIAdapter:
             "temporal_fusion": "CPU",
         }
 
+    def get_tracker(
+        self,
+        institution_id: Optional[str] = None,
+        group_session_id: Optional[str] = None,
+        camera_source: Optional[str] = None,
+    ) -> MultiFrameFaceTracker:
+        """Retrieves or creates a session-and-camera isolated face tracker."""
+        inst = str(institution_id or "default_institution")
+        if group_session_id:
+            sess = str(group_session_id)
+        else:
+            if not getattr(self, "_active_ephemeral_session", None):
+                self._active_ephemeral_session = uuid.uuid4().hex
+            sess = f"ephemeral_session_{self._active_ephemeral_session}"
+        cam = str(camera_source or "laptop_webcam")
+        key = (inst, sess, cam)
+        if key not in self._session_trackers:
+            self._session_trackers[key] = MultiFrameFaceTracker()
+        return self._session_trackers[key]
+
     def reset_temporal_state(self) -> None:
         """Resets temporal tracker and fusion buffers for a new exam session."""
+        self._session_trackers.clear()
         self.face_tracker = MultiFrameFaceTracker()
         if self.temporal_engine:
             self.temporal_engine.reset()
@@ -667,13 +689,15 @@ class UnifiedFacialAIAdapter:
         if paper_detected:
             events.append("PAPER_DETECTED")
 
-        # 4. Multi-Frame Tracker (Assign stable track IDs)
+        # 4. Multi-Frame Tracker (Assign stable track IDs per session and camera source)
         t0 = time.perf_counter()
-        tracked_faces = self.face_tracker.update(
+        tracker = self.get_tracker(institution_id, group_session_id, camera_source)
+        tracked_faces = tracker.update(
             dets,
             frame.shape,
             timestamp_ms=now_ms,
         )
+        self.face_tracker = tracker
         latencies["face_tracker_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
 
         # 5. Multi-Face Classification & Intimate Desk Collusion Check

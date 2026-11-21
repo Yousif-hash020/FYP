@@ -19,6 +19,7 @@ from neuroproctor.common.rbac import (
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.invigilators.models import (
     AcceptInvitationRequest,
+    AdminResetInvigilatorPasswordRequest,
     ChangePasswordRequest,
     CreateInvigilatorRequest,
     InvitationDetailsResponse,
@@ -221,6 +222,38 @@ async def set_invigilator_status(
         invigilator_id=invigilator_id,
         new_status=body.status,
         actor_admin_id=admin_id,
+    )
+
+
+@router.post("/{invigilator_id}/reset-password", response_model=InvigilatorProfile)
+async def reset_invigilator_password(
+    invigilator_id: UUID,
+    body: AdminResetInvigilatorPasswordRequest,
+    request: Request,
+    session: Annotated[UserSession, Depends(require_university_admin)],
+    service: InvigilatorService = Depends(get_invigilator_service),
+) -> InvigilatorProfile:
+    """Reset password and activate an invigilator account.
+
+    Strictly restricted to University Administrators. An Invigilator caller will be rejected with HTTP 403 FORBIDDEN.
+    Actor identity is derived strictly from the verified session principal.
+    """
+    if session.institution_id is None:
+        raise ApiError("INSTITUTION_CONTEXT_REQUIRED", "Institution identity is required.", 403)
+
+    try:
+        admin_id = UUID(session.subject)
+    except Exception:
+        admin_id = session.institution_id
+
+    client_ip = request.client.host if request.client else None
+    return service.reset_invigilator_password(
+        institution_id=session.institution_id,
+        invigilator_id=invigilator_id,
+        new_password=body.new_password,
+        actor_admin_id=admin_id,
+        actor_admin_email=session.email or "system_admin",
+        client_ip=client_ip,
     )
 
 

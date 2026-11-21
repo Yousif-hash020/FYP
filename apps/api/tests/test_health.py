@@ -213,6 +213,7 @@ def test_openapi_contains_implemented_routes() -> None:
         "/api/v1/invigilators",
         "/api/v1/invigilators/{invigilator_id}",
         "/api/v1/invigilators/{invigilator_id}/reinvite",
+        "/api/v1/invigilators/{invigilator_id}/reset-password",
         "/api/v1/invigilators/{invigilator_id}/status",
         "/api/v1/invigilators/{invigilator_id}/sessions",
         "/api/v1/invigilators/invitation/{token}",

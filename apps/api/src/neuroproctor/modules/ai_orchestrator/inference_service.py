@@ -189,8 +189,10 @@ class CentralFaceAIService:
         self._is_initialized = False
         self._queue: asyncio.Queue[FrameInferenceRequest] = asyncio.Queue(maxsize=5)
         self._last_processed_telemetry: dict[UUID, dict[str, Any]] = {}
-        # Candidate temporal behavior state: (group_session_id, track_id) -> state dict
-        self._candidate_states: dict[tuple[UUID, int], dict[str, Any]] = {}
+        # Candidate temporal behavior state: (group_session_id, camera_source, track_id) -> state dict
+        self._candidate_states: dict[tuple[UUID, CameraSource, int], dict[str, Any]] = {}
+        # Trackers strictly partitioned per (group_session_id, camera_source)
+        self._session_trackers: dict[tuple[UUID, CameraSource], Any] = {}
 
     @classmethod
     def get_instance(cls) -> CentralFaceAIService:
@@ -295,8 +297,13 @@ class CentralFaceAIService:
         # 1. Low-Level Computer Vision Pipeline
         # A. Face Detections
         dets = await asyncio.to_thread(self.adapter.detector.detect, frame)
-        # B. Multi-Frame Tracker (Assign stable track IDs)
-        tracked_faces = self.adapter.face_tracker.update(
+        # B. Multi-Frame Tracker (Assign stable track IDs strictly isolated per session and camera stream)
+        tracker_key = (req.group_session_id, req.camera_source)
+        if tracker_key not in self._session_trackers:
+            from ai.face_tracker import MultiFrameFaceTracker
+            self._session_trackers[tracker_key] = MultiFrameFaceTracker()
+        tracker = self._session_trackers[tracker_key]
+        tracked_faces = tracker.update(
             dets,
             frame.shape,
             timestamp_ms=req.timestamp_ms,

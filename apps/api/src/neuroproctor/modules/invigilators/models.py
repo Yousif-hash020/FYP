@@ -163,6 +163,12 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(min_length=12, max_length=128)
 
 
+class AdminResetInvigilatorPasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    new_password: str = Field(min_length=12, max_length=128)
+
+
 class InvigilatorPageResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

@@ -479,6 +479,8 @@ class AdminAuthService:
         self,
         email: str,
         new_password: str,
+        actor_admin_id: UUID | None = None,
+        actor_admin_email: str | None = None,
         client_ip: str | None = None,
     ) -> None:
         """Reset password and activate an existing invigilator account securely."""
@@ -511,13 +513,19 @@ class AdminAuthService:
                 action="auth.invigilator_password_reset",
                 status="SUCCESS",
                 institution_id=row.institution_id,
-                actor_id=row.id,
-                actor_email=norm_email,
+                actor_id=actor_admin_id,
+                actor_email=actor_admin_email or "system_admin",
                 client_ip=client_ip,
-                details={"action": "password_reset_and_activated"},
+                details={
+                    "action": "admin_reset_invigilator_password",
+                    "target_invigilator_id": str(row.id),
+                    "target_email": row.email,
+                    "target_status": row.status,
+                },
             )
             logger.info(
-                "AUDIT SUCCESS [INVIGILATOR_PASSWORD_RESET]: Password reset and account activated for %s",
+                "AUDIT SUCCESS [INVIGILATOR_PASSWORD_RESET]: Admin %s reset password for %s",
+                actor_admin_email or "system_admin",
                 norm_email,
             )
 

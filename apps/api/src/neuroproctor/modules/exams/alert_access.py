@@ -72,49 +72,44 @@ class SQLExamAlertAccess(ExamAlertAccessPort):
             if is_production_mode():
                 raise
 
-        # 2. Resilient SQLite development fallback via DatabaseManager
-        from neuroproctor.modules.demo_university.persistence import DatabaseManager
-        from neuroproctor.modules.demo_university.models import DemoExamRow, DemoGroupSessionRow
+        # 2. Resilient SQLite development fallback via DemoUniversityStore
+        from neuroproctor.modules.demo_university.store import DemoUniversityStore
 
-        with DatabaseManager.get_instance().session_scope() as session:
-            target_tenant = (
-                access.principal.institution_id
-                if isinstance(access.principal.institution_id, UUID)
-                else UUID(str(access.principal.institution_id))
-            )
-            target_exam = exam_id if isinstance(exam_id, UUID) else UUID(str(exam_id))
-            demo_exam = session.get(DemoExamRow, target_exam)
-            if demo_exam is None:
-                raise ApiError("RESOURCE_NOT_FOUND", "Exam not found", 404)
-            if demo_exam.institution_id != target_tenant:
-                raise ApiError(
-                    "AUTHORIZATION_DENIED",
-                    "Exam does not belong to authorized institution",
-                    403,
-                )
-
-            assigned = (
-                session.scalar(
-                    select(DemoGroupSessionRow.id).where(
-                        DemoGroupSessionRow.institution_id == target_tenant,
-                        DemoGroupSessionRow.exam_id == target_exam,
-                        DemoGroupSessionRow.primary_invigilator_id == access.principal.id,
-                    )
-                )
-                is not None
+        store = DemoUniversityStore.get_instance()
+        target_tenant = (
+            access.principal.institution_id
+            if isinstance(access.principal.institution_id, UUID)
+            else UUID(str(access.principal.institution_id))
+        )
+        target_exam = exam_id if isinstance(exam_id, UUID) else UUID(str(exam_id))
+        demo_exam = next((e for e in store.exams if e.id == target_exam), None)
+        if demo_exam is None:
+            raise ApiError("RESOURCE_NOT_FOUND", "Exam not found", 404)
+        if demo_exam.institution_id != target_tenant:
+            raise ApiError(
+                "AUTHORIZATION_DENIED",
+                "Exam does not belong to authorized institution",
+                403,
             )
 
-            if not is_admin and not assigned:
-                raise ApiError(
-                    "AUTHORIZATION_DENIED",
-                    "Access to exam alerts is restricted to assigned invigilators",
-                    403,
-                )
+        assigned = any(
+            gs.institution_id == target_tenant
+            and gs.exam_id == target_exam
+            and gs.primary_invigilator_id == access.principal.id
+            for gs in store.group_sessions
+        )
 
-            return ExamInvigilatorAdmission(
-                institution_id=target_tenant,
-                exam_id=target_exam,
-                actor_id=access.principal.id,
-                is_assigned=assigned,
-                is_admin=is_admin,
+        if not is_admin and not assigned:
+            raise ApiError(
+                "AUTHORIZATION_DENIED",
+                "Access to exam alerts is restricted to assigned invigilators",
+                403,
             )
+
+        return ExamInvigilatorAdmission(
+            institution_id=target_tenant,
+            exam_id=target_exam,
+            actor_id=access.principal.id,
+            is_assigned=assigned,
+            is_admin=is_admin,
+        )

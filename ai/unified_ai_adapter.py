@@ -56,6 +56,69 @@ from .temporal_fusion import (
 
 
 @dataclass
+class CandidateTelemetry:
+    """Detailed candidate-wise biometrics, temporal state, and alerts."""
+    track_id: int
+    candidate_id: Optional[str]
+    face_bbox: Tuple[float, float, float, float]
+    verification_status: str
+    similarity_score: float
+    is_verified: bool
+    head_yaw: float
+    head_pitch: float
+    head_roll: float
+    head_direction: str
+    gaze_yaw: float
+    gaze_pitch: float
+    gaze_direction: str
+    is_gaze_on_screen: bool
+    liveness_score: float
+    spoof_probability: float
+    is_bona_fide: bool
+    is_writing_posture: bool
+    writing_posture_score: float
+    has_answer_sheet: bool
+    desk_roi: Tuple[float, float, float, float]
+    associated_phone: bool
+    behaviour_state: str
+    suspicion_score: float
+    events: List[str]
+    last_analyzed_frame: int
+    exam_telemetry_events: List[ExamObservationTelemetry] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "track_id": self.track_id,
+            "candidate_id": self.candidate_id,
+            "face_bbox": [round(c, 1) for c in self.face_bbox],
+            "verification_status": self.verification_status,
+            "similarity_score": round(self.similarity_score, 4),
+            "is_verified": self.is_verified,
+            "head_yaw": round(self.head_yaw, 2),
+            "head_pitch": round(self.head_pitch, 2),
+            "head_roll": round(self.head_roll, 2),
+            "head_direction": self.head_direction,
+            "gaze_yaw": round(self.gaze_yaw, 2),
+            "gaze_pitch": round(self.gaze_pitch, 2),
+            "gaze_direction": self.gaze_direction,
+            "is_gaze_on_screen": self.is_gaze_on_screen,
+            "liveness_score": round(self.liveness_score, 4),
+            "spoof_probability": round(self.spoof_probability, 4),
+            "is_bona_fide": self.is_bona_fide,
+            "is_writing_posture": self.is_writing_posture,
+            "writing_posture_score": round(self.writing_posture_score, 3),
+            "has_answer_sheet": self.has_answer_sheet,
+            "desk_roi": [round(c, 1) for c in self.desk_roi],
+            "associated_phone": self.associated_phone,
+            "behaviour_state": self.behaviour_state,
+            "suspicion_score": round(self.suspicion_score, 2),
+            "events": self.events,
+            "last_analyzed_frame": self.last_analyzed_frame,
+            "exam_telemetry_events": [e.to_dict() for e in self.exam_telemetry_events],
+        }
+
+
+@dataclass
 class ProctoringUnifiedTelemetry:
     """Standardized output telemetry schema for NeuroProctor frame processing."""
     frame_idx: int
@@ -101,6 +164,7 @@ class ProctoringUnifiedTelemetry:
     paper_bbox: Optional[Tuple[float, float, float, float]] = None
     exam_telemetry_events: List[ExamObservationTelemetry] = field(default_factory=list)
     tracked_face_id: Optional[int] = None
+    candidate_telemetry: List[CandidateTelemetry] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -117,10 +181,36 @@ class ProctoringUnifiedTelemetry:
         d["writing_posture_score"] = round(self.writing_posture_score, 3)
         d["paper_confidence"] = round(self.paper_confidence, 4)
         d["exam_telemetry_events"] = [e.to_dict() for e in self.exam_telemetry_events]
+        d["candidate_telemetry"] = [c.to_dict() if hasattr(c, "to_dict") else c for c in self.candidate_telemetry]
         return d
 
     def to_frame_context_dict(self) -> Dict[str, Any]:
         """Maps output directly to the main NeuroProctor FrameContext schema."""
+        faces_list = []
+        if self.candidate_telemetry:
+            for c in self.candidate_telemetry:
+                faces_list.append({
+                    "bbox": c.face_bbox,
+                    "student_id": c.candidate_id,
+                    "similarity": c.similarity_score,
+                    "verified": c.is_verified,
+                    "status": c.verification_status,
+                    "liveness": c.liveness_score,
+                    "is_bona_fide": c.is_bona_fide,
+                    "tracked_id": c.track_id,
+                })
+        elif self.face_detected:
+            faces_list.append({
+                "bbox": self.primary_bbox,
+                "student_id": self.student_id,
+                "similarity": self.similarity_score,
+                "verified": self.is_verified,
+                "status": self.verification_status,
+                "liveness": self.liveness_score,
+                "is_bona_fide": self.is_bona_fide,
+                "tracked_id": self.tracked_face_id,
+            })
+
         return {
             "frame_number": self.frame_idx,
             "timestamp": self.timestamp_ms,
@@ -137,16 +227,7 @@ class ProctoringUnifiedTelemetry:
                 "paper_confidence": self.paper_confidence,
                 "paper_bbox": self.paper_bbox,
             },
-            "faces": [{
-                "bbox": self.primary_bbox,
-                "student_id": self.student_id,
-                "similarity": self.similarity_score,
-                "verified": self.is_verified,
-                "status": self.verification_status,
-                "liveness": self.liveness_score,
-                "is_bona_fide": self.is_bona_fide,
-                "tracked_id": self.tracked_face_id,
-            }] if self.face_detected else [],
+            "faces": faces_list,
             "head_pose": {
                 "yaw": self.head_yaw,
                 "pitch": self.head_pitch,
@@ -166,6 +247,7 @@ class ProctoringUnifiedTelemetry:
                 "paper_detected": self.paper_detected,
                 "writing_score": self.writing_posture_score,
             },
+            "candidate_telemetry": [c.to_dict() if hasattr(c, "to_dict") else c for c in self.candidate_telemetry],
             "events": self.events,
             "suspicion_score": self.suspicion_score,
             "telemetry_events": [e.to_dict() for e in self.exam_telemetry_events],
@@ -247,6 +329,13 @@ class UnifiedFacialAIAdapter:
 
         # Enrolled student templates cache: student_id -> (512,) float32
         self.enrolled_templates: Dict[str, np.ndarray] = {}
+
+        # Multi-candidate independent temporal states and adaptive scheduling caches
+        self.candidate_temporal_engines: Dict[int, ExaminationTemporalFusionEngine] = {}
+        self.candidate_last_telemetry: Dict[int, CandidateTelemetry] = {}
+        self.candidate_last_frame_analyzed: Dict[int, int] = {}
+        self.max_candidate_biometrics_per_frame: int = 4
+
         print("[UnifiedAI] All AI models and examination fusion layers initialized successfully.")
 
     def reset_temporal_state(self) -> None:
@@ -256,6 +345,9 @@ class UnifiedFacialAIAdapter:
             self.temporal_engine.reset()
         if self.object_detector:
             self.object_detector.reset_temporal()
+        self.candidate_temporal_engines.clear()
+        self.candidate_last_telemetry.clear()
+        self.candidate_last_frame_analyzed.clear()
 
     # -------------------------------------------------------------------------
     # Core Method Implementations
@@ -467,7 +559,67 @@ class UnifiedFacialAIAdapter:
         face_detected = (face_count > 0)
         is_absent = (face_count == 0)
 
-        # Multi-Face & Multi-Candidate Classification in Examination View
+        # 2. Object Detection (Full frame: Person & Phone)
+        t0 = time.perf_counter()
+        obj_res = self.object_detector.detect(frame)
+        latencies["object_detection_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+
+        phone_detected = obj_res.mobile_phone_visible
+        phone_count = obj_res.phone_count
+        phone_boxes = list(obj_res.phone_boxes)
+
+        if obj_res.additional_person_visible:
+            events.append("MULTIPLE_PERSONS_VISIBLE")
+
+        # 3. Answer Sheet & Desk Workspace Detection (Full frame)
+        paper_detected = False
+        paper_conf = 0.0
+        paper_bbox = None
+        writing_score = 0.0
+
+        if self.answer_sheet_detector:
+            t0 = time.perf_counter()
+            sheet_res = self.answer_sheet_detector.detect(frame)
+            latencies["answer_sheet_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+            paper_detected = sheet_res.detected
+            paper_conf = sheet_res.confidence
+            paper_bbox = sheet_res.paper_bbox
+            writing_score = sheet_res.writing_posture_score
+
+        # Suppress phone false positives overlapping answer sheet
+        if paper_detected and paper_bbox and phone_detected:
+            def _box_iou(b1, b2):
+                x1 = max(b1[0], b2[0])
+                y1 = max(b1[1], b2[1])
+                x2 = min(b1[2], b2[2])
+                y2 = min(b1[3], b2[3])
+                inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+                a1 = max(0.0, b1[2] - b1[0]) * max(0.0, b1[3] - b1[1])
+                a2 = max(0.0, b2[2] - b2[0]) * max(0.0, b2[3] - b2[1])
+                union = a1 + a2 - inter
+                return inter / union if union > 0 else 0.0
+
+            clean_phones = [b for b in phone_boxes if _box_iou(b, paper_bbox) < 0.40]
+            if len(clean_phones) < len(phone_boxes):
+                phone_boxes = clean_phones
+                phone_count = len(clean_phones)
+                phone_detected = phone_count > 0
+
+        if phone_detected:
+            events.append(f"MOBILE_PHONE_DETECTED_{phone_count}")
+        if paper_detected:
+            events.append("PAPER_DETECTED")
+
+        # 4. Multi-Frame Tracker (Assign stable track IDs)
+        t0 = time.perf_counter()
+        tracked_faces = self.face_tracker.update(
+            dets,
+            frame.shape,
+            timestamp_ms=now_ms,
+        )
+        latencies["face_tracker_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+
+        # 5. Multi-Face Classification & Intimate Desk Collusion Check
         matched_candidates: List[str] = []
         unknown_faces_count = 0
         invigilator_detected = False
@@ -507,7 +659,6 @@ class UnifiedFacialAIAdapter:
         elif face_count == 1 and student_id:
             matched_candidates.append(student_id)
 
-        # Only flag unauthorized multiple faces when unknown person is present or desk collusion
         multiple_faces = (unknown_faces_count > 0 or unexpected_proximity)
         if face_count > 1 and unknown_faces_count == 0 and not unexpected_proximity:
             events.append("GROUP_EXAM_REGISTERED_CANDIDATES")
@@ -516,198 +667,401 @@ class UnifiedFacialAIAdapter:
         elif unknown_faces_count > 0:
             events.append("UNAUTHORIZED_PERSON_DETECTED")
 
-        primary_face = None
-        if face_detected:
-            if student_id and student_id in self.enrolled_templates and len(dets) > 1:
-                target_emb = self.enrolled_templates[student_id]
-                best_match_idx = 0
-                best_match_sim = -1.0
-                for d_idx, d_face in enumerate(dets):
-                    aligned_d = align_face_112(frame, d_face.landmarks)
-                    d_emb = self.verification.extract_embedding(aligned_d, input_color_format="BGR")
-                    sim_val = float(np.dot(d_emb, target_emb))
-                    if sim_val > best_match_sim:
-                        best_match_sim = sim_val
-                        best_match_idx = d_idx
-                primary_face = dets[best_match_idx]
-            else:
-                primary_face = dets[0]
-        primary_bbox = primary_face.bbox if primary_face else None
-
-        # 2. Face Verification
-        ver_status = "NOT_REQUESTED"
-        similarity = 0.0
-        is_verified = False
-
-        if student_id and student_id in self.enrolled_templates and primary_face:
-            t0 = time.perf_counter()
-            aligned = align_face_112(frame, primary_face.landmarks)
-            probe_emb = self.verification.extract_embedding(aligned, input_color_format="BGR")
-            latencies["verification_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
-
-            similarity = float(np.dot(probe_emb, self.enrolled_templates[student_id]))
-            if similarity >= self.production_threshold:
-                ver_status = "MATCH"
-                is_verified = True
-            elif similarity < self.mismatch_threshold:
-                ver_status = "MISMATCH"
-                is_verified = False
-                events.append("IMPERSONATION_MISMATCH")
-            else:
-                ver_status = "UNCERTAIN"
-                is_verified = False
-                events.append("BIOMETRIC_UNCERTAIN")
-        elif student_id and student_id not in self.enrolled_templates:
-            ver_status = "STUDENT_NOT_ENROLLED"
-        elif not primary_face:
-            ver_status = "FACE_UNAVAILABLE"
-
-        # 3. Facial Landmarks
-        lm_res = None
-        if primary_face:
-            t0 = time.perf_counter()
-            lm_res = self.landmarks.extract(frame, primary_face.bbox)
-            latencies["landmarks_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
-            if lm_res.is_blink:
-                events.append("EYE_BLINK")
-
-        # 4. Head Pose Estimation
-        hp_yaw, hp_pitch, hp_roll = 0.0, 0.0, 0.0
-        head_dir = "UNKNOWN"
-        is_writing_posture = False
-        hp_res = None
-
-        if primary_face:
-            t0 = time.perf_counter()
-            hp_res = self.head_pose.estimate(frame, primary_face.bbox)
-            latencies["head_pose_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
-
-            hp_yaw, hp_pitch, hp_roll = hp_res.yaw, hp_res.pitch, hp_res.roll
-            head_dir = hp_res.direction
-            is_writing_posture = hp_res.is_writing_posture
-
-            if is_writing_posture:
-                events.append("WRITING_POSTURE")
-            elif head_dir in ("LEFT", "RIGHT", "UP"):
-                events.append(f"HEAD_TURN_{head_dir}")
-
-        # 5. Eye Gaze Estimation (Examination Aware)
-        gaze_yaw, gaze_pitch = 0.0, 0.0
-        gaze_dir = "UNKNOWN"
-        is_gaze_screen = False
-
-        if primary_face:
-            t0 = time.perf_counter()
-            gz_res = self.gaze.estimate_from_frame(frame, primary_face.bbox, head_pose=hp_res, landmarks=lm_res)
-            latencies["gaze_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
-
-            gaze_yaw, gaze_pitch = gz_res.gaze_yaw, gz_res.gaze_pitch
-            gaze_dir = gz_res.direction
-            is_gaze_screen = gz_res.is_on_screen
-
-            if gaze_dir == "ANSWER_SHEET":
-                events.append("GAZE_ANSWER_SHEET")
-            elif not is_gaze_screen and gaze_dir not in ("UNKNOWN", "ANSWER_SHEET", "LOOKING_DOWN"):
-                events.append(f"GAZE_AWAY_{gaze_dir}")
-
-        # 6. Presentation Attack Detection (Liveness)
-        liveness_score = 0.5
-        spoof_prob = 0.5
-        is_bona_fide = True
-
+        # 6. Candidate-Wise Biometric Scheduling & Independent Analysis
+        h_img, w_img = frame.shape[:2]
+        diag = np.sqrt(w_img ** 2 + h_img ** 2)
+        candidate_telemetry_list: List[CandidateTelemetry] = []
         effective_simulate_liveness = self.simulate_liveness if simulate_liveness is None else simulate_liveness
 
-        if effective_simulate_liveness:
-            liveness_score = 0.95
-            spoof_prob = 0.05
-            is_bona_fide = True
-        elif primary_face:
-            t0 = time.perf_counter()
-            pad_res = self.anti_spoof.predict(frame, primary_face.bbox)
-            latencies["anti_spoof_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        # Determine which candidates are scheduled for detailed biometric inference in this frame
+        total_tracked = len(tracked_faces)
+        if total_tracked <= self.max_candidate_biometrics_per_frame:
+            scheduled_track_ids = {t.track_id for t in tracked_faces}
+        else:
+            urgency_list = []
+            for t in tracked_faces:
+                frames_since = frame_idx - self.candidate_last_frame_analyzed.get(t.track_id, -100)
+                last_susp = 0.0
+                if t.track_id in self.candidate_last_telemetry:
+                    last_susp = self.candidate_last_telemetry[t.track_id].suspicion_score
+                urgency = frames_since * 10.0 + last_susp
+                urgency_list.append((urgency, t.track_id))
+            urgency_list.sort(reverse=True)
+            scheduled_track_ids = {t_id for _, t_id in urgency_list[:self.max_candidate_biometrics_per_frame]}
 
-            liveness_score = pad_res.liveness_score
-            spoof_prob = pad_res.spoof_score
-            is_bona_fide = pad_res.is_bona_fide
+        primary_candidate_telemetry: Optional[CandidateTelemetry] = None
+        target_cand_id = student_id
 
-            if not is_bona_fide and pad_res.decision == "SPOOF_SUSPECTED":
-                events.append("SPOOF_ATTACK_DETECTED")
+        for tf in tracked_faces:
+            t_id = tf.track_id
+            fx1, fy1, fx2, fy2 = tf.bbox
+            fw = max(1.0, fx2 - fx1)
+            fh = max(1.0, fy2 - fy1)
 
-        # 7. Object Detection (Person & Phone)
-        t0 = time.perf_counter()
-        obj_res = self.object_detector.detect(frame)
-        latencies["object_detection_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
-
-        phone_detected = obj_res.mobile_phone_visible
-        phone_count = obj_res.phone_count
-        phone_boxes = list(obj_res.phone_boxes)
-
-        if obj_res.additional_person_visible:
-            events.append("MULTIPLE_PERSONS_VISIBLE")
-
-        # 8. Answer Sheet & Desk Workspace Detection
-        paper_detected = False
-        paper_conf = 0.0
-        paper_bbox = None
-        writing_score = 0.0
-
-        if self.answer_sheet_detector:
-            t0 = time.perf_counter()
-            sheet_res = self.answer_sheet_detector.detect(
-                frame,
-                face_bbox=primary_bbox,
-                head_pitch=hp_pitch,
-                gaze_direction=gaze_dir,
+            # Candidate Desk ROI (downwards from face bbox)
+            desk_roi = (
+                max(0.0, fx1 - 0.40 * fw),
+                min(float(h_img), fy2),
+                min(float(w_img), fx2 + 0.40 * fw),
+                min(float(h_img), fy2 + 2.4 * fh),
             )
-            latencies["answer_sheet_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
 
-            paper_detected = sheet_res.detected
-            paper_conf = sheet_res.confidence
-            paper_bbox = sheet_res.paper_bbox
-            writing_score = sheet_res.writing_posture_score
-            if sheet_res.is_writing_posture:
-                is_writing_posture = True
+            # Spatial answer-sheet association
+            has_cand_paper = False
+            if paper_detected and paper_bbox:
+                px1, py1, px2, py2 = paper_bbox
+                ixA = max(desk_roi[0], px1)
+                iyA = max(desk_roi[1], py1)
+                ixB = min(desk_roi[2], px2)
+                iyB = min(desk_roi[3], py2)
+                inter_area = max(0.0, ixB - ixA) * max(0.0, iyB - iyA)
+                paper_area = max(1.0, (px2 - px1) * (py2 - py1))
+                desk_area = max(1.0, (desk_roi[2] - desk_roi[0]) * (desk_roi[3] - desk_roi[1]))
+                if inter_area > 0.10 * paper_area or inter_area > 0.05 * desk_area:
+                    has_cand_paper = True
+            elif paper_detected and len(tracked_faces) == 1:
+                has_cand_paper = True
 
-        # False-positive reduction: Suppress phone detections that match the detected answer sheet
-        if paper_detected and paper_bbox and phone_detected:
-            def _box_iou(b1, b2):
-                x1 = max(b1[0], b2[0])
-                y1 = max(b1[1], b2[1])
-                x2 = min(b1[2], b2[2])
-                y2 = min(b1[3], b2[3])
-                inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
-                a1 = max(0.0, b1[2] - b1[0]) * max(0.0, b1[3] - b1[1])
-                a2 = max(0.0, b2[2] - b2[0]) * max(0.0, b2[3] - b2[1])
-                union = a1 + a2 - inter
-                return inter / union if union > 0 else 0.0
+            # Spatial phone association
+            cand_phone = False
+            for pbox in phone_boxes:
+                pcx, pcy = (pbox[0] + pbox[2]) / 2.0, (pbox[1] + pbox[3]) / 2.0
+                if desk_roi[0] <= pcx <= desk_roi[2] and desk_roi[1] <= pcy <= desk_roi[3]:
+                    cand_phone = True
+                    break
+                fcx, fcy = (fx1 + fx2) / 2.0, (fy1 + fy2) / 2.0
+                dist_norm = np.sqrt((pcx - fcx) ** 2 + (pcy - fcy) ** 2) / diag
+                if dist_norm < 0.16:
+                    cand_phone = True
+                    break
 
-            clean_phones = [b for b in phone_boxes if _box_iou(b, paper_bbox) < 0.40]
-            if len(clean_phones) < len(phone_boxes):
-                phone_boxes = clean_phones
-                phone_count = len(clean_phones)
-                phone_detected = phone_count > 0
+            # Find matching detection in dets for landmarks
+            best_det = None
+            best_det_iou = -1.0
+            for d in dets:
+                dx1, dy1, dx2, dy2 = d.bbox
+                x_left = max(fx1, dx1)
+                y_top = max(fy1, dy1)
+                x_right = min(fx2, dx2)
+                y_bottom = min(fy2, dy2)
+                if x_right > x_left and y_bottom > y_top:
+                    intersection = (x_right - x_left) * (y_bottom - y_top)
+                    union = fw * fh + (dx2 - dx1) * (dy2 - dy1) - intersection
+                    iou = intersection / union if union > 0 else 0.0
+                    if iou > best_det_iou:
+                        best_det_iou = iou
+                        best_det = d
+            if best_det is None and dets:
+                best_det = dets[0]
 
-        if phone_detected:
-            events.append(f"MOBILE_PHONE_DETECTED_{phone_count}")
+            # Biometric Processing (Scheduled or Cached)
+            if t_id in scheduled_track_ids:
+                # Facial Landmarks
+                t_sub = time.perf_counter()
+                lm_res = self.landmarks.extract(frame, tf.bbox)
+                latencies["landmarks_ms"] = round((time.perf_counter() - t_sub) * 1000.0, 2)
 
-            if paper_detected:
-                events.append("PAPER_DETECTED")
+                # Head Pose
+                t_sub = time.perf_counter()
+                hp_res = self.head_pose.estimate(frame, tf.bbox)
+                latencies["head_pose_ms"] = round((time.perf_counter() - t_sub) * 1000.0, 2)
+                c_yaw, c_pitch, c_roll = hp_res.yaw, hp_res.pitch, hp_res.roll
+                c_head_dir = hp_res.direction
 
-        # 9. Multi-Frame Face Tracking
-        tracked_faces = self.face_tracker.update(
-            dets,
-            frame.shape,
-            timestamp_ms=now_ms,
-            is_writing_posture=is_writing_posture
-        )
-        primary_track = next((t for t in tracked_faces if t.is_primary), None)
+                # Eye Gaze
+                t_sub = time.perf_counter()
+                gz_res = self.gaze.estimate_from_frame(frame, tf.bbox, head_pose=hp_res, landmarks=lm_res)
+                latencies["gaze_ms"] = round((time.perf_counter() - t_sub) * 1000.0, 2)
+                c_gaze_yaw, c_gaze_pitch = gz_res.gaze_yaw, gz_res.gaze_pitch
+                c_gaze_dir = gz_res.direction
+                c_is_gaze_screen = gz_res.is_on_screen
+
+                # Anti-Spoofing
+                if effective_simulate_liveness:
+                    c_liveness, c_spoof_prob, c_bona_fide = 0.95, 0.05, True
+                else:
+                    t_sub = time.perf_counter()
+                    pad_res = self.anti_spoof.predict(frame, tf.bbox)
+                    latencies["anti_spoof_ms"] = round((time.perf_counter() - t_sub) * 1000.0, 2)
+                    c_liveness = pad_res.liveness_score
+                    c_spoof_prob = pad_res.spoof_score
+                    c_bona_fide = pad_res.is_bona_fide
+
+                # Identity Verification & Association
+                c_ver_status = "NOT_REQUESTED"
+                c_similarity = 0.0
+                c_is_verified = False
+                c_cand_id = tf.student_id
+
+                if best_det is not None and self.enrolled_templates:
+                    aligned_c = align_face_112(frame, best_det.landmarks)
+                    probe_c = self.verification.extract_embedding(aligned_c, input_color_format="BGR")
+                    
+                    if len(tracked_faces) <= 1 and target_cand_id and target_cand_id in self.enrolled_templates:
+                        # Single-examinee exam: directly verify face against expected student
+                        sim_target = float(np.dot(probe_c, self.enrolled_templates[target_cand_id]))
+                        c_similarity = max(0.0, sim_target)
+                        c_cand_id = target_cand_id
+                        if sim_target >= self.production_threshold:
+                            c_ver_status = "MATCH"
+                            c_is_verified = True
+                        elif sim_target < self.mismatch_threshold:
+                            c_ver_status = "MISMATCH"
+                            c_is_verified = False
+                        else:
+                            c_ver_status = "UNCERTAIN"
+                            c_is_verified = False
+                    else:
+                        # Multi-examinee hall or general identification:
+                        # First check if this face matches the targeted student
+                        if target_cand_id and target_cand_id in self.enrolled_templates:
+                            sim_target = float(np.dot(probe_c, self.enrolled_templates[target_cand_id]))
+                            if sim_target >= self.production_threshold:
+                                c_cand_id = target_cand_id
+                                c_similarity = sim_target
+                                c_ver_status = "MATCH"
+                                c_is_verified = True
+                        
+                        if not c_is_verified:
+                            # Match against all enrolled candidates in the hall
+                            best_sim = -1.0
+                            best_eid = None
+                            for eid, etemplate in self.enrolled_templates.items():
+                                sim_val = float(np.dot(probe_c, etemplate))
+                                if sim_val > best_sim:
+                                    best_sim = sim_val
+                                    best_eid = eid
+                            c_similarity = max(0.0, best_sim)
+                            if best_sim >= self.production_threshold:
+                                c_cand_id = best_eid
+                                c_ver_status = "MATCH"
+                                c_is_verified = True
+                            elif best_sim < self.mismatch_threshold:
+                                c_cand_id = f"Unknown-{t_id}"
+                                c_ver_status = "MISMATCH"
+                                c_is_verified = False
+                            else:
+                                c_cand_id = f"Uncertain-{t_id}"
+                                c_ver_status = "UNCERTAIN"
+                                c_is_verified = False
+                elif target_cand_id and len(tracked_faces) == 1:
+                    c_cand_id = target_cand_id
+
+                # Candidate Writing Posture Classification
+                c_is_writing = (c_pitch < -8.0 or c_gaze_dir in ("ANSWER_SHEET", "LOOKING_DOWN")) and has_cand_paper
+                c_writing_score = writing_score if c_is_writing else (0.5 if c_is_writing else 0.0)
+
+                # Events per candidate
+                c_events: List[str] = []
+                if c_is_writing:
+                    c_events.append("WRITING_POSTURE")
+                elif c_head_dir in ("LEFT", "RIGHT", "UP"):
+                    c_events.append(f"HEAD_TURN_{c_head_dir}")
+
+                if c_gaze_dir == "ANSWER_SHEET":
+                    c_events.append("GAZE_ANSWER_SHEET")
+                elif not c_is_gaze_screen and c_gaze_dir not in ("UNKNOWN", "ANSWER_SHEET", "LOOKING_DOWN"):
+                    c_events.append(f"GAZE_AWAY_{c_gaze_dir}")
+
+                if not c_bona_fide and c_spoof_prob > 0.70:
+                    c_events.append("SPOOF_ATTACK_DETECTED")
+                if c_ver_status == "MISMATCH":
+                    c_events.append("IMPERSONATION_MISMATCH")
+                elif c_ver_status == "UNCERTAIN":
+                    c_events.append("BIOMETRIC_UNCERTAIN")
+                if cand_phone:
+                    c_events.append("CANDIDATE_PHONE_PROXIMITY")
+
+                # Individual Temporal State Fusion
+                c_signals = FrameSignals(
+                    timestamp_ms=now_ms,
+                    frame_idx=frame_idx,
+                    face_detected=True,
+                    face_count=face_count,
+                    student_id=c_cand_id,
+                    verification_status=c_ver_status,
+                    similarity=c_similarity,
+                    head_yaw=c_yaw,
+                    head_pitch=c_pitch,
+                    head_roll=c_roll,
+                    head_direction=c_head_dir,
+                    gaze_direction=c_gaze_dir,
+                    is_gaze_on_screen=c_is_gaze_screen,
+                    paper_detected=has_cand_paper,
+                    paper_confidence=paper_conf if has_cand_paper else 0.0,
+                    is_writing_posture=c_is_writing,
+                    writing_posture_score=c_writing_score,
+                    person_count=obj_res.person_count,
+                    phone_detected=cand_phone,
+                    phone_count=1 if cand_phone else 0,
+                    phone_max_conf=max(obj_res.phone_scores) if cand_phone and obj_res.phone_scores else 0.0,
+                    is_bona_fide=c_bona_fide,
+                    liveness_score=c_liveness,
+                    spoof_score=c_spoof_prob,
+                    gaze_yaw=c_gaze_yaw,
+                    gaze_pitch=c_gaze_pitch,
+                    registered_candidate_count=max(1, len(matched_candidates)),
+                    authorized_invigilator_detected=invigilator_detected,
+                    unknown_person_count=unknown_faces_count,
+                    unexpected_proximity=unexpected_proximity,
+                )
+
+                cand_engine = self.candidate_temporal_engines.setdefault(t_id, ExaminationTemporalFusionEngine())
+                cand_temp_res = cand_engine.process_frame(
+                    c_signals,
+                    institution_id=institution_id,
+                    group_session_id=group_session_id,
+                )
+
+                c_telemetry = CandidateTelemetry(
+                    track_id=t_id,
+                    candidate_id=c_cand_id,
+                    face_bbox=tf.bbox,
+                    verification_status=c_ver_status,
+                    similarity_score=c_similarity,
+                    is_verified=c_is_verified,
+                    head_yaw=c_yaw,
+                    head_pitch=c_pitch,
+                    head_roll=c_roll,
+                    head_direction=c_head_dir,
+                    gaze_yaw=c_gaze_yaw,
+                    gaze_pitch=c_gaze_pitch,
+                    gaze_direction=c_gaze_dir,
+                    is_gaze_on_screen=c_is_gaze_screen,
+                    liveness_score=c_liveness,
+                    spoof_probability=c_spoof_prob,
+                    is_bona_fide=c_bona_fide,
+                    is_writing_posture=c_is_writing,
+                    writing_posture_score=c_writing_score,
+                    has_answer_sheet=has_cand_paper,
+                    desk_roi=desk_roi,
+                    associated_phone=cand_phone,
+                    behaviour_state=cand_temp_res.behavior_state,
+                    suspicion_score=cand_temp_res.suspicion_score,
+                    events=c_events,
+                    last_analyzed_frame=frame_idx,
+                    exam_telemetry_events=cand_temp_res.telemetry_events,
+                )
+                self.candidate_last_telemetry[t_id] = c_telemetry
+                self.candidate_last_frame_analyzed[t_id] = frame_idx
+
+            else:
+                # Unscheduled candidate in dense hall: interpolate position, retain biometrics & update temporal state
+                prev_c = self.candidate_last_telemetry.get(t_id)
+                if prev_c is not None:
+                    c_telemetry = CandidateTelemetry(
+                        track_id=t_id,
+                        candidate_id=prev_c.candidate_id,
+                        face_bbox=tf.bbox,
+                        verification_status=prev_c.verification_status,
+                        similarity_score=prev_c.similarity_score,
+                        is_verified=prev_c.is_verified,
+                        head_yaw=prev_c.head_yaw,
+                        head_pitch=prev_c.head_pitch,
+                        head_roll=prev_c.head_roll,
+                        head_direction=prev_c.head_direction,
+                        gaze_yaw=prev_c.gaze_yaw,
+                        gaze_pitch=prev_c.gaze_pitch,
+                        gaze_direction=prev_c.gaze_direction,
+                        is_gaze_on_screen=prev_c.is_gaze_on_screen,
+                        liveness_score=prev_c.liveness_score,
+                        spoof_probability=prev_c.spoof_probability,
+                        is_bona_fide=prev_c.is_bona_fide,
+                        is_writing_posture=prev_c.is_writing_posture,
+                        writing_posture_score=prev_c.writing_posture_score,
+                        has_answer_sheet=has_cand_paper,
+                        desk_roi=desk_roi,
+                        associated_phone=cand_phone,
+                        behaviour_state=prev_c.behaviour_state,
+                        suspicion_score=prev_c.suspicion_score,
+                        events=prev_c.events,
+                        last_analyzed_frame=prev_c.last_analyzed_frame,
+                        exam_telemetry_events=[],
+                    )
+                else:
+                    c_telemetry = CandidateTelemetry(
+                        track_id=t_id,
+                        candidate_id=tf.student_id or f"Cand-{t_id}",
+                        face_bbox=tf.bbox,
+                        verification_status="NOT_REQUESTED",
+                        similarity_score=0.0,
+                        is_verified=False,
+                        head_yaw=0.0,
+                        head_pitch=0.0,
+                        head_roll=0.0,
+                        head_direction="UNKNOWN",
+                        gaze_yaw=0.0,
+                        gaze_pitch=0.0,
+                        gaze_direction="UNKNOWN",
+                        is_gaze_on_screen=False,
+                        liveness_score=0.5,
+                        spoof_probability=0.5,
+                        is_bona_fide=True,
+                        is_writing_posture=False,
+                        writing_posture_score=0.0,
+                        has_answer_sheet=has_cand_paper,
+                        desk_roi=desk_roi,
+                        associated_phone=cand_phone,
+                        behaviour_state="NORMAL_SCREEN_READING",
+                        suspicion_score=0.0,
+                        events=[],
+                        last_analyzed_frame=0,
+                        exam_telemetry_events=[],
+                    )
+                self.candidate_last_telemetry[t_id] = c_telemetry
+
+            candidate_telemetry_list.append(c_telemetry)
+
+        # 7. Select Primary Examinee for Top-Level Telemetry
+        primary_track = next((t for t in tracked_faces if t.is_primary), (tracked_faces[0] if tracked_faces else None))
         tracked_face_id = primary_track.track_id if primary_track else None
 
-        # 10. Temporal Behaviour Fusion (Examination Aware)
-        behaviour_state = "NORMAL_SCREEN_READING"
-        suspicion_score = 0.0
-        telemetry_events: List[ExamObservationTelemetry] = []
+        # If student_id requested, find corresponding candidate telemetry
+        primary_c = None
+        if target_cand_id and candidate_telemetry_list:
+            primary_c = next((c for c in candidate_telemetry_list if c.candidate_id == target_cand_id and c.is_verified), None)
+            if primary_c is None:
+                primary_c = next((c for c in candidate_telemetry_list if c.candidate_id == target_cand_id), None)
+        if primary_c is None and candidate_telemetry_list:
+            primary_c = next((c for c in candidate_telemetry_list if c.track_id == tracked_face_id), candidate_telemetry_list[0])
 
+        if primary_c:
+            primary_bbox = primary_c.face_bbox
+            ver_status = primary_c.verification_status
+            similarity = primary_c.similarity_score
+            is_verified = primary_c.is_verified
+            hp_yaw, hp_pitch, hp_roll = primary_c.head_yaw, primary_c.head_pitch, primary_c.head_roll
+            head_dir = primary_c.head_direction
+            gaze_yaw, gaze_pitch = primary_c.gaze_yaw, primary_c.gaze_pitch
+            gaze_dir = primary_c.gaze_direction
+            is_gaze_screen = primary_c.is_gaze_on_screen
+            liveness_score = primary_c.liveness_score
+            spoof_prob = primary_c.spoof_probability
+            is_bona_fide = primary_c.is_bona_fide
+            behaviour_state = primary_c.behaviour_state
+            is_writing_posture = primary_c.is_writing_posture
+            writing_score = primary_c.writing_posture_score
+            suspicion_score = primary_c.suspicion_score
+            telemetry_events = list(primary_c.exam_telemetry_events)
+            events.extend(primary_c.events)
+        else:
+            primary_bbox = None
+            ver_status = "FACE_UNAVAILABLE"
+            similarity = 0.0
+            is_verified = False
+            hp_yaw, hp_pitch, hp_roll = 0.0, 0.0, 0.0
+            head_dir = "UNKNOWN"
+            gaze_yaw, gaze_pitch = 0.0, 0.0
+            gaze_dir = "UNKNOWN"
+            is_gaze_screen = False
+            liveness_score, spoof_prob, is_bona_fide = 0.0, 0.0, False
+            behaviour_state = "UNKNOWN_OBSERVATION"
+            is_writing_posture = False
+            writing_score = 0.0
+            suspicion_score = 0.0
+            telemetry_events = []
+
+        # Top-level global temporal fusion pass for room-level anomalies (Scenario 6 / strangers / collusion)
         if self.temporal_engine:
             phone_max_conf = max(obj_res.phone_scores) if obj_res.phone_scores else 0.0
             frame_sig = FrameSignals(
@@ -751,10 +1105,17 @@ class UnifiedFacialAIAdapter:
             behaviour_state = temporal_res.behavior_state
             suspicion_score = temporal_res.suspicion_score
             telemetry_events = temporal_res.telemetry_events
-        else:
-            # Fallback suspicion logic without temporal engine
+
+        if multiple_faces:
+            suspicion_score = max(suspicion_score, 75.0)
+            if unexpected_proximity:
+                behaviour_state = "COLLUSION_PROXIMITY_CONFIRMED"
+            elif unknown_faces_count > 0:
+                behaviour_state = "UNAUTHORIZED_PERSON_CONFIRMED"
+        elif self.temporal_engine is None:
+            # Fallback suspicion logic only when temporal engine is not active
             # CRITICAL RULE: Looking down or writing NEVER adds suspicion!
-            if is_absent:
+            if is_absent and not is_writing_posture and not paper_detected:
                 suspicion_score += 60.0
             if (unknown_faces_count > 0 or unexpected_proximity) or (obj_res.additional_person_visible and len(matched_candidates) <= 1):
                 suspicion_score += 50.0
@@ -817,4 +1178,5 @@ class UnifiedFacialAIAdapter:
             paper_bbox=paper_bbox,
             exam_telemetry_events=telemetry_events,
             tracked_face_id=tracked_face_id,
+            candidate_telemetry=candidate_telemetry_list,
         )

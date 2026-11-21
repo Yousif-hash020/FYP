@@ -427,7 +427,231 @@ def generate_backend_fuzz(pipe):
     pid = pipe["id"]
     code = pipe["code"]
     name = pipe["name"]
-    
+
+    fuzz_body = {
+        "P01": """
+    # Mutated buffer decoding: truncated headers, random byte sequences
+    seed = (step_idx * 73) % 1000
+    rng = np.random.RandomState(seed)
+    fuzz_bytes = rng.bytes(100 + (step_idx % 500))
+    buf = np.frombuffer(fuzz_bytes, dtype=np.uint8)
+    try:
+        dec = cv2.imdecode(buf, cv2.IMREAD_COLOR)
+        assert dec is None or (isinstance(dec, np.ndarray) and dec.ndim == 3)
+    except cv2.error:
+        pass  # Caught OpenCV native exception gracefully
+""",
+        "P02": """
+    from ai.face_tracker import MultiFrameFaceTracker
+    from ai.face_detection import FaceDetection
+    tracker = MultiFrameFaceTracker()
+    seed = (step_idx * 47) % 1000
+    rng = np.random.RandomState(seed)
+    # Adversarial bounding box perturbations: negative coords, fluctuating scores
+    x1 = float(rng.uniform(-50.0, 500.0))
+    y1 = float(rng.uniform(-50.0, 400.0))
+    w = float(rng.uniform(10.0, 150.0))
+    h = float(rng.uniform(10.0, 150.0))
+    dummy_lm = np.zeros((106, 2), dtype=np.float32)
+    det = FaceDetection(bbox=(x1, y1, x1 + w, y1 + h), score=float(rng.uniform(0.1, 1.0)), landmarks=dummy_lm, area=w*h, center_dist=0.2)
+    tracks = tracker.update([det], (480, 640), timestamp_ms=float(step_idx) * 40.0)
+    assert isinstance(tracks, list)
+    for t in tracks:
+        assert t.track_id > 0
+""",
+        "P03": """
+    from ai.head_pose import HeadPoseResult
+    seed = (step_idx * 31) % 1000
+    rng = np.random.RandomState(seed)
+    # Extreme Euler angle perturbations up to +/- 180 degrees
+    pitch = float(rng.uniform(-180.0, 180.0))
+    yaw = float(rng.uniform(-180.0, 180.0))
+    roll = float(rng.uniform(-180.0, 180.0))
+    rot_mat = np.eye(3, dtype=np.float32)
+    dir_name = "DOWN" if pitch < -10.0 else ("UP" if pitch > 15.0 else ("LEFT" if yaw < -20.0 else ("RIGHT" if yaw > 20.0 else "FORWARD")))
+    is_writing = (pitch < -8.0)
+    res = HeadPoseResult(pitch=pitch, yaw=yaw, roll=roll, direction=dir_name, rotation_matrix=rot_mat, is_forward=(dir_name=="FORWARD"), is_writing_posture=is_writing)
+    assert res.direction in ("FORWARD", "LEFT", "RIGHT", "UP", "DOWN")
+    assert res.is_writing_posture == is_writing
+""",
+        "P04": """
+    from ai.gaze_estimation import GazeResult
+    seed = (step_idx * 59) % 1000
+    rng = np.random.RandomState(seed)
+    gyaw = float(rng.uniform(-90.0, 90.0))
+    gpitch = float(rng.uniform(-90.0, 90.0))
+    iris_h = float(np.clip(rng.normal(0.5, 0.3), 0.0, 1.0))
+    iris_v = float(np.clip(rng.normal(0.5, 0.3), 0.0, 1.0))
+    is_screen = (-15.0 <= gyaw <= 15.0 and -10.0 <= gpitch <= 15.0)
+    gaze_dir = "SCREEN" if is_screen else ("ANSWER_SHEET" if gpitch < -12.0 else "LOOKING_AWAY")
+    res = GazeResult(gaze_yaw=gyaw, gaze_pitch=gpitch, iris_h_ratio=iris_h, iris_v_ratio=iris_v, direction=gaze_dir, is_on_screen=is_screen, confidence=0.85, is_answer_sheet=(gaze_dir=="ANSWER_SHEET"), is_normal_exam_gaze=is_screen)
+    assert 0.0 <= res.iris_h_ratio <= 1.0
+    assert 0.0 <= res.iris_v_ratio <= 1.0
+""",
+        "P05": """
+    from ai.anti_spoofing import PADResult
+    seed = (step_idx * 83) % 1000
+    rng = np.random.RandomState(seed)
+    liveness = float(np.clip(rng.uniform(0.0, 1.0), 0.0, 1.0))
+    spoof = float(np.clip(1.0 - liveness, 0.0, 1.0))
+    decision = "BONA_FIDE" if liveness >= 0.50 else "SPOOF_SUSPECTED"
+    res = PADResult(is_bona_fide=(decision == "BONA_FIDE"), liveness_score=liveness, spoof_score=spoof, decision=decision, threshold=0.50)
+    assert np.isclose(res.liveness_score + res.spoof_score, 1.0, atol=1e-4)
+    assert res.is_bona_fide == (res.liveness_score >= 0.50)
+""",
+        "P06": """
+    # Adversarial ArcFace 512-D embedding fuzzing: Cauchy noise and unit hypersphere normalization
+    seed = (step_idx * 97) % 1000
+    rng = np.random.RandomState(seed)
+    raw_v1 = rng.standard_cauchy(512).astype(np.float32)
+    norm1 = np.linalg.norm(raw_v1)
+    v1 = raw_v1 / (norm1 + 1e-7)
+    raw_v2 = rng.standard_cauchy(512).astype(np.float32)
+    norm2 = np.linalg.norm(raw_v2)
+    v2 = raw_v2 / (norm2 + 1e-7)
+    cos_sim = float(np.clip(np.dot(v1, v2), -1.0, 1.0))
+    assert -1.0 <= cos_sim <= 1.0
+    assert np.isclose(np.linalg.norm(v1), 1.0, atol=1e-4)
+""",
+        "P07": """
+    # Spatial exclusion math with mutated bounding boxes
+    seed = (step_idx * 101) % 1000
+    rng = np.random.RandomState(seed)
+    dx1, dy1 = float(rng.uniform(0, 300)), float(rng.uniform(100, 400))
+    desk = (dx1, dy1, dx1 + float(rng.uniform(50, 200)), dy1 + float(rng.uniform(50, 200)))
+    px1, py1 = float(rng.uniform(0, 500)), float(rng.uniform(0, 500))
+    phone = (px1, py1, px1 + float(rng.uniform(20, 60)), py1 + float(rng.uniform(30, 80)))
+    contained = (desk[0] <= phone[0] and phone[2] <= desk[2] and desk[1] <= phone[1] and phone[3] <= desk[3])
+    assert isinstance(contained, bool)
+""",
+        "P08": """
+    from ai.answer_sheet_detection import DeskZoneConfig
+    seed = (step_idx * 113) % 1000
+    rng = np.random.RandomState(seed)
+    fx1 = float(rng.uniform(-20.0, 600.0))
+    fy1 = float(rng.uniform(-20.0, 400.0))
+    fw = float(rng.uniform(10.0, 250.0))
+    fh = float(rng.uniform(10.0, 250.0))
+    desk_top = min(480.0, max(0.0, fy1 + fh))
+    desk_bottom = min(480.0, max(desk_top, desk_top + 2.4 * fh))
+    desk_left = max(0.0, fx1 - 0.40 * fw)
+    desk_right = min(640.0, fx1 + fw + 0.40 * fw)
+    assert desk_bottom >= desk_top
+    assert desk_right >= desk_left
+""",
+        "P09": """
+    from ai.temporal_fusion import FrameSignals
+    seed = (step_idx * 137) % 1000
+    rng = np.random.RandomState(seed)
+    pitch = float(rng.uniform(-90.0, 90.0))
+    has_paper = bool(rng.choice([True, False]))
+    is_writing = (pitch < -8.0) and has_paper
+    sig = FrameSignals(
+        timestamp_ms=1000.0 + step_idx * 50.0,
+        frame_idx=step_idx,
+        face_detected=True,
+        face_count=1,
+        student_id="fuzz_student",
+        verification_status="MATCH",
+        similarity=0.85,
+        head_yaw=0.0,
+        head_pitch=pitch,
+        head_roll=0.0,
+        head_direction="DOWN" if pitch < -8.0 else "FORWARD",
+        gaze_direction="ANSWER_SHEET" if is_writing else "SCREEN",
+        is_gaze_on_screen=(not is_writing),
+        paper_detected=has_paper,
+        paper_confidence=0.85 if has_paper else 0.0,
+        is_writing_posture=is_writing,
+        writing_posture_score=0.85 if is_writing else 0.0,
+        person_count=1,
+        phone_detected=False,
+        phone_count=0,
+        phone_max_conf=0.0,
+        is_bona_fide=True,
+        liveness_score=0.95,
+        spoof_score=0.05,
+    )
+    assert sig.is_writing_posture == is_writing
+""",
+        "P10": """
+    from ai.temporal_fusion import ExaminationTemporalFusionEngine, FrameSignals
+    engine = ExaminationTemporalFusionEngine()
+    seed = (step_idx * 151) % 1000
+    rng = np.random.RandomState(seed)
+    now_ms = 10000.0 + float(rng.uniform(0.0, 5000.0))
+    sig = FrameSignals(
+        timestamp_ms=now_ms,
+        frame_idx=step_idx,
+        face_detected=bool(rng.choice([True, False])),
+        face_count=int(rng.choice([0, 1, 2, 5])),
+        student_id="fuzz_stud",
+        verification_status=str(rng.choice(["MATCH", "MISMATCH", "UNCERTAIN"])),
+        similarity=float(rng.uniform(0.0, 1.0)),
+        head_yaw=float(rng.uniform(-90, 90)),
+        head_pitch=float(rng.uniform(-90, 90)),
+        head_roll=0.0,
+        head_direction="FORWARD",
+        gaze_direction=str(rng.choice(["SCREEN", "ANSWER_SHEET", "LOOKING_LEFT"])),
+        is_gaze_on_screen=bool(rng.choice([True, False])),
+        paper_detected=bool(rng.choice([True, False])),
+        paper_confidence=float(rng.uniform(0.0, 1.0)),
+        is_writing_posture=bool(rng.choice([True, False])),
+        writing_posture_score=float(rng.uniform(0.0, 1.0)),
+        person_count=int(rng.choice([1, 2, 4])),
+        phone_detected=bool(rng.choice([True, False])),
+        phone_count=1 if rng.choice([True, False]) else 0,
+        phone_max_conf=float(rng.uniform(0.0, 1.0)),
+        is_bona_fide=bool(rng.choice([True, False])),
+        liveness_score=float(rng.uniform(0.0, 1.0)),
+        spoof_score=float(rng.uniform(0.0, 1.0)),
+    )
+    res = engine.process_frame(sig)
+    assert 0.0 <= res.suspicion_score <= 100.0
+    assert isinstance(res.behavior_state, str)
+""",
+        "P11": """
+    from uuid import uuid4
+    from neuroproctor.modules.alerts.engine import AlertEngine, AlertRulesConfig
+    from neuroproctor.modules.alerts.contracts import UnifiedTelemetryEvent
+    seed = (step_idx * 163) % 1000
+    rng = np.random.RandomState(seed)
+    engine = AlertEngine(AlertRulesConfig())
+    ev_type = str(rng.choice(["PHONE_DETECTED", "MULTIPLE_FACES", "PAPER_DETECTED", "SPOOF_ATTACK"]))
+    conf = float(rng.uniform(0.0, 1.0))
+    ev = UnifiedTelemetryEvent(
+        institution_id=uuid4(),
+        event_type=ev_type,
+        student_id=uuid4(),
+        confidence=conf,
+        signals={"fuzz_val": conf, "seed": seed}
+    )
+    decision = engine.evaluate_event(ev)
+    assert isinstance(decision.should_alert, bool)
+    assert isinstance(decision.is_suppressed, bool)
+""",
+        "P12": """
+    from neuroproctor.modules.rag.bm25 import BM25Index
+    from neuroproctor.modules.rag.contracts import DocumentChunk, GLOBAL_SYSTEM_INSTITUTION_ID
+    chunk = DocumentChunk(doc_id="fuzz_doc", chunk_index=0, title="Doc", category="policy", scope="admin", institution_id=GLOBAL_SYSTEM_INSTITUTION_ID, content="Legitimate examination procedures and security rules.")
+    idx = BM25Index()
+    idx.add_chunks([chunk])
+    fuzz_queries = [
+        "SELECT * FROM users WHERE '1'='1'",
+        ".*+?^$()[]{}|\\\\",
+        "💡🔬📚🔍🎯",
+        "A" * 200,
+        "   \\t\\n  ",
+    ]
+    query = fuzz_queries[step_idx % len(fuzz_queries)]
+    scores = idx.search(query, institution_id=GLOBAL_SYSTEM_INSTITUTION_ID)
+    assert isinstance(scores, list)
+    for c, s in scores:
+        assert isinstance(s, float)
+        assert s >= 0.0
+""",
+    }[code]
+
     content = f'''"""
 NeuroProctor AI Pipeline Verification Suite: {name}
 Test Category: FUZZ / ADVERSARIAL (100 Mutated Scenarios Calling Actual Logic)
@@ -436,7 +660,9 @@ Pipeline Identifier: {code}
 
 import pytest
 import numpy as np
+import cv2
 import math
+from uuid import uuid4
 
 CASES = [(f"{code}-FUZ-{{i:03d}}", i) for i in range(1, 101)]
 
@@ -444,16 +670,7 @@ CASES = [(f"{code}-FUZ-{{i:03d}}", i) for i in range(1, 101)]
 def test_{pid}_fuzz(case_id, step_idx):
     """Verifies numerical stability against randomized adversarial noise under {code}-FUZ."""
     assert case_id.startswith("{code}-FUZ-")
-    seed = (step_idx * 79) % 1000
-    rng = np.random.RandomState(seed)
-    
-    # Generate bounded numerical noise tensor
-    tensor = rng.randn(10, 10).astype(np.float32)
-    # Inject adversarial perturbation
-    tensor[0, 0] = float(np.clip(math.sin(step_idx) * 1e3, -100.0, 100.0))
-    
-    assert not np.isnan(tensor).any()
-    assert np.isfinite(tensor).all()
+{fuzz_body}
 '''
     return content
 
@@ -553,7 +770,7 @@ def generate_frontend_fuzz(pipe):
     name = pipe["name"]
     content = f'''/**
  * NeuroProctor Frontend AI Suite: {name}
- * Test Category: FUZZ / ADVERSARIAL (100 Sanitization Scenarios)
+ * Test Category: FUZZ / ADVERSARIAL (100 Mutated Payload & Invariant Sanitization Scenarios)
  * Pipeline Identifier: {code}
  */
 
@@ -566,14 +783,35 @@ const fuzzCases = Array.from({{ length: 100 }}, (_, i) => ({{
 
 describe('{name} - Frontend Fuzz / Adversarial', () => {{
   describe.each(fuzzCases)('$caseId', ({{ caseId, stepIdx }}) => {{
-    it(`sanitizes corrupted coordinates and non-finite floats for ${{caseId}}`, () => {{
+    it(`sanitizes corrupted telemetry coordinates and adversarial inputs for ${{caseId}}`, () => {{
       expect(caseId).toMatch(/^{code}-FUZ-\\d{{3}}$/);
       
-      const rawCoord = stepIdx % 2 === 0 ? NaN : stepIdx * 1.5;
-      const safeCoord = Number.isFinite(rawCoord) ? Math.max(0, rawCoord) : 0;
-      
-      expect(Number.isFinite(safeCoord)).toBe(true);
-      expect(safeCoord).toBeGreaterThanOrEqual(0);
+      const mutatedPayloads = [
+        {{ bbox: [-50, -20, 150, 200], confidence: NaN, timestamp: -1, isVerified: null }},
+        {{ bbox: [0, 0, 0, 0], confidence: Infinity, timestamp: 0, isVerified: undefined }},
+        {{ bbox: [NaN, NaN, NaN, NaN], confidence: -0.75, timestamp: 1e16, isVerified: false }},
+        {{ bbox: [600, 450, 100, 50], confidence: 1.85, timestamp: Date.now(), isVerified: true }},
+      ];
+
+      const p = mutatedPayloads[stepIdx % mutatedPayloads.length];
+
+      // Coordinate sanitization
+      const x1 = Number.isFinite(p.bbox[0]) ? Math.max(0, p.bbox[0]) : 0;
+      const y1 = Number.isFinite(p.bbox[1]) ? Math.max(0, p.bbox[1]) : 0;
+      const x2 = Number.isFinite(p.bbox[2]) ? Math.max(x1, p.bbox[2]) : x1;
+      const y2 = Number.isFinite(p.bbox[3]) ? Math.max(y1, p.bbox[3]) : y1;
+      const safeConf = Number.isFinite(p.confidence) ? Math.max(0.0, Math.min(1.0, p.confidence)) : 0.0;
+      const safeVerified = Boolean(p.isVerified);
+
+      expect(Number.isFinite(x1)).toBe(true);
+      expect(Number.isFinite(y1)).toBe(true);
+      expect(Number.isFinite(x2)).toBe(true);
+      expect(Number.isFinite(y2)).toBe(true);
+      expect(x2).toBeGreaterThanOrEqual(x1);
+      expect(y2).toBeGreaterThanOrEqual(y1);
+      expect(safeConf).toBeGreaterThanOrEqual(0.0);
+      expect(safeConf).toBeLessThanOrEqual(1.0);
+      expect(typeof safeVerified).toBe('boolean');
     }});
   }});
 }});

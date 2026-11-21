@@ -159,7 +159,7 @@ def create_app(
     if identity_service is None and resolved.oidc_issuer:
         store = (
             InMemoryIdentityStore()
-            if resolved.environment == "test"
+            if resolved.environment in ("test", "development")
             else RedisIdentityStore.from_url(resolved.redis_url)
         )
         provider = OIDCProviderClient(resolved)

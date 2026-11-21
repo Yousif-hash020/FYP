@@ -48,7 +48,11 @@ try:
         MemoryHygiene,
         ModelBenchmarkResult,
     )
-    from .unified_ai_adapter import UnifiedFacialAIAdapter, ProctoringUnifiedTelemetry
+    from .unified_ai_adapter import (
+        UnifiedFacialAIAdapter,
+        ProctoringUnifiedTelemetry,
+        CandidateTelemetry,
+    )
 except ImportError:
     # Heavy CV dependencies (torch, torchvision, cv2, onnxruntime) are loaded in AI worker environment
     pass
@@ -96,4 +100,5 @@ __all__ = [
     "verify_all_models",
     "UnifiedFacialAIAdapter",
     "ProctoringUnifiedTelemetry",
+    "CandidateTelemetry",
 ]

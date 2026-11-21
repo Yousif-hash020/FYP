@@ -157,11 +157,17 @@ async def create_mobile_pairing(group_session_id: UUID, current: Current, reques
         exam_title=exam_title,
     )
     base_url = str(request.base_url).rstrip("/")
-    # Frontend route for mobile camera pairing
     pair_url = f"{base_url}/mobile-camera?pair_token={record.pair_token}&session_id={group_session_id}"
+    lan_ip = service.get_lan_ip()
+    lan_url = f"http://{lan_ip}:5173/mobile-camera?pair_token={record.pair_token}&session_id={group_session_id}"
     return {
         **record.to_dict(),
         "pairing_url": pair_url,
+        "lan_pairing_url": lan_url,
+        "ice_servers": [
+            {"urls": "stun:stun.l.google.com:19302"},
+            {"urls": "stun:stun1.l.google.com:19302"},
+        ],
     }
 
 
@@ -194,6 +200,7 @@ async def revoke_mobile_pairing(group_session_id: UUID, current: Current) -> Res
 
 @router.get("/mobile-pairing/verify")
 async def verify_mobile_pairing(
+    request: Request,
     pair_token: str | None = None,
     pair_code: str | None = None,
 ) -> dict[str, Any]:
@@ -202,28 +209,43 @@ async def verify_mobile_pairing(
     if not identifier:
         raise ApiError("INVALID_ARGUMENT", "Pairing token or code must be provided", 400)
     service = MobilePairingService.get_instance()
-    record = await service.get_by_token_or_code(identifier)
+    client_ip = request.client.host if request.client else None
+    try:
+        record = await service.get_by_token_or_code(identifier, client_ip=client_ip)
+    except ValueError as e:
+        if "RATE_LIMITED" in str(e):
+            raise ApiError("RATE_LIMITED", str(e), 429) from e
+        raise ApiError("INVALID_PAIRING", str(e), 400) from e
+
     if not record:
         raise ApiError("PAIRING_NOT_FOUND", "Mobile pairing invitation code is invalid or expired", 404)
     return record.to_public_dict()
 
 
 @router.post("/mobile-pairing/claim")
-async def claim_mobile_pairing(body: ClaimPairingRequest) -> dict[str, Any]:
+async def claim_mobile_pairing(body: ClaimPairingRequest, request: Request) -> dict[str, Any]:
     """Mobile device claims the pairing token and receives a session-bound streaming ticket."""
     service = MobilePairingService.get_instance()
+    client_ip = request.client.host if request.client else None
     try:
         record, stream_ticket = await service.claim_pairing(
             identifier=body.pair_token,
             device_id=body.device_id,
             device_label=body.device_label,
             facing_mode=body.facing_mode,
+            client_ip=client_ip,
         )
     except ValueError as e:
         msg = str(e)
         code = "PAIRING_INVALID"
         status_code = 400
-        if "EXPIRED" in msg:
+        if "RATE_LIMITED" in msg:
+            code = "RATE_LIMITED"
+            status_code = 429
+        elif "ALREADY_CLAIMED" in msg:
+            code = "ALREADY_CLAIMED"
+            status_code = 409
+        elif "EXPIRED" in msg:
             code = "PAIRING_EXPIRED"
             status_code = 410
         elif "REVOKED" in msg:
@@ -236,6 +258,10 @@ async def claim_mobile_pairing(body: ClaimPairingRequest) -> dict[str, Any]:
         "stream_ticket": stream_ticket,
         "group_session_id": str(record.group_session_id),
         "status": record.status,
+        "ice_servers": [
+            {"urls": "stun:stun.l.google.com:19302"},
+            {"urls": "stun:stun1.l.google.com:19302"},
+        ],
     }
 
 
@@ -282,14 +308,21 @@ async def webrtc_signaling_relay(
             return
         await pairing_service.update_stream_metrics(stream_ticket, status="STREAMING")
     else:
-        # Laptop dashboard role: verify cookie session
+        # Laptop dashboard role: verify cookie session or token parameter
         cookie = websocket.cookies.get("np_session")
+        token = websocket.query_params.get("token") or cookie
         identity_service = getattr(websocket.app.state, "identity_service", None)
-        if not cookie and identity_service is not None:
-            # Check query param token
-            token = websocket.query_params.get("token")
+        if identity_service is not None:
             if not token:
                 await websocket.close(code=1008, reason="Authentication required for dashboard stream")
+                return
+            try:
+                user_session = await identity_service.session(token)
+                if not user_session:
+                    await websocket.close(code=1008, reason="Invalid or expired session token")
+                    return
+            except Exception:
+                await websocket.close(code=1008, reason="Invalid or expired session token")
                 return
 
     role_literal = "mobile_camera" if peer_role == "mobile_camera" else "laptop_dashboard"

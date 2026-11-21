@@ -35,6 +35,7 @@ from neuroproctor.modules.demo_university.models import (
     DemoInvigilatorRow,
 )
 from neuroproctor.modules.demo_university.persistence import DatabaseManager
+from neuroproctor.modules.demo_university.store import DemoUniversityStore
 from neuroproctor.modules.identity.admin_service import AdminAuthService
 from neuroproctor.modules.identity.models import UserSession
 from neuroproctor.modules.identity.passwords import hash_password
@@ -66,48 +67,14 @@ def seeded_session():
         if gs:
             return gs.id, gs.institution_id, gs.primary_invigilator_id, gs.exam_id
 
-        # If empty, create minimal records
-        inst = DemoInstitutionRow(
-            id=uuid4(),
-            name="Test University",
-            slug="test-univ",
-            domain="test.edu",
-            is_active=True,
-            is_demo=True,
-            created_at=datetime.now(UTC),
-        )
-        course = DemoCourseRow(
-            id=uuid4(),
-            institution_id=inst.id,
-            code="CS401",
-            name="Advanced AI",
-            department="Computer Science",
-            credits=3,
-            term="Fall 2026",
-            created_at=datetime.now(UTC),
-        )
-        exam = DemoExamRow(
-            id=uuid4(),
-            institution_id=inst.id,
-            course_id=course.id,
-            title="Computer Vision Final Exam",
-            duration_minutes=120,
-            status="PUBLISHED",
-            created_at=datetime.now(UTC),
-        )
-        invig = DemoInvigilatorRow(
-            id=uuid4(),
-            institution_id=inst.id,
-            staff_number="INV-9901",
-            full_name="Dr. Test Proctor",
-            email="proctor.test@demo.neuroproctor.edu",
-            department="Computer Science",
-            status="ACTIVE",
-            created_at=datetime.now(UTC),
-        )
+        exam = sess.scalars(select(DemoExamRow)).first()
+        invig = sess.scalars(select(DemoInvigilatorRow)).first()
+        course = sess.scalars(select(DemoCourseRow)).first()
+
+        now = datetime.now(UTC)
         gs_row = DemoGroupSessionRow(
             id=uuid4(),
-            institution_id=inst.id,
+            institution_id=exam.institution_id,
             session_code="GS-TEST-DUAL",
             title="Dual Camera Testing Session",
             exam_id=exam.id,
@@ -116,14 +83,16 @@ def seeded_session():
             course_code=course.code,
             primary_invigilator_id=invig.id,
             primary_invigilator_name=invig.full_name,
-            scheduled_start=datetime.now(UTC) + timedelta(days=1),
-            scheduled_end=datetime.now(UTC) + timedelta(days=1, hours=2),
+            scheduled_start=now + timedelta(days=1),
+            scheduled_end=now + timedelta(days=1, hours=2),
             duration_minutes=120,
             status="SCHEDULED",
             assignment_status="ACCEPTED",
-            created_at=datetime.now(UTC),
+            room_location="Hall 101-A",
+            is_demo=True,
+            created_at=now,
         )
-        sess.add_all([inst, course, exam, invig, gs_row])
+        sess.add(gs_row)
         sess.flush()
         return gs_row.id, gs_row.institution_id, gs_row.primary_invigilator_id, gs_row.exam_id
 
@@ -223,6 +192,67 @@ class TestMobileCameraPairingAndStreaming:
         # Subsequent verify reveals revoked
         revoked_status = app_client.get(f"/api/v1/media/mobile-pairing/verify?pair_token={pair_token}")
         assert revoked_status.json()["valid"] is False
+
+    def test_brute_force_rate_limiting_lockout(self, app_client):
+        """Verifies that 5 failed pairing attempts triggers rate limiting (HTTP 429)."""
+        # Ensure fresh lockout state for test client IP
+        MobilePairingService.get_instance()._failed_attempts.clear()
+
+        # Send 5 invalid code attempts
+        for _ in range(5):
+            res = app_client.get("/api/v1/media/mobile-pairing/verify?pair_code=NP-XXXX")
+            assert res.status_code == 404
+
+        # 6th attempt must be rejected with HTTP 429 RATE_LIMITED
+        rate_limit_res = app_client.get("/api/v1/media/mobile-pairing/verify?pair_code=NP-XXXX")
+        assert rate_limit_res.status_code == 429
+        assert rate_limit_res.json()["code"] == "RATE_LIMITED"
+
+        # Cleanup test lockout state
+        MobilePairingService.get_instance()._failed_attempts.clear()
+
+    def test_single_use_device_claim_binding(self, app_client, seeded_session):
+        """Verifies that a pairing token can only be claimed once, rejecting second device with HTTP 409."""
+        session_id, inst_id, invig_id, exam_id = seeded_session
+
+        AdminAuthService().reset_admin_password(ADMIN_EMAIL, ADMIN_PASSWORD)
+        login_res = app_client.post(
+            "/api/v1/auth/login",
+            json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
+        )
+        csrf_token = login_res.json()["csrf_token"]
+        headers = {"X-CSRF-Token": csrf_token, "Origin": "http://localhost:5173"}
+
+        pair_res = app_client.post(
+            f"/api/v1/media/group-sessions/{session_id}/mobile-pairing",
+            headers=headers,
+        )
+        pair_token = pair_res.json()["pair_token"]
+
+        # First device claims successfully
+        claim1 = app_client.post(
+            "/api/v1/media/mobile-pairing/claim",
+            json={"pair_token": pair_token, "device_id": "phone-alpha-1"},
+        )
+        assert claim1.status_code == 200
+        assert claim1.json()["success"] is True
+
+        # Second device attempts to claim same token -> HTTP 409 ALREADY_CLAIMED
+        claim2 = app_client.post(
+            "/api/v1/media/mobile-pairing/claim",
+            json={"pair_token": pair_token, "device_id": "phone-bravo-2"},
+        )
+        assert claim2.status_code == 409
+        assert claim2.json()["code"] == "ALREADY_CLAIMED"
+
+    def test_stream_ticket_security_enforcement(self, app_client):
+        """Verifies that stream metrics updates require a valid stream ticket."""
+        res = app_client.post(
+            "/api/v1/media/mobile-pairing/metrics",
+            json={"stream_ticket": "bogus-unauthenticated-ticket", "fps": 30.0},
+        )
+        assert res.status_code == 401
+        assert res.json()["code"] == "INVALID_TICKET"
 
     def test_unassigned_invigilator_access_denied(self, app_instance, seeded_session):
         session_id, inst_id, invig_id, exam_id = seeded_session
@@ -329,3 +359,99 @@ class TestCentralFaceAIAndProctoringInference:
         assert "investigation_summary" in inv_data
         assert "writing_behavior_ratio" in inv_data
         assert inv_data["total_frames_processed"] >= 2
+
+    def test_gemini_insufficient_data_handling(self, app_client):
+        """Verifies that an examination session without data returns INSUFFICIENT_DATA without hallucinating."""
+        empty_session_id = uuid4()
+        res = app_client.post(
+            f"/api/v1/ai/sessions/{empty_session_id}/gemini-investigate",
+            json={"query": "Evaluate examination session anomalies."},
+        )
+        assert res.status_code == 200
+        data = res.json()
+        assert data["risk_level"] == "INSUFFICIENT_DATA"
+        assert "INSUFFICIENT TELEMETRY DATA" in data["investigation_summary"]
+        assert len(data["evidence_timestamps"]) == 0
+
+    def test_context_aware_proctor_phone_exclusion_logic(self):
+        """Unit test verifying that a phone outside candidate zone is excluded, while inside triggers an alert."""
+        from ai.face_detection import FaceDetection
+        from ai.face_tracker import TrackedFace
+        from neuroproctor.modules.ai_orchestrator.inference_service import (
+            CandidateObservation,
+            DualCameraFrameRequest,
+            FaceAIInferenceService,
+        )
+
+        service = FaceAIInferenceService()
+        if not service._is_initialized:
+            service.initialize_models()
+
+        # Mock frame
+        frame = np.zeros((480, 640, 3), dtype=np.uint8)
+        _, enc = cv2.imencode(".jpg", frame)
+        b64 = base64.b64encode(enc.tobytes()).decode("ascii")
+
+        req = DualCameraFrameRequest(
+            group_session_id=uuid4(),
+            camera_source="mobile_camera",
+            frame_base64=b64,
+            image_bytes=b"",
+            timestamp_ms=100.0,
+        )
+
+        # Candidate tracked face at x=100..200, y=50..150 -> Desk ROI roughly x=60..240, y=150..390
+        tracked_candidate = TrackedFace(
+            track_id=1,
+            bbox=(100.0, 50.0, 200.0, 150.0),
+            landmarks=np.zeros((106, 2), dtype=np.float32),
+            score=0.95,
+        )
+
+        class MockProctorPhoneResult:
+            phone_boxes = [(550.0, 400.0, 600.0, 450.0)]
+            phone_scores = [0.90]
+
+        class MockCandidatePhoneResult:
+            phone_boxes = [(140.0, 200.0, 180.0, 250.0)]
+            phone_scores = [0.90]
+
+        # 1. Test proctor phone exclusion
+        orig_detect = service.adapter.detector.detect
+        orig_update = service.adapter.face_tracker.update
+        orig_obj = service.adapter.object_detector.detect
+
+        try:
+            service.adapter.detector.detect = lambda f: [
+                FaceDetection(
+                    bbox=(100.0, 50.0, 200.0, 150.0),
+                    score=0.95,
+                    landmarks=np.zeros((5, 2), dtype=np.float32),
+                    area=10000.0,
+                    center_dist=0.1,
+                )
+            ]
+            service.adapter.face_tracker.update = lambda dets, shape, timestamp_ms: [tracked_candidate]
+            service.adapter.object_detector.detect = lambda f: MockProctorPhoneResult()
+
+            import asyncio
+            loop = asyncio.new_event_loop()
+            res_excluded = loop.run_until_complete(service.analyze_frame_dual_camera(req))
+
+            assert res_excluded.phones_associated_with_candidates == 0
+            assert res_excluded.excluded_proctor_phone is True
+            assert len(res_excluded.generated_alerts) == 0
+
+            # 2. Test candidate phone inside desk zone triggers alert
+            service.adapter.object_detector.detect = lambda f: MockCandidatePhoneResult()
+            res_flagged = loop.run_until_complete(service.analyze_frame_dual_camera(req))
+            loop.close()
+
+            assert res_flagged.phones_associated_with_candidates == 1
+            assert len(res_flagged.generated_alerts) == 1
+            assert res_flagged.generated_alerts[0]["event_type"] == "phone_detected_candidate"
+            assert res_flagged.generated_alerts[0]["candidate_track_id"] == 1
+        finally:
+            service.adapter.detector.detect = orig_detect
+            service.adapter.face_tracker.update = orig_update
+            service.adapter.object_detector.detect = orig_obj

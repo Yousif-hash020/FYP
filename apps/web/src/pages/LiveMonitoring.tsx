@@ -127,9 +127,14 @@ export default function LiveMonitoring() {
   const [mobilePairingModalOpen, setMobilePairingModalOpen] = useState(false);
   const [mobilePairingStatus, setMobilePairingStatus] = useState<MobilePairingStatus | null>(null);
   const [mobileStreamActive, setMobileStreamActive] = useState(false);
+  const [mobileTransportMode, setMobileTransportMode] = useState<"webrtc" | "relay_frame" | "offline">("offline");
+  const [mobileCaptureFps, setMobileCaptureFps] = useState<number>(0);
   const [mobileFps, setMobileFps] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedLanLink, setCopiedLanLink] = useState(false);
   const mobileCanvasRef = useRef<HTMLCanvasElement>(null);
+  const mobileVideoRef = useRef<HTMLVideoElement>(null);
+  const mobilePcRef = useRef<RTCPeerConnection | null>(null);
   const mobileWsRef = useRef<WebSocket | null>(null);
   const mobileFrameCountRef = useRef(0);
 
@@ -305,7 +310,7 @@ export default function LiveMonitoring() {
     }
   };
 
-  // Poll pairing status and establish relay listener
+  // Poll pairing status and establish relay / WebRTC receiver listener
   useEffect(() => {
     if (!mobilePairingData?.group_session_id) return;
     const sessionId = mobilePairingData.group_session_id;
@@ -315,8 +320,8 @@ export default function LiveMonitoring() {
         const status = await getMobilePairingStatus(sessionId);
         setMobilePairingStatus(status);
 
-        if (status.status === "CLAIMED" && !mobileStreamActive && !mobileWsRef.current) {
-          // Connect laptop receiver to WebSocket relay hub
+        if (status.status === "CLAIMED" && !mobileWsRef.current) {
+          // Connect laptop receiver to WebSocket relay & WebRTC signaling hub
           const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
           const host = window.location.host;
           const wsUrl = `${protocol}//${host}/api/v1/media/group-sessions/${sessionId}/webrtc-relay?token=laptop_viewer&role=laptop_viewer`;
@@ -326,12 +331,102 @@ export default function LiveMonitoring() {
 
           ws.onopen = () => {
             setMobileStreamActive(true);
+            try {
+              ws.send(JSON.stringify({ type: "role_announce", role: "laptop_viewer" }));
+            } catch {}
           };
 
-          ws.onmessage = (event) => {
+          ws.onmessage = async (event) => {
             try {
               const msg = JSON.parse(event.data);
-              if (msg.type === "relay_frame" && msg.frame_base64 && mobileCanvasRef.current) {
+
+              // 1. WebRTC SDP Offer negotiation from mobile phone publisher
+              if (msg.type === "webrtc_offer" && msg.sdp) {
+                try {
+                  if (mobilePcRef.current) {
+                    try {
+                      mobilePcRef.current.close();
+                    } catch {}
+                    mobilePcRef.current = null;
+                  }
+
+                  const iceServers = mobilePairingData?.ice_servers || [
+                    { urls: "stun:stun.l.google.com:19302" },
+                    { urls: "stun:stun1.l.google.com:19302" },
+                  ];
+
+                  const pc = new RTCPeerConnection({ iceServers });
+                  mobilePcRef.current = pc;
+
+                  pc.ontrack = (trackEvent) => {
+                    if (mobileVideoRef.current && trackEvent.streams[0]) {
+                      mobileVideoRef.current.srcObject = trackEvent.streams[0];
+                      mobileVideoRef.current.play().catch(() => {});
+                      setMobileStreamActive(true);
+                      setMobileTransportMode("webrtc");
+                      setMobileFps(30);
+                    }
+                  };
+
+                  pc.onicecandidate = (iceEvt) => {
+                    if (iceEvt.candidate && ws.readyState === WebSocket.OPEN) {
+                      ws.send(
+                        JSON.stringify({
+                          type: "ice_candidate",
+                          candidate: iceEvt.candidate.toJSON(),
+                          target: "mobile_publisher",
+                        }),
+                      );
+                    }
+                  };
+
+                  pc.onconnectionstatechange = () => {
+                    if (pc.connectionState === "connected") {
+                      setMobileStreamActive(true);
+                      setMobileTransportMode("webrtc");
+                    } else if (
+                      pc.connectionState === "failed" ||
+                      pc.connectionState === "disconnected"
+                    ) {
+                      if (mobileTransportMode === "webrtc") {
+                        setMobileTransportMode("relay_frame");
+                      }
+                    }
+                  };
+
+                  await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+                  const answer = await pc.createAnswer();
+                  await pc.setLocalDescription(answer);
+
+                  if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(
+                      JSON.stringify({
+                        type: "webrtc_answer",
+                        sdp: answer,
+                        target: "mobile_publisher",
+                      }),
+                    );
+                  }
+                } catch (e) {
+                  console.warn("WebRTC offer handling error, falling back to relay:", e);
+                }
+              }
+
+              // 2. Trickle ICE candidate from mobile publisher
+              else if (msg.type === "ice_candidate" && msg.candidate && mobilePcRef.current) {
+                try {
+                  await mobilePcRef.current.addIceCandidate(new RTCIceCandidate(msg.candidate));
+                } catch (e) {
+                  console.warn("ICE candidate add failed:", e);
+                }
+              }
+
+              // 3. Fallback: WebSocket JPEG frame relay
+              else if (msg.type === "relay_frame" && msg.frame_base64 && mobileCanvasRef.current) {
+                if (mobileTransportMode !== "webrtc") {
+                  setMobileTransportMode("relay_frame");
+                }
+                setMobileStreamActive(true);
                 const canvas = mobileCanvasRef.current;
                 const ctx = canvas.getContext("2d");
                 if (ctx) {
@@ -345,6 +440,14 @@ export default function LiveMonitoring() {
                 }
                 mobileFrameCountRef.current++;
               }
+
+              // 4. WebRTC Telemetry / Status Heartbeat
+              else if (msg.type === "webrtc_status") {
+                if (typeof msg.capture_fps === "number") setMobileCaptureFps(msg.capture_fps);
+                if (msg.transport_mode) {
+                  setMobileTransportMode(msg.transport_mode === "webrtc" ? "webrtc" : "relay_frame");
+                }
+              }
             } catch {
               // ignore frame decode jitter
             }
@@ -352,6 +455,7 @@ export default function LiveMonitoring() {
 
           ws.onclose = () => {
             setMobileStreamActive(false);
+            setMobileTransportMode("offline");
             mobileWsRef.current = null;
           };
         }
@@ -360,17 +464,21 @@ export default function LiveMonitoring() {
       }
     }, 2000);
 
-    // Calculate Mobile FPS
+    // Calculate Mobile FPS for relay mode
     const fpsTimer = setInterval(() => {
-      setMobileFps(mobileFrameCountRef.current / 2);
-      mobileFrameCountRef.current = 0;
+      setMobileFps((prev) => {
+        if (mobileTransportMode === "webrtc") return 30;
+        const calc = Math.round(mobileFrameCountRef.current / 2);
+        mobileFrameCountRef.current = 0;
+        return calc;
+      });
     }, 2000);
 
     return () => {
       clearInterval(interval);
       clearInterval(fpsTimer);
     };
-  }, [mobilePairingData, mobileStreamActive]);
+  }, [mobilePairingData, mobileTransportMode]);
 
   const handleRevokeMobilePairing = async () => {
     if (!mobilePairingData?.group_session_id) return;
@@ -380,7 +488,17 @@ export default function LiveMonitoring() {
         mobileWsRef.current.close();
         mobileWsRef.current = null;
       }
+      if (mobilePcRef.current) {
+        try {
+          mobilePcRef.current.close();
+        } catch {}
+        mobilePcRef.current = null;
+      }
+      if (mobileVideoRef.current) {
+        mobileVideoRef.current.srcObject = null;
+      }
       setMobileStreamActive(false);
+      setMobileTransportMode("offline");
       setMobilePairingData(null);
       setMobilePairingModalOpen(false);
     } catch (err) {
@@ -446,16 +564,34 @@ export default function LiveMonitoring() {
           }
         }
 
-        // 2. Sample Mobile Camera (Camera 2)
-        if (mobileStreamActive && mobileCanvasRef.current) {
-          const canvas = mobileCanvasRef.current;
-          if (canvas.width > 0 && canvas.height > 0) {
-            const frameBase64 = canvas.toDataURL("image/jpeg", 0.7).split(",")[1];
+        // 2. Sample Mobile Camera (Camera 2) - supports both WebRTC video and canvas relay
+        if (mobileStreamActive) {
+          let mobileFrameBase64: string | null = null;
 
+          if (mobileTransportMode === "webrtc" && mobileVideoRef.current) {
+            const v = mobileVideoRef.current;
+            if (v.videoWidth > 0 && v.videoHeight > 0) {
+              const c = document.createElement("canvas");
+              c.width = Math.min(640, v.videoWidth);
+              c.height = Math.round((c.width / v.videoWidth) * v.videoHeight);
+              const cx = c.getContext("2d");
+              if (cx) {
+                cx.drawImage(v, 0, 0, c.width, c.height);
+                mobileFrameBase64 = c.toDataURL("image/jpeg", 0.7).split(",")[1];
+              }
+            }
+          } else if (mobileCanvasRef.current) {
+            const canvas = mobileCanvasRef.current;
+            if (canvas.width > 0 && canvas.height > 0) {
+              mobileFrameBase64 = canvas.toDataURL("image/jpeg", 0.7).split(",")[1];
+            }
+          }
+
+          if (mobileFrameBase64) {
             const telemetry = await submitInferenceFrame({
               group_session_id: sessionId,
               camera_source: "mobile_camera",
-              frame_base64: frameBase64,
+              frame_base64: mobileFrameBase64,
               frame_timestamp: Date.now(),
             });
 
@@ -468,7 +604,7 @@ export default function LiveMonitoring() {
                 severity: telemetry.anomaly_severity || "HIGH",
                 cameraSource: "Invigilator Mobile Camera",
                 timestamp: new Date().toLocaleTimeString(),
-                evidenceBase64: frameBase64,
+                evidenceBase64: mobileFrameBase64,
               });
             }
           }
@@ -833,28 +969,60 @@ export default function LiveMonitoring() {
                 {stationCameraActive && laptopTelemetry && (
                   <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      {/* Writing Posture Awareness */}
-                      {laptopTelemetry.is_writing ? (
-                        <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold rounded flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" /> NORMAL WRITING POSTURE (BENIGN)
-                        </span>
+                      {/* Candidate-wise telemetry if present */}
+                      {laptopTelemetry.candidates && laptopTelemetry.candidates.length > 0 ? (
+                        laptopTelemetry.candidates.map((c) => (
+                          <span
+                            key={c.track_id}
+                            className={`px-2 py-0.5 rounded flex items-center gap-1 border ${
+                              c.phone_detected
+                                ? "bg-red-600/30 border-red-500 text-red-200 font-bold animate-pulse"
+                                : c.proximity_warning
+                                ? "bg-amber-600/30 border-amber-500 text-amber-200 font-bold"
+                                : c.writing_detected
+                                ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold"
+                                : "bg-blue-500/20 border-blue-400 text-blue-300"
+                            }`}
+                          >
+                            {c.writing_detected ? (
+                              <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                            ) : null}
+                            CANDIDATE #{c.track_id}: {c.writing_detected ? "WRITING AT DESK (BENIGN)" : c.phone_detected ? "UNAUTHORIZED PHONE" : c.proximity_warning ? "PROXIMITY WARNING" : c.identity_status}
+                          </span>
+                        ))
                       ) : (
-                        <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 rounded">
-                          FACE ORIENTATION: {laptopTelemetry.gaze_direction}
-                        </span>
+                        <>
+                          {/* Writing Posture Awareness */}
+                          {laptopTelemetry.is_writing ? (
+                            <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold rounded flex items-center gap-1">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-400" /> NORMAL WRITING POSTURE (BENIGN)
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 rounded">
+                              FACE ORIENTATION: {laptopTelemetry.gaze_direction}
+                            </span>
+                          )}
+
+                          {/* Composite Answer Sheet Detection */}
+                          {laptopTelemetry.composite_answer_sheet_detected && (
+                            <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 rounded">
+                              ANSWER SHEET DETECTED
+                            </span>
+                          )}
+
+                          {/* Identity Verification */}
+                          {laptopTelemetry.identity_verified && (
+                            <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 rounded">
+                              ID VERIFIED
+                            </span>
+                          )}
+                        </>
                       )}
 
-                      {/* Composite Answer Sheet Detection */}
-                      {laptopTelemetry.composite_answer_sheet_detected && (
-                        <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 rounded">
-                          ANSWER SHEET DETECTED
-                        </span>
-                      )}
-
-                      {/* Identity Verification */}
-                      {laptopTelemetry.identity_verified && (
-                        <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 rounded">
-                          ID VERIFIED
+                      {/* Authorized Invigilator Phone Filter Badge */}
+                      {laptopTelemetry.excluded_proctor_phone && (
+                        <span className="px-2 py-0.5 bg-blue-900/40 border border-blue-400 text-blue-200 text-[9px] rounded">
+                          [AUTHORIZED PROCTOR PHONE EXCLUDED]
                         </span>
                       )}
                     </div>
@@ -937,19 +1105,32 @@ export default function LiveMonitoring() {
                 <span
                   className={`px-2 py-0.5 text-[9px] uppercase tracking-wider rounded border ${
                     mobileStreamActive
-                      ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 font-bold animate-pulse"
+                      ? mobileTransportMode === "webrtc"
+                        ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 font-bold animate-pulse"
+                        : "bg-amber-500/10 border-amber-500/40 text-amber-300 font-bold"
                       : "bg-white/5 border-white/20 text-white/50"
                   }`}
                 >
-                  {mobileStreamActive ? `● LIVE RELAY (${mobileFps} FPS)` : "○ UNPAIRED"}
+                  {mobileStreamActive
+                    ? mobileTransportMode === "webrtc"
+                      ? `● REAL WEBRTC (30 FPS capture · Direct Peer)`
+                      : `● FALLBACK RELAY (~${mobileFps || 4} FPS · JPEG Relay)`
+                    : "○ UNPAIRED"}
                 </span>
               </div>
 
-              {/* Mobile Canvas Display */}
+              {/* Mobile Video / Canvas Display */}
               <div className="aspect-video bg-black relative flex items-center justify-center overflow-hidden">
+                <video
+                  ref={mobileVideoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className={`w-full h-full object-cover ${mobileStreamActive && mobileTransportMode === "webrtc" ? "block" : "hidden"}`}
+                />
                 <canvas
                   ref={mobileCanvasRef}
-                  className={`w-full h-full object-cover ${mobileStreamActive ? "block" : "hidden"}`}
+                  className={`w-full h-full object-cover ${mobileStreamActive && mobileTransportMode !== "webrtc" ? "block" : "hidden"}`}
                 />
 
                 {!mobileStreamActive && (
@@ -975,25 +1156,56 @@ export default function LiveMonitoring() {
                 {mobileStreamActive && mobileTelemetry && (
                   <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      {mobileTelemetry.is_writing ? (
-                        <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold rounded">
-                          ROOM / DESK FOCUS (BENIGN)
-                        </span>
+                      {mobileTelemetry.candidates && mobileTelemetry.candidates.length > 0 ? (
+                        mobileTelemetry.candidates.map((c) => (
+                          <span
+                            key={c.track_id}
+                            className={`px-2 py-0.5 rounded flex items-center gap-1 border ${
+                              c.phone_detected
+                                ? "bg-red-600/30 border-red-500 text-red-200 font-bold animate-pulse"
+                                : c.proximity_warning
+                                ? "bg-amber-600/30 border-amber-500 text-amber-200 font-bold"
+                                : c.writing_detected
+                                ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold"
+                                : "bg-blue-500/20 border-blue-400 text-blue-300"
+                            }`}
+                          >
+                            {c.writing_detected ? (
+                              <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                            ) : null}
+                            CANDIDATE #{c.track_id}: {c.writing_detected ? "WRITING AT DESK (BENIGN)" : c.phone_detected ? "UNAUTHORIZED PHONE" : c.proximity_warning ? "PROXIMITY WARNING" : c.identity_status}
+                          </span>
+                        ))
                       ) : (
-                        <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 rounded">
-                          TRACKED: {mobileTelemetry.faces_detected} FACE(S)
-                        </span>
+                        <>
+                          {mobileTelemetry.is_writing ? (
+                            <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold rounded">
+                              ROOM / DESK FOCUS (BENIGN)
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 rounded">
+                              TRACKED: {mobileTelemetry.faces_detected} CANDIDATE(S)
+                            </span>
+                          )}
+
+                          {mobileTelemetry.composite_answer_sheet_detected && (
+                            <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 rounded">
+                              DESK PAPERS VISIBLE
+                            </span>
+                          )}
+
+                          {mobileTelemetry.phone_detected && (
+                            <span className="px-2 py-0.5 bg-red-600/40 border border-red-500 text-red-200 font-bold rounded animate-pulse">
+                              UNAUTHORIZED PHONE DETECTED
+                            </span>
+                          )}
+                        </>
                       )}
 
-                      {mobileTelemetry.composite_answer_sheet_detected && (
-                        <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 rounded">
-                          DESK PAPERS VISIBLE
-                        </span>
-                      )}
-
-                      {mobileTelemetry.phone_detected && (
-                        <span className="px-2 py-0.5 bg-red-600/40 border border-red-500 text-red-200 font-bold rounded animate-pulse">
-                          UNAUTHORIZED PHONE DETECTED
+                      {/* Excluded Authorized Proctor Phone Filter Badge */}
+                      {mobileTelemetry.excluded_proctor_phone && (
+                        <span className="px-2 py-0.5 bg-blue-900/40 border border-blue-400 text-blue-200 text-[9px] rounded">
+                          [AUTHORIZED PROCTOR PHONE EXCLUDED]
                         </span>
                       )}
                     </div>
@@ -1017,7 +1229,11 @@ export default function LiveMonitoring() {
               <div className="p-3 bg-white/5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
                 <div className="text-[11px] text-white/60">
                   {mobileStreamActive ? (
-                    <span>Connected via WebRTC Relay · Rear Camera</span>
+                    <span>
+                      {mobileTransportMode === "webrtc"
+                        ? "WebRTC Direct P2P Stream · ~30 FPS capture · Rear Camera"
+                        : `WebSocket JPEG Relay Fallback · ~${mobileFps || 4} FPS · Rear Camera`}
+                    </span>
                   ) : (
                     <span>Ready to pair mobile phone</span>
                   )}
@@ -1066,7 +1282,17 @@ export default function LiveMonitoring() {
                     <span className="text-[9px] font-mono text-white/50">Cam 1 Offline</span>
                   )
                 ) : mobileStreamActive ? (
-                  <canvas ref={mobileCanvasRef} className="w-full h-full object-cover" />
+                  mobileTransportMode === "webrtc" ? (
+                    <video
+                      ref={mobileVideoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <canvas ref={mobileCanvasRef} className="w-full h-full object-cover" />
+                  )
                 ) : (
                   <span className="text-[9px] font-mono text-white/50">Cam 2 Offline</span>
                 )}
@@ -1418,11 +1644,12 @@ export default function LiveMonitoring() {
             </p>
 
             <div className="flex flex-col items-center justify-center p-5 bg-black/80 border border-white/10 rounded-lg space-y-4">
-              {/* QR Code Container */}
+              {/* QR Code Container - Uses LAN URL when available for physical mobile device Wi-Fi connectivity */}
               <div className="p-3 bg-white rounded-lg shadow-xl">
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
-                    `${window.location.origin}/mobile-camera?pair_token=${mobilePairingData.pair_token}`
+                    mobilePairingData.lan_pairing_url ||
+                      `${window.location.origin}/mobile-camera?pair_token=${mobilePairingData.pair_token}`,
                   )}`}
                   alt="Mobile Pairing QR Code"
                   width={180}
@@ -1441,20 +1668,60 @@ export default function LiveMonitoring() {
                 </span>
               </div>
 
-              {/* Direct Link Copy */}
-              <div className="w-full flex items-center gap-2 pt-2">
-                <input
-                  readOnly
-                  value={`${window.location.origin}/mobile-camera?pair_token=${mobilePairingData.pair_token}`}
-                  className="bg-black/60 border border-white/20 p-2 text-white text-[11px] font-mono rounded flex-1 truncate"
-                />
-                <button
-                  onClick={copyMobilePairUrl}
-                  className="px-3 py-2 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500 text-blue-200 text-xs font-mono font-bold rounded flex items-center gap-1 shrink-0"
-                >
-                  {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copiedLink ? "Copied" : "Copy"}
-                </button>
+              {/* Direct Origin Link Copy */}
+              <div className="w-full space-y-1">
+                <span className="text-[10px] font-mono text-white/50 block">Origin URL:</span>
+                <div className="w-full flex items-center gap-2">
+                  <input
+                    readOnly
+                    value={`${window.location.origin}/mobile-camera?pair_token=${mobilePairingData.pair_token}`}
+                    className="bg-black/60 border border-white/20 p-2 text-white text-[11px] font-mono rounded flex-1 truncate"
+                  />
+                  <button
+                    onClick={copyMobilePairUrl}
+                    className="px-3 py-2 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500 text-blue-200 text-xs font-mono font-bold rounded flex items-center gap-1 shrink-0"
+                  >
+                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedLink ? "Copied" : "Copy"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Physical Mobile Wi-Fi (LAN IP) URL */}
+              {mobilePairingData.lan_pairing_url && (
+                <div className="w-full space-y-1 pt-2 border-t border-white/10">
+                  <span className="text-[10px] font-mono text-emerald-400 font-bold block">
+                    Wi-Fi Mobile Device URL (LAN IP):
+                  </span>
+                  <div className="w-full flex items-center gap-2">
+                    <input
+                      readOnly
+                      value={mobilePairingData.lan_pairing_url}
+                      className="bg-black/60 border border-emerald-500/40 p-2 text-emerald-300 text-[11px] font-mono rounded flex-1 truncate"
+                    />
+                    <button
+                      onClick={() => {
+                        if (mobilePairingData.lan_pairing_url) {
+                          navigator.clipboard.writeText(mobilePairingData.lan_pairing_url).then(() => {
+                            setCopiedLanLink(true);
+                            setTimeout(() => setCopiedLanLink(false), 2500);
+                          });
+                        }
+                      }}
+                      className="px-3 py-2 bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500 text-emerald-200 text-xs font-mono font-bold rounded flex items-center gap-1 shrink-0"
+                    >
+                      {copiedLanLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedLanLink ? "Copied" : "Copy LAN"}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* STUN / TURN Streaming Traversal Notice */}
+              <div className="w-full p-2.5 bg-white/5 border border-white/10 rounded text-[10px] font-mono text-white/60 space-y-0.5 text-left">
+                <div className="font-bold text-white/80 uppercase">Streaming Transport Architecture:</div>
+                <div>• WebRTC P2P: stun.l.google.com:19302 (Low latency, ~30 FPS capture)</div>
+                <div>• Fallback Relay: Automatic JPEG WebSocket relay (~4 FPS) if firewall blocks direct UDP peer.</div>
               </div>
             </div>
 

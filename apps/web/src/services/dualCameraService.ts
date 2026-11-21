@@ -1,82 +1,142 @@
 import { httpClient } from "./httpClient";
 
 export interface MobilePairingResponse {
-  pairing_id: string;
+  pairing_id?: string;
   group_session_id: string;
   pair_code: string;
   pair_token: string;
-  qr_payload: string;
-  status: "PENDING" | "CLAIMED" | "REVOKED" | "EXPIRED";
-  expires_at_epoch: number;
-  expires_in_seconds: number;
+  pairing_url: string;
+  lan_pairing_url?: string;
+  qr_payload?: string;
+  status: "PENDING" | "CLAIMED" | "CONNECTED" | "STREAMING" | "REVOKED" | "EXPIRED";
+  expires_at: string;
+  expires_at_epoch?: number;
+  expires_in_seconds?: number;
+  ice_servers?: Array<{ urls: string }>;
 }
 
 export interface MobilePairingStatus {
-  pairing_id: string;
+  paired: boolean;
+  pairing_id?: string;
   group_session_id: string;
-  pair_code: string;
-  status: "PENDING" | "CLAIMED" | "REVOKED" | "EXPIRED";
-  expires_at_epoch: number;
-  claimed_at_epoch: number | null;
-  device_info: Record<string, unknown> | null;
-  is_expired: boolean;
+  pair_code?: string;
+  status: "PENDING" | "CLAIMED" | "CONNECTED" | "STREAMING" | "REVOKED" | "EXPIRED" | "DISCONNECTED";
+  expires_at?: string;
+  expires_at_epoch?: number;
+  claimed_at_epoch?: number | null;
+  device_info?: Record<string, unknown> | null;
+  stream_fps?: number;
+  transport_protocol?: string;
+  is_expired?: boolean;
 }
 
 export interface VerifyPairingResponse {
   valid: boolean;
-  pairing_id: string;
+  pairing_id?: string;
   group_session_id: string;
-  exam_id: string;
-  course_code: string;
+  exam_id?: string;
+  course_code?: string;
   session_title: string;
-  session_code: string;
+  session_code?: string;
+  exam_title?: string;
+  invigilator_name?: string;
+  expires_at?: string;
 }
 
 export interface ClaimPairingResponse {
+  success: boolean;
   status: string;
-  stream_token: string;
-  pairing_id: string;
+  stream_ticket: string;
   group_session_id: string;
-  webrtc_signaling_url: string;
+  webrtc_signaling_url?: string;
+  ice_servers?: Array<{ urls: string }>;
+}
+
+export interface CandidateTelemetryDetail {
+  track_id: number;
+  candidate_id: string | null;
+  face_bbox: number[];
+  desk_roi: number[];
+  has_answer_sheet: boolean;
+  is_writing: boolean;
+  head_pitch: number;
+  head_yaw: number;
+  gaze_direction: string;
+  identity_status: string;
+  identity_confidence: number;
+  suspicion_score: number;
+  associated_phone: boolean;
+  requires_review: boolean;
+  behavior_state: string;
 }
 
 export interface FrameInferenceTelemetry {
-  success: boolean;
+  status: string;
   camera_source: "laptop_webcam" | "mobile_camera";
-  faces_detected: number;
-  face_confidence: number;
-  identity_verified: boolean;
-  similarity_score: number;
-  spoof_score: number;
-  is_spoof: boolean;
-  gaze_direction: string;
-  pitch: number;
-  yaw: number;
-  roll: number;
-  phone_detected: boolean;
-  composite_answer_sheet_detected: boolean;
-  is_writing: boolean;
-  requires_human_review: boolean;
-  alert_generated: boolean;
-  alert_id?: string;
+  group_session_id: string;
+  frame_idx: number;
+  latency_ms: number;
+  total_candidates_detected: number;
+  candidates: CandidateTelemetryDetail[];
+  answer_sheet_detected: boolean;
+  paper_confidence: number;
+  any_writing_posture: boolean;
+  phones_in_hall: number;
+  phones_associated_with_candidates: number;
+  authorized_phone_excluded: boolean;
+  overall_state: string;
+  generated_alerts: Array<{
+    event_id: string;
+    candidate_track_id?: number;
+    student_id?: string;
+    event_type: string;
+    severity: string;
+    title: string;
+    message: string;
+    evidence_snapshot?: string;
+    timestamp: string;
+  }>;
+  benchmark: {
+    total_frames_received: number;
+    total_frames_processed: number;
+    total_frames_dropped: number;
+    average_latency_ms: number;
+    p95_latency_ms: number;
+    current_queue_size: number;
+    effective_inference_fps: number;
+    writing_behavior_ratio: number;
+    suspicious_alerts_generated: number;
+  };
+  // Backward-compatibility properties
+  faces_detected?: number;
+  is_writing?: boolean;
+  composite_answer_sheet_detected?: boolean;
+  phone_detected?: boolean;
+  identity_verified?: boolean;
+  gaze_direction?: string;
+  pitch?: number;
+  yaw?: number;
+  device?: string;
+  alert_generated?: boolean;
   anomaly_type?: string;
   anomaly_severity?: string;
-  latency_ms: number;
-  queue_depth: number;
-  device: string;
+  alert_id?: string;
 }
 
 export interface SessionInferenceMetrics {
   group_session_id: string;
-  total_frames_processed: number;
-  laptop_frames_processed: number;
-  mobile_frames_processed: number;
-  avg_latency_ms: number;
-  device: string;
-  queue_depth: number;
-  alerts_generated_count: number;
-  writing_posture_frames_count: number;
-  writing_ratio: number;
+  benchmark: {
+    total_frames_received: number;
+    total_frames_processed: number;
+    total_frames_dropped: number;
+    average_latency_ms: number;
+    p95_latency_ms: number;
+    current_queue_size: number;
+    effective_inference_fps: number;
+    writing_behavior_ratio: number;
+    suspicious_alerts_generated: number;
+  };
+  latest_telemetry: Record<string, unknown> | null;
 }
 
 export interface GeminiInvestigationResult {
@@ -85,11 +145,15 @@ export interface GeminiInvestigationResult {
   exam_title: string;
   status: string;
   summary: string;
+  investigation_summary?: string;
   findings: string[];
   risk_level: string;
   evidence_count: number;
+  active_alert_count?: number;
   recommendation: string;
   generated_at: string;
+  writing_behavior_ratio?: number;
+  total_frames_processed?: number;
 }
 
 // 1. Invigilator: Create Mobile Pairing (QR / 6-digit code)
@@ -134,11 +198,12 @@ export async function verifyPairing(params: {
   return res.data;
 }
 
-// 5. Mobile Client: Claim Pairing and get Stream Token (Public)
+// 5. Mobile Client: Claim Pairing and get Stream Ticket (Public)
 export async function claimPairing(payload: {
-  pair_token?: string;
-  pair_code?: string;
-  device_info?: Record<string, unknown>;
+  pair_token: string;
+  device_id: string;
+  device_label?: string;
+  facing_mode?: string;
 }): Promise<ClaimPairingResponse> {
   const res = await httpClient.post<ClaimPairingResponse>(
     "/media/mobile-pairing/claim",
@@ -149,11 +214,12 @@ export async function claimPairing(payload: {
 
 // 6. Mobile Client: Telemetry Metrics
 export async function reportMobileMetrics(payload: {
-  pairing_id: string;
-  battery_level?: number;
+  stream_ticket: string;
   fps?: number;
-  resolution?: string;
-  stream_status?: string;
+  width?: number;
+  height?: number;
+  status?: string;
+  transport_protocol?: string;
 }): Promise<void> {
   await httpClient.post("/media/mobile-pairing/metrics", payload);
 }
@@ -163,14 +229,43 @@ export async function submitInferenceFrame(payload: {
   group_session_id: string;
   camera_source: "laptop_webcam" | "mobile_camera";
   frame_base64: string;
-  candidate_id?: string;
-  frame_timestamp?: number;
+  timestamp_ms?: number;
+  student_id?: string;
+  exam_id?: string;
+  institution_id?: string;
 }): Promise<FrameInferenceTelemetry> {
   const res = await httpClient.post<FrameInferenceTelemetry>(
     "/ai/inference/frame",
     payload
   );
-  return res.data;
+  const data = res.data;
+
+  // Synthesize backward-compatible fields for UI consumers
+  data.faces_detected = data.total_candidates_detected ?? data.faces_detected ?? 0;
+  data.is_writing = data.any_writing_posture ?? data.is_writing ?? false;
+  data.composite_answer_sheet_detected = data.answer_sheet_detected ?? data.composite_answer_sheet_detected ?? false;
+  data.phone_detected = (data.phones_associated_with_candidates ?? 0) > 0 || !!data.phone_detected;
+  data.identity_verified = Array.isArray(data.candidates)
+    ? data.candidates.some((c) => c.identity_status === "MATCH_VERIFIED")
+    : !!data.identity_verified;
+  data.device = data.device || "CUDA";
+
+  if (Array.isArray(data.candidates) && data.candidates.length > 0) {
+    data.gaze_direction = data.candidates[0].gaze_direction;
+    data.pitch = data.candidates[0].head_pitch;
+    data.yaw = data.candidates[0].head_yaw;
+  }
+
+  if (data.generated_alerts && data.generated_alerts.length > 0) {
+    data.alert_generated = true;
+    data.anomaly_type = data.generated_alerts[0].event_type;
+    data.anomaly_severity = data.generated_alerts[0].severity;
+    data.alert_id = data.generated_alerts[0].event_id;
+  } else {
+    data.alert_generated = false;
+  }
+
+  return data;
 }
 
 // 8. Central Face AI: Get Session Metrics
@@ -186,7 +281,7 @@ export async function getSessionInferenceMetrics(
 // 9. Central Face AI: Trigger Gemini Multi-Modal Investigation
 export async function triggerGeminiInvestigation(
   groupSessionId: string,
-  params?: { reason?: string; time_window_minutes?: number }
+  params?: { query?: string; incident_id?: string }
 ): Promise<GeminiInvestigationResult> {
   const res = await httpClient.post<GeminiInvestigationResult>(
     `/ai/sessions/${groupSessionId}/gemini-investigate`,

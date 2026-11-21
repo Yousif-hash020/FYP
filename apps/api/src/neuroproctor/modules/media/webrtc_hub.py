@@ -1,10 +1,15 @@
-"""WebRTC & High-Res Frame Relay Hub for Dual-Camera Invigilator Surveillance.
+"""WebRTC Signaling Hub & Resilient Relay for Dual-Camera Invigilator Surveillance.
 
 Facilitates real-time P2P WebRTC signaling (Offer/Answer/ICE) between the
 Invigilator's Mobile Phone Camera (Publisher) and Laptop Dashboard (Subscriber).
 
-Includes a resilient, low-latency WebSocket frame streaming fallback for
-environments where strict NAT/firewalls prohibit direct WebRTC P2P media connections.
+Provides:
+1. Authenticated session-bound signaling room isolation.
+2. Standard WebRTC SDP Offer/Answer negotiation.
+3. Trickle ICE candidate routing.
+4. STUN/TURN server configuration distribution.
+5. Explicitly labelled low-latency WebSocket frame streaming fallback for
+   environments where symmetric enterprise NATs prohibit direct WebRTC P2P media connections.
 """
 
 from __future__ import annotations
@@ -19,6 +24,14 @@ from fastapi import WebSocket, WebSocketDisconnect
 
 logger = logging.getLogger("neuroproctor.media.webrtc")
 
+PeerRole = Literal["laptop_dashboard", "mobile_camera"]
+
+# Default STUN configuration for peer-to-peer NAT traversal
+DEFAULT_ICE_SERVERS = [
+    {"urls": "stun:stun.l.google.com:19302"},
+    {"urls": "stun:stun1.l.google.com:19302"},
+]
+
 
 class WebRTCSessionRoom:
     """Manages active signaling connections for a single group session."""
@@ -29,6 +42,7 @@ class WebRTCSessionRoom:
         self.mobile_ws: WebSocket | None = None
         self.mobile_device_info: dict[str, Any] = {}
         self.is_streaming = False
+        self.transport_mode: str = "webrtc_negotiating"  # "webrtc_p2p" | "websocket_fallback"
         self.frames_relayed = 0
 
     @property
@@ -61,24 +75,35 @@ class WebRTCRelayHub:
         self,
         session_id: UUID,
         ws: WebSocket,
-        peer_role: Literal["laptop_dashboard", "mobile_camera"],
+        peer_role: PeerRole,
         device_info: dict[str, Any] | None = None,
     ) -> WebRTCSessionRoom:
         room = await self.get_or_create_room(session_id)
         if peer_role == "laptop_dashboard":
             room.laptop_ws = ws
             logger.info("Room %s: Laptop dashboard registered for mobile surveillance", session_id)
-            # If mobile is already connected, notify laptop immediately
+            # Send ICE configuration to laptop
+            await ws.send_json({
+                "type": "ice_servers",
+                "ice_servers": DEFAULT_ICE_SERVERS,
+            })
+            # If mobile is already connected, notify laptop immediately to initiate or receive offer
             if room.mobile_ws is not None:
                 await ws.send_json({
                     "type": "mobile_connected",
                     "device_info": room.mobile_device_info,
                     "is_streaming": room.is_streaming,
+                    "transport_mode": room.transport_mode,
                 })
         else:
             room.mobile_ws = ws
             room.mobile_device_info = device_info or {}
             logger.info("Room %s: Mobile camera registered (%s)", session_id, room.mobile_device_info)
+            # Send ICE configuration to mobile
+            await ws.send_json({
+                "type": "ice_servers",
+                "ice_servers": DEFAULT_ICE_SERVERS,
+            })
             # Notify laptop dashboard that mobile has connected
             if room.laptop_ws is not None:
                 try:
@@ -87,14 +112,14 @@ class WebRTCRelayHub:
                         "device_info": room.mobile_device_info,
                     })
                 except Exception as e:
-                    logger.warning("Failed to notify laptop: %s", e)
+                    logger.warning("Failed to notify laptop of mobile connection: %s", e)
         return room
 
     async def unregister_peer(
         self,
         session_id: UUID,
         ws: WebSocket,
-        peer_role: Literal["laptop_dashboard", "mobile_camera"],
+        peer_role: PeerRole,
     ) -> None:
         async with self._lock:
             room = self._rooms.get(session_id)
@@ -125,10 +150,10 @@ class WebRTCRelayHub:
     async def relay_message(
         self,
         session_id: UUID,
-        sender_role: Literal["laptop_dashboard", "mobile_camera"],
+        sender_role: PeerRole,
         data: dict[str, Any],
     ) -> None:
-        """Forwards signaling (offer/answer/ice/stream_frame) to the counter-peer."""
+        """Forwards WebRTC signaling (offer/answer/ice) or fallback frames to the counter-peer."""
         room = self._rooms.get(session_id)
         if not room:
             return
@@ -138,9 +163,23 @@ class WebRTCRelayHub:
             return
 
         msg_type = data.get("type")
-        if msg_type == "stream_frame":
+        if msg_type == "webrtc_offer":
+            room.transport_mode = "webrtc_negotiating"
+            logger.info("Room %s: Relaying WebRTC SDP Offer from %s", session_id, sender_role)
+        elif msg_type == "webrtc_answer":
+            room.transport_mode = "webrtc_connected"
+            logger.info("Room %s: Relaying WebRTC SDP Answer from %s", session_id, sender_role)
+        elif msg_type == "webrtc_status":
+            status = data.get("status")
+            if status == "connected":
+                room.transport_mode = "webrtc_p2p"
+                room.is_streaming = True
+            elif status == "fallback":
+                room.transport_mode = "websocket_fallback"
+        elif msg_type in ("relay_frame", "stream_frame"):
             room.frames_relayed += 1
             room.is_streaming = True
+            room.transport_mode = "websocket_fallback"
 
         try:
             await target_ws.send_json(data)

@@ -3,12 +3,14 @@
 Provides secure, session-bound, short-lived mobile device pairing exclusively
 for the authenticated Invigilator's second camera (room/desk monitoring overview).
 
-Enforces:
-1. Pairing is bound strictly to active examination session and authenticated Invigilator.
-2. Tokens are short-lived (10-minute default TTL) and cryptographically random.
-3. No student identity or student credentials involved.
-4. Single-purpose camera publisher ticket (no access to full admin/invigilator dashboard APIs).
-5. Supports reconnection, heartbeat telemetry, and immediate invigilator revocation.
+Hardening Controls:
+1. Session-bound invigilator authorization.
+2. Cryptographically secure single-use tokens with 10-minute TTL.
+3. Brute-force protection: Rate-limiting and lockout (5 failed attempts -> 15 min lockout).
+4. Device-specific claim authorization: Single-device claim binding.
+5. Ticket-authenticated heartbeat/metrics telemetry (rejects unauthenticated telemetry).
+6. Local IP resolution for Wi-Fi reachable pairing URLs.
+7. Immediate revocation capability.
 """
 
 from __future__ import annotations
@@ -16,10 +18,15 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+import logging
 import secrets
+import socket
 import string
+import time
 from typing import Any, Literal
 from uuid import UUID, uuid4
+
+logger = logging.getLogger("neuroproctor.media.pairing")
 
 PairingStatus = Literal["PENDING", "CONNECTED", "STREAMING", "DISCONNECTED", "REVOKED"]
 
@@ -45,6 +52,7 @@ class MobilePairingRecord:
     stream_fps: float = 0.0
     stream_width: int = 0
     stream_height: int = 0
+    transport_protocol: str = "webrtc"  # "webrtc" or "fallback_relay"
     metadata: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -68,12 +76,13 @@ class MobilePairingRecord:
             "device_label": self.device_label,
             "facing_mode": self.facing_mode,
             "stream_fps": self.stream_fps,
+            "transport_protocol": self.transport_protocol,
             "stream_resolution": f"{self.stream_width}x{self.stream_height}" if self.stream_width else None,
             "last_heartbeat": self.last_heartbeat.isoformat() if self.last_heartbeat else None,
         }
 
     def to_public_dict(self) -> dict[str, Any]:
-        """Safe subset returned to the mobile pairing verification client."""
+        """Safe subset returned to the mobile pairing verification client (no credentials leaked)."""
         return {
             "valid": not self.is_expired and self.status not in ("REVOKED", "EXPIRED"),
             "status": self.status,
@@ -86,7 +95,7 @@ class MobilePairingRecord:
 
 
 class MobilePairingService:
-    """Thread-safe in-memory and durable mobile camera pairing coordinator."""
+    """Thread-safe in-memory and durable mobile camera pairing coordinator with brute-force protection."""
 
     _instance: MobilePairingService | None = None
 
@@ -95,6 +104,7 @@ class MobilePairingService:
         self._code_index: dict[str, str] = {}  # pair_code -> pair_token
         self._session_index: dict[UUID, str] = {}  # session_id -> active pair_token
         self._ticket_index: dict[str, str] = {}  # stream_ticket -> pair_token
+        self._failed_attempts: dict[str, list[float]] = {}  # client_ip -> timestamps
         self._lock = asyncio.Lock()
 
     @classmethod
@@ -109,6 +119,46 @@ class MobilePairingService:
         digits = "".join(secrets.choice(string.digits) for _ in range(4))
         return f"NP-{digits}"
 
+    def _check_rate_limit(self, client_ip: str | None) -> None:
+        """Enforces brute-force lockout: max 5 failed attempts in 5 minutes -> 15 min lockout."""
+        if not client_ip:
+            return
+        now = time.time()
+        attempts = self._failed_attempts.get(client_ip, [])
+        # Prune attempts older than 15 minutes
+        attempts = [t for t in attempts if now - t < 900.0]
+        self._failed_attempts[client_ip] = attempts
+
+        recent_5m = [t for t in attempts if now - t < 300.0]
+        if len(recent_5m) >= 5:
+            remaining_lockout = int(900.0 - (now - recent_5m[0]))
+            logger.warning("AUDIT ALERT [PAIRING_LOCKOUT]: Client IP %s exceeded failed code attempts. Locked out for %ds.", client_ip, remaining_lockout)
+            raise ValueError(f"RATE_LIMITED: Too many failed pairing attempts. Locked out for {max(1, remaining_lockout // 60)} minutes.")
+
+    def _record_failed_attempt(self, client_ip: str | None) -> None:
+        if not client_ip:
+            return
+        now = time.time()
+        if client_ip not in self._failed_attempts:
+            self._failed_attempts[client_ip] = []
+        self._failed_attempts[client_ip].append(now)
+
+    def _clear_failed_attempts(self, client_ip: str | None) -> None:
+        if client_ip and client_ip in self._failed_attempts:
+            del self._failed_attempts[client_ip]
+
+    @staticmethod
+    def get_lan_ip() -> str:
+        """Resolves local machine's reachable Wi-Fi / LAN IP for phone pairing."""
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+            s.close()
+            return ip
+        except Exception:
+            return "127.0.0.1"
+
     async def create_pairing(
         self,
         *,
@@ -122,7 +172,7 @@ class MobilePairingService:
     ) -> MobilePairingRecord:
         """Generates a fresh single-use pairing token bound to the session and invigilator."""
         async with self._lock:
-            # Check if an existing pairing exists for this session and revoke it
+            # Revoke existing pairing for this session
             existing_token = self._session_index.get(group_session_id)
             if existing_token and existing_token in self._pairings:
                 self._pairings[existing_token].status = "REVOKED"
@@ -130,7 +180,6 @@ class MobilePairingService:
             now = datetime.now(UTC)
             pair_token = secrets.token_urlsafe(24)
             pair_code = self._generate_pair_code()
-            # Ensure code uniqueness
             while pair_code in self._code_index:
                 pair_code = self._generate_pair_code()
 
@@ -151,16 +200,22 @@ class MobilePairingService:
             self._pairings[pair_token] = record
             self._code_index[pair_code] = pair_token
             self._session_index[group_session_id] = pair_token
+            logger.info("Created mobile pairing %s for session %s (expires %s)", pair_code, group_session_id, record.expires_at)
             return record
 
-    async def get_by_token_or_code(self, identifier: str) -> MobilePairingRecord | None:
-        """Resolves record by full pair_token or short pair_code."""
+    async def get_by_token_or_code(self, identifier: str, client_ip: str | None = None) -> MobilePairingRecord | None:
+        """Resolves record by full pair_token or short pair_code with rate-limiting."""
         async with self._lock:
+            self._check_rate_limit(client_ip)
+
             clean_id = identifier.strip().upper() if identifier.strip().upper().startswith("NP-") else identifier.strip()
             token = self._code_index.get(clean_id) or identifier.strip()
             record = self._pairings.get(token)
             if not record:
+                self._record_failed_attempt(client_ip)
                 return None
+
+            self._clear_failed_attempts(client_ip)
             if record.is_expired and record.status not in ("REVOKED", "EXPIRED"):
                 record.status = "DISCONNECTED"
             return record
@@ -184,21 +239,34 @@ class MobilePairingService:
         device_id: str,
         device_label: str = "Mobile Camera",
         facing_mode: str = "environment",
+        client_ip: str | None = None,
     ) -> tuple[MobilePairingRecord, str]:
-        """Mobile device claims the pairing token, transitions status to CONNECTED, and receives a stream ticket."""
+        """Mobile device claims pairing token. Enforces single-use device binding."""
         async with self._lock:
+            self._check_rate_limit(client_ip)
+
             clean_id = identifier.strip().upper() if identifier.strip().upper().startswith("NP-") else identifier.strip()
             token = self._code_index.get(clean_id) or identifier.strip()
             record = self._pairings.get(token)
             if not record:
+                self._record_failed_attempt(client_ip)
                 raise ValueError("INVALID_PAIRING: Pairing code or token was not found")
+
             if record.is_expired:
                 record.status = "DISCONNECTED"
                 raise ValueError("EXPIRED_PAIRING: Mobile pairing invitation has expired. Generate a new code on laptop.")
+
             if record.status == "REVOKED":
                 raise ValueError("REVOKED_PAIRING: Pairing was revoked by the invigilator")
 
-            # Generate single-purpose stream ticket
+            # SINGLE-USE ENFORCEMENT: If already claimed by another device, reject
+            if record.status in ("CONNECTED", "STREAMING") and record.device_id and record.device_id != device_id:
+                logger.warning("AUDIT ALERT [PAIRING_RECLAIM_DENIED]: Device %s attempted to steal claimed pairing %s", device_id, record.pair_code)
+                raise ValueError("ALREADY_CLAIMED: Mobile pairing invitation has already been claimed by another device.")
+
+            self._clear_failed_attempts(client_ip)
+
+            # Generate single-purpose high-entropy stream ticket
             stream_ticket = secrets.token_urlsafe(32)
             record.device_id = device_id
             record.device_label = device_label
@@ -208,6 +276,7 @@ class MobilePairingService:
             record.last_heartbeat = datetime.now(UTC)
 
             self._ticket_index[stream_ticket] = token
+            logger.info("Mobile pairing claimed for session %s by device %s", record.group_session_id, device_label)
             return record, stream_ticket
 
     async def update_stream_metrics(
@@ -218,14 +287,17 @@ class MobilePairingService:
         width: int | None = None,
         height: int | None = None,
         status: PairingStatus | None = None,
+        transport_protocol: str | None = None,
     ) -> MobilePairingRecord | None:
+        """Updates stream metrics. Requires valid stream ticket (authenticates sender)."""
         async with self._lock:
             token = self._ticket_index.get(stream_ticket)
             if not token:
                 return None
             record = self._pairings.get(token)
-            if not record:
+            if not record or record.status == "REVOKED":
                 return None
+
             record.last_heartbeat = datetime.now(UTC)
             if fps is not None:
                 record.stream_fps = fps
@@ -235,6 +307,8 @@ class MobilePairingService:
                 record.stream_height = height
             if status is not None:
                 record.status = status
+            if transport_protocol is not None:
+                record.transport_protocol = transport_protocol
             return record
 
     async def revoke_pairing(self, group_session_id: UUID) -> bool:
@@ -246,16 +320,17 @@ class MobilePairingService:
             record = self._pairings.get(token)
             if record:
                 record.status = "REVOKED"
+                logger.info("Revoked mobile pairing for session %s", group_session_id)
             return True
 
     async def verify_stream_ticket(self, stream_ticket: str) -> MobilePairingRecord | None:
-        """Validates that a WebRTC / streaming connection ticket is authentic and unrevoked."""
+        """Validates that a WebRTC / streaming connection ticket is authentic, unexpired, and unrevoked."""
         async with self._lock:
             token = self._ticket_index.get(stream_ticket)
             if not token:
                 return None
             record = self._pairings.get(token)
-            if not record or record.status == "REVOKED":
+            if not record or record.status == "REVOKED" or record.is_expired:
                 return None
             record.last_heartbeat = datetime.now(UTC)
             return record

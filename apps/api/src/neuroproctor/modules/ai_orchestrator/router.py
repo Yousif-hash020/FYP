@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 import json
 import logging
 import os
 from typing import Annotated, Any, Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
@@ -664,39 +665,84 @@ async def gemini_investigate_session(
         except Exception:
             pass
 
+    session_telemetry_exists = bool(latest_telemetry)
+    frames_processed = latest_telemetry.get("frame_idx", 0) if session_telemetry_exists else (benchmarks.get("total_frames_processed", 0) if active_alerts else 0)
+    has_critical = any(getattr(a, "severity", "") == "CRITICAL" for a in active_alerts)
+    has_high = any(getattr(a, "severity", "") == "HIGH" for a in active_alerts)
+    has_medium = any(getattr(a, "severity", "") == "MEDIUM" for a in active_alerts)
+
+    if not session_telemetry_exists and not active_alerts:
+        risk_level = "INSUFFICIENT_DATA"
+        summary = f"INSUFFICIENT TELEMETRY DATA: No continuous dual-camera surveillance telemetry or alerts recorded for session {group_session_id} to establish a forensic conclusion."
+        findings = [
+            "No continuous dual-camera surveillance frames processed for this session.",
+            "No candidate anomaly alerts logged in repository.",
+        ]
+        recommendation = "Verify that invigilator cameras are online and broadcasting before requesting an automated audit."
+    else:
+        risk_level = "CRITICAL" if has_critical else ("HIGH" if has_high else ("MEDIUM" if has_medium else "LOW"))
+        writing_ratio = benchmarks.get('writing_behavior_ratio', 0)
+        findings = [
+            f"Dual-camera streams delivered processed surveillance frames (writing ratio: {writing_ratio * 100:.1f}%).",
+            f"Repository contains {len(active_alerts)} logged observation alerts requiring review.",
+        ]
+        for a in active_alerts[:5]:
+            findings.append(
+                f"Alert [{getattr(a, 'severity', 'MEDIUM')}]: {getattr(a, 'title', 'Observation')} "
+                f"(Event: {getattr(a, 'alert_type', '')}, Created: {str(getattr(a, 'created_at', ''))[:19]})"
+            )
+
+        summary = (
+            f"Session Forensic Summary for {group_session_id}: "
+            f"Dual-camera surveillance active. "
+            f"Identified {len(active_alerts)} anomaly alerts. "
+            f"Legitimate writing posture accounted for {writing_ratio * 100:.1f}% of candidate observations."
+        )
+        recommendation = (
+            "Examine highlighted evidence snapshots for flagged candidate zones. "
+            "Normal writing and answer-sheet focus are benign and require no punitive action."
+        )
+
+    # If Gemini is available, ground its response
     prompt = (
         f"You are the NeuroProctor Senior AI Proctoring Assistant assisting an invigilator.\n"
         f"Session ID: {group_session_id}\n"
         f"Performance Telemetry: {benchmarks}\n"
-        f"Latest Observation State: {latest_telemetry.get('behaviour_state', 'NORMAL')}\n"
-        f"Suspicion Score: {latest_telemetry.get('suspicion_score', 0)}\n"
+        f"Latest Observation State: {latest_telemetry.get('overall_state', latest_telemetry.get('behaviour_state', 'NORMAL'))}\n"
         f"Active Confirmed Alerts ({len(active_alerts)}): "
-        f"{[{'title': getattr(a, 'title', ''), 'severity': getattr(a, 'severity', ''), 'type': getattr(a, 'alert_type', '')} for a in active_alerts]}\n"
+        f"{[{'id': str(getattr(a, 'id', '')), 'title': getattr(a, 'title', ''), 'severity': getattr(a, 'severity', ''), 'type': getattr(a, 'alert_type', '')} for a in active_alerts]}\n"
         f"User Query: {body.query or 'Provide an objective, evidence-grounded summary of active session behavior and alerts.'}\n\n"
         f"Strict Guidelines:\n"
         f"- Normal writing posture and looking down at answer sheets are benign examination activities.\n"
         f"- Ground all observations strictly in verified data.\n"
+        f"- If evidence is absent or sparse, explicitly report 'Insufficient surveillance data'.\n"
         f"- Never make definitive accusations of academic misconduct; advise human invigilator review."
     )
 
     try:
-        summary_text = await orchestrator.client.generate_text(prompt=prompt)
-    except Exception as e:
-        summary_text = (
-            f"Automated Investigation Summary for Session {group_session_id}:\n"
-            f"• Processed {benchmarks.get('total_frames_processed', 0)} frames across dual cameras.\n"
-            f"• Writing Posture Ratio: {benchmarks.get('writing_behavior_ratio', 0) * 100:.1f}%\n"
-            f"• Active Confirmed Alerts: {len(active_alerts)}\n"
-            f"• Observation State: {latest_telemetry.get('behaviour_state', 'NORMAL_OBSERVATION')}\n"
-            f"Note: AI observations serve as decision support for assigned invigilators."
-        )
+        gemini_summary = await orchestrator.client.generate_text(prompt=prompt)
+        if gemini_summary and len(gemini_summary.strip()) > 20:
+            summary = gemini_summary.strip()
+    except Exception:
+        pass
 
+    now_iso = datetime.now(UTC).isoformat()
     return {
+        "investigation_id": f"inv-{str(uuid4())[:8]}",
         "group_session_id": str(group_session_id),
-        "investigation_summary": summary_text,
+        "exam_title": latest_telemetry.get("exam_title", "Examination Session"),
+        "status": "COMPLETED" if risk_level != "INSUFFICIENT_DATA" else "INSUFFICIENT_DATA",
+        "summary": summary,
+        "investigation_summary": summary,
+        "findings": findings,
+        "risk_level": risk_level,
+        "evidence_count": len(active_alerts),
         "active_alert_count": len(active_alerts),
+        "evidence_timestamps": [str(getattr(a, "created_at", "")) for a in active_alerts if getattr(a, "created_at", None)],
+        "recommendation": recommendation,
+        "generated_at": now_iso,
         "writing_behavior_ratio": benchmarks.get("writing_behavior_ratio", 0),
-        "total_frames_processed": benchmarks.get("total_frames_processed", 0),
+        "total_frames_processed": frames_processed,
     }
 
 

@@ -189,7 +189,8 @@ function drawDetectionOverlay(
       ctx.fillStyle = boxColor;
       ctx.fillText(label, x + 4, Math.max(12, y - 7));
 
-      const poseStr = `P:${(cand.head_pitch || 0).toFixed(0)}° Y:${(cand.head_yaw || 0).toFixed(0)}° | ${cand.gaze_direction || "SCREEN"}`;
+      const gazeLabel = cand.gaze_direction === "LOOKING_DOWN" ? "DOWN" : (cand.gaze_direction || "SCREEN");
+      const poseStr = `P:${(cand.head_pitch || 0).toFixed(0)}° Y:${(cand.head_yaw || 0).toFixed(0)}° | ${gazeLabel}`;
       const subWidth = ctx.measureText(poseStr).width;
       ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
       ctx.fillRect(x, y + h + 2, subWidth + 8, 16);
@@ -208,7 +209,36 @@ function drawDetectionOverlay(
     }
   });
 
-  // 3. Authorized phone badge
+  // 3. Draw Detected Mobile Phone Bounding Boxes (NP-BUG-12)
+  if (telemetry.detected_phones && Array.isArray(telemetry.detected_phones)) {
+    telemetry.detected_phones.forEach((phoneObj: any) => {
+      const bbox = phoneObj.bbox || phoneObj;
+      if (bbox && bbox.length === 4) {
+        const [px1, py1, px2, py2] = bbox;
+        const x = px1 * scaleX;
+        const y = py1 * scaleY;
+        const w = (px2 - px1) * scaleX;
+        const h = (py2 - py1) * scaleY;
+
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(x, y, w, h);
+
+        const conf = phoneObj.confidence ? ` ${(phoneObj.confidence * 100).toFixed(0)}%` : "";
+        const label = `MOBILE PHONE${conf}`;
+        ctx.font = "bold 9px monospace";
+        const textWidth = ctx.measureText(label).width;
+
+        ctx.fillStyle = "rgba(239, 68, 68, 0.9)";
+        ctx.fillRect(x, Math.max(0, y - 16), textWidth + 8, 15);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(label, x + 4, Math.max(10, y - 5));
+        objectsDrawn++;
+      }
+    });
+  }
+
+  // 4. Authorized phone badge
   if ((telemetry.phones_in_hall ?? 0) > 0 && (telemetry.phones_associated_with_candidates ?? 0) === 0) {
     ctx.fillStyle = "rgba(59, 130, 246, 0.85)";
     ctx.fillRect(10, dstH - 30, 220, 20);
@@ -2523,15 +2553,27 @@ export default function LiveMonitoring() {
                 </div>
                 <div className="p-3 border border-white/10 bg-white/5">
                   <span className="text-white/40 block text-[9px] uppercase">Gaze Direction</span>
-                  <span className="text-blue-300 font-bold">CENTER FOCUS</span>
+                  <span className="text-blue-300 font-bold uppercase">
+                    {laptopTelemetry?.candidates?.[0]?.gaze_direction || "CENTER FOCUS"}
+                  </span>
                 </div>
                 <div className="p-3 border border-white/10 bg-white/5">
                   <span className="text-white/40 block text-[9px] uppercase">Head Pose Angles</span>
-                  <span className="text-white font-bold">Y:-2° · P:+1° · R:0°</span>
+                  <span className="text-white font-bold">
+                    {laptopTelemetry?.candidates?.[0]
+                      ? `Y:${(laptopTelemetry.candidates[0].head_yaw || 0).toFixed(0)}° · P:${(laptopTelemetry.candidates[0].head_pitch || 0).toFixed(0)}° · R:${(laptopTelemetry.candidates[0].head_roll || 0).toFixed(0)}°`
+                      : "Y:-2° · P:+1° · R:0°"}
+                  </span>
                 </div>
                 <div className="p-3 border border-white/10 bg-white/5">
                   <span className="text-white/40 block text-[9px] uppercase">Device Detection</span>
-                  <span className="text-emerald-400 font-bold">NONE DETECTED</span>
+                  {(laptopTelemetry?.phones_in_hall ?? 0) > 0 ? (
+                    <span className="text-red-400 font-bold animate-pulse">
+                      MOBILE PHONE ({laptopTelemetry?.phones_in_hall})
+                    </span>
+                  ) : (
+                    <span className="text-emerald-400 font-bold">NONE DETECTED</span>
+                  )}
                 </div>
               </div>
 

@@ -271,9 +271,125 @@ class GroupSessionService:
                     department=r.department,
                     program=r.program,
                     year_of_study=r.year_of_study,
+                    biometric_enrolled=r.biometric_enrolled,
+                    face_enrolled=bool(r.face_encoding is not None and len(r.face_encoding) == 512),
                 )
                 for r in rows
             ]
+
+    def enroll_student_face(
+        self,
+        institution_id: UUID,
+        student_id: UUID | str,
+        image_bytes: bytes,
+    ) -> dict[str, Any]:
+        """Runs SCRFD face detection, validates 1 face, extracts ArcFace 512-d embedding, and persists."""
+        import cv2
+        import numpy as np
+        from neuroproctor.common.errors import ApiError
+        from ai.face_recognition import align_face_112
+        from neuroproctor.modules.ai_orchestrator.inference_service import CentralFaceAIService
+
+        np_arr = np.frombuffer(image_bytes, np.uint8)
+        img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+        if img is None or img.size == 0:
+            raise ApiError("INVALID_IMAGE", "Could not decode photograph. Accepted formats are JPEG and PNG.", 400)
+
+        # 1. Validate student
+        parsed_id = _parse_uuid(student_id)
+        with self.db_manager.session_scope() as session:
+            conds = [DemoStudentRow.institution_id == institution_id]
+            if parsed_id:
+                conds.append(or_(DemoStudentRow.id == parsed_id, DemoStudentRow.student_number == str(student_id)))
+            else:
+                conds.append(DemoStudentRow.student_number == str(student_id))
+
+            student = session.scalar(select(DemoStudentRow).where(*conds))
+            if not student:
+                raise ApiError("STUDENT_NOT_FOUND", f"Student '{student_id}' does not exist in institution.", 404)
+
+            # 2. Initialize warm AI pipeline
+            ai_service = CentralFaceAIService.get_instance()
+            if not ai_service._is_initialized or ai_service.adapter is None:
+                ai_service.initialize_models()
+            adapter = ai_service.adapter
+            assert adapter is not None
+
+            # 3. SCRFD Face Detection
+            dets = adapter.detector.detect(img)
+            if len(dets) == 0:
+                raise ApiError(
+                    "NO_FACE_DETECTED",
+                    "No human face was detected in the uploaded photograph. Please ensure the student is facing the camera directly in clear lighting.",
+                    400,
+                )
+            if len(dets) > 1:
+                raise ApiError(
+                    "MULTIPLE_FACES_DETECTED",
+                    f"Multiple faces ({len(dets)}) detected in the uploaded photograph. Face enrollment requires a reference picture with exactly one individual.",
+                    400,
+                )
+
+            primary_det = dets[0]
+            # 4. Landmark alignment & 512-d ArcFace feature extraction
+            aligned = align_face_112(img, primary_det.landmarks)
+            emb = adapter.verification.extract_embedding(aligned, input_color_format="BGR")
+            emb_norm = float(np.linalg.norm(emb))
+            if emb_norm < 0.5:
+                raise ApiError("LOW_QUALITY_FACE", "Facial embedding extraction produced a low-confidence feature vector.", 400)
+
+            # Normalize embedding
+            emb_normalized = (emb / emb_norm).astype(np.float32)
+
+            # 5. Persist to student record
+            student.face_encoding = emb_normalized.tolist()
+            student.biometric_enrolled = True
+            student.enrolled_at = datetime.now(UTC)
+            session.flush()
+
+            # 6. Update AI memory cache immediately
+            str_id = str(student.id)
+            stu_num = student.student_number
+            adapter.enrolled_templates[str_id] = emb_normalized
+            adapter.enrolled_templates[stu_num] = emb_normalized
+            adapter.verification.enrolled_templates[str_id] = emb_normalized
+            adapter.verification.enrolled_templates[stu_num] = emb_normalized
+
+            return {
+                "status": "ENROLLED",
+                "student_id": student.id,
+                "student_number": stu_num,
+                "student_name": student.full_name,
+                "face_quality": round(float(primary_det.score), 3),
+                "embedding_dimensions": 512,
+                "message": f"Biometric face profile successfully enrolled for {student.full_name} ({stu_num}).",
+            }
+
+    def get_student_face_status(
+        self,
+        institution_id: UUID,
+        student_id: UUID | str,
+    ) -> dict[str, Any]:
+        parsed_id = _parse_uuid(student_id)
+        with self.db_manager.session_scope() as session:
+            conds = [DemoStudentRow.institution_id == institution_id]
+            if parsed_id:
+                conds.append(or_(DemoStudentRow.id == parsed_id, DemoStudentRow.student_number == str(student_id)))
+            else:
+                conds.append(DemoStudentRow.student_number == str(student_id))
+
+            student = session.scalar(select(DemoStudentRow).where(*conds))
+            if not student:
+                raise ApiError("STUDENT_NOT_FOUND", f"Student '{student_id}' does not exist in institution.", 404)
+
+            enrolled = bool(student.face_encoding is not None and len(student.face_encoding) == 512)
+            return {
+                "enrolled": enrolled,
+                "student_id": student.id,
+                "student_number": student.student_number,
+                "student_name": student.full_name,
+                "enrolled_at": student.enrolled_at.isoformat() if student.enrolled_at else None,
+            }
 
     def list_invigilators(self, institution_id: UUID, active_only: bool = False) -> list[InvigilatorSummary]:
         with self.db_manager.session_scope() as session:
@@ -698,7 +814,10 @@ class GroupSessionService:
             if invigilator_id and role.lower() != "invigilator":
                 stmt = stmt.where(DemoGroupSessionRow.primary_invigilator_id == invigilator_id)
 
-            stmt = stmt.order_by(DemoGroupSessionRow.scheduled_start.desc()).offset(offset).limit(limit)
+            stmt = stmt.order_by(
+                DemoGroupSessionRow.created_at.desc(),
+                DemoGroupSessionRow.scheduled_start.desc()
+            ).offset(offset).limit(limit)
             sessions = session.scalars(stmt).all()
 
             results: list[GroupSessionResponse] = []

@@ -85,10 +85,20 @@ export default function AdminSessions() {
   const [studentSearch, setStudentSearch] = useState("");
   const [scheduledStart, setScheduledStart] = useState("");
   const [scheduledEnd, setScheduledEnd] = useState("");
+  const [sessionDate, setSessionDate] = useState(() => {
+    const today = new Date();
+    return today.toISOString().split("T")[0];
+  });
+  const [sessionStartTime, setSessionStartTime] = useState("09:00");
+  const [sessionEndTime, setSessionEndTime] = useState("10:30");
+  const [sessionEndDate, setSessionEndDate] = useState("");
+  const [isOvernight, setIsOvernight] = useState(false);
+  const [timeZone, setTimeZone] = useState("UTC");
   const [roomLocation, setRoomLocation] = useState("");
   const [selectedInvigilatorId, setSelectedInvigilatorId] = useState("");
   const [conflicts, setConflicts] = useState(null);
   const [checkingConflicts, setCheckingConflicts] = useState(false);
+  const [highlightedSessionId, setHighlightedSessionId] = useState("");
 
   // Reassignment Modal state
   const [reassignSession, setReassignSession] = useState(null);
@@ -111,13 +121,24 @@ export default function AdminSessions() {
   const [newExamDuration, setNewExamDuration] = useState(90);
   const [creatingExam, setCreatingExam] = useState(false);
 
+  // Synchronize scheduled start & end ISO strings from date/time controls
+  useEffect(() => {
+    if (sessionDate && sessionStartTime && sessionEndTime) {
+      const startIso = `${sessionDate}T${sessionStartTime}:00`;
+      const endD = isOvernight && sessionEndDate ? sessionEndDate : sessionDate;
+      const endIso = `${endD}T${sessionEndTime}:00`;
+      setScheduledStart(startIso);
+      setScheduledEnd(endIso);
+    }
+  }, [sessionDate, sessionStartTime, sessionEndTime, sessionEndDate, isOvernight]);
+
   const fetchAllData = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
       const [sessData, examData, courseData, invigData, studentData] =
         await Promise.all([
-          listGroupSessions(),
+          listGroupSessions({ limit: 200 }),
           listExams(),
           listCourses(),
           listInvigilators(true),
@@ -192,19 +213,43 @@ export default function AdminSessions() {
     try {
       setCreating(true);
       setError("");
-      await createGroupSession({
+      const startDt = new Date(scheduledStart);
+      const endDt = new Date(scheduledEnd);
+      if (isNaN(startDt.getTime()) || isNaN(endDt.getTime())) {
+        setError("Please specify a valid session date, start time, and end time.");
+        setCreating(false);
+        return;
+      }
+      if (endDt <= startDt) {
+        setError("Scheduled end time must be later than scheduled start time.");
+        setCreating(false);
+        return;
+      }
+      const durMins = (endDt.getTime() - startDt.getTime()) / 60000;
+      if (durMins < 5) {
+        setError("Session duration must be at least 5 minutes.");
+        setCreating(false);
+        return;
+      }
+
+      const created = await createGroupSession({
         exam_id: selectedExamId,
         title: sessionTitle,
         primary_invigilator_id: selectedInvigilatorId,
-        scheduled_start: new Date(scheduledStart).toISOString(),
-        scheduled_end: new Date(scheduledEnd).toISOString(),
+        scheduled_start: startDt.toISOString(),
+        scheduled_end: endDt.toISOString(),
         student_ids: selectedStudentIds,
         room_location: roomLocation || undefined,
       });
-      setSuccessMsg("Group examination session scheduled successfully! Invigilator notified.");
+
+      setSuccessMsg(
+        `Group session "${created.title}" [${created.session_code}] scheduled successfully! Assigned to ${created.primary_invigilator_name || "selected invigilator"}.`
+      );
       setShowCreateModal(false);
       resetWizard();
-      fetchAllData();
+      setFilterTab("ALL");
+      setHighlightedSessionId(created.id);
+      await fetchAllData();
     } catch (err) {
       setError(apiErrorMessage(err));
     } finally {
@@ -218,6 +263,13 @@ export default function AdminSessions() {
     setSessionTitle("");
     setSelectedStudentIds([]);
     setStudentSearch("");
+    const today = new Date().toISOString().split("T")[0];
+    setSessionDate(today);
+    setSessionStartTime("09:00");
+    setSessionEndTime("10:30");
+    setSessionEndDate("");
+    setIsOvernight(false);
+    setTimeZone("UTC");
     setScheduledStart("");
     setScheduledEnd("");
     setRoomLocation("");
@@ -438,7 +490,9 @@ export default function AdminSessions() {
               <div
                 key={s.id}
                 className={`glass-panel p-5 border relative overflow-hidden flex flex-col justify-between ${
-                  isDeclined
+                  s.id === highlightedSessionId
+                    ? "border-emerald-500 ring-2 ring-emerald-500/50 bg-emerald-950/20"
+                    : isDeclined
                     ? "border-red-500/40 bg-red-950/10"
                     : isPending
                     ? "border-yellow-500/30"
@@ -449,9 +503,16 @@ export default function AdminSessions() {
                   {/* Card Header */}
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-white/10 border border-white/20 text-white/80 uppercase">
-                        {s.session_code}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-white/10 border border-white/20 text-white/80 uppercase">
+                          {s.session_code}
+                        </span>
+                        {s.id === highlightedSessionId && (
+                          <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 bg-emerald-500/30 border border-emerald-400 text-emerald-300 uppercase animate-pulse">
+                            Newly Scheduled
+                          </span>
+                        )}
+                      </div>
                       <h3
                         className="text-sm font-bold tracking-wider uppercase text-white mt-2"
                         style={{ fontFamily: "'Space Grotesk', sans-serif" }}
@@ -510,11 +571,17 @@ export default function AdminSessions() {
                     </div>
                   )}
 
-                  {/* Session Details */}
+                  {/* Session Details with Explicit Date & Times (NP-BUG-11) */}
                   <div className="space-y-1.5 my-3 text-[11px] text-white/60 font-mono border-t border-b border-white/5 py-2.5">
                     <div className="flex justify-between">
-                      <span className="text-white/40">Scheduled:</span>
-                      <span className="text-white/80">{fmt(s.scheduled_start)}</span>
+                      <span className="text-white/40">Date:</span>
+                      <span className="text-white font-bold">{s.scheduled_start ? new Date(s.scheduled_start).toLocaleDateString() : "TBD"}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-white/40">Start - End Time:</span>
+                      <span className="text-emerald-400 font-bold">
+                        {s.scheduled_start ? new Date(s.scheduled_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "TBD"} — {s.scheduled_end ? new Date(s.scheduled_end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "TBD"}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-white/40">Duration:</span>
@@ -739,45 +806,130 @@ export default function AdminSessions() {
                 </div>
               )}
 
-              {/* STEP 3: Timing & Location */}
+              {/* STEP 3: Timing, Scheduling & Location (NP-BUG-11) */}
               {wizardStep === 3 && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-4 font-mono">
+                  <div className="p-3 bg-blue-500/10 border border-blue-500/30 text-xs text-blue-300 flex items-center justify-between">
+                    <span>Configure exact examination date, window and location:</span>
+                    {scheduledStart && scheduledEnd && !isNaN(new Date(scheduledStart).getTime()) && !isNaN(new Date(scheduledEnd).getTime()) && (
+                      <span className="font-bold text-emerald-400">
+                        Duration: {Math.max(0, Math.round((new Date(scheduledEnd).getTime() - new Date(scheduledStart).getTime()) / 60000))} mins
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Date, Start Time, End Time Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
-                        Scheduled Start *
+                      <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                        Examination Date *
                       </label>
                       <input
-                        type="datetime-local"
-                        value={scheduledStart}
+                        type="date"
+                        value={sessionDate}
                         onChange={(e) => {
-                          setScheduledStart(e.target.value);
-                          if (e.target.value && selectedExamId) {
-                            const exam = exams.find((x) => x.id === selectedExamId);
-                            const dur = exam?.duration_minutes || 90;
-                            const d = new Date(e.target.value);
-                            d.setMinutes(d.getMinutes() + dur);
-                            setScheduledEnd(toInput(d));
+                          setSessionDate(e.target.value);
+                          if (!sessionEndDate || !isOvernight) {
+                            setSessionEndDate(e.target.value);
                           }
                         }}
                         className={`${inputStyle} scheme-dark`}
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
-                        Scheduled End *
+                      <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                        Start Time *
                       </label>
                       <input
-                        type="datetime-local"
-                        value={scheduledEnd}
-                        onChange={(e) => setScheduledEnd(e.target.value)}
+                        type="time"
+                        value={sessionStartTime}
+                        onChange={(e) => {
+                          setSessionStartTime(e.target.value);
+                          if (e.target.value && selectedExamId) {
+                            const exam = exams.find((x) => x.id === selectedExamId);
+                            const dur = exam?.duration_minutes || 90;
+                            const [h, m] = e.target.value.split(":").map(Number);
+                            const endTotal = h * 60 + m + dur;
+                            const endH = String(Math.floor(endTotal / 60) % 24).padStart(2, "0");
+                            const endM = String(endTotal % 60).padStart(2, "0");
+                            setSessionEndTime(`${endH}:${endM}`);
+                            if (endTotal >= 24 * 60) {
+                              setIsOvernight(true);
+                              const nextDay = new Date(sessionDate || new Date());
+                              nextDay.setDate(nextDay.getDate() + 1);
+                              setSessionEndDate(nextDay.toISOString().split("T")[0]);
+                            }
+                          }
+                        }}
+                        className={`${inputStyle} scheme-dark`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                        End Time *
+                      </label>
+                      <input
+                        type="time"
+                        value={sessionEndTime}
+                        onChange={(e) => setSessionEndTime(e.target.value)}
                         className={`${inputStyle} scheme-dark`}
                       />
                     </div>
                   </div>
 
+                  {/* Overnight & Time Zone */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                        Institutional Time Zone
+                      </label>
+                      <select
+                        value={timeZone}
+                        onChange={(e) => setTimeZone(e.target.value)}
+                        className={inputStyle}
+                      >
+                        <option value="UTC">UTC (Universal Coordinated Time)</option>
+                        <option value="Asia/Karachi">Asia/Karachi (PKT, UTC+5)</option>
+                        <option value="America/New_York">America/New_York (EST, UTC-5)</option>
+                        <option value="Europe/London">Europe/London (GMT/BST, UTC+0)</option>
+                      </select>
+                    </div>
+
+                    <div className="pt-2">
+                      <label className="flex items-center gap-2 cursor-pointer text-xs text-white/80">
+                        <input
+                          type="checkbox"
+                          checked={isOvernight}
+                          onChange={(e) => {
+                            setIsOvernight(e.target.checked);
+                            if (e.target.checked && !sessionEndDate && sessionDate) {
+                              const nextDay = new Date(sessionDate);
+                              nextDay.setDate(nextDay.getDate() + 1);
+                              setSessionEndDate(nextDay.toISOString().split("T")[0]);
+                            }
+                          }}
+                          className="rounded border-white/30"
+                        />
+                        <span>Overnight session (spans past midnight)</span>
+                      </label>
+                      {isOvernight && (
+                        <div className="mt-2">
+                          <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                            End Date *
+                          </label>
+                          <input
+                            type="date"
+                            value={sessionEndDate}
+                            onChange={(e) => setSessionEndDate(e.target.value)}
+                            className={`${inputStyle} scheme-dark`}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
                   <div>
-                    <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                    <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
                       Room / Examination Hall (Optional)
                     </label>
                     <input
@@ -787,6 +939,13 @@ export default function AdminSessions() {
                       className={inputStyle}
                     />
                   </div>
+
+                  {/* Validation warning */}
+                  {scheduledStart && scheduledEnd && new Date(scheduledEnd) <= new Date(scheduledStart) && (
+                    <div className="p-3 bg-red-500/20 border border-red-500 text-xs text-red-200 font-bold">
+                      ⚠ Invalid Schedule: Scheduled end time must be later than scheduled start time.
+                    </div>
+                  )}
 
                   {/* Conflict Check Output */}
                   {checkingConflicts && (

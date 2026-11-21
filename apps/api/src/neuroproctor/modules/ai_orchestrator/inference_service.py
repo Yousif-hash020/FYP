@@ -215,6 +215,27 @@ class CentralFaceAIService:
         )
         dummy = np.zeros((480, 640, 3), dtype=np.uint8)
         self.adapter.process_frame(dummy)
+
+        # Hydrate enrolled student biometric templates from persistent database (NP-BUG-13)
+        try:
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.demo_university.models import DemoStudentRow
+            from sqlalchemy import select
+            with DatabaseManager.get_instance().session_scope() as session:
+                rows = session.scalars(
+                    select(DemoStudentRow).where(DemoStudentRow.face_encoding.isnot(None))
+                ).all()
+                for r in rows:
+                    if r.face_encoding and len(r.face_encoding) == 512:
+                        vec = np.array(r.face_encoding, dtype=np.float32)
+                        self.adapter.enrolled_templates[str(r.id)] = vec
+                        self.adapter.enrolled_templates[r.student_number] = vec
+                        self.adapter.verification.enrolled_templates[str(r.id)] = vec
+                        self.adapter.verification.enrolled_templates[r.student_number] = vec
+                logger.info("Hydrated %d enrolled student face templates into AI memory", len(rows))
+        except Exception as exc_hyd:
+            logger.debug("Database enrollment hydration deferred: %s", exc_hyd)
+
         self._is_initialized = True
         logger.info(
             "Central Face AI Pipeline initialized in %.2fs on device: %s",
@@ -272,6 +293,10 @@ class CentralFaceAIService:
         alert_repo: AlertRepository | None = None,
     ) -> dict[str, Any]:
         """Executes candidate-wise computer vision analysis with context-aware suppression."""
+        if alert_repo is None:
+            from neuroproctor.modules.alerts.repository import AlertRepository
+            alert_repo = AlertRepository()
+
         if not self._is_initialized or self.adapter is None:
             await asyncio.to_thread(self.initialize_models)
 
@@ -346,12 +371,12 @@ class CentralFaceAIService:
             fw = fx2 - fx1
             fh = fy2 - fy1
 
-            # Candidate Desk ROI: Derived downwards from candidate face position
+            # Candidate Desk ROI: Derived downwards and outwards from candidate face position
             desk_roi = (
-                max(0.0, fx1 - 0.40 * fw),
+                max(0.0, fx1 - 1.20 * fw),
                 min(float(h_img), fy2),
-                min(float(w_img), fx2 + 0.40 * fw),
-                min(float(h_img), fy2 + 2.4 * fh),
+                min(float(w_img), fx2 + 1.20 * fw),
+                min(float(h_img), fy2 + 3.0 * fh),
             )
 
             # Spatial association with answer sheet: Does paper overlap candidate desk ROI?
@@ -378,30 +403,42 @@ class CentralFaceAIService:
                 pitch = float(hp_res.pitch)
                 yaw = float(hp_res.yaw)
                 roll = float(hp_res.roll)
-                gaze_dir = str(gz_res.direction)
+                raw_gaze = str(gz_res.direction)
             except Exception:
                 pitch, yaw, roll = 0.0, 0.0, 0.0
-                gaze_dir = "FORWARD"
+                raw_gaze = "FORWARD"
+
+            # Confident downward gaze direction classification (NP-BUG-14)
+            if raw_gaze in ("ANSWER_SHEET", "LOOKING_DOWN") or (pitch < -10.0 and abs(yaw) <= 28.0):
+                gaze_dir = "LOOKING_DOWN"
+            elif raw_gaze in ("SCREEN", "FORWARD"):
+                gaze_dir = "SCREEN"
+            else:
+                gaze_dir = raw_gaze
 
             # Candidate Writing Posture Classification:
             # Downward head pitch (< -8 deg) or downward gaze towards paper on desk
-            is_writing = (pitch < -8.0 or gaze_dir in ("ANSWER_SHEET", "LOOKING_DOWN")) and has_paper
+            is_writing = (pitch < -8.0 or raw_gaze in ("ANSWER_SHEET", "LOOKING_DOWN")) and has_paper
             if is_writing:
                 any_writing_in_frame = True
 
-            # Check if an unauthorized mobile phone is associated with this candidate
+            # Check if an unauthorized mobile phone is associated with this candidate (NP-BUG-12)
             candidate_phone = False
             for phone_box in detected_phones:
-                # Is phone in candidate's desk ROI or within immediate proximity?
                 pbx1, pby1, pbx2, pby2 = phone_box.bbox if hasattr(phone_box, "bbox") else phone_box
                 pcx, pcy = (pbx1 + pbx2) / 2.0, (pby1 + pby2) / 2.0
+                # A. Inside candidate desk ROI
                 if (desk_roi[0] <= pcx <= desk_roi[2] and desk_roi[1] <= pcy <= desk_roi[3]):
                     candidate_phone = True
                     break
-                # Distance to face center
+                # B. Immediate hand-reach proximity to candidate face center
                 fcx, fcy = (fx1 + fx2) / 2.0, (fy1 + fy2) / 2.0
-                dist_norm = np.sqrt((pcx - fcx) ** 2 + (pcy - fcy) ** 2) / diag
-                if dist_norm < 0.16:
+                dist_norm = np.sqrt((pcx - fcx) ** 2 + (pcy - fcy) ** 2) / max(1.0, diag)
+                if dist_norm < 0.35:
+                    candidate_phone = True
+                    break
+                # C. Direct bounding box overlap with candidate face (holding phone to ear/face)
+                if not (pbx2 < fx1 or pbx1 > fx2 or pby2 < fy1 or pby1 > fy2):
                     candidate_phone = True
                     break
 
@@ -423,12 +460,38 @@ class CentralFaceAIService:
                 c_suspicion = 85.0
                 requires_review = True
 
-            # Identity Verification: If no reference photo, report unverified pending proctor review
+            # Identity Verification: match against enrolled biometric templates
             id_status = "UNVERIFIED_PENDING_PROCTOR_REVIEW"
             id_conf = 0.70
             if tf.verified and tf.student_id:
                 id_status = "MATCH_VERIFIED"
                 id_conf = tf.smoothed_similarity
+            elif hasattr(self.adapter, "enrolled_templates") and self.adapter.enrolled_templates:
+                try:
+                    from ai.face_detection import align_face_112
+                    aligned_probe = align_face_112(frame, lm_res.landmarks_106[:5] if hasattr(lm_res, "landmarks_106") else tf.landmarks)
+                    probe_emb = self.adapter.verification.extract_embedding(aligned_probe, input_color_format="BGR")
+                    best_sim = -1.0
+                    matched_id = None
+                    for sid, tmpl in self.adapter.enrolled_templates.items():
+                        sim = float(np.dot(probe_emb, tmpl))
+                        if sim > best_sim:
+                            best_sim = sim
+                            matched_id = sid
+                    if best_sim >= getattr(self.adapter, "production_threshold", 0.35):
+                        tf.verified = True
+                        tf.student_id = matched_id
+                        tf.similarity_history.append(best_sim)
+                        id_status = "MATCH_VERIFIED"
+                        id_conf = round(best_sim, 3)
+                    elif best_sim < getattr(self.adapter, "mismatch_threshold", 0.25):
+                        id_status = "MISMATCH_ALERT"
+                        id_conf = round(best_sim, 3)
+                    else:
+                        id_status = "UNCERTAIN"
+                        id_conf = round(best_sim, 3)
+                except Exception as ex_ver:
+                    logger.debug("Biometric matching failed for track %s: %s", tf.track_id, ex_ver)
 
             obs = CandidateObservation(
                 track_id=tf.track_id,
@@ -517,6 +580,20 @@ class CentralFaceAIService:
         if generated_alerts:
             overall_state = "ACTIVE_PROCTOR_REVIEW_REQUIRED"
 
+        phone_objs = []
+        for i, pbox in enumerate(detected_phones):
+            bx = pbox.bbox if hasattr(pbox, "bbox") else pbox
+            score = 0.85
+            if hasattr(self.adapter, "object_detector") and self.adapter.object_detector:
+                scores = getattr(obj_res, "phone_scores", [])
+                if i < len(scores):
+                    score = float(scores[i])
+            phone_objs.append({
+                "bbox": [round(float(v), 1) for v in bx],
+                "confidence": round(float(score), 2),
+            })
+
+        has_alerts = len(generated_alerts) > 0
         output = {
             "status": "PROCESSED",
             "camera_source": req.camera_source,
@@ -525,6 +602,7 @@ class CentralFaceAIService:
             "latency_ms": round(latency_ms, 2),
             "total_candidates_detected": len(tracked_faces),
             "candidates": [c.to_dict() for c in candidate_observations],
+            "detected_phones": phone_objs,
             "answer_sheet_detected": sheet_res.detected,
             "paper_confidence": round(sheet_res.confidence, 3),
             "any_writing_posture": any_writing_in_frame,
@@ -533,6 +611,10 @@ class CentralFaceAIService:
             "authorized_phone_excluded": len(detected_phones) > 0 and sum(1 for c in candidate_observations if c.associated_phone) == 0,
             "overall_state": overall_state,
             "behaviour_state": overall_state,
+            "alert_generated": has_alerts,
+            "alert_id": generated_alerts[0]["event_id"] if has_alerts else None,
+            "anomaly_type": generated_alerts[0]["event_type"] if has_alerts else None,
+            "anomaly_severity": generated_alerts[0]["severity"] if has_alerts else None,
             "generated_alerts": generated_alerts,
             "benchmark": self.stats.to_dict(),
             "execution_providers": self.adapter.get_execution_providers() if hasattr(self.adapter, "get_execution_providers") else {},
@@ -577,6 +659,22 @@ class CentralFaceAIService:
         base_event_type: str,
     ) -> None:
         try:
+            # Check session status: SCHEDULED sessions must NOT persist live incident alerts (NP-BUG-15)
+            if req.group_session_id:
+                try:
+                    from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                    from neuroproctor.modules.demo_university.models import DemoGroupSessionRow
+                    from sqlalchemy import select
+                    with DatabaseManager.get_instance().session_scope() as session:
+                        gs = session.scalar(
+                            select(DemoGroupSessionRow).where(DemoGroupSessionRow.id == req.group_session_id)
+                        )
+                        if gs and gs.status == "SCHEDULED":
+                            logger.info("Suppressed alert persistence for SCHEDULED session %s", req.group_session_id)
+                            return
+                except Exception as ex_sess:
+                    logger.debug("Session state check bypassed: %s", ex_sess)
+
             from neuroproctor.modules.identity.models import UserSession
             system_session = UserSession(
                 session_id=str(uuid4()),
@@ -590,19 +688,33 @@ class CentralFaceAIService:
                 role="ai_service",
                 institution_id=req.institution_id or UUID("00000000-0000-0000-0000-000000000001"),
             )
+            stud_id = None
+            if alert_dict.get("student_id"):
+                try:
+                    stud_id = UUID(str(alert_dict["student_id"]))
+                except Exception:
+                    pass
+            if not stud_id and req.student_id:
+                stud_id = req.student_id
+
             unified_ev = UnifiedTelemetryEvent.from_phase2_dict(
                 data={
                     "event_type": base_event_type,
                     "confidence": 0.88,
                     "evidence_ref": alert_dict.get("evidence_snapshot"),
                     "camera_source": req.camera_source,
+                    "phone_detected": base_event_type == "phone_detected",
+                    "phone_confidence": 0.88 if base_event_type == "phone_detected" else 0.0,
                 },
                 institution_id=req.institution_id or UUID("00000000-0000-0000-0000-000000000001"),
                 group_session_id=req.group_session_id,
                 exam_id=req.exam_id,
-                student_id=req.student_id,
+                student_id=stud_id,
             )
-            await alert_repo.create_alert_from_telemetry(system_session, unified_ev)
+            if hasattr(alert_repo, "ingest_telemetry"):
+                await alert_repo.ingest_telemetry(system_session, unified_ev)
+            elif hasattr(alert_repo, "create_alert_from_telemetry"):
+                await alert_repo.create_alert_from_telemetry(system_session, unified_ev)
         except Exception as e:
             logger.warning("Failed to auto-ingest candidate alert: %s", e)
 

@@ -293,29 +293,55 @@ class AlertRepository:
             await self.broadcaster.publish(view)
             return decision, view
 
-        # Fallback in-memory representation if access is not attached
+        # Fallback in-memory representation and SQLite persistence if access is not attached
         alert_id = uuid4()
         now_dt = now()
-        view = InvigilatorAlert(
+        source_uuid: UUID | None = None
+        if event.event_id:
+            try:
+                source_uuid = UUID(str(event.event_id))
+            except (ValueError, TypeError):
+                import uuid as _uuid
+                source_uuid = _uuid.uuid5(_uuid.NAMESPACE_URL, f"neuroproctor:telemetry:{event.event_id}")
+
+        alert_row = InvigilatorAlertRow(
             id=alert_id,
-            institution_id=event.institution_id,
+            institution_id=event.institution_id or UUID("00000000-0000-0000-0000-000000000001"),
             exam_id=exam_id,
             attempt_id=attempt_id,
-            student_id=event.student_id,
+            student_id=event.student_id or uuid4(),
             group_session_id=event.group_session_id,
             severity=decision.severity or "MEDIUM",
             alert_type=decision.alert_type or "SUSPICIOUS_OBSERVATION",
             source="AI",
             title=decision.title or "AI observation requiring review",
             message=decision.message or "Visual observation flagged by automated pipeline.",
+            source_id=source_uuid,
             confidence=decision.confidence,
             payload={"signals": decision.signals, "is_corroborated": decision.is_corroborated},
             status="NEW",
             requires_action=decision.requires_action,
             created_at=now_dt,
         )
+        try:
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            with DatabaseManager.get_instance().session_scope() as session:
+                session.add(alert_row)
+                session.commit()
+        except Exception:
+            pass
+
+        view = row_to_view(alert_row)
         await self.broadcaster.publish(view)
         return decision, view
+
+    async def create_alert_from_telemetry(
+        self,
+        current: UserSession,
+        event: UnifiedTelemetryEvent,
+    ) -> tuple[AlertDecision, InvigilatorAlert | None]:
+        """Direct alias for ingest_telemetry ensuring unified ingestion contract."""
+        return await self.ingest_telemetry(current, event)
 
     # --------------------------------------------------------------------------
     # 2. Manual Invigilator Alert Creation
@@ -542,7 +568,25 @@ class AlertRepository:
     ) -> list[InvigilatorAlert]:
         """Query alert history with filtering by status, severity, source, student, or timeframe."""
         if self.access is None:
-            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+            from neuroproctor.common.database import is_production_mode
+            if is_production_mode():
+                raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            target_exam_id = exam_id or query.exam_id
+            stmt = select(InvigilatorAlertRow)
+            if query.group_session_id is not None:
+                t_gs = query.group_session_id if isinstance(query.group_session_id, UUID) else UUID(str(query.group_session_id))
+                stmt = stmt.where(InvigilatorAlertRow.group_session_id == t_gs)
+            if target_exam_id is not None:
+                t_exam = target_exam_id if isinstance(target_exam_id, UUID) else UUID(str(target_exam_id))
+                stmt = stmt.where(InvigilatorAlertRow.exam_id == t_exam)
+            if query.student_id is not None:
+                t_st = query.student_id if isinstance(query.student_id, UUID) else UUID(str(query.student_id))
+                stmt = stmt.where(InvigilatorAlertRow.student_id == t_st)
+            stmt = stmt.order_by(desc(InvigilatorAlertRow.created_at)).limit(query.limit)
+            with DatabaseManager.get_instance().session_scope() as session:
+                rows = session.scalars(stmt).all()
+                return [row_to_view(r) for r in rows]
 
         async with self.access.transaction(current) as tx:
             target_exam_id = exam_id or query.exam_id

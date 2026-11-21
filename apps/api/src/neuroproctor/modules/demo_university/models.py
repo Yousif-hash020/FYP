@@ -39,6 +39,7 @@ class DemoStudent(BaseModel):
     is_demo: bool = True
     enrolled_at: datetime
     biometric_enrolled: bool = True
+    face_enrolled: bool = False
     compliance_rating: float = 0.98
 
 
@@ -334,6 +335,7 @@ class DemoStudentRow(Base):
     program: Mapped[str] = mapped_column(String(120), nullable=False)
     year_of_study: Mapped[int] = mapped_column(Integer, nullable=False)
     biometric_enrolled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    face_encoding: Mapped[list[float] | None] = mapped_column(JSON, nullable=True)
     compliance_rating: Mapped[float] = mapped_column(Float, default=0.98, nullable=False)
     enrolled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
@@ -355,6 +357,7 @@ class DemoStudentRow(Base):
             is_demo=self.is_demo,
             enrolled_at=self.enrolled_at,
             biometric_enrolled=self.biometric_enrolled,
+            face_enrolled=bool(self.face_encoding is not None and len(self.face_encoding) == 512),
             compliance_rating=self.compliance_rating,
         )
 

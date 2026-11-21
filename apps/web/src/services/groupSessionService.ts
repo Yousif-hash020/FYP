@@ -29,6 +29,8 @@ export interface StudentSummary {
   department: string;
   program: string;
   year_of_study: number;
+  biometric_enrolled?: boolean;
+  face_enrolled?: boolean;
 }
 
 export interface InvigilatorSummary {
@@ -267,6 +269,44 @@ export async function finishGroupSession(
   const { data } = await httpClient.post<GroupSessionResponse>(
     `/group-sessions/${sessionId}/finish`,
     options || {}
+  );
+  return data;
+}
+
+export interface EnrollStudentFaceResponse {
+  status: string;
+  student_id: string;
+  student_number: string;
+  student_name: string;
+  face_quality: number;
+  embedding_dimensions: number;
+  message: string;
+}
+
+export interface StudentFaceProfileStatus {
+  enrolled: boolean;
+  student_id: string;
+  student_number: string;
+  student_name: string;
+  enrolled_at?: string;
+}
+
+export async function enrollStudentFace(
+  studentId: string,
+  imageBase64: string
+): Promise<EnrollStudentFaceResponse> {
+  const { data } = await httpClient.post<EnrollStudentFaceResponse>(
+    `/group-sessions/students/${studentId}/face-enrollment`,
+    { image_base64: imageBase64 }
+  );
+  return data;
+}
+
+export async function getStudentFaceStatus(
+  studentId: string
+): Promise<StudentFaceProfileStatus> {
+  const { data } = await httpClient.get<StudentFaceProfileStatus>(
+    `/group-sessions/students/${studentId}/face-enrollment`
   );
   return data;
 }

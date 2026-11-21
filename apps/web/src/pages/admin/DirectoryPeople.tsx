@@ -7,6 +7,10 @@ import {
   Pencil,
   Archive,
   Accessibility,
+  Camera,
+  CheckCircle2,
+  AlertCircle,
+  X,
 } from "lucide-react";
 import { apiErrorMessage } from "../../services/httpClient";
 import {
@@ -21,6 +25,11 @@ import {
   type PersonKind,
   type Support,
 } from "../../services/directoryService";
+import {
+  enrollStudentFace,
+  getStudentFaceStatus,
+  type StudentFaceProfileStatus,
+} from "../../services/groupSessionService";
 
 const inputStyle =
   "bg-black border border-white/20 px-3 py-2 text-white text-sm w-full focus:outline-none focus:border-white/60";
@@ -44,6 +53,75 @@ export default function DirectoryPeople({ kind }: { kind: PersonKind }) {
   const [importResult, setImportResult] = useState("");
   const importKey = useRef<string | null>(null);
   const requestGeneration = useRef(0);
+
+  // Student Face Enrollment Modal State (NP-BUG-13)
+  const [faceModalPerson, setFaceModalPerson] = useState<Person | null>(null);
+  const [faceImageBase64, setFaceImageBase64] = useState<string>("");
+  const [faceImagePreview, setFaceImagePreview] = useState<string>("");
+  const [enrollingFace, setEnrollingFace] = useState<boolean>(false);
+  const [enrollSuccessMsg, setEnrollSuccessMsg] = useState<string>("");
+  const [enrollErrorMsg, setEnrollErrorMsg] = useState<string>("");
+  const [faceProfileStatus, setFaceProfileStatus] = useState<StudentFaceProfileStatus | null>(null);
+
+  const openFaceEnrollment = async (person: Person) => {
+    setFaceModalPerson(person);
+    setFaceImageBase64("");
+    setFaceImagePreview("");
+    setEnrollSuccessMsg("");
+    setEnrollErrorMsg("");
+    setFaceProfileStatus(null);
+    try {
+      const status = await getStudentFaceStatus(person.reference || person.id);
+      setFaceProfileStatus(status);
+    } catch {
+      // Ignored if student record not yet enrolled
+    }
+  };
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEnrollSuccessMsg("");
+    setEnrollErrorMsg("");
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setEnrollErrorMsg("Invalid format. Please select a JPEG or PNG image.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const b64 = reader.result as string;
+      setFaceImageBase64(b64);
+      setFaceImagePreview(b64);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleEnrollFaceSubmit = async () => {
+    if (!faceModalPerson || !faceImageBase64) return;
+    try {
+      setEnrollingFace(true);
+      setEnrollErrorMsg("");
+      setEnrollSuccessMsg("");
+      const res = await enrollStudentFace(
+        faceModalPerson.reference || faceModalPerson.id,
+        faceImageBase64
+      );
+      setEnrollSuccessMsg(
+        `Face enrolled successfully! Quality Score: ${(res.face_quality * 100).toFixed(1)}%. Template registered into active proctoring AI memory.`
+      );
+      setFaceProfileStatus({
+        enrolled: true,
+        student_id: res.student_id,
+        student_number: res.student_number,
+        student_name: res.student_name,
+        enrolled_at: new Date().toISOString(),
+      });
+    } catch (err: any) {
+      setEnrollErrorMsg(apiErrorMessage(err));
+    } finally {
+      setEnrollingFace(false);
+    }
+  };
   const title =
     kind === "student" ? "Student Management" : "Staff / Invigilator Directory";
   const refresh = useCallback(async () => {
@@ -291,18 +369,30 @@ export default function DirectoryPeople({ kind }: { kind: PersonKind }) {
                 <Archive className="w-4 h-4" />
               </button>
               {kind === "student" && (
-                <button
-                  aria-label={`Support ${person.display_name}`}
-                  className={buttonStyle}
-                  disabled={busy || person.status !== "active"}
-                  onClick={() =>
-                    void act(async () => {
-                      setSupportState(await getSupport(person.id));
-                    })
-                  }
-                >
-                  <Accessibility className="w-4 h-4" />
-                </button>
+                <>
+                  <button
+                    aria-label={`Enroll Face for ${person.display_name}`}
+                    className={`${buttonStyle} flex items-center gap-1 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10`}
+                    disabled={busy || person.status !== "active"}
+                    onClick={() => openFaceEnrollment(person)}
+                    title="Student Face Biometric Enrollment"
+                  >
+                    <Camera className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="hidden sm:inline">Face Enrollment</span>
+                  </button>
+                  <button
+                    aria-label={`Support ${person.display_name}`}
+                    className={buttonStyle}
+                    disabled={busy || person.status !== "active"}
+                    onClick={() =>
+                      void act(async () => {
+                        setSupportState(await getSupport(person.id));
+                      })
+                    }
+                  >
+                    <Accessibility className="w-4 h-4" />
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -421,6 +511,129 @@ export default function DirectoryPeople({ kind }: { kind: PersonKind }) {
           </p>
         )}
       </details>
+
+      {/* Student Face Enrollment Modal (NP-BUG-13) */}
+      {faceModalPerson && (
+        <div
+          role="dialog"
+          aria-labelledby="face-enroll-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        >
+          <div className="glass-panel border border-white/20 p-6 max-w-lg w-full space-y-4 relative shadow-2xl">
+            <button
+              onClick={() => setFaceModalPerson(null)}
+              className="absolute top-4 right-4 text-white/50 hover:text-white"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 border-b border-white/10 pb-3">
+              <Camera className="w-6 h-6 text-emerald-400" />
+              <div>
+                <h2 id="face-enroll-title" className="text-base font-bold text-white uppercase tracking-wider">
+                  Biometric Face Enrollment
+                </h2>
+                <p className="text-xs text-white/50 font-mono">
+                  SCRFD-10G Alignment · ArcFace ResNet-50 512-d Template
+                </p>
+              </div>
+            </div>
+
+            {/* Student Info Box */}
+            <div className="p-3 bg-white/5 border border-white/10 rounded text-xs font-mono space-y-1">
+              <div className="flex justify-between">
+                <span className="text-white/40">Student Name:</span>
+                <span className="text-white font-bold">{faceModalPerson.display_name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-white/40">Reference / ID:</span>
+                <span className="text-white/80">{faceModalPerson.reference}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-white/40">Current Status:</span>
+                {faceProfileStatus?.enrolled ? (
+                  <span className="text-emerald-400 font-bold flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" /> ENROLLED & ACTIVE
+                  </span>
+                ) : (
+                  <span className="text-amber-400 font-bold">PENDING REFERENCE PHOTO</span>
+                )}
+              </div>
+            </div>
+
+            {/* Error or Success alerts */}
+            {enrollErrorMsg && (
+              <div className="p-3 bg-red-500/20 border border-red-500 text-xs text-red-200 font-mono flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <span>{enrollErrorMsg}</span>
+              </div>
+            )}
+            {enrollSuccessMsg && (
+              <div className="p-3 bg-emerald-500/20 border border-emerald-500 text-xs text-emerald-200 font-mono flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <span>{enrollSuccessMsg}</span>
+              </div>
+            )}
+
+            {/* File Upload & Preview */}
+            <div className="space-y-3">
+              <label className="block text-xs font-mono uppercase tracking-wider text-white/70">
+                Upload Student Photograph (JPEG/PNG) *
+              </label>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handlePhotoSelect}
+                className="block w-full text-xs text-white/70 file:mr-4 file:py-2 file:px-4 file:border file:border-white/20 file:text-xs file:font-mono file:bg-white/10 file:text-white hover:file:bg-white/20 cursor-pointer"
+              />
+              <p className="text-[10px] text-white/40 font-mono">
+                Requirement: Exactly one clear face, front-facing, neutral expression, and unobstructed.
+              </p>
+
+              {faceImagePreview && (
+                <div className="flex flex-col items-center justify-center p-3 border border-white/10 bg-black/40 rounded">
+                  <img
+                    src={faceImagePreview}
+                    alt="Student Face Preview"
+                    className="max-h-48 max-w-full object-contain rounded border border-white/20 shadow-md"
+                  />
+                  <span className="text-[10px] text-emerald-400 mt-2 font-mono">
+                    ✓ Photo ready for SCRFD face extraction & embedding alignment
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-end gap-3 pt-3 border-t border-white/10">
+              <button
+                type="button"
+                className={buttonStyle}
+                disabled={enrollingFace}
+                onClick={() => setFaceModalPerson(null)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                disabled={enrollingFace || !faceImageBase64}
+                onClick={handleEnrollFaceSubmit}
+                className={`${buttonStyle} bg-emerald-600/30 border-emerald-500 text-emerald-200 hover:bg-emerald-600/50 flex items-center gap-1.5`}
+              >
+                {enrollingFace ? (
+                  <>
+                    <span className="animate-spin">⏳</span> Enrolling Face...
+                  </>
+                ) : (
+                  <>
+                    <Camera className="w-3.5 h-3.5" /> Enroll Face Template
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

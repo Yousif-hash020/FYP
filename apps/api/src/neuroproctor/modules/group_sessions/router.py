@@ -24,6 +24,8 @@ from neuroproctor.modules.group_sessions.models import (
     CourseSummary,
     CreateExamRequest,
     CreateGroupSessionRequest,
+    EnrollStudentFaceRequest,
+    EnrollStudentFaceResponse,
     ExamSummary,
     FinishGroupSessionRequest,
     GroupSessionResponse,
@@ -31,6 +33,7 @@ from neuroproctor.modules.group_sessions.models import (
     ReassignGroupSessionRequest,
     RespondAssignmentRequest,
     StartGroupSessionRequest,
+    StudentFaceProfileStatus,
     StudentSummary,
 )
 from neuroproctor.modules.group_sessions.service import GroupSessionService
@@ -99,6 +102,43 @@ async def list_students(
 ) -> list[StudentSummary]:
     """List institution students for multi-student session assignment."""
     return service.list_students(session.institution_id, search=search, limit=limit, offset=offset)
+
+
+@router.post("/students/{student_id}/face-enrollment", response_model=EnrollStudentFaceResponse)
+async def enroll_student_face(
+    student_id: str,
+    body: EnrollStudentFaceRequest,
+    session: AdminSession,
+    service: Service,
+) -> EnrollStudentFaceResponse:
+    """Admin-initiated student face photo enrollment using SCRFD and ArcFace ResNet-50."""
+    import base64
+    from neuroproctor.common.errors import ApiError
+
+    if not body or not body.image_base64:
+        raise ApiError("MISSING_IMAGE", "Please provide image_base64 in payload.", 400)
+
+    b64 = body.image_base64.strip()
+    if "," in b64:
+        b64 = b64.split(",", 1)[1]
+    try:
+        image_bytes = base64.b64decode(b64)
+    except Exception:
+        raise ApiError("INVALID_BASE64", "The provided image data is not valid base64.", 400)
+
+    res = service.enroll_student_face(session.institution_id, student_id, image_bytes)
+    return EnrollStudentFaceResponse(**res)
+
+
+@router.get("/students/{student_id}/face-enrollment", response_model=StudentFaceProfileStatus)
+async def get_student_face_status(
+    student_id: str,
+    session: AdminSession,
+    service: Service,
+) -> StudentFaceProfileStatus:
+    """Query student biometric face enrollment status."""
+    res = service.get_student_face_status(session.institution_id, student_id)
+    return StudentFaceProfileStatus(**res)
 
 
 @router.get("/invigilators", response_model=list[InvigilatorSummary])

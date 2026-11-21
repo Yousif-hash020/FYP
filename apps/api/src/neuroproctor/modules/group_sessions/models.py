@@ -46,6 +46,30 @@ class StudentSummary(BaseModel):
     department: str
     program: str
     year_of_study: int
+    biometric_enrolled: bool = True
+    face_enrolled: bool = False
+
+
+class EnrollStudentFaceRequest(BaseModel):
+    image_base64: str = Field(description="JPEG or PNG photograph data URI or base64 string")
+
+
+class EnrollStudentFaceResponse(BaseModel):
+    status: str
+    student_id: UUID
+    student_number: str
+    student_name: str
+    face_quality: float
+    embedding_dimensions: int = 512
+    message: str
+
+
+class StudentFaceProfileStatus(BaseModel):
+    enrolled: bool
+    student_id: UUID
+    student_number: str
+    student_name: str
+    enrolled_at: str | None = None
 
 
 class InvigilatorSummary(BaseModel):

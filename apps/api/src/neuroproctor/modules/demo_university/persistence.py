@@ -200,6 +200,19 @@ class DatabaseManager:
     def init_db(self) -> None:
         """Creates all demo and RAG tables if they do not exist."""
         Base.metadata.create_all(self.engine, tables=self.DEMO_TABLES)
+        self._ensure_schema_migrations()
+
+    def _ensure_schema_migrations(self) -> None:
+        """Safely ensures all required columns exist in SQLite/Postgres tables."""
+        try:
+            with self.engine.begin() as conn:
+                res = conn.exec_driver_sql("PRAGMA table_info(demo_students)").fetchall()
+                col_names = [r[1] for r in res]
+                if "face_encoding" not in col_names:
+                    conn.exec_driver_sql("ALTER TABLE demo_students ADD COLUMN face_encoding TEXT")
+                    logger.info("Migrated schema: added face_encoding to demo_students table")
+        except Exception as exc:
+            logger.debug("Schema migration notice: %s", exc)
 
     @contextmanager
     def session_scope(self) -> Generator[Session, None, None]:

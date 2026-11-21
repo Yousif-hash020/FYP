@@ -86,6 +86,7 @@ export interface FrameInferenceTelemetry {
   paper_confidence?: number;
   any_writing_posture?: boolean;
   phones_in_hall?: number;
+  detected_phones?: Array<{ bbox: [number, number, number, number]; confidence: number }>;
   phones_associated_with_candidates?: number;
   authorized_phone_excluded?: boolean;
   overall_state?: string;

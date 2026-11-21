@@ -5,14 +5,28 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 
 class RequestBodyLimitMiddleware:
-    def __init__(self, app: ASGIApp, max_bytes: int = 65536) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        max_bytes: int = 65536,
+        upload_max_bytes: int = 15 * 1024 * 1024,
+    ) -> None:
         self.app = app
         self.max_bytes = max_bytes
+        self.upload_max_bytes = upload_max_bytes
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or scope.get("method") not in {"POST", "PUT", "PATCH"}:
             await self.app(scope, receive, send)
             return
+
+        path = scope.get("path", "")
+        effective_max = (
+            self.upload_max_bytes
+            if any(p in path for p in ("/face-enrollment", "/media", "/evidence", "/frames", "/enrollment"))
+            else self.max_bytes
+        )
+
         raw_length = dict(scope.get("headers", [])).get(b"content-length")
         try:
             length = int(raw_length) if raw_length is not None else 0
@@ -21,7 +35,7 @@ class RequestBodyLimitMiddleware:
         except ValueError:
             await self._deny(scope, receive, send, 400, "REQUEST_LENGTH_INVALID")
             return
-        if length > self.max_bytes:
+        if length > effective_max:
             await self._deny(scope, receive, send, 413, "REQUEST_TOO_LARGE")
             return
         chunks: list[bytes] = []
@@ -32,7 +46,7 @@ class RequestBodyLimitMiddleware:
                 return
             data = message.get("body", b"")
             size += len(data)
-            if size > self.max_bytes:
+            if size > effective_max:
                 await self._deny(scope, receive, send, 413, "REQUEST_TOO_LARGE")
                 return
             if data:

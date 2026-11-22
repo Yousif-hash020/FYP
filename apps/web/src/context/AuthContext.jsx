@@ -103,12 +103,29 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     await signOut();
     setUser(null);
+    setAuthorization(null);
+    setAccessStatus("unauthenticated");
   };
+
+  const userRole = (user?.role || "").toLowerCase();
+  const isAdmin =
+    userRole === "university_admin" ||
+    userRole === "exam_admin" ||
+    userRole === "admin" ||
+    (authorization?.assignments || []).some((a) =>
+      ["university_admin", "exam_admin", "admin"].includes(a.role)
+    );
+  const isInvigilator =
+    userRole === "invigilator" ||
+    (authorization?.assignments || []).some((a) => a.role === "invigilator");
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        userRole,
+        isAdmin,
+        isInvigilator,
         loading,
         sessionError,
         login,

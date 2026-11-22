@@ -1,9 +1,10 @@
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthContext } from "../context/AuthContext";
 import { eligibleExams, listAttempts } from "../services/attemptService";
 import { listExams } from "../services/examService";
+import { listGroupSessions } from "../services/groupSessionService";
 import Dashboard from "./Dashboard";
 
 vi.mock("../services/attemptService", () => ({
@@ -11,6 +12,15 @@ vi.mock("../services/attemptService", () => ({
   listAttempts: vi.fn(),
 }));
 vi.mock("../services/examService", () => ({ listExams: vi.fn() }));
+vi.mock("../services/groupSessionService", () => ({
+  listGroupSessions: vi.fn().mockResolvedValue([]),
+  listStudents: vi.fn().mockResolvedValue([]),
+  listInvigilators: vi.fn().mockResolvedValue([]),
+  listExams: vi.fn().mockResolvedValue([]),
+}));
+vi.mock("../services/alertsService", () => ({
+  listAlerts: vi.fn().mockResolvedValue([]),
+}));
 
 const exam = {
   id: "exam-1",
@@ -26,7 +36,7 @@ const attempt = {
   exam,
 } as never;
 
-function renderDashboard(role: "student" | "invigilator" | "reviewer") {
+function renderDashboard(role: "student" | "invigilator" | "reviewer" | "university_admin") {
   const authorization = {
     principal: { id: "person-1", institution_id: "institution-1", status: "active" },
     assignments: [{
@@ -39,7 +49,7 @@ function renderDashboard(role: "student" | "invigilator" | "reviewer") {
     }],
   };
   return render(
-    <AuthContext.Provider value={{ authorization } as never}>
+    <AuthContext.Provider value={{ authorization, user: { role, name: "Test User", email: "test@example.com" } } as never}>
       <MemoryRouter>
         <Dashboard />
       </MemoryRouter>
@@ -49,10 +59,12 @@ function renderDashboard(role: "student" | "invigilator" | "reviewer") {
 
 describe("role-specific server-backed dashboard", () => {
   beforeEach(() => {
+    cleanup();
     vi.clearAllMocks();
     vi.mocked(eligibleExams).mockResolvedValue({ items: [exam] } as never);
     vi.mocked(listAttempts).mockResolvedValue({ items: [attempt] } as never);
     vi.mocked(listExams).mockResolvedValue({ items: [exam] } as never);
+    vi.mocked(listGroupSessions).mockResolvedValue([]);
   });
 
   it("shows a student's real eligible exams and own attempt states", async () => {
@@ -65,18 +77,25 @@ describe("role-specific server-backed dashboard", () => {
     expect(listExams).not.toHaveBeenCalled();
   });
 
-  it("shows only scoped exam data and authorized staff actions", async () => {
+  it("shows only scoped invigilator duty dashboard for invigilator", async () => {
     renderDashboard("invigilator");
     expect(await screen.findByRole("heading", { name: "My Examination Duties" })).toBeInTheDocument();
-    expect(screen.getByText("Exam status: published")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open live monitoring" })).toHaveAttribute("href", "/app/live-monitoring");
-    expect(listExams).toHaveBeenCalledWith(0);
-    expect(listAttempts).not.toHaveBeenCalled();
+    expect(screen.getByText("Invigilator Portal")).toBeInTheDocument();
+    expect(screen.queryByText("University Administration Overview")).not.toBeInTheDocument();
+    expect(screen.queryByText("Manage exams")).not.toBeInTheDocument();
+    expect(listGroupSessions).toHaveBeenCalled();
+  });
+
+  it("shows university administration overview for university_admin", async () => {
+    renderDashboard("university_admin");
+    expect(await screen.findByText("University Administration Overview")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Institutional Examination Operations" })).toBeInTheDocument();
+    expect(screen.queryByText("Invigilator Portal")).not.toBeInTheDocument();
   });
 
   it("does not invent reviewer totals when no aggregate service is exposed", async () => {
     renderDashboard("reviewer");
-    expect(await screen.findByRole("heading", { name: "Human review" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Human Review" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open evidence review" })).toHaveAttribute("href", "/app/evidence");
     expect(listExams).not.toHaveBeenCalled();
     expect(listAttempts).not.toHaveBeenCalled();

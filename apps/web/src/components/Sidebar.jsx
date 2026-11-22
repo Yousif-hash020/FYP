@@ -40,7 +40,8 @@ const Sidebar = ({ isOpen }) => {
     userRole === "exam_admin" ||
     userRole === "admin";
   const isInvigilator =
-    hasRole(authorization, ["invigilator"]) || userRole === "invigilator";
+    !isAdmin &&
+    (hasRole(authorization, ["invigilator"]) || userRole === "invigilator");
 
   const allNavItems = isAdmin
     ? [

@@ -22,7 +22,15 @@ const ProtectedRoute = ({
     return <Navigate to="/login?reason=session_expired" replace />;
   }
 
-  if (requireAuthorization && !hasRole(authorization, allowedRoles)) {
+  const userRole = (user?.role || "").toLowerCase();
+  const authorized =
+    hasRole(authorization, allowedRoles) ||
+    (Boolean(userRole) && (
+      allowedRoles.includes(userRole) ||
+      ((userRole === "admin" || userRole === "university_admin") && (allowedRoles.includes("university_admin") || allowedRoles.includes("admin")))
+    ));
+
+  if (requireAuthorization && !authorized) {
     return <Navigate to="/app/access" replace />;
   }
 

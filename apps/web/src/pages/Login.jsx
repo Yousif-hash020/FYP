@@ -39,8 +39,17 @@ const Login = () => {
     setErrorMessage("");
 
     try {
-      await loginWithPassword(email.trim(), password);
-      navigate(returnTo, { replace: true });
+      const sessionUser = await loginWithPassword(email.trim(), password);
+      const normalizedRole = (sessionUser?.role || "").toLowerCase();
+      if (normalizedRole === "invigilator") {
+        const isAdminRoute =
+          returnTo.includes("/admin") ||
+          returnTo.includes("/exams") ||
+          returnTo.includes("/settings");
+        navigate(isAdminRoute ? "/app/dashboard" : returnTo, { replace: true });
+      } else {
+        navigate(returnTo, { replace: true });
+      }
     } catch (err) {
       const respData = err.response?.data;
       if (respData?.code === "ACCOUNT_LOCKED") {

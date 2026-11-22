@@ -17,6 +17,7 @@ import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
 import AccessStatus from "./pages/AccessStatus";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import InvigilatorDashboard from "./pages/InvigilatorDashboard";
 import AdminStudents from "./pages/admin/AdminStudents";
 import AdminInvigilators from "./pages/admin/AdminInvigilators";
 import AdminDirectory from "./pages/admin/AdminDirectory";
@@ -83,6 +84,16 @@ function App() {
                   }
                 >
                   <Route path="exams" element={<ExamManagement />} />
+                  <Route path="admin-dashboard" element={<AdminDashboard />} />
+                </Route>
+                <Route
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={["invigilator"]}
+                    />
+                  }
+                >
+                  <Route path="invigilator-dashboard" element={<InvigilatorDashboard />} />
                 </Route>
                 <Route
                   element={

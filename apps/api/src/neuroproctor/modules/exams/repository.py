@@ -226,6 +226,27 @@ class ExamsTransaction:
         if not is_production_mode() and not is_pg_available():
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
             from neuroproctor.modules.demo_university.models import DemoExamRow
+            from neuroproctor.modules.authorization.models import ScopeType
+
+            # RBAC enforcement: only institutional admins may list all exams
+            if not self.can_manage(self.tenant):
+                assigned_exam_ids = [
+                    a.scope_id
+                    for a in self.access.assignments
+                    if a.scope_type == ScopeType.EXAM and a.role in {Role.EXAM_ADMIN, Role.INVIGILATOR}
+                ]
+                if not assigned_exam_ids:
+                    return []
+                with DatabaseManager.get_instance().session_scope() as session:
+                    demo_rows = session.scalars(
+                        select(DemoExamRow)
+                        .where(DemoExamRow.id.in_(assigned_exam_ids))
+                        .order_by(DemoExamRow.scheduled_start.desc())
+                        .offset(offset)
+                        .limit(limit)
+                    ).all()
+                    return [self._demo_row_to_exam(r, session) for r in demo_rows]
+
             with DatabaseManager.get_instance().session_scope() as session:
                 demo_rows = session.scalars(
                     select(DemoExamRow).order_by(DemoExamRow.scheduled_start.desc()).offset(offset).limit(limit)

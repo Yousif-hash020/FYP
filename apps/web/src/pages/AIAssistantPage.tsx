@@ -52,7 +52,7 @@ export default function AIAssistantPage() {
 
   const [activeTab, setActiveTab] = useState<'session' | 'system' | 'reports' | 'support'>('session');
   const [sessions, setSessions] = useState<GroupSessionResponse[]>([]);
-  const [selectedSession, setSelectedSession] = useState('SESS-2026-001');
+  const [selectedSession, setSelectedSession] = useState('');
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [diagnostics, setDiagnostics] = useState<AIDiagnostics | null>(null);
@@ -369,18 +369,11 @@ export default function AIAssistantPage() {
                 {sessions.length > 0 ? (
                   sessions.map((s) => (
                     <option key={s.id} value={s.session_code}>
-                      {s.session_code} — {s.title} ({s.course_code})
+                      {s.session_code} — {s.title} ({s.course_code}) [{s.status}]
                     </option>
                   ))
                 ) : (
-                  Array.from({ length: 15 }, (_, i) => {
-                    const code = `SESS-2026-${String(i + 1).padStart(3, '0')}`;
-                    return (
-                      <option key={code} value={code}>
-                        {code} (Demo Session #{i + 1})
-                      </option>
-                    );
-                  })
+                  <option value="">No accepted examination sessions</option>
                 )}
               </select>
             </div>

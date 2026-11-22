@@ -120,22 +120,30 @@ export async function chatWithAI(
   const res = await fetch(`${BASE_URL}/chat?role=${encodeURIComponent(role)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({
       message,
       conversation_history: history,
-      session_code: sessionCode,
+      session_code: sessionCode || undefined,
       scope: scope,
       invigilator_id: invigilatorId,
     }),
   });
   if (!res.ok) {
-    throw new Error(`AI Chat request failed: ${res.statusText}`);
+    let errDetail = res.statusText;
+    try {
+      const errJson = await res.json();
+      if (errJson?.message) errDetail = errJson.message;
+    } catch {}
+    throw new Error(errDetail || `AI Chat request failed (${res.status})`);
   }
   return res.json();
 }
 
 export async function getAIDiagnostics(): Promise<AIDiagnostics> {
-  const res = await fetch(`${BASE_URL}/diagnostics`);
+  const res = await fetch(`${BASE_URL}/diagnostics`, {
+    credentials: 'include',
+  });
   if (!res.ok) {
     throw new Error(`Diagnostics request failed: ${res.statusText}`);
   }
@@ -144,15 +152,16 @@ export async function getAIDiagnostics(): Promise<AIDiagnostics> {
 
 export async function askSessionAI(
   question: string,
-  sessionCode: string = 'SESS-2026-001',
+  sessionCode?: string,
   role: string = 'invigilator'
 ) {
   const res = await fetch(`${BASE_URL}/session-qa?role=${encodeURIComponent(role)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({
       question,
-      session_code: sessionCode,
+      session_code: sessionCode || undefined,
     }),
   });
   if (!res.ok) {
@@ -161,9 +170,11 @@ export async function askSessionAI(
   return res.json();
 }
 
-export async function generate15PointReport(sessionCode: string = 'SESS-2026-001') {
-  const res = await fetch(`${BASE_URL}/reports/generate?session_code=${encodeURIComponent(sessionCode)}`, {
+export async function generate15PointReport(sessionCode?: string) {
+  const q = sessionCode ? `?session_code=${encodeURIComponent(sessionCode)}` : '';
+  const res = await fetch(`${BASE_URL}/reports/generate${q}`, {
     method: 'POST',
+    credentials: 'include',
   });
   if (!res.ok) {
     throw new Error(`Report generation failed: ${res.statusText}`);
@@ -171,9 +182,11 @@ export async function generate15PointReport(sessionCode: string = 'SESS-2026-001
   return res.json();
 }
 
-export async function generateExaminationSessionSummary(sessionCode: string = 'SESS-2026-001') {
-  const res = await fetch(`${BASE_URL}/reports/session-summary?session_code=${encodeURIComponent(sessionCode)}`, {
+export async function generateExaminationSessionSummary(sessionCode?: string) {
+  const q = sessionCode ? `?session_code=${encodeURIComponent(sessionCode)}` : '';
+  const res = await fetch(`${BASE_URL}/reports/session-summary${q}`, {
     method: 'POST',
+    credentials: 'include',
   });
   if (!res.ok) {
     throw new Error(`Session summary report failed: ${res.statusText}`);
@@ -181,9 +194,11 @@ export async function generateExaminationSessionSummary(sessionCode: string = 'S
   return res.json();
 }
 
-export async function generateStudentActivitySummary(sessionCode: string = 'SESS-2026-001') {
-  const res = await fetch(`${BASE_URL}/reports/student-activity?session_code=${encodeURIComponent(sessionCode)}`, {
+export async function generateStudentActivitySummary(sessionCode?: string) {
+  const q = sessionCode ? `?session_code=${encodeURIComponent(sessionCode)}` : '';
+  const res = await fetch(`${BASE_URL}/reports/student-activity${q}`, {
     method: 'POST',
+    credentials: 'include',
   });
   if (!res.ok) {
     throw new Error(`Student activity summary failed: ${res.statusText}`);
@@ -191,9 +206,11 @@ export async function generateStudentActivitySummary(sessionCode: string = 'SESS
   return res.json();
 }
 
-export async function generateSuspiciousIncidentSummary(sessionCode: string = 'SESS-2026-001') {
-  const res = await fetch(`${BASE_URL}/reports/suspicious-incidents?session_code=${encodeURIComponent(sessionCode)}`, {
+export async function generateSuspiciousIncidentSummary(sessionCode?: string) {
+  const q = sessionCode ? `?session_code=${encodeURIComponent(sessionCode)}` : '';
+  const res = await fetch(`${BASE_URL}/reports/suspicious-incidents${q}`, {
     method: 'POST',
+    credentials: 'include',
   });
   if (!res.ok) {
     throw new Error(`Suspicious incident summary failed: ${res.statusText}`);
@@ -201,9 +218,11 @@ export async function generateSuspiciousIncidentSummary(sessionCode: string = 'S
   return res.json();
 }
 
-export async function generateAlertTimelineSummary(sessionCode: string = 'SESS-2026-001') {
-  const res = await fetch(`${BASE_URL}/reports/alert-timeline?session_code=${encodeURIComponent(sessionCode)}`, {
+export async function generateAlertTimelineSummary(sessionCode?: string) {
+  const q = sessionCode ? `?session_code=${encodeURIComponent(sessionCode)}` : '';
+  const res = await fetch(`${BASE_URL}/reports/alert-timeline${q}`, {
     method: 'POST',
+    credentials: 'include',
   });
   if (!res.ok) {
     throw new Error(`Alert timeline summary failed: ${res.statusText}`);
@@ -215,7 +234,9 @@ export async function generateInstitutionAdminSummary(institutionId?: string) {
   const url = institutionId
     ? `${BASE_URL}/reports/institution-summary?institution_id=${encodeURIComponent(institutionId)}`
     : `${BASE_URL}/reports/institution-summary`;
-  const res = await fetch(url);
+  const res = await fetch(url, {
+    credentials: 'include',
+  });
   if (!res.ok) {
     throw new Error(`Institution admin summary failed: ${res.statusText}`);
   }

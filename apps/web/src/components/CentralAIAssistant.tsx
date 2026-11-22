@@ -30,16 +30,95 @@ interface CentralAIAssistantProps {
   onSeekVideoTimecode?: (seconds: number) => void;
 }
 
+import React, { useState, useEffect, useRef, useContext } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import {
+  Sparkles,
+  X,
+  Send,
+  Bot,
+  User,
+  ShieldCheck,
+  FileText,
+  Clock,
+  Layers,
+  ChevronDown,
+  ChevronUp,
+  RefreshCw,
+  Video,
+  ExternalLink,
+  Zap,
+} from 'lucide-react';
+import { AuthContext } from '../context/AuthContext';
+import {
+  chatWithAI,
+  askSessionAI,
+  AIChatResponse,
+  AIChatMessage,
+} from '../services/aiService';
+import { listGroupSessions, type GroupSessionResponse } from '../services/groupSessionService';
+import { FormattedAIMessage } from './FormattedAIMessage';
+
+interface CentralAIAssistantProps {
+  currentSessionCode?: string;
+  onSeekVideoTimecode?: (seconds: number) => void;
+}
+
 export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
-  currentSessionCode = 'SESS-2026-001',
+  currentSessionCode: propSessionCode,
   onSeekVideoTimecode,
 }) => {
+  const [searchParams] = useSearchParams();
+  const urlSession = searchParams.get('session') || '';
+
+  const auth = useContext(AuthContext);
+  const userRole = (auth?.user as any)?.role || 'invigilator';
+  const isAdmin = userRole === 'university_admin' || userRole === 'admin' || userRole === 'exam_admin';
+
   const [isOpen, setIsOpen] = useState(false);
-  const [currentScope, setCurrentScope] = useState<'session_specific' | 'system_wide'>('session_specific');
+  const [assignedSessions, setAssignedSessions] = useState<GroupSessionResponse[]>([]);
+  const [selectedSessionCode, setSelectedSessionCode] = useState<string>(propSessionCode || urlSession || '');
+  const [currentScope, setCurrentScope] = useState<'session_specific' | 'system_wide'>('system_wide');
+
+  // Load authorized sessions for the current user
+  useEffect(() => {
+    let active = true;
+    void listGroupSessions()
+      .then((sessions) => {
+        if (!active) return;
+        const valid = sessions || [];
+        setAssignedSessions(valid);
+
+        // Determine effective session
+        if (propSessionCode) {
+          setSelectedSessionCode(propSessionCode);
+          setCurrentScope('session_specific');
+        } else if (urlSession) {
+          setSelectedSessionCode(urlSession);
+          setCurrentScope('session_specific');
+        } else if (valid.length > 0) {
+          // If user has accepted/live sessions, prefer them
+          const live = valid.find((s) => s.status === 'LIVE');
+          const accepted = valid.find((s) => s.assignment_status === 'ACCEPTED');
+          const candidate = live || accepted || valid[0];
+          setSelectedSessionCode(candidate.session_code);
+          setCurrentScope('session_specific');
+        } else {
+          setCurrentScope('system_wide');
+        }
+      })
+      .catch(() => {
+        if (active) setCurrentScope('system_wide');
+      });
+    return () => {
+      active = false;
+    };
+  }, [propSessionCode, urlSession]);
+
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string; data?: AIChatResponse }>>([
     {
       role: 'assistant',
-      text: 'Hello! I am NeuroProctor AI, powered by Google Gemini. I can assist you with session telemetry, video timestamp indexing, invigilator reports, system architecture, and student support. How can I assist you today?',
+      text: 'Hello! I am NeuroProctor AI, connected to the institutional examination intelligence engine. I can assist you with session telemetry, video timestamp indexing, invigilator duty reports, computer vision models, and student examination policies. How can I assist you today?',
     },
   ]);
   const [input, setInput] = useState('');
@@ -47,20 +126,19 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
   const [activeIntent, setActiveIntent] = useState<string>('SYSTEM_KNOWLEDGE');
   const [expandedCitations, setExpandedCitations] = useState<Record<number, boolean>>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const auth = useContext(AuthContext);
-  const userRole = (auth?.user as any)?.role || 'invigilator';
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
-  const quickPrompts = currentScope === 'session_specific' ? [
+  const effectiveSession = selectedSessionCode || propSessionCode || urlSession || '';
+
+  const quickPrompts = currentScope === 'session_specific' && effectiveSession ? [
     'Summarize this examination session',
     'How many phone detections occurred?',
-    'When did multiple people appear?',
-    'What happened before and after the alert?',
-    'Why was this alert generated?',
-    'Which alerts remain unresolved?',
+    'What candidate biometric alerts were recorded?',
+    'Show candidate attendance summary',
+    'Which alerts remain unacknowledged?',
     'Generate full 15-point invigilator report',
   ] : [
     'Explain the active computer vision models',
@@ -79,10 +157,11 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
     setIsLoading(true);
 
     try {
+      const targetSession = currentScope === 'session_specific' ? effectiveSession : undefined;
       const response = await chatWithAI(
         text,
         [],
-        currentScope === 'session_specific' ? currentSessionCode : undefined,
+        targetSession,
         userRole,
         currentScope
       );
@@ -96,11 +175,12 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
         },
       ]);
     } catch (err: any) {
+      const errMsg = err.message || 'Service request failed';
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          text: `Error contacting NeuroProctor AI service: ${err.message || 'Network timeout'}. Please verify backend health.`,
+          text: `NeuroProctor AI notice: Unable to process request (${errMsg}). Please confirm that your session assignment is accepted and authorized.`,
         },
       ]);
     } finally {
@@ -125,10 +205,10 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium rounded-full shadow-xl shadow-blue-500/25 transition-all transform hover:scale-105 active:scale-95 border border-blue-400/30"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium rounded-full shadow-2xl shadow-blue-500/30 transition-all transform hover:scale-105 active:scale-95 border border-white/20"
           aria-label="Open NeuroProctor AI"
         >
-          <Sparkles className="w-5 h-5 animate-pulse text-amber-300" />
+          <Sparkles className="w-5 h-5 text-amber-300 animate-pulse" />
           <span className="text-sm font-semibold tracking-wide">NeuroProctor AI</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
         </button>
@@ -136,76 +216,100 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
 
       {/* Slide-Over Drawer */}
       {isOpen && (
-        <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-[460px] bg-slate-900/95 backdrop-blur-xl border-l border-slate-700/60 shadow-2xl flex flex-col transition-all duration-300 animate-slide-left">
+        <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-[480px] bg-slate-950/95 backdrop-blur-2xl border-l border-white/10 shadow-2xl flex flex-col transition-all duration-300 animate-slide-left">
           {/* Header */}
-          <div className="px-5 py-4 border-b border-slate-700/60 flex items-center justify-between bg-slate-800/40">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30">
+          <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-slate-900/60">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
                 <Bot className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-semibold text-white text-base flex items-center gap-2">
+                <h3 className="font-semibold text-white text-sm flex items-center gap-2">
                   NeuroProctor AI
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                    Gemini 3.5 Flash
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 font-mono">
+                    Session Intelligence
                   </span>
                 </h3>
-                <p className="text-xs text-slate-400 flex items-center gap-1.5">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  Role: <span className="capitalize text-slate-300">{userRole}</span> • Session: <span className="font-mono text-blue-300">{currentSessionCode}</span>
-                </p>
+                <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span>Role: <strong className="text-slate-300 capitalize">{userRole}</strong></span>
+                  {effectiveSession && (
+                    <>
+                      <span>•</span>
+                      <span>Target: <strong className="font-mono text-cyan-300">{effectiveSession}</strong></span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
             <button
               onClick={() => setIsOpen(false)}
-              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition"
               aria-label="Close Assistant"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Scope Toggle & Distinction Notice */}
-          <div className="px-4 py-2 border-b border-slate-700/60 bg-slate-800/30 flex items-center justify-between gap-2">
-            <div className="flex rounded-lg bg-slate-900/80 p-0.5 border border-slate-700/60 text-xs">
-              <button
-                onClick={() => setCurrentScope('session_specific')}
-                className={`px-2.5 py-1 rounded-md font-medium transition ${
-                  currentScope === 'session_specific'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Session Scope ({currentSessionCode})
-              </button>
-              <button
-                onClick={() => setCurrentScope('system_wide')}
-                className={`px-2.5 py-1 rounded-md font-medium transition ${
-                  currentScope === 'system_wide'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                System-Wide Scope
-              </button>
-            </div>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
-              {currentScope === 'session_specific' ? 'Invigilator QA' : 'Admin Hub'}
-            </span>
-          </div>
+          {/* Scope Selector & Session Target Bar */}
+          <div className="px-4 py-2.5 border-b border-white/10 bg-slate-900/40 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex rounded-lg bg-black/60 p-0.5 border border-white/10 text-xs font-mono">
+                <button
+                  onClick={() => setCurrentScope('session_specific')}
+                  disabled={!effectiveSession && assignedSessions.length === 0}
+                  className={`px-3 py-1 rounded font-medium transition ${
+                    currentScope === 'session_specific'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-slate-200 disabled:opacity-40'
+                  }`}
+                >
+                  Session Specific
+                </button>
+                <button
+                  onClick={() => setCurrentScope('system_wide')}
+                  className={`px-3 py-1 rounded font-medium transition ${
+                    currentScope === 'system_wide'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  System Wide
+                </button>
+              </div>
 
-          <div className="px-4 py-1.5 bg-amber-500/10 border-b border-amber-500/20 text-[11px] text-amber-300/90 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span>AI findings are preliminary decision support. Adjudications require human review.</span>
+              {/* Session Selector Dropdown if multiple assigned */}
+              {currentScope === 'session_specific' && assignedSessions.length > 0 && (
+                <div className="flex items-center gap-1.5 text-xs font-mono">
+                  <select
+                    value={effectiveSession}
+                    onChange={(e) => setSelectedSessionCode(e.target.value)}
+                    className="bg-black border border-white/20 rounded px-2 py-1 text-cyan-300 text-xs focus:outline-none focus:border-cyan-400"
+                  >
+                    {assignedSessions.map((s) => (
+                      <option key={s.id} value={s.session_code}>
+                        {s.session_code} ({s.status})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {/* Statutory Legal & Ethical proctoring badge */}
+            <div className="px-3 py-1 bg-amber-500/10 border border-amber-500/20 rounded text-[11px] text-amber-300/90 flex items-center gap-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>AI observations require human review and do not constitute verified misconduct.</span>
+            </div>
           </div>
 
           {/* Quick Prompts Bar */}
-          <div className="px-4 py-2 bg-slate-800/20 border-b border-slate-700/40 overflow-x-auto flex gap-2 no-scrollbar">
+          <div className="px-4 py-2 bg-slate-900/30 border-b border-white/5 overflow-x-auto flex gap-2 no-scrollbar">
             {quickPrompts.map((p, idx) => (
               <button
                 key={idx}
                 onClick={() => handleSend(p)}
-                className="whitespace-nowrap px-2.5 py-1 text-xs rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition"
+                className="whitespace-nowrap px-3 py-1 text-xs rounded-full bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 hover:border-blue-500/40 transition shrink-0"
               >
                 {p}
               </button>
@@ -220,15 +324,15 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
                 className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 {m.role === 'assistant' && (
-                  <div className="w-7 h-7 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
                 )}
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                     m.role === 'user'
-                      ? 'bg-blue-600 text-white rounded-br-none shadow-md'
-                      : 'bg-slate-800/80 text-slate-200 border border-slate-700/50 rounded-bl-none shadow-sm'
+                      ? 'bg-blue-600 text-white rounded-br-none shadow-lg shadow-blue-600/20'
+                      : 'bg-slate-900/90 text-slate-200 border border-white/10 rounded-bl-none shadow-md'
                   }`}
                 >
                   {m.role === 'assistant' ? (
@@ -238,6 +342,83 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
                   )}
 
                   {/* Video Timecodes Chips */}
+                  {m.data?.event_citations && m.data.event_citations.length > 0 && (
+                    <div className="mt-3 pt-2.5 border-t border-white/10 space-y-1.5">
+                      <span className="text-xs text-slate-400 font-semibold flex items-center gap-1.5">
+                        <Video className="w-3.5 h-3.5 text-cyan-400" /> Grounded Evidence Citations:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {m.data.event_citations.map((c, cIdx) => (
+                          <button
+                            key={cIdx}
+                            onClick={() => onSeekVideoTimecode?.(parseTimecodeToSeconds(c.timecode))}
+                            className="px-2.5 py-1 rounded bg-cyan-950/40 text-cyan-300 border border-cyan-500/40 text-xs font-mono flex items-center gap-1 hover:bg-cyan-900/50 transition"
+                          >
+                            <Clock className="w-3 h-3 text-cyan-400" />
+                            {c.timecode} · {c.event_code}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {m.role === 'user' && (
+                  <div className="w-7 h-7 rounded-xl bg-slate-800 border border-white/20 text-slate-300 flex items-center justify-center shrink-0 mt-0.5">
+                    <User className="w-3.5 h-3.5" />
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {isLoading && (
+              <div className="flex gap-3 justify-start items-center text-slate-400 text-xs font-mono animate-pulse">
+                <div className="w-7 h-7 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center shrink-0">
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                </div>
+                <span>Analyzing session telemetry with Gemini 3.5 Flash...</span>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Input Box */}
+          <div className="p-4 border-t border-white/10 bg-slate-900/60">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleSend();
+              }}
+              className="flex items-center gap-2"
+            >
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={
+                  currentScope === 'session_specific' && effectiveSession
+                    ? `Ask about session ${effectiveSession}...`
+                    : 'Ask about models, architecture, or university policies...'
+                }
+                disabled={isLoading}
+                className="flex-1 bg-black/60 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition disabled:opacity-50"
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || isLoading}
+                className="p-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-xl shadow-lg transition flex items-center justify-center shrink-0"
+                aria-label="Send Message"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default CentralAIAssistant;
                   {m.data?.event_citations && m.data.event_citations.length > 0 && (
                     <div className="mt-3 pt-2.5 border-t border-slate-700/60 space-y-1.5">
                       <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">

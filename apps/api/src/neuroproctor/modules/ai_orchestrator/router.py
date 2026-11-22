@@ -108,17 +108,55 @@ async def resolve_authenticated_institution_context(
         except Exception:
             pass
 
-    # 3. Check DemoUniversityStore mapping
+    # 3. Check persistent database (InvigilatorCredentialRow, AdminCredentialRow) & DemoUniversityStore
     if auth_inst is None:
-        from neuroproctor.modules.demo_university.generator import INSTITUTION_ID
-        from neuroproctor.modules.demo_university.store import DemoUniversityStore
-        store = DemoUniversityStore.get_instance()
-        if (
-            any(s.email == session.email or str(s.id) == session.subject for s in store.students)
-            or any(i.email == session.email or str(i.id) == session.subject for i in store.invigilators)
-            or any(a.email == session.email or str(a.id) == session.subject for a in store.admins)
-        ):
-            auth_inst = INSTITUTION_ID
+        from sqlalchemy import func, or_, select, String
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        from neuroproctor.modules.invigilators.models import InvigilatorCredentialRow
+        from neuroproctor.modules.identity.admin_models import AdminCredentialRow
+
+        with DatabaseManager.get_instance().session_scope() as db_session:
+            # Check invigilator credentials
+            invig_conds = []
+            if session.email:
+                invig_conds.append(func.lower(InvigilatorCredentialRow.email) == session.email.lower().strip())
+            if session.subject:
+                try:
+                    s_uuid = UUID(str(session.subject))
+                    invig_conds.append(InvigilatorCredentialRow.id == s_uuid)
+                    invig_conds.append(InvigilatorCredentialRow.invigilator_id == s_uuid)
+                except Exception:
+                    pass
+            if invig_conds:
+                invig = db_session.scalar(select(InvigilatorCredentialRow).where(or_(*invig_conds)))
+                if invig and invig.institution_id:
+                    auth_inst = invig.institution_id if isinstance(invig.institution_id, UUID) else UUID(str(invig.institution_id))
+
+            # Check admin credentials
+            if auth_inst is None:
+                adm_conds = []
+                if session.email:
+                    adm_conds.append(func.lower(AdminCredentialRow.email) == session.email.lower().strip())
+                if session.subject:
+                    try:
+                        adm_conds.append(AdminCredentialRow.id == UUID(str(session.subject)))
+                    except Exception:
+                        pass
+                if adm_conds:
+                    adm = db_session.scalar(select(AdminCredentialRow).where(or_(*adm_conds)))
+                    if adm and adm.institution_id:
+                        auth_inst = adm.institution_id if isinstance(adm.institution_id, UUID) else UUID(str(adm.institution_id))
+
+        if auth_inst is None:
+            from neuroproctor.modules.demo_university.generator import INSTITUTION_ID
+            from neuroproctor.modules.demo_university.store import DemoUniversityStore
+            store = DemoUniversityStore.get_instance()
+            if (
+                any(s.email == session.email or str(s.id) == session.subject for s in store.students)
+                or any(i.email == session.email or str(i.id) == session.subject for i in store.invigilators)
+                or any(a.email == session.email or str(a.id) == session.subject for a in store.admins)
+            ):
+                auth_inst = INSTITUTION_ID
 
     # 4. Fail-closed if no trusted institution identity could be resolved
     if auth_inst is None:
@@ -128,7 +166,8 @@ async def resolve_authenticated_institution_context(
             403,
         )
 
-    return session, auth_inst
+    session_with_inst = session.model_copy(update={"institution_id": auth_inst})
+    return session_with_inst, auth_inst
 
 
 async def _verify_session_authorization(
@@ -155,27 +194,21 @@ async def _verify_session_authorization(
             401,
         )
 
-    identity_service = getattr(request.app.state, "identity_service", None)
-    if identity_service is None:
-        from neuroproctor.common.config import get_settings
-        from neuroproctor.modules.identity.router import _ensure_identity_service
-
-        settings = getattr(request.app.state, "settings", None) or get_settings()
-        identity_service = _ensure_identity_service(request, settings)
-
-    session = await identity_service.session(token)
+    session, auth_inst = await resolve_authenticated_institution_context(
+        request, authorization, session_cookie
+    )
 
     from neuroproctor.common.rbac import resolve_session_role, validate_session_access
 
     role = await resolve_session_role(session, request)
-    session_with_role = session.model_copy(update={"role": role})
+    session_with_role = session.model_copy(update={"role": role, "institution_id": auth_inst})
 
     idents = [session_identifiers] if isinstance(session_identifiers, str) else session_identifiers
     for ident in idents:
         if ident and str(ident).strip():
             validate_session_access(str(ident).strip(), session_with_role, request)
 
-    return session, role
+    return session_with_role, role
 
 
 # 1. Central AI Chat

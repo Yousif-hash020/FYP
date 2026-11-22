@@ -619,6 +619,8 @@ async def list_alerts(
     exam_id: UUID,
     current: Current,
     repo: Repository,
+    group_session_id: Annotated[UUID | None, Query(alias="group_session_id")] = None,
+    groupSessionId: Annotated[UUID | None, Query(alias="groupSessionId")] = None,
     status: Annotated[AlertStatus | None, Query()] = None,
     severity: Annotated[AlertSeverity | None, Query()] = None,
     alert_type: Annotated[AlertType | None, Query()] = None,
@@ -626,7 +628,9 @@ async def list_alerts(
     limit: int = Query(default=50, ge=1, le=200),
 ) -> list[InvigilatorAlert]:
     """Retrieve durable alert history or catch up on missed alerts for an exam."""
+    effective_session_id = group_session_id or groupSessionId
     query = AlertQuery(
+        group_session_id=effective_session_id,
         status=status,
         severity=severity,
         alert_type=alert_type,

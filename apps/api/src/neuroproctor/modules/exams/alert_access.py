@@ -74,7 +74,11 @@ class SQLExamAlertAccess(ExamAlertAccessPort):
             if is_production_mode():
                 raise
 
-        # 2. Resilient SQLite development fallback via DemoUniversityStore
+        # 2. Resilient SQLite development fallback via persistent database & DemoUniversityStore
+        from sqlalchemy import func, or_, select, String
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        from neuroproctor.modules.demo_university.models import DemoExamRow, DemoGroupSessionRow
+        from neuroproctor.modules.invigilators.models import InvigilatorCredentialRow
         from neuroproctor.modules.demo_university.store import DemoUniversityStore
 
         store = DemoUniversityStore.get_instance()
@@ -84,34 +88,86 @@ class SQLExamAlertAccess(ExamAlertAccessPort):
             else UUID(str(access.principal.institution_id))
         )
         target_exam = exam_id if isinstance(exam_id, UUID) else UUID(str(exam_id))
-        demo_exam = next((e for e in store.exams if e.id == target_exam), None)
-        if demo_exam is None:
-            raise ApiError("RESOURCE_NOT_FOUND", "Exam not found", 404)
-        if demo_exam.institution_id != target_tenant:
-            raise ApiError(
-                "AUTHORIZATION_DENIED",
-                "Exam does not belong to authorized institution",
-                403,
+
+        with DatabaseManager.get_instance().session_scope() as db_session:
+            demo_exam = db_session.scalar(
+                select(DemoExamRow).where(
+                    DemoExamRow.id == target_exam,
+                    DemoExamRow.institution_id == target_tenant,
+                )
             )
+            if demo_exam is None:
+                demo_exam = next((e for e in store.exams if e.id == target_exam and e.institution_id == target_tenant), None)
 
-        assigned = any(
-            gs.institution_id == target_tenant
-            and gs.exam_id == target_exam
-            and gs.primary_invigilator_id == access.principal.id
-            for gs in store.group_sessions
-        )
+            if demo_exam is None:
+                raise ApiError("RESOURCE_NOT_FOUND", "Exam not found", 404)
 
-        if not is_admin and not assigned:
-            raise ApiError(
-                "AUTHORIZATION_DENIED",
-                "Access to exam alerts is restricted to assigned invigilators",
-                403,
+            # Build all candidate principal/invigilator IDs for current user
+            target_ids: set[UUID] = set()
+            if access.principal and access.principal.id:
+                target_ids.add(access.principal.id if isinstance(access.principal.id, UUID) else UUID(str(access.principal.id)))
+            if getattr(current, "subject", None):
+                try:
+                    target_ids.add(UUID(str(current.subject)))
+                except Exception:
+                    pass
+
+            cred_conds = []
+            if getattr(current, "email", None):
+                cred_conds.append(func.lower(InvigilatorCredentialRow.email) == current.email.lower().strip())
+            if getattr(current, "subject", None):
+                try:
+                    sub_uuid = UUID(str(current.subject))
+                    cred_conds.append(InvigilatorCredentialRow.id == sub_uuid)
+                    cred_conds.append(InvigilatorCredentialRow.invigilator_id == sub_uuid)
+                except Exception:
+                    pass
+
+            if cred_conds:
+                invig_cred = db_session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        InvigilatorCredentialRow.institution_id == target_tenant,
+                        or_(*cred_conds),
+                    )
+                )
+                if invig_cred:
+                    target_ids.add(invig_cred.id if isinstance(invig_cred.id, UUID) else UUID(str(invig_cred.id)))
+                    if invig_cred.invigilator_id:
+                        target_ids.add(invig_cred.invigilator_id if isinstance(invig_cred.invigilator_id, UUID) else UUID(str(invig_cred.invigilator_id)))
+
+            # Check assignment in database group sessions
+            assigned = False
+            if is_admin:
+                assigned = True
+            else:
+                db_assigned = db_session.scalar(
+                    select(DemoGroupSessionRow.id).where(
+                        DemoGroupSessionRow.institution_id == target_tenant,
+                        DemoGroupSessionRow.exam_id == target_exam,
+                        DemoGroupSessionRow.primary_invigilator_id.in_(list(target_ids)),
+                    )
+                )
+                if db_assigned is not None:
+                    assigned = True
+                else:
+                    assigned = any(
+                        gs.institution_id == target_tenant
+                        and gs.exam_id == target_exam
+                        and gs.primary_invigilator_id in target_ids
+                        for gs in store.group_sessions
+                    )
+
+            if not is_admin and not assigned:
+                raise ApiError(
+                    "AUTHORIZATION_DENIED",
+                    "Access to exam alerts is restricted to assigned invigilators",
+                    403,
+                )
+
+            return ExamInvigilatorAdmission(
+                institution_id=target_tenant,
+                exam_id=target_exam,
+                actor_id=access.principal.id,
+                is_assigned=assigned,
+                is_admin=is_admin,
             )
-
-        return ExamInvigilatorAdmission(
-            institution_id=target_tenant,
-            exam_id=target_exam,
-            actor_id=access.principal.id,
-            is_assigned=assigned,
-            is_admin=is_admin,
-        )

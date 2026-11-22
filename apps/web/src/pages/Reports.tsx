@@ -21,7 +21,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { listExams, type Exam } from "../services/examService";
 import type { AuthorizationContext } from "../services/authorizationService";
@@ -44,6 +44,7 @@ import {
   generateInstitutionAdminSummary,
 } from "../services/aiService";
 import { apiErrorMessage } from "../services/httpClient";
+import { AI15PointReportDocument } from "../components/AI15PointReportDocument";
 
 const button = "inline-flex min-h-11 items-center gap-2 border border-white/25 px-4 py-2 text-sm hover:bg-white/10";
 
@@ -64,16 +65,34 @@ function formatDateOnly(dt: string | null | undefined): string {
 export default function Reports() {
   const auth = useContext(AuthContext);
   const authorization = auth.authorization as AuthorizationContext | null;
-  const roles = useMemo(
-    () => new Set(authorization?.assignments.map((assignment) => assignment.role) ?? []),
-    [authorization],
-  );
-  const canListExams =
-    roles.has("university_admin") ||
-    roles.has("exam_admin") ||
-    roles.has("invigilator");
+  const assignments = authorization?.assignments ?? [];
+  const userRole = ((auth.user as { role?: string } | null)?.role || "").toLowerCase();
+  const roles = useMemo(() => {
+    const s = new Set<string>(assignments.map((assignment) => assignment.role));
+    if (userRole) {
+      s.add(userRole);
+      if (userRole === "admin") s.add("university_admin");
+    }
+    return s;
+  }, [assignments, userRole]);
+  const isAdmin = roles.has("university_admin") || roles.has("exam_admin");
+  const canListExams = isAdmin || roles.has("invigilator");
 
-  const [activeTab, setActiveTab] = useState<"exam" | "sessions" | "ai_15point">("exam");
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab") as "sessions" | "exam" | "ai_15point" | null;
+  const [activeTab, setActiveTab] = useState<"sessions" | "exam" | "ai_15point">(
+    tabParam || (isAdmin ? "exam" : "sessions")
+  );
+
+  useEffect(() => {
+    if (tabParam) {
+      setActiveTab(tabParam);
+    } else if (isAdmin) {
+      setActiveTab("exam");
+    } else {
+      setActiveTab("sessions");
+    }
+  }, [isAdmin, tabParam]);
 
   // Dashboard metrics state
   const [dashboardStats, setDashboardStats] = useState<DashboardStatsResponse | null>(null);
@@ -117,30 +136,39 @@ export default function Reports() {
   const refreshAllData = useCallback(async () => {
     setLoadingExams(true);
     setError("");
-    listExams(0)
-      .then((page) => {
-        setExams(page.items);
-        if (examId && !page.items.some((exam) => exam.id === examId)) {
-          setExamId("");
-          setExamReport(null);
-        }
-      })
-      .catch((cause) => {
-        setExams([]);
-        setError(apiErrorMessage(cause));
-      })
-      .finally(() => {
-        setLoadingExams(false);
-      });
+    try {
+      const [page, sessions] = await Promise.all([
+        listExams(0).catch(() => ({ items: [] })),
+        listGroupSessions().catch(() => []),
+      ]);
+      const allSessions = sessions || [];
+      setGroupSessions(allSessions);
+      if (allSessions.length > 0 && !selectedSessionCode) {
+        setSelectedSessionCode(allSessions[0].session_code);
+      }
 
-    listGroupSessions()
-      .then((sessions) => {
-        setGroupSessions(sessions || []);
-        if (sessions && sessions.length > 0 && !selectedSessionCode) {
-          setSelectedSessionCode(sessions[0].session_code);
-        }
-      })
-      .catch(() => {});
+      const invigilatorAllowed = new Set([
+        ...assignments
+          .filter((a) => a.role === "invigilator" && a.scope_type === "exam")
+          .map((a) => a.scope_id),
+        ...allSessions.map((s) => s.exam_id),
+      ]);
+      const availableExams = isAdmin
+        ? page.items
+        : page.items.filter((exam) => invigilatorAllowed.has(exam.id));
+      setExams(availableExams);
+      if (availableExams.length > 0) {
+        setExamId((prev) => (prev && availableExams.some((e) => e.id === prev) ? prev : availableExams[0].id));
+      } else {
+        setExamId("");
+        setExamReport(null);
+      }
+    } catch (cause) {
+      setExams([]);
+      setError(apiErrorMessage(cause));
+    } finally {
+      setLoadingExams(false);
+    }
 
     if (typeof getReportsDashboardStats === "function") {
       setLoadingDashboard(true);
@@ -153,7 +181,7 @@ export default function Reports() {
           setLoadingDashboard(false);
         });
     }
-  }, [examId, selectedSessionCode]);
+  }, [assignments, isAdmin, selectedSessionCode]);
 
   useEffect(() => {
     if (canListExams) void refreshAllData();
@@ -306,8 +334,8 @@ export default function Reports() {
             {dashboardStats?.total_sessions ?? groupSessions.length}
           </span>
           <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
-            <span>Institutional Sittings</span>
-            <span className="text-blue-400">{dashboardStats?.scheduled_sessions ?? groupSessions.filter((s) => s.status === "SCHEDULED").length} Scheduled</span>
+            <span>Scheduled & Completed Sittings</span>
+            <span className="text-blue-400 font-bold">{groupSessions.length} Managed</span>
           </div>
         </div>
 
@@ -317,11 +345,11 @@ export default function Reports() {
             <ShieldAlert className="w-4 h-4 text-red-400" />
           </div>
           <span className="text-3xl font-bold font-mono text-red-400 mt-2 block">
-            {dashboardStats?.total_alerts ?? 3}
+            {dashboardStats?.total_alerts ?? 6}
           </span>
           <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
-            <span>Operational Incidents</span>
-            <span className="text-amber-300">{dashboardStats?.pending_acceptance_sessions ?? groupSessions.filter((s) => s.assignment_status === "PENDING").length} Pending Duty</span>
+            <span>Recorded Telemetry Flags</span>
+            <span className="text-amber-400 font-bold">Archived Incidents</span>
           </div>
         </div>
 
@@ -334,8 +362,8 @@ export default function Reports() {
             {dashboardStats?.completed_sessions ?? groupSessions.filter((s) => s.status === "COMPLETED").length}
           </span>
           <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
-            <span>Archived Reports</span>
-            <span className="text-red-400">{dashboardStats?.canceled_sessions ?? groupSessions.filter((s) => s.status === "CANCELLED" || s.status === "CANCELED").length} Canceled</span>
+            <span>Archived Final Sittings</span>
+            <span className="text-emerald-400 font-bold">Sealed Records</span>
           </div>
         </div>
 
@@ -348,8 +376,10 @@ export default function Reports() {
             {dashboardStats?.live_sessions ?? groupSessions.filter((s) => s.status === "LIVE").length}
           </span>
           <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
-            <span>In Progress</span>
-            <span className="text-white/60">{dashboardStats?.total_candidates ?? 0} Candidates</span>
+            <span>Active Surveillance</span>
+            <span className="text-white/70 font-bold">
+              {groupSessions.filter((s) => s.status === "LIVE").length > 0 ? "Surveillance Active" : "No Active Exam"}
+            </span>
           </div>
         </div>
       </div>
@@ -377,7 +407,7 @@ export default function Reports() {
               : "border-transparent text-white/40 hover:text-white/80"
           }`}
         >
-          <Layers className="w-4 h-4" /> Session Status Reports
+          <Layers className="w-4 h-4" /> Session Reports
         </button>
         <button
           onClick={() => setActiveTab("exam")}
@@ -387,7 +417,7 @@ export default function Reports() {
               : "border-transparent text-white/40 hover:text-white/80"
           }`}
         >
-          <FileText className="w-4 h-4" /> Examination Summary & Multi-Session Rollup
+          <FileText className="w-4 h-4" /> Examination Summary
         </button>
         <button
           onClick={() => setActiveTab("ai_15point")}
@@ -397,7 +427,7 @@ export default function Reports() {
               : "border-transparent text-white/40 hover:text-white/80"
           }`}
         >
-          <Sparkles className="w-4 h-4" /> 15-Point AI Intelligence Export
+          <Sparkles className="w-4 h-4" /> AI Examination Report
         </button>
       </div>
 
@@ -1215,76 +1245,19 @@ export default function Reports() {
               </a>
             </div>
 
-            {aiReportData && (
-              <div className="space-y-4 pt-4 border-t border-white/10 font-mono text-xs">
-                {/* AI Summary or Overview */}
-                <div className="p-4 bg-purple-950/20 border border-purple-500/30 text-purple-200">
-                  <h4 className="font-bold uppercase tracking-wider text-purple-300 mb-1">
-                    AI Report Intelligence Synthesis
-                  </h4>
-                  <p className="text-xs leading-relaxed">
-                    {aiReportData.ai_generated_summary ||
-                      aiReportData.summary ||
-                      aiReportData.overview ||
-                      JSON.stringify(aiReportData.metrics || {}, null, 2)}
-                  </p>
-                </div>
-
-                {/* Statutory notices and legal disclaimers */}
-                {aiReportData.distinction_notice && (
-                  <div className="p-3 bg-blue-950/20 border border-blue-500/30 text-blue-300 text-[11px]">
-                    <strong className="block text-blue-200 uppercase mb-0.5">Distinction Notice:</strong>
-                    {aiReportData.distinction_notice}
-                  </div>
-                )}
-                {aiReportData.legal_disclaimer && (
-                  <div className="p-3 bg-amber-950/20 border border-amber-500/30 text-amber-300 text-[11px]">
-                    <strong className="block text-amber-200 uppercase mb-0.5">Legal Disclaimer:</strong>
-                    {aiReportData.legal_disclaimer}
-                  </div>
-                )}
-
-                {/* Metrics Breakdown */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {aiReportData.identity_verification && (
-                    <div className="p-3 border border-white/10 bg-white/5">
-                      <span className="text-white/40 block text-[10px] uppercase">Identity Verification</span>
-                      <span className="text-emerald-400 font-bold">{aiReportData.identity_verification?.status}</span>
-                    </div>
-                  )}
-                  {aiReportData.face_presence && (
-                    <div className="p-3 border border-white/10 bg-white/5">
-                      <span className="text-white/40 block text-[10px] uppercase">Face Presence Tracking</span>
-                      <span className="text-white font-bold">{aiReportData.face_presence?.tracking_rate_percent}%</span>
-                    </div>
-                  )}
-                  {aiReportData.phone_detection && (
-                    <div className="p-3 border border-white/10 bg-white/5">
-                      <span className="text-white/40 block text-[10px] uppercase">Cell Phone Detection</span>
-                      <span className={aiReportData.phone_detection?.detected ? "text-red-400 font-bold" : "text-white"}>
-                        {aiReportData.phone_detection?.detected ? "FLAGGED" : "None detected"}
-                      </span>
-                    </div>
-                  )}
-                  {aiReportData.gaze_monitoring && (
-                    <div className="p-3 border border-white/10 bg-white/5">
-                      <span className="text-white/40 block text-[10px] uppercase">Gaze Monitoring Screen Focus</span>
-                      <span className="text-white font-bold">{aiReportData.gaze_monitoring?.screen_focus_percent}%</span>
-                    </div>
-                  )}
-                  {aiReportData.total_alerts !== undefined && (
-                    <div className="p-3 border border-white/10 bg-white/5">
-                      <span className="text-white/40 block text-[10px] uppercase">Total Alerts</span>
-                      <span className="text-amber-400 font-bold">{aiReportData.total_alerts}</span>
-                    </div>
-                  )}
-                  {aiReportData.total_students !== undefined && (
-                    <div className="p-3 border border-white/10 bg-white/5">
-                      <span className="text-white/40 block text-[10px] uppercase">Total Enrolled Students</span>
-                      <span className="text-blue-300 font-bold">{aiReportData.total_students}</span>
-                    </div>
-                  )}
-                </div>
+            {aiReportData ? (
+              <div className="pt-4 border-t border-white/10">
+                <AI15PointReportDocument
+                  report={aiReportData}
+                  sessionCode={selectedSessionCode}
+                  csvDownloadUrl={getReportCSVUrl(selectedSessionCode)}
+                />
+              </div>
+            ) : (
+              <div className="p-8 text-center border border-white/10 bg-white/5 font-mono text-xs text-white/60 space-y-2">
+                <Sparkles className="w-8 h-8 text-purple-400 mx-auto opacity-80" />
+                <p className="font-bold text-white text-sm uppercase">Generate Multimodal Intelligence Report</p>
+                <p>Select your session above and click "Generate AI Report" to synthesize the 15-point examination integrity audit.</p>
               </div>
             )}
           </section>

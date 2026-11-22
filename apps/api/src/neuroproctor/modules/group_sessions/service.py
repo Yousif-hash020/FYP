@@ -2353,17 +2353,15 @@ class GroupSessionService:
                         403,
                     )
 
-            # Scheduled start time validation
+            # Scheduled start time validation (Strict: zero grace period for non-admins)
             sched_start = _to_utc(gs.scheduled_start)
             if sched_start and now < sched_start:
-                time_diff = (sched_start - now).total_seconds()
                 if not is_admin:
-                    if time_diff > 900:
-                        raise ApiError(
-                            "EARLY_START_PROHIBITED",
-                            f"Examination cannot be started more than 15 minutes before its scheduled start time ({sched_start.strftime('%Y-%m-%d %H:%M:%S UTC')}). Current server time: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}.",
-                            400,
-                        )
+                    raise ApiError(
+                        "EARLY_START_PROHIBITED",
+                        f"Examination cannot be started prior to its scheduled start time ({sched_start.strftime('%Y-%m-%d %H:%M:%S UTC')}). Current server time: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}.",
+                        400,
+                    )
                 else:
                     if not req.early_start_override or not req.override_reason:
                         raise ApiError(

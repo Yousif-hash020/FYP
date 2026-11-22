@@ -78,6 +78,22 @@ export default function InvigilatorDashboard() {
 
   useEffect(() => {
     void fetchDuties();
+
+    // Auto-refresh on focus or every 10s to keep authoritative lifecycle states in sync
+    const handleFocus = () => {
+      void fetchDuties();
+    };
+    window.addEventListener("focus", handleFocus);
+    const interval = setInterval(() => {
+      if (!document.hidden) {
+        void fetchDuties();
+      }
+    }, 10000);
+
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+      clearInterval(interval);
+    };
   }, [fetchDuties]);
 
   // Handle duty assignment response
@@ -142,13 +158,13 @@ export default function InvigilatorDashboard() {
       );
     });
 
-  // Calculate start permission (grace period: 15 minutes before scheduled start or anytime after)
+  // Calculate start permission (Strict enforcement: strictly on or after scheduled start time)
   const now = Date.now();
   const canStartSession = (s: GroupSessionResponse) => {
     if (s.status !== "SCHEDULED") return false;
     if (!s.scheduled_start) return true;
     const startMs = new Date(s.scheduled_start).getTime();
-    return now >= startMs - 15 * 60 * 1000;
+    return now >= startMs;
   };
 
   return (
@@ -464,8 +480,8 @@ export default function InvigilatorDashboard() {
                               <Play className="w-3 h-3" /> Start Exam
                             </button>
                           ) : (
-                            <span className="text-[10px] text-white/40 border border-white/10 px-2 py-0.5 rounded">
-                              Ready at {fmtTime(new Date(new Date(s.scheduled_start!).getTime() - 15 * 60 * 1000).toISOString())}
+                            <span className="text-[10px] text-amber-300/90 border border-amber-500/30 bg-amber-950/20 px-2 py-0.5 rounded font-mono">
+                              Examination available at {fmtTime(s.scheduled_start)}
                             </span>
                           )
                         ) : s.status === "COMPLETED" ? (

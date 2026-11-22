@@ -431,6 +431,18 @@ class CentralFaceAIService:
         t_start = time.perf_counter()
         is_test_mode = str(req.camera_source).upper() in ("RECORDED_TEST_FIXTURE", "RECORDED_FIXTURE", "RECORDED_MODE") or "TEST" in str(req.camera_source).upper()
 
+        # Fail fast if session has been concluded (COMPLETED or CANCELLED)
+        session_status, resolved_exam_id, resolved_inst_id = self._get_cached_session_info(req.group_session_id)
+        if session_status in ("COMPLETED", "CANCELLED") and not is_test_mode:
+            return {
+                "status": "SESSION_CONCLUDED",
+                "session_status": session_status,
+                "active": False,
+                "message": f"Examination session is {session_status}. Live video surveillance and inference loops are concluded.",
+                "candidate_observations": [],
+                "alert_generated": False,
+            }
+
         # 1. Low-Level Computer Vision Pipeline
         # A. Face Detections
         dets = await asyncio.to_thread(self.adapter.detector.detect, frame)

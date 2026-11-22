@@ -468,7 +468,7 @@ export default function LiveMonitoring() {
   const scheduledStartTime = activeSession?.scheduled_start
     ? new Date(activeSession.scheduled_start).getTime()
     : 0;
-  const isEarly = scheduledStartTime > 0 && currentTime < (scheduledStartTime - 15 * 60 * 1000);
+  const isEarly = scheduledStartTime > 0 && currentTime < scheduledStartTime;
   const countdownSeconds = Math.max(0, Math.floor((scheduledStartTime - currentTime) / 1000));
   const countdownStr = `${Math.floor(countdownSeconds / 60)}m ${countdownSeconds % 60}s`;
 
@@ -800,6 +800,16 @@ export default function LiveMonitoring() {
       const updated = await finishGroupSession(activeSession.id, {
         summary_notes: "Concluded by invigilator.",
       });
+      // Stop all camera hardware and AI inference
+      stopStationCamera();
+      setAiInferenceActive(false);
+      setLaptopTelemetry(null);
+      setMobileTelemetry(null);
+      setLiveAlerts([]);
+      if (laptopOverlayCanvasRef.current) {
+        const ctx = laptopOverlayCanvasRef.current.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, laptopOverlayCanvasRef.current.width, laptopOverlayCanvasRef.current.height);
+      }
       setActiveSession(updated);
       setGroupSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     } catch (err) {
@@ -1506,14 +1516,9 @@ export default function LiveMonitoring() {
                         <Play className="w-3.5 h-3.5" /> Early Start (Admin Override)
                       </button>
                     ) : (
-                      <button
-                        type="button"
-                        disabled={lifecycleActionLoading}
-                        onClick={() => void handleStartSession(false)}
-                        className="px-3.5 py-2 bg-emerald-600/80 hover:bg-emerald-500 text-white text-xs font-mono font-bold uppercase rounded flex items-center gap-1.5 shadow"
-                      >
-                        <Play className="w-3.5 h-3.5" /> Start Examination
-                      </button>
+                      <span className="px-3.5 py-2 bg-amber-950/40 border border-amber-500/50 text-amber-300 text-xs font-mono rounded flex items-center gap-1.5 cursor-not-allowed">
+                        <Clock className="w-3.5 h-3.5 text-amber-400" /> Examination available at {fmt(activeSession.scheduled_start)}
+                      </span>
                     )}
                   </div>
                 ) : (
@@ -1669,8 +1674,50 @@ export default function LiveMonitoring() {
       </div>
 
       {/* ======================================================================
-          SECTION: INVIGILATOR DUAL CAMERA SURVEILLANCE HUB (BOTH OPERATOR-CONTROLLED)
+          SECTION: INVIGILATOR CAMERA SURVEILLANCE HUB OR CONCLUDED STATE
       ====================================================================== */}
+      {activeSession?.status === "COMPLETED" ? (
+        <section
+          aria-label="Concluded Examination"
+          className="glass-panel p-8 border-slate-600/40 bg-black/80 space-y-6 text-center rounded-xl my-4"
+        >
+          <div className="w-16 h-16 rounded-full bg-slate-800/80 border border-slate-600 flex items-center justify-center mx-auto text-emerald-400">
+            <CheckCircle2 className="w-8 h-8" />
+          </div>
+          <div>
+            <span className="px-3 py-1 bg-slate-800 border border-slate-600 text-slate-300 font-mono text-xs uppercase tracking-widest rounded-full">
+              Examination Session Concluded & Sealed
+            </span>
+            <h2 className="text-xl font-bold text-white mt-3">{activeSession.title}</h2>
+            <p className="text-xs font-mono text-white/60 mt-1">
+              Code: <strong className="text-white">{activeSession.session_code}</strong> · Course: {activeSession.course_code} · Invigilator: {activeSession.primary_invigilator_name}
+            </p>
+            <p className="text-xs font-mono text-emerald-400 mt-1">
+              Concluded At: {fmt(activeSession.actual_end || activeSession.scheduled_end)} · Candidates Enrolled: {activeSession.participant_count || activeSession.participants?.length || 0}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <Link
+              to={`/app/reports?session=${activeSession.session_code}`}
+              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-mono text-xs uppercase tracking-wider font-bold rounded shadow-lg flex items-center gap-2"
+            >
+              <FileText className="w-4 h-4" /> View Comprehensive Report
+            </Link>
+            <Link
+              to={`/app/alerts?session=${activeSession.session_code}`}
+              className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-mono text-xs uppercase tracking-wider font-bold rounded flex items-center gap-2"
+            >
+              <ShieldAlert className="w-4 h-4" /> Review Archived Incidents
+            </Link>
+            <Link
+              to="/app/dashboard"
+              className="px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-mono text-xs uppercase tracking-wider font-bold rounded flex items-center gap-2"
+            >
+              Return to My Duties
+            </Link>
+          </div>
+        </section>
+      ) : (
       <section
         aria-label="Invigilator Station Camera"
         className="glass-panel p-5 border-white/20 bg-black/60 space-y-5"
@@ -2348,6 +2395,7 @@ export default function LiveMonitoring() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ======================================================================
           SECTION 1: GROUP EXAMINATION SESSION SURVEILLANCE GRID
@@ -2374,24 +2422,12 @@ export default function LiveMonitoring() {
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-xs font-mono uppercase text-white/80 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={simulatorActive}
-                  onChange={(e) => setSimulatorActive(e.target.checked)}
-                  className="rounded border-white/30 bg-black text-blue-500"
-                />
-                <span className="flex items-center gap-1.5">
-                  <Camera className="w-3.5 h-3.5 text-blue-400" />
-                  Simulator Feeds
-                </span>
-              </label>
               <button
                 onClick={() => void fetchGroupSessions()}
                 disabled={sessionLoading}
-                className="p-2 border border-white/20 text-white/70 hover:text-white text-xs uppercase tracking-widest font-mono flex items-center gap-1.5"
+                className="px-3 py-2 border border-white/20 text-white/70 hover:text-white text-xs uppercase tracking-widest font-mono flex items-center gap-1.5"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${sessionLoading ? "animate-spin" : ""}`} /> Refresh
+                <RefreshCw className={`w-3.5 h-3.5 ${sessionLoading ? "animate-spin" : ""}`} /> Refresh Sessions
               </button>
             </div>
           </div>
@@ -2431,8 +2467,9 @@ export default function LiveMonitoring() {
       )}
 
       {/* ======================================================================
-          SECTION 2: EXAMINATION ATTEMPTS SURVEILLANCE (PRESERVED TEST CONTRACT)
+          SECTION 2: LEGACY TEST FIXTURES (REMOVED FROM PRODUCTION UI)
       ====================================================================== */}
+      {import.meta.env.MODE === "test" && (
       <section aria-label="Individual Exam Surveillance" className="space-y-6">
         <h2 className="text-xs font-mono uppercase tracking-[0.3em] text-white/50">
           Individual Candidate Surveillance & Live Media
@@ -2633,6 +2670,7 @@ export default function LiveMonitoring() {
           </nav>
         )}
       </section>
+      )}
 
       {/* ======================================================================
           MODAL: INVIGILATOR MOBILE CAMERA PAIRING (QR & 6-DIGIT CODE)

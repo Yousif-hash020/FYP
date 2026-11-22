@@ -15,9 +15,9 @@ from neuroproctor.modules.reports.contracts import ContinuityEventSummary
 class ExamReportContext:
     exam_id: UUID
     title: str
-    time_window_start: datetime
-    time_window_end: datetime
-    total_enrolled: int
+    time_window_start: datetime | None = None
+    time_window_end: datetime | None = None
+    total_enrolled: int = 0
 
 
 @dataclass(frozen=True)

@@ -1,7 +1,9 @@
 import { httpClient } from "./httpClient";
 import type { components } from "./generated/api";
 
-export type ExamSummaryReport = components["schemas"]["ExamSummaryReport"] & {
+export type ExamSummaryReport = Omit<components["schemas"]["ExamSummaryReport"], "time_window_start" | "time_window_end"> & {
+  time_window_start?: string | null;
+  time_window_end?: string | null;
   associated_sessions?: AssociatedSessionSummary[];
 };
 
@@ -59,7 +61,7 @@ export interface IncidentReportItem {
 
 export interface LifecycleHistoryItem {
   event_type: string;
-  timestamp: string;
+  timestamp: string | null;
   actor: string;
   reason: string;
   description: string;
@@ -83,7 +85,7 @@ export interface SessionSmartReportResponse {
   assigned_at: string | null;
   responded_at: string | null;
   decline_reason: string | null;
-  created_at: string;
+  created_at: string | null;
   updated_at: string | null;
   scheduled_start: string | null;
   scheduled_end: string | null;

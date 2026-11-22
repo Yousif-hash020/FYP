@@ -88,4 +88,18 @@ describe("reports", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(screen.getByText("AI flags for review")).toBeInTheDocument());
   });
+
+  it("renders 'Schedule: Not recorded' when historical exam schedule timestamps are unavailable", async () => {
+    vi.mocked(getExamSummary).mockResolvedValueOnce({
+      ...report,
+      time_window_start: null,
+      time_window_end: null,
+    } as never);
+    renderPage("university_admin");
+    const select = screen.getByRole("combobox", { name: "Examination" });
+    await waitFor(() => expect(select).toBeEnabled());
+    fireEvent.change(select, { target: { value: "exam-1" } });
+    expect(await screen.findByRole("heading", { name: "Biology final" })).toBeInTheDocument();
+    expect(screen.getByText("Schedule: Not recorded")).toBeInTheDocument();
+  });
 });

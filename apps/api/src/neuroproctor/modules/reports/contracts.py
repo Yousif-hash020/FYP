@@ -108,8 +108,8 @@ class ExamSummaryReport(BaseModel):
 
     exam_id: UUID
     exam_title: str = Field(min_length=1, max_length=256)
-    time_window_start: datetime
-    time_window_end: datetime
+    time_window_start: datetime | None = None
+    time_window_end: datetime | None = None
     total_enrolled: int = Field(ge=0)
     total_attempts: int = Field(ge=0)
     active_attempts: int = Field(ge=0)
@@ -181,7 +181,7 @@ class LifecycleHistoryItem(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     event_type: str
-    timestamp: datetime
+    timestamp: datetime | None = None
     actor: str
     reason: str
     description: str
@@ -207,7 +207,7 @@ class SessionSmartReportResponse(BaseModel):
     assigned_at: datetime | None = None
     responded_at: datetime | None = None
     decline_reason: str | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
     scheduled_start: datetime | None = None
     scheduled_end: datetime | None = None

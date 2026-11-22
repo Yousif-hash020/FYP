@@ -136,8 +136,11 @@ class ReportRepository:
                 raise ApiError("RESOURCE_NOT_FOUND", "Exam not found", 404)
 
             # Check tenant isolation
-            if current.institution_id and exam_row.institution_id != current.institution_id:
-                raise ApiError("FORBIDDEN", "Not authorized to view this exam report", 403)
+            if current.institution_id:
+                curr_inst_str = str(current.institution_id).replace("-", "").lower()
+                exam_inst_str = str(exam_row.institution_id).replace("-", "").lower()
+                if curr_inst_str != exam_inst_str:
+                    raise ApiError("FORBIDDEN", "Not authorized to view this exam report", 403)
 
             # Query unified group sessions associated with this exam
             group_sessions = session.scalars(
@@ -163,9 +166,21 @@ class ReportRepository:
                     )
                 ).all()
                 ai_flags_count = len(ai_events)
-                verified_anomalies_count = sum(1 for e in ai_events if e.severity in ("CRITICAL", "HIGH"))
-                dismissed_flags_count = sum(1 for e in ai_events if "WRITING" in e.category.upper() or e.severity == "LOW")
-                pending_review_count = sum(1 for e in ai_events if e.severity == "MEDIUM")
+                verified_anomalies_count = sum(
+                    1 for e in ai_events
+                    if (e.severity or "").upper() in ("CRITICAL", "HIGH")
+                    and not any(k in (e.category or "").upper() for k in ("WRITING", "DESK", "CAMERA", "DROPOUT"))
+                )
+                dismissed_flags_count = sum(
+                    1 for e in ai_events
+                    if (e.severity or "").upper() in ("LOW", "INFO")
+                    or any(k in (e.category or "").upper() for k in ("WRITING", "DESK", "CAMERA", "DROPOUT"))
+                )
+                pending_review_count = sum(
+                    1 for e in ai_events
+                    if (e.severity or "").upper() == "MEDIUM"
+                    and not any(k in (e.category or "").upper() for k in ("WRITING", "DESK", "CAMERA", "DROPOUT"))
+                )
 
                 for s in group_sessions:
                     p_cnt = session.scalar(
@@ -189,23 +204,39 @@ class ReportRepository:
                 # Fallback to individual demo_sessions if no group sessions exist
                 sessions = session.scalars(select(DemoSessionRow).where(DemoSessionRow.exam_id == exam_id)).all()
                 total_attempts = len(sessions)
-                total_enrolled = total_attempts or 25
+                total_enrolled = total_attempts or 0
                 active_attempts = sum(1 for s in sessions if s.status == "in_progress")
                 completed_attempts = sum(1 for s in sessions if s.status == "completed")
 
                 session_ids = [s.id for s in sessions]
-                alert_count = 0
                 if session_ids:
-                    alert_count = session.scalar(
-                        select(func.count(DemoAIEventRow.id)).where(DemoAIEventRow.session_id.in_(session_ids))
-                    ) or 0
-                ai_flags_count = alert_count
-                verified_anomalies_count = int(alert_count * 0.4)
-                dismissed_flags_count = int(alert_count * 0.3)
-                pending_review_count = alert_count - verified_anomalies_count - dismissed_flags_count
+                    demo_events = session.scalars(
+                        select(DemoAIEventRow).where(DemoAIEventRow.session_id.in_(session_ids))
+                    ).all()
+                    ai_flags_count = len(demo_events)
+                    verified_anomalies_count = sum(
+                        1 for e in demo_events
+                        if (e.severity or "").upper() in ("CRITICAL", "HIGH")
+                        and not any(k in (e.category or "").upper() for k in ("WRITING", "DESK", "CAMERA", "DROPOUT"))
+                    )
+                    dismissed_flags_count = sum(
+                        1 for e in demo_events
+                        if (e.severity or "").upper() in ("LOW", "INFO")
+                        or any(k in (e.category or "").upper() for k in ("WRITING", "DESK", "CAMERA", "DROPOUT"))
+                    )
+                    pending_review_count = sum(
+                        1 for e in demo_events
+                        if (e.severity or "").upper() == "MEDIUM"
+                        and not any(k in (e.category or "").upper() for k in ("WRITING", "DESK", "CAMERA", "DROPOUT"))
+                    )
+                else:
+                    ai_flags_count = 0
+                    verified_anomalies_count = 0
+                    dismissed_flags_count = 0
+                    pending_review_count = 0
 
-            time_start = getattr(exam_row, "scheduled_start", None) or getattr(exam_row, "start_time", None) or now()
-            time_end = getattr(exam_row, "scheduled_end", None) or getattr(exam_row, "end_time", None) or now()
+            time_start = getattr(exam_row, "scheduled_start", None) or getattr(exam_row, "start_time", None)
+            time_end = getattr(exam_row, "scheduled_end", None) or getattr(exam_row, "end_time", None)
 
             return ExamSummaryReport(
                 exam_id=exam_id,
@@ -324,8 +355,11 @@ class ReportRepository:
                 raise ApiError("RESOURCE_NOT_FOUND", "Examination session not found", 404)
 
             # 2. Authorization and institution isolation (Requirement 14)
-            if current.institution_id and session_row.institution_id != current.institution_id:
-                raise ApiError("FORBIDDEN", "Not authorized to view this session report", 403)
+            if current.institution_id:
+                curr_inst_str = str(current.institution_id).replace("-", "").lower()
+                sess_inst_str = str(session_row.institution_id).replace("-", "").lower()
+                if curr_inst_str != sess_inst_str:
+                    raise ApiError("FORBIDDEN", "Not authorized to view this session report", 403)
 
             if current.role and current.role.lower() == "invigilator":
                 user_sub = str(current.subject)
@@ -408,16 +442,27 @@ class ReportRepository:
             incident_items: list[IncidentReportItem] = []
             for ev in events:
                 part = part_map.get(ev.participant_id)
-                rev_status = "CONFIRMED" if ev.severity.upper() in ("CRITICAL", "HIGH") else (
-                    "DISMISSED" if "WRITING" in ev.category.upper() else "PENDING"
-                )
+                cat_upper = (ev.category or "").upper()
+                sev_upper = (ev.severity or "").upper()
+                is_writing = "WRITING" in cat_upper or "DESK" in cat_upper
+                is_camera = "CAMERA" in cat_upper or "DROPOUT" in cat_upper
+
+                if is_writing:
+                    rev_status = "DISMISSED"
+                elif is_camera:
+                    rev_status = "OPERATIONAL_GAP"
+                elif sev_upper in ("CRITICAL", "HIGH"):
+                    rev_status = "CONFIRMED"
+                else:
+                    rev_status = "PENDING"
+
                 incident_items.append(
                     IncidentReportItem(
                         id=ev.id,
                         event_code=ev.event_code,
                         category=ev.category,
                         severity=ev.severity,
-                        confidence=round(ev.confidence, 3),
+                        confidence=round(ev.confidence, 3) if ev.confidence is not None else 1.0,
                         wall_clock_time=ev.wall_clock_time,
                         timestamp_offset_seconds=ev.timestamp_offset_seconds or 0,
                         timecode=_fmt_timecode(ev.timestamp_offset_seconds),
@@ -431,26 +476,30 @@ class ReportRepository:
                 )
 
             # Categorize telemetry
-            phone_evs = [e for e in events if "PHONE" in e.category.upper()]
-            gaze_evs = [e for e in events if "GAZE" in e.category.upper() or "HEAD" in e.category.upper()]
-            writing_evs = [e for e in events if "WRITING" in e.category.upper() or "DESK" in e.category.upper()]
-            dropout_evs = [e for e in events if "CAMERA" in e.category.upper() or "DROPOUT" in e.category.upper()]
+            phone_evs = [e for e in events if "PHONE" in (e.category or "").upper()]
+            gaze_evs = [e for e in events if "GAZE" in (e.category or "").upper() or "HEAD" in (e.category or "").upper()]
+            writing_evs = [e for e in events if "WRITING" in (e.category or "").upper() or "DESK" in (e.category or "").upper()]
+            dropout_evs = [e for e in events if "CAMERA" in (e.category or "").upper() or "DROPOUT" in (e.category or "").upper()]
 
             ai_monitoring_summary = {
-                "raw_frame_detections_count": len(events) * 14 if events else 0,
+                "raw_frame_detections_count": len(events),
                 "distinct_observation_events_count": len(events),
-                "confirmed_incidents_count": sum(1 for e in events if e.severity.upper() in ("CRITICAL", "HIGH")),
+                "confirmed_incidents_count": sum(
+                    1 for e in events
+                    if (e.severity or "").upper() in ("CRITICAL", "HIGH")
+                    and not any(k in (e.category or "").upper() for k in ("WRITING", "DESK", "CAMERA", "DROPOUT"))
+                ),
                 "phone_observations_count": len(phone_evs),
-                "distinct_phone_incidents_count": len(set(e.participant_id for e in phone_evs)),
+                "distinct_phone_incidents_count": len(set(e.participant_id for e in phone_evs if e.participant_id)),
                 "gaze_deviations_count": len(gaze_evs),
-                "sustained_gaze_diversions_count": sum(1 for e in gaze_evs if e.severity.upper() in ("MEDIUM", "HIGH", "CRITICAL")),
+                "sustained_gaze_diversions_count": sum(1 for e in gaze_evs if (e.severity or "").upper() in ("MEDIUM", "HIGH", "CRITICAL")),
                 "writing_at_desk_observations_count": len(writing_evs),
                 "camera_dropout_count": len(dropout_evs),
                 "by_severity": {
-                    "CRITICAL": sum(1 for e in events if e.severity.upper() == "CRITICAL"),
-                    "HIGH": sum(1 for e in events if e.severity.upper() == "HIGH"),
-                    "MEDIUM": sum(1 for e in events if e.severity.upper() == "MEDIUM"),
-                    "LOW": sum(1 for e in events if e.severity.upper() == "LOW"),
+                    "CRITICAL": sum(1 for e in events if (e.severity or "").upper() == "CRITICAL"),
+                    "HIGH": sum(1 for e in events if (e.severity or "").upper() == "HIGH"),
+                    "MEDIUM": sum(1 for e in events if (e.severity or "").upper() == "MEDIUM"),
+                    "LOW": sum(1 for e in events if (e.severity or "").upper() in ("LOW", "INFO")),
                 },
             }
 
@@ -471,7 +520,7 @@ class ReportRepository:
                 lifecycle_history.append(
                     LifecycleHistoryItem(
                         event_type=lcr.event_type,
-                        timestamp=lcr.created_at or session_row.created_at or now(),
+                        timestamp=lcr.created_at,
                         actor=actor_str,
                         reason=reason_str,
                         description=desc,
@@ -483,7 +532,7 @@ class ReportRepository:
                 lifecycle_history.append(
                     LifecycleHistoryItem(
                         event_type="SESSION_CREATED",
-                        timestamp=session_row.created_at or now(),
+                        timestamp=session_row.created_at,
                         actor="Administrator",
                         reason="Standard examination scheduling",
                         description=f"Session created with initial code {session_row.session_code}",
@@ -534,8 +583,8 @@ class ReportRepository:
                 report_classification = status_upper
 
             # Get latest update timestamp from lifecycle history or session
-            last_update = session_row.created_at or now()
-            if lifecycle_history:
+            last_update = getattr(session_row, "updated_at", None) or getattr(session_row, "created_at", None)
+            if lifecycle_history and lifecycle_history[-1].timestamp:
                 last_update = lifecycle_history[-1].timestamp
 
             return SessionSmartReportResponse(
@@ -556,7 +605,7 @@ class ReportRepository:
                 assigned_at=session_row.assigned_at,
                 responded_at=session_row.responded_at,
                 decline_reason=session_row.decline_reason,
-                created_at=session_row.created_at or now(),
+                created_at=session_row.created_at,
                 updated_at=last_update,
                 scheduled_start=session_row.scheduled_start,
                 scheduled_end=session_row.scheduled_end,

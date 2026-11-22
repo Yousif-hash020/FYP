@@ -47,6 +47,20 @@ import { apiErrorMessage } from "../services/httpClient";
 
 const button = "inline-flex min-h-11 items-center gap-2 border border-white/25 px-4 py-2 text-sm hover:bg-white/10";
 
+function formatTimestamp(dt: string | null | undefined): string {
+  if (!dt) return "Not recorded";
+  const parsed = new Date(dt);
+  if (isNaN(parsed.getTime())) return "Not recorded";
+  return parsed.toLocaleString();
+}
+
+function formatDateOnly(dt: string | null | undefined): string {
+  if (!dt) return "Not recorded";
+  const parsed = new Date(dt);
+  if (isNaN(parsed.getTime())) return "Not recorded";
+  return parsed.toLocaleDateString();
+}
+
 export default function Reports() {
   const auth = useContext(AuthContext);
   const authorization = auth.authorization as AuthorizationContext | null;
@@ -502,8 +516,15 @@ export default function Reports() {
                     </div>
                     <h2 className="text-lg font-semibold text-white mt-1">{smartReport.title}</h2>
                     <p className="text-xs font-mono text-white/60 mt-0.5">
-                      {smartReport.course_code} · {smartReport.exam_title} · Room: {smartReport.room_location}
+                      {smartReport.course_code} · {smartReport.exam_title} · Room: {smartReport.room_location || "Not recorded"}
                     </p>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono text-white/60 mt-1.5 pt-1.5 border-t border-white/5">
+                      <span>Scheduled Window: <strong className="text-white/80">{smartReport.scheduled_start ? `${formatTimestamp(smartReport.scheduled_start)} – ${formatTimestamp(smartReport.scheduled_end)}` : "Not recorded"}</strong></span>
+                      <span>Actual Sitting: <strong className="text-white/80">{smartReport.actual_start ? `${formatTimestamp(smartReport.actual_start)} – ${formatTimestamp(smartReport.actual_end)}` : "Not recorded"}</strong></span>
+                      {(smartReport.status === "CANCELLED" || smartReport.status === "CANCELED") && (
+                        <span className="text-red-300">Canceled At: <strong className="text-red-200">{formatTimestamp(smartReport.canceled_at)}</strong></span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -940,7 +961,7 @@ export default function Reports() {
                         </div>
                       </div>
                       <div className="text-[10px] text-white/50 font-mono">
-                        {new Date(lh.timestamp).toLocaleString()}
+                        {formatTimestamp(lh.timestamp)}
                       </div>
                     </div>
                   ))}
@@ -989,12 +1010,16 @@ export default function Reports() {
                 <div>
                   <h2 className="text-xl font-semibold text-white">{examReport.exam_title}</h2>
                   <p className="mt-1 text-xs text-white/65">
-                    Report generated {new Date(examReport.generated_at).toLocaleString()}
+                    Report generated {formatTimestamp(examReport.generated_at)}
                   </p>
                 </div>
                 <p className="text-xs text-white/65">
-                  {new Date(examReport.time_window_start).toLocaleDateString()} –{" "}
-                  {new Date(examReport.time_window_end).toLocaleDateString()}
+                  Schedule:{" "}
+                  {examReport.time_window_start || examReport.time_window_end ? (
+                    `${formatDateOnly(examReport.time_window_start)} – ${formatDateOnly(examReport.time_window_end)}`
+                  ) : (
+                    "Not recorded"
+                  )}
                 </p>
               </div>
 

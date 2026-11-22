@@ -45,6 +45,7 @@ from neuroproctor.modules.demo_university.models import (
     DemoStudentRow,
     DemoStudentSessionEvent,
     DemoStudentSessionEventRow,
+    SessionLifecycleEventRow,
     RAGKnowledgeChunkRow,
     RAGKnowledgeDocRow,
 )
@@ -195,6 +196,7 @@ class DatabaseManager:
         AuthSessionRow.__table__,
         InvigilatorCredentialRow.__table__,
         InvigilatorInvitationRow.__table__,
+        SessionLifecycleEventRow.__table__,
     ]
 
     def init_db(self) -> None:
@@ -211,6 +213,36 @@ class DatabaseManager:
                 if "face_encoding" not in col_names:
                     conn.exec_driver_sql("ALTER TABLE demo_students ADD COLUMN face_encoding TEXT")
                     logger.info("Migrated schema: added face_encoding to demo_students table")
+
+                # Ensure group_sessions columns
+                gs_res = conn.exec_driver_sql("PRAGMA table_info(group_sessions)").fetchall()
+                gs_cols = [r[1] for r in gs_res]
+                if "cancellation_reason" not in gs_cols:
+                    conn.exec_driver_sql("ALTER TABLE group_sessions ADD COLUMN cancellation_reason TEXT")
+                    logger.info("Migrated schema: added cancellation_reason to group_sessions")
+                if "canceled_at" not in gs_cols:
+                    conn.exec_driver_sql("ALTER TABLE group_sessions ADD COLUMN canceled_at TIMESTAMP")
+                    logger.info("Migrated schema: added canceled_at to group_sessions")
+                if "canceled_by" not in gs_cols:
+                    conn.exec_driver_sql("ALTER TABLE group_sessions ADD COLUMN canceled_by CHAR(32)")
+                    logger.info("Migrated schema: added canceled_by to group_sessions")
+
+                # Ensure session_lifecycle_events table
+                conn.exec_driver_sql("""
+                    CREATE TABLE IF NOT EXISTS session_lifecycle_events (
+                        id CHAR(32) PRIMARY KEY,
+                        institution_id CHAR(32) NOT NULL,
+                        group_session_id CHAR(32) NOT NULL,
+                        event_type VARCHAR(64) NOT NULL,
+                        actor_id CHAR(32),
+                        actor_role VARCHAR(64),
+                        actor_email VARCHAR(255),
+                        previous_values JSON,
+                        new_values JSON,
+                        reason TEXT,
+                        created_at TIMESTAMP NOT NULL
+                    )
+                """)
         except Exception as exc:
             logger.debug("Schema migration notice: %s", exc)
 

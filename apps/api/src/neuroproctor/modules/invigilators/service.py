@@ -135,10 +135,14 @@ class InvigilatorService:
         data: CreateInvigilatorRequest,
         created_by_admin_id: UUID,
         base_url: str = "http://localhost:5173",
-    ) -> tuple[InvigilatorProfile, str]:
-        """Create a new invigilator account, generate invitation token, and send invitation."""
+    ) -> tuple[InvigilatorProfile, str | None]:
+        """Create a new active invigilator account directly with secure credentials."""
         email_clean = data.email.lower().strip()
-        staff_num_clean = data.staff_number.strip()
+        staff_num_clean = (
+            data.staff_number.strip()
+            if data.staff_number and data.staff_number.strip()
+            else f"INV-{secrets.token_hex(3).upper()}"
+        )
 
         with self._db.session_scope() as session:
             # Check duplicate email in institution
@@ -169,6 +173,14 @@ class InvigilatorService:
                     409,
                 )
 
+            # Validate and hash password
+            if data.password and data.password.strip():
+                validate_password_strength(data.password.strip())
+                pw_hash = hash_password(data.password.strip())
+            else:
+                fallback_pw = f"Invig#{secrets.token_urlsafe(8)}!"
+                pw_hash = hash_password(fallback_pw)
+
             # Check or create corresponding DemoInvigilatorRow for referential integrity
             demo_invig = session.scalar(
                 select(DemoInvigilatorRow).where(
@@ -197,11 +209,11 @@ class InvigilatorService:
                 institution_id=institution_id,
                 staff_number=staff_num_clean,
                 email=email_clean,
-                password_hash=None,
+                password_hash=pw_hash,
                 full_name=data.full_name.strip(),
                 department=data.department.strip() if data.department else "General Examination",
                 role="invigilator",
-                status="INVITED",
+                status="ACTIVE",
                 failed_attempts=0,
                 created_at=now,
                 updated_at=now,
@@ -209,37 +221,19 @@ class InvigilatorService:
             session.add(cred_row)
             session.flush()
 
-            # Generate cryptographically secure invitation token
-            raw_token = secrets.token_urlsafe(32)
-            token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-            expires_at = now + timedelta(hours=24)
-
-            invite_row = InvigilatorInvitationRow(
-                id=uuid4(),
-                invigilator_credential_id=cred_row.id,
-                institution_id=institution_id,
-                email=email_clean,
-                token_hash=token_hash,
-                expires_at=expires_at,
-                status="PENDING",
-                created_by=created_by_admin_id,
-                created_at=now,
-            )
-            session.add(invite_row)
-
             # Audit record
             audit = AdminAuditLogRow(
                 id=uuid4(),
                 actor_id=created_by_admin_id,
                 actor_email=None,
-                action="invigilator.created",
+                action="invigilator.created_direct",
                 status="SUCCESS",
                 institution_id=institution_id,
                 details={
                     "staff_number": staff_num_clean,
                     "full_name": cred_row.full_name,
                     "target_email": email_clean,
-                    "invitation_expires_at": expires_at.isoformat(),
+                    "status": "ACTIVE",
                 },
                 created_at=now,
             )
@@ -248,16 +242,7 @@ class InvigilatorService:
 
             profile = cred_row.to_pydantic(assigned_sessions_count=0)
 
-        # Dispatch invitation email
-        activation_url = f"{base_url}/accept-invitation?token={raw_token}"
-        await self._email_service.send_invigilator_invitation(
-            to_email=email_clean,
-            full_name=profile.full_name,
-            activation_url=activation_url,
-            expires_at=expires_at,
-        )
-
-        return profile, raw_token
+        return profile, None
 
     async def reinvite_invigilator(
         self,

@@ -113,7 +113,7 @@ async def create_invigilator(
 
     return InvigilatorCreateResponse(
         profile=profile,
-        message=f"Invitation issued to {profile.email}. Activation link delivered.",
+        message=f"Invigilator account for {profile.email} created successfully. The invigilator can log in immediately.",
         invitation_token=raw_token,
     )
 

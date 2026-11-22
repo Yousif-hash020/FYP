@@ -21,6 +21,7 @@ from neuroproctor.modules.demo_university.models import (
     DemoInvigilatorRow,
     DemoSessionParticipantRow,
     DemoStudentRow,
+    SessionLifecycleEventRow,
     _to_utc,
 )
 from neuroproctor.modules.demo_university.persistence import DatabaseManager
@@ -41,6 +42,7 @@ from neuroproctor.modules.group_sessions.models import (
     StartGroupSessionRequest,
     StudentConflictDetail,
     StudentSummary,
+    UpdateGroupSessionRequest,
     UpdateGroupSessionScheduleRequest,
 )
 from neuroproctor.modules.invigilators.models import InvigilatorCredentialRow
@@ -57,6 +59,36 @@ def _parse_uuid(val: Any) -> UUID | None:
         return UUID(str(val).strip())
     except Exception:
         return None
+
+
+def _record_session_lifecycle_event(
+    session: Any,
+    institution_id: UUID,
+    group_session_id: UUID,
+    event_type: str,
+    actor_id: UUID | None = None,
+    actor_role: str | None = None,
+    actor_email: str | None = None,
+    previous_values: dict[str, Any] | None = None,
+    new_values: dict[str, Any] | None = None,
+    reason: str | None = None,
+    created_at: datetime | None = None,
+) -> SessionLifecycleEventRow:
+    row = SessionLifecycleEventRow(
+        id=uuid4(),
+        institution_id=institution_id,
+        group_session_id=group_session_id,
+        event_type=event_type,
+        actor_id=actor_id,
+        actor_role=actor_role,
+        actor_email=actor_email,
+        previous_values=previous_values,
+        new_values=new_values,
+        reason=reason,
+        created_at=created_at or datetime.now(UTC),
+    )
+    session.add(row)
+    return row
 
 
 class GroupSessionService:
@@ -691,6 +723,40 @@ class GroupSessionService:
             session.add(history_row)
             session.flush()
 
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=group_session.id,
+                event_type="SESSION_CREATED",
+                actor_id=admin_id,
+                actor_role="admin",
+                actor_email=admin_email,
+                new_values={"title": group_session.title, "session_code": group_session.session_code},
+                created_at=now,
+            )
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=group_session.id,
+                event_type="SESSION_SCHEDULED",
+                actor_id=admin_id,
+                actor_role="admin",
+                actor_email=admin_email,
+                new_values={"start": str(start), "end": str(end), "duration": duration, "timezone": req.timezone or "UTC"},
+                created_at=now,
+            )
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=group_session.id,
+                event_type="INVIGILATOR_ASSIGNED",
+                actor_id=admin_id,
+                actor_role="admin",
+                actor_email=admin_email,
+                new_values={"invigilator_id": str(invig.id), "invigilator_name": invig.full_name},
+                created_at=now,
+            )
+
             history = [
                 AssignmentHistoryEntry(
                     id=history_row.id,
@@ -945,6 +1011,40 @@ class GroupSessionService:
             session.add(history_row)
             session.flush()
 
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=group_session.id,
+                event_type="SESSION_CREATED",
+                actor_id=admin_id,
+                actor_role="admin",
+                actor_email=admin_email,
+                new_values={"title": group_session.title, "session_code": group_session.session_code},
+                created_at=now,
+            )
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=group_session.id,
+                event_type="SESSION_SCHEDULED",
+                actor_id=admin_id,
+                actor_role="admin",
+                actor_email=admin_email,
+                new_values={"start": str(start), "end": str(end), "duration": duration, "timezone": req.timezone or "UTC"},
+                created_at=now,
+            )
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=group_session.id,
+                event_type="INVIGILATOR_ASSIGNED",
+                actor_id=admin_id,
+                actor_role="admin",
+                actor_email=admin_email,
+                new_values={"invigilator_id": str(invig.id), "invigilator_name": invig.full_name},
+                created_at=now,
+            )
+
             history = [
                 AssignmentHistoryEntry(
                     id=history_row.id,
@@ -1092,11 +1192,332 @@ class GroupSessionService:
 
             session.flush()
 
+            now = datetime.now(UTC)
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=gs.id,
+                event_type="SESSION_UPDATED",
+                previous_values=None,
+                new_values={
+                    "scheduled_start": str(start),
+                    "scheduled_end": str(end),
+                    "duration_minutes": duration,
+                    "room_location": gs.room_location,
+                },
+                reason="Schedule updated",
+                created_at=now,
+            )
+
             logger.info(
                 "AUDIT SUCCESS [SCHEDULE_UPDATED]: Session %s schedule updated to %s - %s",
                 gs.session_code,
                 start,
                 end,
+            )
+
+        return self.get_group_session(institution_id, gs.id, role="university_admin")
+
+    def update_group_session(
+        self,
+        institution_id: UUID,
+        session_identifier: str | UUID,
+        admin_id: UUID | None,
+        admin_email: str | None,
+        req: UpdateGroupSessionRequest,
+    ) -> GroupSessionResponse:
+        sess_str = str(session_identifier).strip()
+        parsed_id = _parse_uuid(sess_str)
+        now = datetime.now(UTC)
+
+        with self.db_manager.session_scope() as session:
+            gs_conds = [DemoGroupSessionRow.session_code == sess_str]
+            if parsed_id:
+                gs_conds.append(DemoGroupSessionRow.id == parsed_id)
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    or_(*gs_conds),
+                )
+            )
+            if not gs:
+                raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
+
+            # Enforce status rules
+            if gs.status in ("COMPLETED", "CANCELLED"):
+                raise ApiError(
+                    "SESSION_LOCKED_HISTORICAL",
+                    f"Cannot edit examination session with status '{gs.status}'. Completed and canceled sessions are immutable historical records.",
+                    400,
+                )
+
+            if gs.status in ("LIVE", "IN_PROGRESS"):
+                # Active sessions: roster and timing locked
+                if (
+                    req.title is not None
+                    or req.scheduled_start is not None
+                    or req.scheduled_end is not None
+                    or req.primary_invigilator_id is not None
+                    or req.student_ids is not None
+                ):
+                    raise ApiError(
+                        "ACTIVE_SESSION_LOCKED",
+                        "Live and in-progress sessions cannot have schedule, title, invigilator, or participant roster modified.",
+                        400,
+                    )
+                if req.room_location is not None:
+                    prev_loc = gs.room_location
+                    gs.room_location = req.room_location.strip() or None
+                    _record_session_lifecycle_event(
+                        session=session,
+                        institution_id=institution_id,
+                        group_session_id=gs.id,
+                        event_type="SESSION_UPDATED",
+                        actor_id=admin_id,
+                        actor_role="admin",
+                        actor_email=admin_email,
+                        previous_values={"room_location": prev_loc},
+                        new_values={"room_location": gs.room_location},
+                        reason="Room location update during active session",
+                        created_at=now,
+                    )
+                return self.get_group_session(institution_id, gs.id, role="university_admin")
+
+            # Status is SCHEDULED -> full update allowed
+            prev_values: dict[str, Any] = {}
+            new_values: dict[str, Any] = {}
+
+            # 1. Update Title
+            if req.title and req.title.strip() and req.title.strip() != gs.title:
+                prev_values["title"] = gs.title
+                gs.title = req.title.strip()
+                new_values["title"] = gs.title
+                if gs.exam_id:
+                    exam = session.get(DemoExamRow, gs.exam_id)
+                    if exam:
+                        exam.title = gs.title
+
+            # 2. Update Timezone
+            if req.timezone and req.timezone.strip() and req.timezone.strip() != getattr(gs, "timezone", "UTC"):
+                prev_values["timezone"] = getattr(gs, "timezone", "UTC")
+                gs.timezone = req.timezone.strip()
+                new_values["timezone"] = gs.timezone
+                if gs.exam_id:
+                    exam = session.get(DemoExamRow, gs.exam_id)
+                    if exam:
+                        exam.timezone = gs.timezone
+
+            # 3. Update Room Location
+            if req.room_location is not None:
+                new_loc = req.room_location.strip() or None
+                if new_loc != gs.room_location:
+                    prev_values["room_location"] = gs.room_location
+                    gs.room_location = new_loc
+                    new_values["room_location"] = new_loc
+
+            # 4. Update Schedule & Duration
+            eff_start = _to_utc(req.scheduled_start) if req.scheduled_start else gs.scheduled_start
+            eff_end = _to_utc(req.scheduled_end) if req.scheduled_end else gs.scheduled_end
+            if eff_end <= eff_start:
+                raise ApiError("INVALID_SCHEDULE", "scheduled_end must be later than scheduled_start.", 400)
+            dur = int((eff_end - eff_start).total_seconds() / 60)
+            if dur < 5:
+                raise ApiError("INVALID_DURATION", "Session duration must be at least 5 minutes.", 400)
+
+            if req.scheduled_start or req.scheduled_end:
+                prev_values["scheduled_start"] = str(gs.scheduled_start)
+                prev_values["scheduled_end"] = str(gs.scheduled_end)
+                prev_values["duration_minutes"] = gs.duration_minutes
+                gs.scheduled_start = eff_start
+                gs.scheduled_end = eff_end
+                gs.duration_minutes = dur
+                new_values["scheduled_start"] = str(gs.scheduled_start)
+                new_values["scheduled_end"] = str(gs.scheduled_end)
+                new_values["duration_minutes"] = dur
+                if gs.exam_id:
+                    exam = session.get(DemoExamRow, gs.exam_id)
+                    if exam:
+                        exam.scheduled_start = eff_start
+                        exam.scheduled_end = eff_end
+                        exam.duration_minutes = dur
+
+            # 5. Update Primary Invigilator
+            reassigned = False
+            old_invig_name = gs.primary_invigilator_name
+            if req.primary_invigilator_id and req.primary_invigilator_id != gs.primary_invigilator_id:
+                new_invig = session.scalar(
+                    select(DemoInvigilatorRow).where(
+                        DemoInvigilatorRow.id == req.primary_invigilator_id,
+                        DemoInvigilatorRow.institution_id == institution_id,
+                    )
+                )
+                if not new_invig:
+                    raise ApiError("INVIGILATOR_NOT_FOUND", "Specified invigilator does not exist in institution.", 404)
+
+                cred = session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        InvigilatorCredentialRow.institution_id == institution_id,
+                        or_(
+                            InvigilatorCredentialRow.invigilator_id == new_invig.id,
+                            InvigilatorCredentialRow.email == new_invig.email,
+                        ),
+                    )
+                )
+                if cred and cred.status != "ACTIVE":
+                    raise ApiError(
+                        "INVIGILATOR_NOT_ACTIVE",
+                        f"Cannot assign invigilator '{new_invig.full_name}'. Account status is '{cred.status}'.",
+                        400,
+                    )
+
+                prev_values["primary_invigilator_name"] = old_invig_name
+                gs.primary_invigilator_id = new_invig.id
+                gs.primary_invigilator_name = new_invig.full_name
+                gs.assignment_status = "PENDING"
+                gs.assigned_at = now
+                gs.responded_at = None
+                gs.decline_reason = None
+                new_values["primary_invigilator_name"] = new_invig.full_name
+
+                if gs.exam_id:
+                    exam = session.get(DemoExamRow, gs.exam_id)
+                    if exam:
+                        exam.invigilator_id = new_invig.id
+                        exam.invigilator_name = new_invig.full_name
+
+                hist = DemoGroupSessionAssignmentHistoryRow(
+                    id=uuid4(),
+                    institution_id=institution_id,
+                    group_session_id=gs.id,
+                    invigilator_id=new_invig.id,
+                    invigilator_name=new_invig.full_name,
+                    assigned_by=admin_id,
+                    assigned_at=now,
+                    status="PENDING",
+                    created_at=now,
+                )
+                session.add(hist)
+                reassigned = True
+
+            # 6. Update Student Participant Roster
+            if req.student_ids is not None:
+                if not req.student_ids:
+                    raise ApiError("STUDENTS_REQUIRED", "At least one student participant is required for examination session.", 400)
+                target_students = session.scalars(
+                    select(DemoStudentRow).where(
+                        DemoStudentRow.institution_id == institution_id,
+                        DemoStudentRow.id.in_(req.student_ids),
+                    )
+                ).all()
+                if len(target_students) != len(set(req.student_ids)):
+                    raise ApiError("STUDENT_NOT_FOUND", "One or more student IDs are invalid or belong to another institution.", 404)
+
+                current_parts = session.scalars(
+                    select(DemoSessionParticipantRow).where(
+                        DemoSessionParticipantRow.group_session_id == gs.id
+                    )
+                ).all()
+                current_student_ids = {p.student_id: p for p in current_parts}
+                new_student_ids_set = set(req.student_ids)
+
+                prev_values["participant_count"] = len(current_parts)
+
+                # Remove students no longer in roster
+                for sid, part_row in current_student_ids.items():
+                    if sid not in new_student_ids_set:
+                        session.delete(part_row)
+
+                # Add new students
+                for st in target_students:
+                    if st.id not in current_student_ids:
+                        new_p = DemoSessionParticipantRow(
+                            id=uuid4(),
+                            institution_id=institution_id,
+                            group_session_id=gs.id,
+                            student_id=st.id,
+                            student_name=st.full_name,
+                            student_number=st.student_number,
+                            attendance_status="SCHEDULED",
+                            individual_monitoring_status="ACTIVE",
+                            compliance_score=1.0,
+                            is_demo=True,
+                        )
+                        session.add(new_p)
+
+                new_values["participant_count"] = len(req.student_ids)
+
+            # 7. Perform conflict checks excluding current session
+            effective_invig_id = gs.primary_invigilator_id
+            effective_student_ids = req.student_ids if req.student_ids is not None else [
+                p.student_id for p in session.scalars(
+                    select(DemoSessionParticipantRow.student_id).where(
+                        DemoSessionParticipantRow.group_session_id == gs.id
+                    )
+                ).all()
+            ]
+
+            conflicts = self.check_conflicts(
+                institution_id,
+                ConflictCheckRequest(
+                    scheduled_start=eff_start,
+                    scheduled_end=eff_end,
+                    student_ids=effective_student_ids,
+                    invigilator_id=effective_invig_id,
+                    exclude_session_id=gs.id,
+                ),
+            )
+            if conflicts.invigilator_conflict:
+                raise ApiError(
+                    "INVIGILATOR_SCHEDULE_CONFLICT",
+                    f"Invigilator '{gs.primary_invigilator_name}' has a conflicting session '{conflicts.invigilator_conflict.conflicting_session_code}' at updated time.",
+                    409,
+                )
+            if conflicts.student_conflicts:
+                sc = conflicts.student_conflicts[0]
+                raise ApiError(
+                    "STUDENT_SCHEDULE_CONFLICT",
+                    f"Student '{sc.student_name}' ({sc.student_number}) has an overlapping session '{sc.conflicting_session_code}' at updated time.",
+                    409,
+                )
+
+            session.flush()
+
+            # Record audit events
+            if reassigned:
+                _record_session_lifecycle_event(
+                    session=session,
+                    institution_id=institution_id,
+                    group_session_id=gs.id,
+                    event_type="INVIGILATOR_REASSIGNED",
+                    actor_id=admin_id,
+                    actor_role="admin",
+                    actor_email=admin_email,
+                    previous_values={"primary_invigilator_name": old_invig_name},
+                    new_values={"primary_invigilator_name": gs.primary_invigilator_name},
+                    reason="Updated via Admin Session Editor",
+                    created_at=now,
+                )
+
+            if prev_values or new_values:
+                _record_session_lifecycle_event(
+                    session=session,
+                    institution_id=institution_id,
+                    group_session_id=gs.id,
+                    event_type="SESSION_UPDATED",
+                    actor_id=admin_id,
+                    actor_role="admin",
+                    actor_email=admin_email,
+                    previous_values=prev_values,
+                    new_values=new_values,
+                    reason="Admin examination session update",
+                    created_at=now,
+                )
+
+            logger.info(
+                "AUDIT SUCCESS [SESSION_UPDATED]: Session %s ('%s') updated by admin %s",
+                gs.session_code,
+                gs.title,
+                admin_email or admin_id,
             )
 
         return self.get_group_session(institution_id, gs.id, role="university_admin")
@@ -1451,6 +1872,19 @@ class GroupSessionService:
             session.add(history_row)
             session.flush()
 
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=gs.id,
+                event_type="DUTY_ACCEPTED" if act == "ACCEPT" else "DUTY_DECLINED",
+                actor_id=parsed_user_id,
+                actor_role="invigilator",
+                actor_email=user_email,
+                new_values={"assignment_status": final_status},
+                reason=reason_clean,
+                created_at=now,
+            )
+
             session_title = gs.title
             invig_name = gs.primary_invigilator_name
 
@@ -1574,6 +2008,7 @@ class GroupSessionService:
                     p.notes = f"Revoked for reassignment: {reason}"
 
             # Update session with new primary invigilator
+            old_invig_id = gs.primary_invigilator_id
             old_invig_name = gs.primary_invigilator_name
             gs.primary_invigilator_id = new_invig.id
             gs.primary_invigilator_name = new_invig.full_name
@@ -1596,6 +2031,20 @@ class GroupSessionService:
             )
             session.add(history_row)
             session.flush()
+
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=gs.id,
+                event_type="INVIGILATOR_REASSIGNED",
+                actor_id=admin_id,
+                actor_role="admin",
+                actor_email=admin_email,
+                previous_values={"invigilator_id": str(old_invig_id) if old_invig_id else None, "invigilator_name": old_invig_name},
+                new_values={"invigilator_id": str(new_invig.id), "invigilator_name": new_invig.full_name},
+                reason=reason or "Admin reallocated invigilator duty",
+                created_at=now,
+            )
 
             part_count = session.scalar(
                 select(func.count(DemoSessionParticipantRow.id)).where(
@@ -1657,6 +2106,20 @@ class GroupSessionService:
             now = datetime.now(UTC)
             gs.status = "CANCELLED"
             gs.assignment_status = "REVOKED"
+            gs.cancellation_reason = reason
+            gs.canceled_at = now
+            gs.canceled_by = admin_id
+
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=gs.id,
+                event_type="SESSION_CANCELED",
+                actor_id=admin_id,
+                actor_role="admin",
+                reason=reason,
+                created_at=now,
+            )
 
             prior_active = session.scalars(
                 select(DemoGroupSessionAssignmentHistoryRow).where(
@@ -1782,6 +2245,18 @@ class GroupSessionService:
             gs.actual_start = now
             session.flush()
 
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=gs.id,
+                event_type="SESSION_STARTED",
+                actor_id=parsed_user_id if not is_admin else _parse_uuid(user_id),
+                actor_role=role_lower,
+                actor_email=user_email,
+                new_values={"status": "LIVE", "actual_start": now.isoformat()},
+                created_at=now,
+            )
+
             # Update parent exam status to IN_PROGRESS if SCHEDULED
             exam = session.scalar(
                 select(DemoExamRow).where(DemoExamRow.id == gs.exam_id)
@@ -1870,6 +2345,18 @@ class GroupSessionService:
             gs.status = "COMPLETED"
             gs.actual_end = now
             session.flush()
+
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=gs.id,
+                event_type="SESSION_COMPLETED",
+                actor_id=parsed_user_id if not is_admin else _parse_uuid(user_id),
+                actor_role=role_lower,
+                actor_email=user_email,
+                new_values={"status": "COMPLETED", "actual_end": now.isoformat()},
+                created_at=now,
+            )
 
             # Update parent exam status to COMPLETED if all sessions finished
             other_active = session.scalar(

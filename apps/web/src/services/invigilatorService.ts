@@ -25,7 +25,8 @@ export interface InvigilatorPage {
 export interface CreateInvigilatorPayload {
   full_name: string;
   email: string;
-  staff_number: string;
+  password?: string;
+  staff_number?: string;
   department?: string;
 }
 

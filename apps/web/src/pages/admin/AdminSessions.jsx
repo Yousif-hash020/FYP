@@ -28,12 +28,14 @@ import {
   createAndScheduleExam,
   createExam,
   createGroupSession,
+  getGroupSession,
   listCourses,
   listExams,
   listGroupSessions,
   listInvigilators,
   listStudents,
   reassignGroupSession,
+  updateGroupSession,
   updateGroupSessionSchedule,
 } from "../../services/groupSessionService";
 import { apiErrorMessage } from "../../services/httpClient";
@@ -116,15 +118,21 @@ export default function AdminSessions() {
   // View Details Modal state
   const [viewSession, setViewSession] = useState(null);
 
-  // Edit Schedule Modal state
+  // Edit Session Modal state
   const [editScheduleSession, setEditScheduleSession] = useState(null);
+  const [editTitle, setEditTitle] = useState("");
   const [editDate, setEditDate] = useState("");
   const [editStartTime, setEditStartTime] = useState("");
   const [editEndTime, setEditEndTime] = useState("");
   const [editRoom, setEditRoom] = useState("");
+  const [editTimezone, setEditTimezone] = useState("UTC");
+  const [editInvigilatorId, setEditInvigilatorId] = useState("");
+  const [editSelectedStudentIds, setEditSelectedStudentIds] = useState([]);
+  const [editStudentSearch, setEditStudentSearch] = useState("");
   const [editOvernight, setEditOvernight] = useState(false);
   const [editEndDate, setEditEndDate] = useState("");
   const [savingSchedule, setSavingSchedule] = useState(false);
+  const [loadingEditDetails, setLoadingEditDetails] = useState(false);
 
   // Create Exam Modal state (retained for backward compatibility, but unified workflow is primary)
   const [showExamModal, setShowExamModal] = useState(false);
@@ -368,9 +376,16 @@ export default function AdminSessions() {
     setConflicts(null);
   };
 
-  // Open Edit Schedule Modal
-  const openEditScheduleModal = (s) => {
+  // Open Edit Session Modal
+  const openEditScheduleModal = async (s) => {
     setEditScheduleSession(s);
+    setEditTitle(s.title || "");
+    setEditRoom(s.room_location || "");
+    setEditTimezone(s.timezone || "UTC");
+    setEditInvigilatorId(s.primary_invigilator_id || "");
+    setEditSelectedStudentIds([]);
+    setEditStudentSearch("");
+
     if (s.scheduled_start && s.scheduled_end) {
       const startD = new Date(s.scheduled_start);
       const endD = new Date(s.scheduled_end);
@@ -380,7 +395,6 @@ export default function AdminSessions() {
       setEditDate(sDateStr);
       setEditStartTime(`${pad(startD.getHours())}:${pad(startD.getMinutes())}`);
       setEditEndTime(`${pad(endD.getHours())}:${pad(endD.getMinutes())}`);
-      setEditRoom(s.room_location || "");
       if (sDateStr !== eDateStr) {
         setEditOvernight(true);
         setEditEndDate(eDateStr);
@@ -388,14 +402,57 @@ export default function AdminSessions() {
         setEditOvernight(false);
         setEditEndDate("");
       }
+    } else {
+      setEditDate("");
+      setEditStartTime("");
+      setEditEndTime("");
+      setEditOvernight(false);
+      setEditEndDate("");
+    }
+
+    try {
+      setLoadingEditDetails(true);
+      const full = await getGroupSession(s.id);
+      if (full && full.participants) {
+        setEditSelectedStudentIds(full.participants.map((p) => p.student_id));
+      }
+    } catch (err) {
+      console.warn("Could not fetch detailed participants for session edit:", err);
+    } finally {
+      setLoadingEditDetails(false);
     }
   };
 
-  // Handle Save Schedule Updates
+  const editFilteredStudents = useMemo(() => {
+    if (!editStudentSearch.trim()) return students;
+    const q = editStudentSearch.toLowerCase().trim();
+    return students.filter(
+      (st) =>
+        st.full_name.toLowerCase().includes(q) ||
+        st.student_number.toLowerCase().includes(q) ||
+        (st.department && st.department.toLowerCase().includes(q))
+    );
+  }, [students, editStudentSearch]);
+
+  const toggleEditStudent = (id) => {
+    setEditSelectedStudentIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  // Handle Save Session Updates
   const handleSaveSchedule = async (e) => {
     e.preventDefault();
-    if (!editScheduleSession || !editDate || !editStartTime || !editEndTime) {
-      setError("Please specify date, start time, and end time to update schedule.");
+    if (!editScheduleSession || !editTitle.trim() || !editDate || !editStartTime || !editEndTime) {
+      setError("Please specify title, date, start time, and end time to update session.");
+      return;
+    }
+    if (!editInvigilatorId) {
+      setError("An active invigilator must be assigned.");
+      return;
+    }
+    if (editSelectedStudentIds.length === 0) {
+      setError("At least one student participant must be selected.");
       return;
     }
     try {
@@ -416,12 +473,16 @@ export default function AdminSessions() {
         setSavingSchedule(false);
         return;
       }
-      await updateGroupSessionSchedule(editScheduleSession.id, {
+      await updateGroupSession(editScheduleSession.id, {
+        title: editTitle.trim(),
         scheduled_start: sDt.toISOString(),
         scheduled_end: eDt.toISOString(),
-        room_location: editRoom || undefined,
+        timezone: editTimezone || "UTC",
+        room_location: editRoom.trim() || undefined,
+        primary_invigilator_id: editInvigilatorId,
+        student_ids: editSelectedStudentIds,
       });
-      setSuccessMsg(`Schedule updated successfully for examination session ${editScheduleSession.session_code}.`);
+      setSuccessMsg(`Examination session ${editScheduleSession.session_code} updated successfully.`);
       setEditScheduleSession(null);
       await fetchAllData();
     } catch (err) {
@@ -1594,14 +1655,14 @@ export default function AdminSessions() {
       )}
 
       {/* ======================================================================
-          EDIT SCHEDULE MODAL
+          EDIT EXAMINATION SESSION MODAL
       ====================================================================== */}
       {editScheduleSession &&
         createPortal(
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Edit Examination Schedule"
+            aria-label="Edit Examination Session"
             className="fixed inset-0 z-50 flex items-start justify-center pt-6 md:pt-10 pb-6 overflow-y-auto bg-black/80 backdrop-blur-sm p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setEditScheduleSession(null);
@@ -1609,15 +1670,15 @@ export default function AdminSessions() {
           >
             <form
               onSubmit={handleSaveSchedule}
-              className="glass-panel w-full max-w-lg p-6 border-white/20 space-y-4 shadow-2xl relative font-mono"
+              className="glass-panel w-full max-w-2xl p-6 border-white/20 space-y-4 shadow-2xl relative font-mono max-h-[90vh] overflow-y-auto"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center justify-between pb-3 border-b border-white/10 sticky top-0 bg-black/90 backdrop-blur-md z-10 -mt-2 pt-2">
                 <div>
                   <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
-                    <CalendarClock className="w-4 h-4 text-emerald-400" /> Edit Examination Schedule
+                    <CalendarClock className="w-4 h-4 text-emerald-400" /> Edit Examination Session
                   </h3>
                   <p className="text-[10px] text-white/50 tracking-wider uppercase mt-0.5">
-                    {editScheduleSession.session_code} · {editScheduleSession.title}
+                    {editScheduleSession.session_code} · {editScheduleSession.course_code || "EXAM"}
                   </p>
                 </div>
                 <button
@@ -1629,21 +1690,36 @@ export default function AdminSessions() {
                 </button>
               </div>
 
-              <div className="space-y-3 text-xs">
+              <div className="space-y-4 text-xs">
+                {/* Title */}
                 <div>
                   <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
-                    Examination Date *
+                    Examination Title *
                   </label>
                   <input
-                    type="date"
+                    type="text"
                     required
-                    value={editDate}
-                    onChange={(e) => setEditDate(e.target.value)}
-                    className={`${inputStyle} scheme-dark`}
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    placeholder="e.g. CS101 - Introduction to Computing Midterm"
+                    className={inputStyle}
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                {/* Date & Time Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                      Examination Date *
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={editDate}
+                      onChange={(e) => setEditDate(e.target.value)}
+                      className={`${inputStyle} scheme-dark`}
+                    />
+                  </div>
                   <div>
                     <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
                       Start Time *
@@ -1670,61 +1746,177 @@ export default function AdminSessions() {
                   </div>
                 </div>
 
-                <div className="pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs text-white/80">
-                    <input
-                      type="checkbox"
-                      checked={editOvernight}
-                      onChange={(e) => {
-                        setEditOvernight(e.target.checked);
-                        if (e.target.checked && !editEndDate && editDate) {
-                          const nextDay = new Date(editDate);
-                          nextDay.setDate(nextDay.getDate() + 1);
-                          setEditEndDate(nextDay.toISOString().split("T")[0]);
-                        }
-                      }}
-                      className="rounded border-white/30"
-                    />
-                    <span>Overnight session (ends next calendar day)</span>
-                  </label>
-                  {editOvernight && (
-                    <div className="mt-2">
-                      <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
-                        End Date *
-                      </label>
+                {/* Overnight & Timezone */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                      Institutional Timezone
+                    </label>
+                    <select
+                      value={editTimezone}
+                      onChange={(e) => setEditTimezone(e.target.value)}
+                      className={inputStyle}
+                    >
+                      <option value="UTC">UTC (Universal Coordinated Time)</option>
+                      <option value="Asia/Karachi">Asia/Karachi (PKT, UTC+5)</option>
+                      <option value="America/New_York">America/New_York (EST, UTC-5)</option>
+                      <option value="Europe/London">Europe/London (GMT/BST, UTC+0)</option>
+                    </select>
+                  </div>
+
+                  <div className="pt-2">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs text-white/80">
                       <input
-                        type="date"
-                        value={editEndDate}
-                        onChange={(e) => setEditEndDate(e.target.value)}
-                        className={`${inputStyle} scheme-dark`}
+                        type="checkbox"
+                        checked={editOvernight}
+                        onChange={(e) => {
+                          setEditOvernight(e.target.checked);
+                          if (e.target.checked && !editEndDate && editDate) {
+                            const nextDay = new Date(editDate);
+                            nextDay.setDate(nextDay.getDate() + 1);
+                            setEditEndDate(nextDay.toISOString().split("T")[0]);
+                          }
+                        }}
+                        className="rounded border-white/30"
                       />
-                    </div>
-                  )}
+                      <span>Overnight session (ends next calendar day)</span>
+                    </label>
+                    {editOvernight && (
+                      <div className="mt-2">
+                        <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                          End Date *
+                        </label>
+                        <input
+                          type="date"
+                          value={editEndDate}
+                          onChange={(e) => setEditEndDate(e.target.value)}
+                          className={`${inputStyle} scheme-dark`}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
-                    Room / Examination Hall Location
-                  </label>
-                  <input
-                    value={editRoom}
-                    onChange={(e) => setEditRoom(e.target.value)}
-                    placeholder="e.g. Hall B, Online SFU, Lab 4"
-                    className={inputStyle}
-                  />
+                {/* Room Location & Invigilator */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                      Room / Examination Hall Location
+                    </label>
+                    <input
+                      value={editRoom}
+                      onChange={(e) => setEditRoom(e.target.value)}
+                      placeholder="e.g. Hall B, Online SFU, Lab 4"
+                      className={inputStyle}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                      Assigned Invigilator *
+                    </label>
+                    <select
+                      value={editInvigilatorId}
+                      onChange={(e) => setEditInvigilatorId(e.target.value)}
+                      className={inputStyle}
+                      required
+                    >
+                      <option value="">-- Select Invigilator --</option>
+                      {invigilators.map((inv) => (
+                        <option key={inv.id} value={inv.id}>
+                          {inv.full_name} ({inv.staff_number || "Staff"}) · {inv.department || "Faculty"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Enrolled Student Roster Section */}
+                <div className="pt-2 border-t border-white/10 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[10px] uppercase tracking-widest text-white/70 flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-blue-400" /> Registered Student Participants *
+                      <span className="text-blue-400 font-bold ml-1">
+                        ({editSelectedStudentIds.length} selected)
+                      </span>
+                    </label>
+                    <div className="flex gap-2 text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => setEditSelectedStudentIds(students.map((s) => s.id))}
+                        className="text-blue-400 hover:underline"
+                      >
+                        Select All
+                      </button>
+                      <span className="text-white/20">|</span>
+                      <button
+                        type="button"
+                        onClick={() => setEditSelectedStudentIds([])}
+                        className="text-white/40 hover:underline"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="relative">
+                    <Search className="w-4 h-4 absolute left-3 top-2.5 text-white/30" />
+                    <input
+                      value={editStudentSearch}
+                      onChange={(e) => setEditStudentSearch(e.target.value)}
+                      placeholder="Filter student roster by name, number, program..."
+                      className={`${inputStyle} pl-9`}
+                    />
+                  </div>
+
+                  {loadingEditDetails ? (
+                    <div className="p-4 text-center text-xs text-white/40 flex items-center justify-center gap-2">
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Loading enrolled participants...
+                    </div>
+                  ) : (
+                    <div className="max-h-48 overflow-y-auto border border-white/10 divide-y divide-white/5 bg-black/40">
+                      {editFilteredStudents.map((st) => {
+                        const isSelected = editSelectedStudentIds.includes(st.id);
+                        return (
+                          <div
+                            key={st.id}
+                            onClick={() => toggleEditStudent(st.id)}
+                            className={`p-2 flex items-center justify-between cursor-pointer transition-colors text-xs font-mono ${
+                              isSelected ? "bg-blue-600/20 text-white" : "hover:bg-white/5 text-white/70"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={() => {}}
+                                className="rounded border-white/30"
+                              />
+                              <div>
+                                <div className="font-bold text-[11px]">{st.full_name}</div>
+                                <div className="text-[9px] text-white/40">
+                                  {st.student_number} · {st.department} · {st.program}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 {editDate && editStartTime && editEndTime && (
                   <div className="p-2.5 bg-white/5 border border-white/10 text-[11px] text-white/70">
                     <span className="text-white/40">Updated Window:</span>{" "}
                     <strong className="text-emerald-400">
-                      {editDate} {editStartTime} → {editOvernight && editEndDate ? editEndDate : editDate} {editEndTime}
+                      {editDate} {editStartTime} → {editOvernight && editEndDate ? editEndDate : editDate} {editEndTime} ({editTimezone})
                     </strong>
                   </div>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-white/10 flex justify-end gap-3">
+              <div className="pt-3 border-t border-white/10 flex justify-end gap-3 sticky bottom-0 bg-black/90 backdrop-blur-md pb-2 -mb-2">
                 <button
                   type="button"
                   onClick={() => setEditScheduleSession(null)}
@@ -1734,11 +1926,11 @@ export default function AdminSessions() {
                 </button>
                 <button
                   type="submit"
-                  disabled={savingSchedule}
+                  disabled={savingSchedule || loadingEditDetails}
                   className="px-5 py-2 bg-emerald-600/30 border border-emerald-500 text-white text-xs uppercase tracking-widest font-bold hover:bg-emerald-600/50 flex items-center gap-1.5 disabled:opacity-30"
                 >
                   {savingSchedule && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                  Save Schedule
+                  Save Session Changes
                 </button>
               </div>
             </form>

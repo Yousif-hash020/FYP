@@ -490,12 +490,12 @@ export default function ExamManagement() {
             void act(() =>
               form === "edit" && selected
                 ? updateExam(selected.id, {
-                    title: body.title,
-                    course: body.course,
-                    start_at: body.start_at,
-                    end_at: body.end_at,
-                    expected_revision: selected.revision,
-                  })
+                  title: body.title,
+                  course: body.course,
+                  start_at: body.start_at,
+                  end_at: body.end_at,
+                  expected_revision: selected.revision,
+                })
                 : createExam(body),
             )
           }

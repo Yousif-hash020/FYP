@@ -313,6 +313,15 @@ async def ask_session_intelligence(
     """Query examination video recordings, event timelines, and computer vision anomalies."""
     if req.session_code:
         await _verify_session_authorization(request, req.session_code, authorization, session_cookie)
+    inst_id = orchestrator.store.institution_id
+    db_res = orchestrator.exam_session_qa.answer_query(
+        question=req.question,
+        institution_id=inst_id,
+        user_role=role,
+        session_identifier=req.session_id or req.session_code,
+    )
+    if db_res.human_review_status not in ("NO_DATA", "NOT_FOUND"):
+        return db_res
     return await orchestrator.session_engine.answer_session_question(req, user_role=role)
 
 

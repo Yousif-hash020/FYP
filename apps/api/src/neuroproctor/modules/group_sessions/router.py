@@ -36,6 +36,7 @@ from neuroproctor.modules.group_sessions.models import (
     StartGroupSessionRequest,
     StudentFaceProfileStatus,
     StudentSummary,
+    UpdateGroupSessionRequest,
     UpdateGroupSessionScheduleRequest,
 )
 from neuroproctor.modules.group_sessions.service import GroupSessionService
@@ -206,6 +207,25 @@ async def update_group_session_schedule(
     return service.update_group_session_schedule(
         institution_id=session.institution_id,
         session_identifier=session_id,
+        req=body,
+    )
+
+
+@router.put("/{session_id}", response_model=GroupSessionResponse)
+@router.patch("/{session_id}", response_model=GroupSessionResponse)
+async def update_group_session(
+    session_id: str,
+    body: UpdateGroupSessionRequest,
+    session: AdminSession,
+    service: Service,
+) -> GroupSessionResponse:
+    """Administrator updates full examination session details (title, schedule, invigilator, participants, room)."""
+    admin_id = UUID(str(session.subject)) if session.subject else None
+    return service.update_group_session(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
+        admin_id=admin_id,
+        admin_email=session.email,
         req=body,
     )
 

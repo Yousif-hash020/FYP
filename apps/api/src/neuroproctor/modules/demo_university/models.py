@@ -766,6 +766,9 @@ class DemoGroupSessionRow(Base):
     responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     room_location: Mapped[str | None] = mapped_column(String(120), nullable=True)
     timezone: Mapped[str | None] = mapped_column(String(64), nullable=True, default="UTC")
+    cancellation_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    canceled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    canceled_by: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
@@ -946,3 +949,26 @@ class DemoStudentSessionEventRow(Base):
             evidence_frame_url=self.evidence_frame_url,
             is_demo=self.is_demo,
         )
+
+
+class SessionLifecycleEventRow(Base):
+    """Persistent audit trail for examination session lifecycle events."""
+
+    __tablename__ = "session_lifecycle_events"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    institution_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("demo_institutions.id"), index=True, nullable=False
+    )
+    group_session_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("group_sessions.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    event_type: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    actor_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
+    actor_role: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    actor_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    previous_values: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    new_values: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+

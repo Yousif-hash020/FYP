@@ -24,6 +24,7 @@ from neuroproctor.modules.rag.hybrid_retriever import HybridRAGRetriever
 from neuroproctor.modules.report_intelligence.generator import ReportIntelligenceGenerator
 from neuroproctor.modules.session_intelligence.contracts import EventCitation, SessionQARequest
 from neuroproctor.modules.session_intelligence.engine import SessionIntelligenceEngine
+from neuroproctor.modules.session_intelligence.session_qa_service import ExamSessionIntelligenceService
 
 logger = logging.getLogger("neuroproctor.orchestrator")
 
@@ -38,12 +39,14 @@ class CentralAIOrchestrator:
         rag_retriever: HybridRAGRetriever | None = None,
         session_engine: SessionIntelligenceEngine | None = None,
         report_generator: ReportIntelligenceGenerator | None = None,
+        exam_session_qa: ExamSessionIntelligenceService | None = None,
     ) -> None:
         self.client = gemini_client or GeminiClient()
         self.router = model_router or ModelRouter()
         self.rag = rag_retriever or HybridRAGRetriever(gemini_client=self.client)
         self.session_engine = session_engine or SessionIntelligenceEngine(gemini_client=self.client)
         self.report_gen = report_generator or ReportIntelligenceGenerator(gemini_client=self.client)
+        self.exam_session_qa = exam_session_qa or ExamSessionIntelligenceService()
         self.store = DemoUniversityStore.get_instance()
         self.tools = AIToolExecutor(store=self.store, report_generator=self.report_gen)
         self._rag_initialized = False
@@ -73,10 +76,14 @@ class CentralAIOrchestrator:
         if any(w in msg for w in ("generate report", "invigilator report", "full report", "export report", "compare session")):
             return "REPORT_INTELLIGENCE"
 
-        # Session intelligence
+        # Session intelligence & lifecycle intelligence
         if has_session_context or any(w in msg for w in (
             "this exam", "this session", "phone detected", "multiple people", "face missing",
-            "candidate left", "timecode", "timeline", "gaze deviation", "was identity verified"
+            "candidate left", "timecode", "timeline", "gaze deviation", "was identity verified",
+            "session", "sessions", "exam scheduled", "exams scheduled", "duty", "invigilator",
+            "canceled", "cancelled", "cancellation", "decline", "declined", "reassigned", "replace",
+            "attendance", "registered vs attended", "tomorrow", "yesterday", "status of", "cs101",
+            "cs201", "cs301", "cs401", "math101", "phys101", "ee201", "computer science exam",
         )):
             return "SESSION_INTELLIGENCE"
 
@@ -145,8 +152,38 @@ class CentralAIOrchestrator:
         session_code: str | None = req.session_code
         followups: list[str] = []
 
-        # 1. Routing to Session Intelligence (Session-Specific Scope)
+        # 1. Routing to Session Intelligence (Session-Specific Scope or Session Lifecycle)
         if intent == "SESSION_INTELLIGENCE" or effective_scope == "session_specific":
+            trusted_inst_id = institution_id or self.store.institution_id
+            # Query genuine database session intelligence service first
+            db_qa_res = self.exam_session_qa.answer_query(
+                question=req.message,
+                institution_id=trusted_inst_id,
+                user_role=user_role,
+                session_identifier=req.session_id or req.session_code,
+            )
+            # If answer was determined from persistent database
+            if db_qa_res.human_review_status not in ("NO_DATA", "NOT_FOUND"):
+                followups = [
+                    "Which Invigilators have not yet accepted their duty?",
+                    "What sessions are scheduled for tomorrow?",
+                    "Show cancellation and decline details",
+                ]
+                return AIChatResponse(
+                    answer=db_qa_res.answer,
+                    intent="SESSION_INTELLIGENCE",
+                    model_used="database_session_intelligence",
+                    routing_reason="Evidence-grounded query executed via ExamSessionIntelligenceService",
+                    context_scope="session_specific" if (req.session_id or req.session_code) else "system_wide",
+                    citations=[],
+                    event_citations=db_qa_res.citations,
+                    session_code=db_qa_res.session_code,
+                    suggested_followups=followups,
+                    is_grounded=True,
+                    latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
+                )
+
+            # Fallback to in-memory video telemetry engine if not found in group sessions
             qa_res = await self.session_engine.answer_session_question(
                 SessionQARequest(
                     session_id=req.session_id,

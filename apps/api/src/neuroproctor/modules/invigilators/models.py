@@ -121,7 +121,8 @@ class CreateInvigilatorRequest(BaseModel):
 
     full_name: str = Field(min_length=2, max_length=255)
     email: str = Field(min_length=5, max_length=255)
-    staff_number: str = Field(min_length=2, max_length=64)
+    password: str | None = Field(default=None, min_length=8, max_length=128)
+    staff_number: str | None = Field(default=None, max_length=64)
     department: str | None = Field(default=None, max_length=120)
 
 

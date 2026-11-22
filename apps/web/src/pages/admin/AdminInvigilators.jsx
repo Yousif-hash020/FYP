@@ -3,7 +3,6 @@ import {
   Calendar,
   CheckCircle,
   Clock,
-  Copy,
   Edit2,
   Eye,
   KeyRound,
@@ -23,7 +22,6 @@ import {
   createInvigilator,
   getAssignedSessions,
   listInvigilators,
-  reinviteInvigilator,
   setInvigilatorStatus,
   updateInvigilator,
 } from "../../services/invigilatorService";
@@ -49,8 +47,9 @@ export default function AdminInvigilators() {
     email: "",
     staff_number: "",
     department: "",
+    password: "",
+    confirm_password: "",
   });
-  const [createResult, setCreateResult] = useState(null);
   const [creating, setCreating] = useState(false);
 
   const [editingItem, setEditingItem] = useState(null);
@@ -64,8 +63,6 @@ export default function AdminInvigilators() {
   const [detailsItem, setDetailsItem] = useState(null);
   const [assignedSessions, setAssignedSessions] = useState([]);
   const [loadingSessions, setLoadingSessions] = useState(false);
-
-  const [copiedToken, setCopiedToken] = useState(false);
 
   const fetchInvigilators = useCallback(async () => {
     setLoading(true);
@@ -93,34 +90,39 @@ export default function AdminInvigilators() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    setCreating(true);
     setError("");
+    if (!createForm.password || createForm.password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+    if (createForm.password !== createForm.confirm_password) {
+      setError("Password and Confirm Password do not match.");
+      return;
+    }
+    setCreating(true);
     try {
-      const res = await createInvigilator(createForm);
-      setCreateResult(res);
-      setSuccessMsg(`Invitation issued to ${res.profile.email}`);
-      setCreateForm({ full_name: "", email: "", staff_number: "", department: "" });
+      const res = await createInvigilator({
+        full_name: createForm.full_name.trim(),
+        email: createForm.email.trim(),
+        staff_number: createForm.staff_number.trim() || undefined,
+        department: createForm.department.trim() || undefined,
+        password: createForm.password,
+      });
+      setSuccessMsg(`Invigilator account for ${res.profile.email} created successfully. They can now log in immediately.`);
+      setShowCreateModal(false);
+      setCreateForm({
+        full_name: "",
+        email: "",
+        staff_number: "",
+        department: "",
+        password: "",
+        confirm_password: "",
+      });
       fetchInvigilators();
     } catch (err) {
       setError(apiErrorMessage(err));
     } finally {
       setCreating(false);
-    }
-  };
-
-  const handleReinvite = async (invigilatorId) => {
-    setError("");
-    setSuccessMsg("");
-    try {
-      const res = await reinviteInvigilator(invigilatorId);
-      setSuccessMsg(`Fresh invitation token sent to ${res.profile.email}.`);
-      if (res.invitation_token) {
-        setCreateResult(res);
-        setShowCreateModal(true);
-      }
-      fetchInvigilators();
-    } catch (err) {
-      setError(apiErrorMessage(err));
     }
   };
 
@@ -175,12 +177,6 @@ export default function AdminInvigilators() {
     } finally {
       setLoadingSessions(false);
     }
-  };
-
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    setCopiedToken(true);
-    setTimeout(() => setCopiedToken(false), 2500);
   };
 
   const statusBadge = (status) => {
@@ -238,13 +234,12 @@ export default function AdminInvigilators() {
 
         <button
           onClick={() => {
-            setCreateResult(null);
             setShowCreateModal(true);
           }}
           className="glass-button px-4 py-2 text-xs uppercase tracking-widest border border-white/20 text-white flex items-center gap-2 hover:bg-white/10 self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          Invite Invigilator
+          Add Invigilator Account
         </button>
       </div>
 
@@ -361,16 +356,6 @@ export default function AdminInvigilators() {
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
-                        {invig.status !== "ACTIVE" && (
-                          <button
-                            onClick={() => handleReinvite(invig.id)}
-                            title="Re-send Invitation Email"
-                            className="p-1.5 border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 rounded text-[10px] tracking-wider uppercase flex items-center gap-1"
-                          >
-                            <Mail className="w-3 h-3" />
-                            Invite
-                          </button>
-                        )}
                         <button
                           onClick={() => handleToggleStatus(invig)}
                           title={invig.status === "ACTIVE" ? "Deactivate Account" : "Activate Account"}
@@ -421,19 +406,18 @@ export default function AdminInvigilators() {
         </div>
       </div>
 
-      {/* CREATE / INVITE MODAL */}
+      {/* CREATE INVIGILATOR ACCOUNT MODAL */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="glass-panel border-white/20 w-full max-w-lg p-6 space-y-5 bg-black">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <h2 className="text-sm font-bold uppercase tracking-widest text-white flex items-center gap-2">
-                <Mail className="w-4 h-4 text-white/70" />
-                Invite Invigilator
+                <UserCheck className="w-4 h-4 text-emerald-400" />
+                Add Invigilator Account
               </h2>
               <button
                 onClick={() => {
                   setShowCreateModal(false);
-                  setCreateResult(null);
                 }}
                 className="text-white/40 hover:text-white"
               >
@@ -441,138 +425,115 @@ export default function AdminInvigilators() {
               </button>
             </div>
 
-            {createResult ? (
-              <div className="space-y-4 py-2">
-                <div className="p-4 bg-emerald-950/30 border border-emerald-500/30 rounded space-y-2">
-                  <div className="flex items-center gap-2 text-emerald-400 font-semibold text-xs uppercase tracking-wider">
-                    <CheckCircle className="w-4 h-4" />
-                    Invitation Dispatched
-                  </div>
-                  <p className="text-xs text-white/70 font-mono">
-                    {createResult.message}
-                  </p>
-                </div>
-
-                {createResult.invitation_token && (
-                  <div className="space-y-2">
-                    <label className="text-[10px] uppercase font-bold tracking-widest text-white/50 block">
-                      Activation URL (Development / Direct Onboarding)
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        readOnly
-                        value={`${window.location.origin}/accept-invitation?token=${createResult.invitation_token}`}
-                        className="bg-black/60 border border-white/20 p-2 text-xs font-mono text-white/80 flex-1 truncate"
-                      />
-                      <button
-                        onClick={() =>
-                          copyToClipboard(
-                            `${window.location.origin}/accept-invitation?token=${createResult.invitation_token}`
-                          )
-                        }
-                        className="glass-button px-3 py-2 text-xs border border-white/20 text-white flex items-center gap-1.5"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                        {copiedToken ? "Copied" : "Copy"}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="pt-2">
-                  <button
-                    onClick={() => {
-                      setShowCreateModal(false);
-                      setCreateResult(null);
-                    }}
-                    className="w-full glass-button py-2 text-xs uppercase tracking-widest border border-white/20 text-white"
-                  >
-                    Done
-                  </button>
-                </div>
+            <form onSubmit={handleCreate} className="space-y-4 font-mono">
+              <div className="space-y-1">
+                <label className="text-[10px] uppercase font-bold tracking-widest text-white/60 block">
+                  Full Legal Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Dr. Ayesha Siddiqui"
+                  value={createForm.full_name}
+                  onChange={(e) => setCreateForm({ ...createForm, full_name: e.target.value })}
+                  className={inputStyle}
+                />
               </div>
-            ) : (
-              <form onSubmit={handleCreate} className="space-y-4">
+
+              <div className="space-y-1">
+                <label className="text-[10px] uppercase font-bold tracking-widest text-white/60 block">
+                  Institutional Email Address *
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="invigilator@university.edu"
+                  value={createForm.email}
+                  onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
+                  className={inputStyle}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold tracking-widest text-white/60 block">
-                    Full Legal Name *
+                    Staff ID / Number
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="e.g. Dr. Ayesha Siddiqui"
-                    value={createForm.full_name}
-                    onChange={(e) => setCreateForm({ ...createForm, full_name: e.target.value })}
+                    placeholder="e.g. STF-2026-005 (auto if blank)"
+                    value={createForm.staff_number}
+                    onChange={(e) => setCreateForm({ ...createForm, staff_number: e.target.value })}
                     className={inputStyle}
                   />
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold tracking-widest text-white/60 block">
-                    Institutional Email Address *
+                    Department
                   </label>
                   <input
-                    type="email"
+                    type="text"
+                    placeholder="e.g. Computer Science"
+                    value={createForm.department}
+                    onChange={(e) => setCreateForm({ ...createForm, department: e.target.value })}
+                    className={inputStyle}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-white/5">
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold tracking-widest text-white/60 block">
+                    Initial Password *
+                  </label>
+                  <input
+                    type="password"
                     required
-                    placeholder="invigilator@university.edu"
-                    value={createForm.email}
-                    onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
+                    placeholder="At least 8 characters"
+                    value={createForm.password}
+                    onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
                     className={inputStyle}
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold tracking-widest text-white/60 block">
-                      Staff ID / Number *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="STF-2026-001"
-                      value={createForm.staff_number}
-                      onChange={(e) => setCreateForm({ ...createForm, staff_number: e.target.value })}
-                      className={inputStyle}
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold tracking-widest text-white/60 block">
-                      Department
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Computer Science"
-                      value={createForm.department}
-                      onChange={(e) => setCreateForm({ ...createForm, department: e.target.value })}
-                      className={inputStyle}
-                    />
-                  </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold tracking-widest text-white/60 block">
+                    Confirm Password *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="Repeat password"
+                    value={createForm.confirm_password}
+                    onChange={(e) => setCreateForm({ ...createForm, confirm_password: e.target.value })}
+                    className={inputStyle}
+                  />
                 </div>
+              </div>
 
-                <p className="text-[10px] text-white/40 font-mono leading-relaxed">
-                  An email invitation containing a cryptographically secure 24-hour single-use token will be issued. The invigilator will configure their password upon accepting.
-                </p>
+              <p className="text-[10px] text-white/40 font-mono leading-relaxed">
+                Directly provisions an active invigilator account with assigned institutional authority. The invigilator will be able to log in immediately with these credentials.
+              </p>
 
-                <div className="flex justify-end gap-3 pt-3 border-t border-white/10">
-                  <button
-                    type="button"
-                    onClick={() => setShowCreateModal(false)}
-                    className="glass-button px-4 py-2 text-xs uppercase tracking-widest border border-white/20 text-white/70"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={creating}
-                    className="glass-button px-5 py-2 text-xs uppercase tracking-widest border border-white/20 bg-white text-black font-semibold hover:bg-white/90 disabled:opacity-50"
-                  >
-                    {creating ? "Issuing..." : "Send Invitation"}
-                  </button>
-                </div>
-              </form>
-            )}
+              <div className="flex justify-end gap-3 pt-3 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  className="glass-button px-4 py-2 text-xs uppercase tracking-widest border border-white/20 text-white/70"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating}
+                  className="glass-button px-5 py-2 text-xs uppercase tracking-widest border border-emerald-500 bg-emerald-600/30 text-emerald-300 font-semibold hover:bg-emerald-600/50 disabled:opacity-50 flex items-center gap-2"
+                >
+                  {creating && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                  {creating ? "Creating Account..." : "Create Account"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

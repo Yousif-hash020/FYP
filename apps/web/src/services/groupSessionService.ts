@@ -350,3 +350,25 @@ export async function updateGroupSessionSchedule(
   return data;
 }
 
+export interface UpdateGroupSessionPayload {
+  title?: string;
+  scheduled_start?: string;
+  scheduled_end?: string;
+  timezone?: string;
+  room_location?: string;
+  primary_invigilator_id?: string;
+  student_ids?: string[];
+}
+
+export async function updateGroupSession(
+  sessionId: string,
+  payload: UpdateGroupSessionPayload
+): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.put<GroupSessionResponse>(
+    `/group-sessions/${sessionId}`,
+    payload
+  );
+  return data;
+}
+
+

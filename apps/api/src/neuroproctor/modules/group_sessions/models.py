@@ -144,6 +144,16 @@ class UpdateGroupSessionScheduleRequest(BaseModel):
     room_location: str | None = None
 
 
+class UpdateGroupSessionRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=2, max_length=120)
+    scheduled_start: datetime | None = None
+    scheduled_end: datetime | None = None
+    timezone: str | None = Field(default=None, max_length=64)
+    room_location: str | None = Field(default=None, max_length=120)
+    primary_invigilator_id: UUID | None = None
+    student_ids: list[UUID] | None = None
+
+
 class ParticipantDetail(BaseModel):
     id: UUID
     student_id: UUID

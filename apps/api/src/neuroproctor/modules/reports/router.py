@@ -11,9 +11,11 @@ from neuroproctor.modules.authorization.router import Current, csrf_guard
 from neuroproctor.modules.reports.contracts import (
     AttemptActivityTimelineReport,
     CreateExportRequest,
+    DashboardStatsResponse,
     ExamSummaryReport,
     OperationalAnalyticsReport,
     ReportExportManifest,
+    SessionSmartReportResponse,
 )
 from neuroproctor.modules.reports.repository import ReportRepository
 
@@ -28,6 +30,31 @@ def repository(request: Request) -> ReportRepository:
 
 
 Repository = Annotated[ReportRepository, Depends(repository)]
+
+
+@router.get(
+    "/dashboard-stats",
+    response_model=DashboardStatsResponse,
+)
+async def get_dashboard_stats(
+    current: Current,
+    repo: Repository,
+) -> DashboardStatsResponse:
+    """Retrieve genuine institutional session metrics for reports dashboard."""
+    return await repo.get_dashboard_stats(current)
+
+
+@router.get(
+    "/sessions/{session_identifier}",
+    response_model=SessionSmartReportResponse,
+)
+async def get_session_smart_report(
+    session_identifier: str,
+    current: Current,
+    repo: Repository,
+) -> SessionSmartReportResponse:
+    """Retrieve a smart, status-specific examination session report."""
+    return await repo.get_session_smart_report(current, session_identifier)
 
 
 @router.get(

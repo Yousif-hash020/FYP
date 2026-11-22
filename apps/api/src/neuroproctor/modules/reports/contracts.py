@@ -121,6 +121,7 @@ class ExamSummaryReport(BaseModel):
     appeals_count: int = Field(ge=0)
     upheld_appeals_count: int = Field(ge=0)
     overturned_appeals_count: int = Field(ge=0)
+    associated_sessions: list[dict[str, Any]] = Field(default_factory=list)
     distinction_notice: str = Field(
         default=(
             "AI observations reflect unadjudicated statistical anomalies and "
@@ -129,6 +130,113 @@ class ExamSummaryReport(BaseModel):
         max_length=512,
     )
     generated_at: datetime
+
+
+class DashboardStatsResponse(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    total_sessions: int = Field(ge=0)
+    scheduled_sessions: int = Field(ge=0)
+    live_sessions: int = Field(ge=0)
+    completed_sessions: int = Field(ge=0)
+    canceled_sessions: int = Field(ge=0)
+    pending_acceptance_sessions: int = Field(ge=0)
+    total_candidates: int = Field(ge=0)
+    generated_at: datetime
+
+
+class CandidateReportItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    student_id: UUID
+    student_name: str
+    student_number: str
+    attendance_status: str
+    individual_monitoring_status: str
+    compliance_score: float
+    total_events: int
+    critical_events: int
+
+
+class IncidentReportItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: UUID
+    event_code: str
+    category: str
+    severity: str
+    confidence: float
+    wall_clock_time: datetime | None = None
+    timestamp_offset_seconds: int
+    timecode: str
+    description: str
+    evidence_frame_url: str | None = None
+    student_name: str | None = None
+    student_number: str | None = None
+    review_status: str = "PENDING"
+    camera_source: str = "Candidate Proximity Camera 1"
+
+
+class LifecycleHistoryItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    event_type: str
+    timestamp: datetime
+    actor: str
+    reason: str
+    description: str
+
+
+class SessionSmartReportResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    session_id: UUID
+    session_code: str
+    title: str
+    exam_id: UUID | None = None
+    exam_title: str
+    course_id: UUID | None = None
+    course_code: str
+    institution_name: str = "Demo University"
+    room_location: str | None = None
+    timezone: str = "UTC"
+    status: str
+    assignment_status: str
+    primary_invigilator_id: UUID | None = None
+    primary_invigilator_name: str
+    assigned_at: datetime | None = None
+    responded_at: datetime | None = None
+    decline_reason: str | None = None
+    created_at: datetime
+    updated_at: datetime | None = None
+    scheduled_start: datetime | None = None
+    scheduled_end: datetime | None = None
+    actual_start: datetime | None = None
+    actual_end: datetime | None = None
+    duration_minutes: int
+    elapsed_duration_minutes: int | None = None
+    cancellation_reason: str | None = None
+    canceled_at: datetime | None = None
+    canceled_by: str | UUID | None = None
+    canceled_before_monitoring: bool = False
+    registered_candidates_count: int = 0
+    unique_observed_candidates_count: int = 0
+    identity_verification: dict[str, int] = Field(default_factory=dict)
+    ai_monitoring: dict[str, Any] = Field(default_factory=dict)
+    candidates: list[CandidateReportItem] = Field(default_factory=list)
+    incidents: list[IncidentReportItem] = Field(default_factory=list)
+    lifecycle_history: list[LifecycleHistoryItem] = Field(default_factory=list)
+    status_message: str
+    report_classification: str
+    generated_at: datetime
+    distinction_notice: str = (
+        "AI observations reflect automated behavioral heuristics and candidate flags; "
+        "they require human invigilator review and do NOT constitute established findings of academic misconduct."
+    )
+    legal_disclaimer: str = (
+        "NeuroProctor AI reports are decision-support documents, not disciplinary verdicts. "
+        "Academic misconduct determinations are reserved exclusively for authorized institutional authorities."
+    )
 
 
 class OperationalAnalyticsReport(BaseModel):

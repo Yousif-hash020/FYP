@@ -7,7 +7,20 @@ import { getExamSummary } from "../services/reportService";
 import Reports from "./Reports";
 
 vi.mock("../services/examService", () => ({ listExams: vi.fn() }));
-vi.mock("../services/reportService", () => ({ getExamSummary: vi.fn() }));
+vi.mock("../services/reportService", () => ({
+  getExamSummary: vi.fn(),
+  getReportsDashboardStats: vi.fn().mockResolvedValue({
+    total_sessions: 0,
+    scheduled_sessions: 0,
+    live_sessions: 0,
+    completed_sessions: 0,
+    canceled_sessions: 0,
+    pending_acceptance_sessions: 0,
+    total_candidates: 0,
+    generated_at: new Date().toISOString(),
+  }),
+  getSessionSmartReport: vi.fn().mockResolvedValue(null),
+}));
 
 const exam = { id: "exam-1", title: "Biology final", course: "BIO 201" } as never;
 const report = {

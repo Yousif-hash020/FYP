@@ -111,6 +111,25 @@ class ExamSessionIntelligenceService:
                         model_used="tenant_guard",
                     )
 
+            # Check if an explicit absent session code was requested
+            explicit_code_match = re.search(r"\b(GS-[A-Za-z0-9_-]+)\b", q_raw, re.IGNORECASE)
+            if explicit_code_match:
+                extracted_code = explicit_code_match.group(1).upper()
+                if not any(s.session_code.upper() == extracted_code for s in all_sessions):
+                    return SessionQAResponse(
+                        session_code=extracted_code,
+                        student_name="N/A",
+                        exam_title="N/A",
+                        question=q_raw,
+                        answer=f"No matching record found for examination session '{extracted_code}' in institutional records.",
+                        citations=[],
+                        video_timecodes=[],
+                        compliance_score=1.0,
+                        human_review_status="RECORD_NOT_FOUND",
+                        is_grounded=True,
+                        model_used="database_session_intelligence",
+                    )
+
             # -------------------------------------------------------------
             # Pattern A: Pending Duty Acceptances
             # -------------------------------------------------------------
@@ -240,9 +259,9 @@ class ExamSessionIntelligenceService:
                         if admin_row:
                             admin_name = f"{admin_row.full_name} ({admin_row.email})"
 
-                    cancel_dt_str = self._format_dt(target_sess.canceled_at, target_sess.timezone or "UTC")
+                    cancel_dt_str = self._format_dt(target_sess.canceled_at, target_sess.timezone or "UTC") if target_sess.canceled_at else "Not recorded"
                     sched_start_str = self._format_dt(target_sess.scheduled_start, target_sess.timezone or "UTC")
-                    reason = target_sess.cancellation_reason or "No specific cancellation reason was entered in the audit log."
+                    reason = target_sess.cancellation_reason or "Not recorded"
 
                     ans = (
                         f"### Cancellation Details for {target_sess.session_code} ({target_sess.title})\n\n"
@@ -255,7 +274,7 @@ class ExamSessionIntelligenceService:
                         f"• **Telemetry Note:** Because the examination was cancelled prior to execution, no actual start timestamp, video streams, or proctoring telemetry exist."
                     )
                 else:
-                    ans = "No examination sessions in institutional records match the cancellation query."
+                    ans = "No matching record found. No examination sessions have been canceled in institutional records."
 
                 return SessionQAResponse(
                     session_code=target_sess.session_code if target_sess else "NONE",
@@ -266,10 +285,30 @@ class ExamSessionIntelligenceService:
                     citations=[],
                     video_timecodes=[],
                     compliance_score=1.0,
-                    human_review_status="CANCELLED",
+                    human_review_status="CANCELLED" if target_sess else "RECORD_NOT_FOUND",
                     is_grounded=True,
                     model_used="database_session_intelligence",
                 )
+
+            # -------------------------------------------------------------
+            # Pattern C2: Completed Sessions
+            # -------------------------------------------------------------
+            if any(p in q_lower for p in ("completed session", "completed examination", "completed exam", "finished session", "sessions have completed", "completed group session")):
+                completed_sessions = [s for s in all_sessions if s.status == "COMPLETED"]
+                if not completed_sessions:
+                    return SessionQAResponse(
+                        session_code="NONE",
+                        student_name="N/A",
+                        exam_title="N/A",
+                        question=q_raw,
+                        answer="No matching record found. There is no record of a completed examination session in institutional records.",
+                        citations=[],
+                        video_timecodes=[],
+                        compliance_score=1.0,
+                        human_review_status="RECORD_NOT_FOUND",
+                        is_grounded=True,
+                        model_used="database_session_intelligence",
+                    )
 
             # -------------------------------------------------------------
             # Pattern D: Decline Reason
@@ -412,7 +451,7 @@ class ExamSessionIntelligenceService:
                         f"### Attendance Status for {target_sess.session_code} ({target_sess.title})\n\n"
                         f"• **Session Status:** SCHEDULED (The examination has NOT started yet).\n"
                         f"• **Registered Candidates:** **{total_reg}** student(s) enrolled in roster.\n"
-                        f"• **Actual Attendance:** **0 attended so far** (Actual attendance can only be recorded once candidates join the live monitoring session at scheduled start time: {self._format_dt(target_sess.scheduled_start, target_sess.timezone or 'UTC')})."
+                        f"• **Actual Attendance:** **0 attended so far** (Candidate attendance is recorded strictly when students connect their proctoring stream during the live exam; students have no NeuroProctor app login accounts, and attendance is never inferred from student registration or login)."
                     )
                 else:
                     ans = (

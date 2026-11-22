@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
@@ -131,6 +132,33 @@ export default function AdminSessions() {
       setScheduledEnd(endIso);
     }
   }, [sessionDate, sessionStartTime, sessionEndTime, sessionEndDate, isOvernight]);
+
+  // Lock background scroll and support Escape key when any modal is open
+  const isAnyModalOpen = Boolean(
+    showCreateModal || reassignSession || cancelTarget || viewSession || showExamModal
+  );
+
+  useEffect(() => {
+    if (!isAnyModalOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setShowCreateModal(false);
+        setReassignSession(null);
+        setCancelTarget(null);
+        setViewSession(null);
+        setShowExamModal(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isAnyModalOpen]);
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -671,10 +699,19 @@ export default function AdminSessions() {
       {/* ======================================================================
           CREATE GROUP SESSION WIZARD MODAL
       ====================================================================== */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="glass-panel w-full max-w-2xl p-6 border-white/20 max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+      {showCreateModal &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Schedule Group Examination Session"
+            className="fixed inset-0 z-50 flex items-start justify-center pt-6 md:pt-10 pb-6 overflow-y-auto bg-black/80 backdrop-blur-sm p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowCreateModal(false);
+            }}
+          >
+            <div className="glass-panel w-full max-w-2xl p-6 border-white/20 max-h-[85vh] flex flex-col shadow-2xl relative">
+              <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
               <div>
                 <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
                   <CalendarClock className="w-4 h-4 text-blue-400" /> Schedule Group Examination Session
@@ -1064,16 +1101,26 @@ export default function AdminSessions() {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ======================================================================
           REASSIGNMENT MODAL
       ====================================================================== */}
-      {reassignSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="glass-panel w-full max-w-lg p-6 border-white/20 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-white/10">
+      {reassignSession &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Reassign Examination Invigilator"
+            className="fixed inset-0 z-50 flex items-start justify-center pt-6 md:pt-10 pb-6 overflow-y-auto bg-black/80 backdrop-blur-sm p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setReassignSession(null);
+            }}
+          >
+            <div className="glass-panel w-full max-w-lg p-6 border-white/20 space-y-4 shadow-2xl relative">
+              <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
                 <UserCog className="w-4 h-4 text-blue-400" /> Reassign Examination Invigilator
               </h3>
@@ -1155,72 +1202,92 @@ export default function AdminSessions() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ======================================================================
           CANCEL SESSION MODAL
       ====================================================================== */}
-      {cancelTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="glass-panel w-full max-w-md p-6 border-white/20 space-y-4">
-            <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
-              <XCircle className="w-4 h-4 text-red-400" /> Cancel Examination Session
-            </h3>
-            <p className="text-xs text-white/70 font-mono">
-              Are you sure you want to cancel session <strong>{cancelTarget.session_code}</strong>?
-            </p>
-            <div>
-              <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
-                Cancellation Reason
-              </label>
-              <input
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="e.g. Rescheduled by university examinations board"
-                className={inputStyle}
-              />
+      {cancelTarget &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cancel Examination Session"
+            className="fixed inset-0 z-50 flex items-start justify-center pt-6 md:pt-10 pb-6 overflow-y-auto bg-black/80 backdrop-blur-sm p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setCancelTarget(null);
+            }}
+          >
+            <div className="glass-panel w-full max-w-md p-6 border-white/20 space-y-4 shadow-2xl relative">
+              <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+                <XCircle className="w-4 h-4 text-red-400" /> Cancel Examination Session
+              </h3>
+              <p className="text-xs text-white/70 font-mono">
+                Are you sure you want to cancel session <strong>{cancelTarget.session_code}</strong>?
+              </p>
+              <div>
+                <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
+                  Cancellation Reason
+                </label>
+                <input
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="e.g. Rescheduled by university examinations board"
+                  className={inputStyle}
+                />
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setCancelTarget(null)}
+                  className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
+                >
+                  Dismiss
+                </button>
+                <button
+                  type="button"
+                  disabled={cancelling}
+                  onClick={handleCancelSession}
+                  className="px-5 py-2 bg-red-600/30 border border-red-500 text-white text-xs uppercase tracking-widest font-bold hover:bg-red-600/50 disabled:opacity-30"
+                >
+                  {cancelling ? "Cancelling..." : "Confirm Cancellation"}
+                </button>
+              </div>
             </div>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setCancelTarget(null)}
-                className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
-              >
-                Dismiss
-              </button>
-              <button
-                type="button"
-                disabled={cancelling}
-                onClick={handleCancelSession}
-                className="px-5 py-2 bg-red-600/30 border border-red-500 text-white text-xs uppercase tracking-widest font-bold hover:bg-red-600/50 disabled:opacity-30"
-              >
-                {cancelling ? "Cancelling..." : "Confirm Cancellation"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* ======================================================================
           VIEW DETAILS & PARTICIPANTS MODAL
       ====================================================================== */}
-      {viewSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="glass-panel w-full max-w-2xl p-6 border-white/20 max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
-              <div>
-                <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-blue-400" /> Session Details: {viewSession.session_code}
-                </h3>
-                <p className="text-[10px] text-white/40 font-mono tracking-widest uppercase mt-0.5">
-                  {viewSession.course_code} · {viewSession.exam_title}
-                </p>
+      {viewSession &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Session Details"
+            className="fixed inset-0 z-50 flex items-start justify-center pt-6 md:pt-10 pb-6 overflow-y-auto bg-black/80 backdrop-blur-sm p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setViewSession(null);
+            }}
+          >
+            <div className="glass-panel w-full max-w-2xl p-6 border-white/20 max-h-[85vh] flex flex-col shadow-2xl relative">
+              <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+                <div>
+                  <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-blue-400" /> Session Details: {viewSession.session_code}
+                  </h3>
+                  <p className="text-[10px] text-white/40 font-mono tracking-widest uppercase mt-0.5">
+                    {viewSession.course_code} · {viewSession.exam_title}
+                  </p>
+                </div>
+                <button onClick={() => setViewSession(null)} className="text-white/40 hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button onClick={() => setViewSession(null)} className="text-white/40 hover:text-white">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
             <div className="flex-1 overflow-y-auto py-4 space-y-4">
               <div className="grid grid-cols-2 gap-3 p-3 bg-white/5 border border-white/10 text-xs font-mono">
@@ -1320,19 +1387,29 @@ export default function AdminSessions() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ======================================================================
           CREATE EXAM MODAL
       ====================================================================== */}
-      {showExamModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <form
-            onSubmit={handleCreateExam}
-            className="glass-panel w-full max-w-md p-6 border-white/20 space-y-4"
+      {showExamModal &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Create New Examination"
+            className="fixed inset-0 z-50 flex items-start justify-center pt-6 md:pt-10 pb-6 overflow-y-auto bg-black/80 backdrop-blur-sm p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowExamModal(false);
+            }}
           >
-            <div className="flex items-center justify-between pb-2 border-b border-white/10">
+            <form
+              onSubmit={handleCreateExam}
+              className="glass-panel w-full max-w-md p-6 border-white/20 space-y-4 shadow-2xl relative"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
                 <GraduationCap className="w-4 h-4 text-blue-400" /> Create New Examination
               </h3>
@@ -1409,7 +1486,8 @@ export default function AdminSessions() {
               </button>
             </div>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

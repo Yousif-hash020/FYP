@@ -130,12 +130,21 @@ class ExamsTransaction:
         )
 
     async def read(self, exam_id: UUID, request_id: UUID) -> Exam:
+        from neuroproctor.common.database import is_production_mode, is_pg_available
+        if not is_production_mode() and not is_pg_available():
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.demo_university.models import DemoExamRow
+            with DatabaseManager.get_instance().session_scope() as session:
+                demo_row = session.get(DemoExamRow, exam_id)
+                if demo_row is not None:
+                    return self._demo_row_to_exam(demo_row)
+            raise ApiError("RESOURCE_NOT_FOUND", "Exam not found", 404)
+
         try:
             row = await self.row(exam_id)
             await self.access.record_exam_audit("exam.read", exam_id, request_id)
             return await self.dto(row)
         except Exception:
-            from neuroproctor.common.database import is_production_mode
             if is_production_mode():
                 raise
             from neuroproctor.modules.demo_university.persistence import DatabaseManager
@@ -147,6 +156,16 @@ class ExamsTransaction:
             raise
 
     async def list_exams(self, offset: int, limit: int, request_id: UUID) -> list[Exam]:
+        from neuroproctor.common.database import is_production_mode, is_pg_available
+        if not is_production_mode() and not is_pg_available():
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.demo_university.models import DemoExamRow
+            with DatabaseManager.get_instance().session_scope() as session:
+                demo_rows = session.scalars(
+                    select(DemoExamRow).order_by(DemoExamRow.scheduled_start.desc()).offset(offset).limit(limit)
+                ).all()
+                return [self._demo_row_to_exam(r) for r in demo_rows]
+
         try:
             statement = select(ExamRow).where(ExamRow.institution_id == self.tenant)
             if not self.can_manage(self.tenant):

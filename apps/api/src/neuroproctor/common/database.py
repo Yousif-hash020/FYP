@@ -1,4 +1,6 @@
 import os
+import socket
+import time
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -7,6 +9,49 @@ from neuroproctor.common.config import get_settings
 
 class Base(DeclarativeBase):
     """Shared persistence metadata; domain adapters own their individual tables."""
+
+
+_pg_available_cache: tuple[bool, float] | None = None
+
+
+def is_pg_available(timeout: float = 0.05) -> bool:
+    """Fast socket probe to determine whether PostgreSQL is reachable.
+
+    Caches the result for 5 seconds to eliminate connection latency in development mode
+    when PostgreSQL is offline, while allowing automatic recovery when it comes online.
+    """
+    global _pg_available_cache
+    now = time.time()
+    if _pg_available_cache is not None:
+        cached_val, cached_time = _pg_available_cache
+        if now - cached_time < 5.0:
+            return cached_val
+
+    try:
+        settings = get_settings()
+        host = "127.0.0.1"
+        port = 5432
+        url = str(settings.database_url)
+        if "@" in url:
+            host_part = url.split("@", 1)[1].split("/", 1)[0]
+            if ":" in host_part:
+                h, p = host_part.split(":", 1)
+                host = h
+                try:
+                    port = int(p)
+                except ValueError:
+                    port = 5432
+            else:
+                host = host_part
+
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.settimeout(timeout)
+            sock.connect((host, port))
+            _pg_available_cache = (True, now)
+            return True
+    except Exception:
+        _pg_available_cache = (False, now)
+        return False
 
 
 def is_production_mode() -> bool:

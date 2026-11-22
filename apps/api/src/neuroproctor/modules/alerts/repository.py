@@ -521,6 +521,37 @@ class AlertRepository:
         alert_id: UUID,
     ) -> InvigilatorAlert:
         """Retrieve single alert with full audit history and evidence references."""
+        from neuroproctor.common.database import is_production_mode, is_pg_available
+        if not is_production_mode() and not is_pg_available():
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.alerts.models import AlertEvidenceRow, AlertAuditLogRow
+            with DatabaseManager.get_instance().session_scope() as session:
+                target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+                row = session.get(InvigilatorAlertRow, target_id)
+                if row is None or row.institution_id != current.institution_id:
+                    raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+                evidence_refs = []
+                try:
+                    ev_rows = session.scalars(
+                        select(AlertEvidenceRow)
+                        .where(AlertEvidenceRow.alert_id == row.id)
+                        .order_by(AlertEvidenceRow.captured_at)
+                    ).all()
+                    evidence_refs = [self.evidence_mgr.row_to_view(ev) for ev in ev_rows]
+                except Exception:
+                    pass
+                history = []
+                try:
+                    hist_rows = session.scalars(
+                        select(AlertAuditLogRow)
+                        .where(AlertAuditLogRow.alert_id == row.id)
+                        .order_by(AlertAuditLogRow.created_at)
+                    ).all()
+                    history = [self._hist_row_to_view(h) for h in hist_rows]
+                except Exception:
+                    pass
+                return row_to_view(row, history=history, evidence_refs=evidence_refs)
+
         if self.access is None:
             raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
 
@@ -647,6 +678,37 @@ class AlertRepository:
                 stmt = stmt.where(InvigilatorAlertRow.created_at > query.since)
 
             stmt = stmt.order_by(desc(InvigilatorAlertRow.created_at)).limit(query.limit)
+            from neuroproctor.common.database import is_production_mode, is_pg_available
+            if not is_production_mode() and not is_pg_available():
+                from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                from neuroproctor.modules.alerts.models import AlertEvidenceRow, AlertAuditLogRow
+                with DatabaseManager.get_instance().session_scope() as session:
+                    rows = session.scalars(stmt).all()
+                    res = []
+                    for r in rows:
+                        evidence_refs = []
+                        try:
+                            ev_rows = session.scalars(
+                                select(AlertEvidenceRow)
+                                .where(AlertEvidenceRow.alert_id == r.id)
+                                .order_by(AlertEvidenceRow.captured_at)
+                            ).all()
+                            evidence_refs = [self.evidence_mgr.row_to_view(ev) for ev in ev_rows]
+                        except Exception:
+                            pass
+                        history = []
+                        try:
+                            hist_rows = session.scalars(
+                                select(AlertAuditLogRow)
+                                .where(AlertAuditLogRow.alert_id == r.id)
+                                .order_by(AlertAuditLogRow.created_at)
+                            ).all()
+                            history = [self._hist_row_to_view(h) for h in hist_rows]
+                        except Exception:
+                            pass
+                        res.append(row_to_view(r, history=history, evidence_refs=evidence_refs))
+                    return res
+
             try:
                 rows = (await tx.session.scalars(stmt)).all()
                 res = []

@@ -1,6 +1,6 @@
 import { AxiosError } from "axios";
 
-import { httpClient, setCsrfToken } from "./httpClient";
+import { fetchCsrfToken, httpClient, setCsrfToken } from "./httpClient";
 import type { components } from "./generated/api";
 
 type SessionPayload = components["schemas"]["SessionResponse"];
@@ -77,6 +77,8 @@ export async function loginWithCredentials(
 export async function getCurrentSession(): Promise<SessionUser | null> {
   try {
     const response = await httpClient.get<SessionPayload>("/auth/session");
+    // Eagerly prefetch CSRF token for future state-changing requests
+    fetchCsrfToken().catch(() => {});
     return {
       id: response.data.user.subject,
       name: response.data.user.display_name,

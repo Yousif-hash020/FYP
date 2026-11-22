@@ -56,3 +56,106 @@
     transform: none;
   }
 }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm;
+  }
+
+  html,
+  body,
+  #root,
+  .flex.h-screen,
+  .relative.flex.flex-col {
+    background: #ffffff !important;
+    color: #111827 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  aside,
+  nav,
+  header:not(.print-header),
+  .no-print,
+  [data-no-print="true"],
+  button,
+  .fixed,
+  #app-sidebar,
+  .central-ai-assistant {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    animation: none !important;
+  }
+
+  .a4-print-container {
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 10pt !important;
+    line-height: 1.4 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .a4-print-container * {
+    color-scheme: light !important;
+    text-shadow: none !important;
+  }
+
+  .a4-print-container .glass-panel {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    color: #111827 !important;
+    page-break-inside: avoid;
+    margin-bottom: 12pt !important;
+    padding: 12pt !important;
+  }
+
+  .a4-print-container table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    font-size: 9pt !important;
+  }
+
+  .a4-print-container th,
+  .a4-print-container td {
+    border: 1px solid #e5e7eb !important;
+    color: #1f2937 !important;
+    padding: 5pt 8pt !important;
+  }
+
+  .a4-print-container thead {
+    background: #f3f4f6 !important;
+  }
+
+  .a4-print-container strong,
+  .a4-print-container h1,
+  .a4-print-container h2,
+  .a4-print-container h3,
+  .a4-print-container h4 {
+    color: #111827 !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .page-break-avoid {
+    page-break-inside: avoid !important;
+  }
+}
+
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}

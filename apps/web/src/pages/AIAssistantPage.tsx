@@ -37,6 +37,7 @@ import {
   AIChatResponse,
 } from '../services/aiService';
 import { listGroupSessions, type GroupSessionResponse } from '../services/groupSessionService';
+import { FormattedAIMessage } from '../components/FormattedAIMessage';
 
 export default function AIAssistantPage() {
   const auth = useContext(AuthContext);
@@ -430,7 +431,11 @@ export default function AIAssistantPage() {
                           : 'bg-slate-800/90 text-slate-200 border border-slate-700/50 rounded-bl-none shadow-sm'
                       }`}
                     >
-                      <p className="whitespace-pre-wrap">{m.text}</p>
+                      {m.role === 'assistant' ? (
+                        <FormattedAIMessage text={m.text} />
+                      ) : (
+                        <p className="whitespace-pre-wrap">{m.text}</p>
+                      )}
 
                       {/* Video Citations */}
                       {m.data?.event_citations && m.data.event_citations.length > 0 && (

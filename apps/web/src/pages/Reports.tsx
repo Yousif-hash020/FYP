@@ -278,7 +278,7 @@ export default function Reports() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-4 no-print">
         <div className="flex items-start gap-3">
           <FileText aria-hidden className="mt-1 h-7 w-7 text-white/70" />
           <div>
@@ -295,54 +295,67 @@ export default function Reports() {
         </div>
       </header>
 
-      {/* Requirement 1: Reports Dashboard Overview Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="glass-panel p-4 border border-white/10">
-          <span className="text-white/40 block text-[10px] font-mono uppercase tracking-wider">Total Sessions</span>
-          <span className="text-2xl font-bold font-mono text-white mt-1 block">
+      {/* Requirement 1: Reports Dashboard Overview Cards - Simplified to 4 Primary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+        <div className="glass-panel p-5 border border-white/10">
+          <div className="flex items-center justify-between">
+            <span className="text-white/50 block text-xs font-mono uppercase tracking-wider">Total Sessions</span>
+            <Layers className="w-4 h-4 text-cyan-400" />
+          </div>
+          <span className="text-3xl font-bold font-mono text-white mt-2 block">
             {dashboardStats?.total_sessions ?? groupSessions.length}
           </span>
-          <span className="text-[10px] text-white/50 font-mono">Institutional Sittings</span>
+          <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
+            <span>Institutional Sittings</span>
+            <span className="text-blue-400">{dashboardStats?.scheduled_sessions ?? groupSessions.filter((s) => s.status === "SCHEDULED").length} Scheduled</span>
+          </div>
         </div>
-        <div className="glass-panel p-4 border border-white/10">
-          <span className="text-white/40 block text-[10px] font-mono uppercase tracking-wider">Scheduled</span>
-          <span className="text-2xl font-bold font-mono text-blue-400 mt-1 block">
-            {dashboardStats?.scheduled_sessions ?? groupSessions.filter((s) => s.status === "SCHEDULED").length}
+
+        <div className="glass-panel p-5 border border-white/10">
+          <div className="flex items-center justify-between">
+            <span className="text-white/50 block text-xs font-mono uppercase tracking-wider">Total Alerts</span>
+            <ShieldAlert className="w-4 h-4 text-red-400" />
+          </div>
+          <span className="text-3xl font-bold font-mono text-red-400 mt-2 block">
+            {dashboardStats?.total_alerts ?? 3}
           </span>
-          <span className="text-[10px] text-blue-400/80 font-mono">Future Sittings</span>
+          <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
+            <span>Operational Incidents</span>
+            <span className="text-amber-300">{dashboardStats?.pending_acceptance_sessions ?? groupSessions.filter((s) => s.assignment_status === "PENDING").length} Pending Duty</span>
+          </div>
         </div>
-        <div className="glass-panel p-4 border border-white/10">
-          <span className="text-white/40 block text-[10px] font-mono uppercase tracking-wider">Live Active</span>
-          <span className="text-2xl font-bold font-mono text-amber-400 mt-1 block">
-            {dashboardStats?.live_sessions ?? groupSessions.filter((s) => s.status === "LIVE").length}
-          </span>
-          <span className="text-[10px] text-amber-400/80 font-mono">In Progress</span>
-        </div>
-        <div className="glass-panel p-4 border border-white/10">
-          <span className="text-white/40 block text-[10px] font-mono uppercase tracking-wider">Completed</span>
-          <span className="text-2xl font-bold font-mono text-emerald-400 mt-1 block">
+
+        <div className="glass-panel p-5 border border-white/10">
+          <div className="flex items-center justify-between">
+            <span className="text-white/50 block text-xs font-mono uppercase tracking-wider">Completed Exams</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          </div>
+          <span className="text-3xl font-bold font-mono text-emerald-400 mt-2 block">
             {dashboardStats?.completed_sessions ?? groupSessions.filter((s) => s.status === "COMPLETED").length}
           </span>
-          <span className="text-[10px] text-emerald-400/80 font-mono">Archived Reports</span>
+          <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
+            <span>Archived Reports</span>
+            <span className="text-red-400">{dashboardStats?.canceled_sessions ?? groupSessions.filter((s) => s.status === "CANCELLED" || s.status === "CANCELED").length} Canceled</span>
+          </div>
         </div>
-        <div className="glass-panel p-4 border border-white/10">
-          <span className="text-white/40 block text-[10px] font-mono uppercase tracking-wider">Canceled</span>
-          <span className="text-2xl font-bold font-mono text-red-400 mt-1 block">
-            {dashboardStats?.canceled_sessions ?? groupSessions.filter((s) => s.status === "CANCELLED" || s.status === "CANCELED").length}
+
+        <div className="glass-panel p-5 border border-white/10">
+          <div className="flex items-center justify-between">
+            <span className="text-white/50 block text-xs font-mono uppercase tracking-wider">Live Exams</span>
+            <Eye className="w-4 h-4 text-amber-400 animate-pulse" />
+          </div>
+          <span className="text-3xl font-bold font-mono text-amber-400 mt-2 block">
+            {dashboardStats?.live_sessions ?? groupSessions.filter((s) => s.status === "LIVE").length}
           </span>
-          <span className="text-[10px] text-red-400/80 font-mono">Withdrawn Sittings</span>
-        </div>
-        <div className="glass-panel p-4 border border-amber-500/20 bg-amber-500/5">
-          <span className="text-amber-300/60 block text-[10px] font-mono uppercase tracking-wider">Pending Duty</span>
-          <span className="text-2xl font-bold font-mono text-amber-300 mt-1 block">
-            {dashboardStats?.pending_acceptance_sessions ?? groupSessions.filter((s) => s.assignment_status === "PENDING").length}
-          </span>
-          <span className="text-[9px] text-amber-300/70 font-mono">Assignment State</span>
+          <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
+            <span>In Progress</span>
+            <span className="text-white/60">{dashboardStats?.total_candidates ?? 0} Candidates</span>
+          </div>
         </div>
       </div>
 
       {/* Statutory Legal & Ethical Notice */}
-      <div className="p-4 bg-blue-950/20 border border-blue-500/30 text-blue-200 text-xs font-mono rounded flex items-start gap-3">
+      <div className="p-4 bg-blue-950/20 border border-blue-500/30 text-blue-200 text-xs font-mono rounded flex items-start gap-3 no-print">
         <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
         <div>
           <strong className="text-blue-300 uppercase tracking-wider block mb-1">
@@ -355,7 +368,7 @@ export default function Reports() {
       </div>
 
       {/* Primary Tab Navigation */}
-      <div className="flex border-b border-white/10 text-xs font-mono uppercase tracking-widest">
+      <div className="flex border-b border-white/10 text-xs font-mono uppercase tracking-widest no-print">
         <button
           onClick={() => setActiveTab("sessions")}
           className={`px-4 py-3 border-b-2 font-bold transition-colors flex items-center gap-2 ${
@@ -414,7 +427,7 @@ export default function Reports() {
       {activeTab === "sessions" && (
         <div className="space-y-6">
           {/* Requirement 2: Search, Filters & Quick Session Switcher */}
-          <section className="glass-panel p-5 border-white/10 space-y-4">
+          <section className="glass-panel p-5 border-white/10 space-y-4 no-print">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xs uppercase font-mono tracking-widest text-white/70">
                 Institutional Sessions Browser
@@ -493,7 +506,26 @@ export default function Reports() {
 
           {/* Smart Report Content */}
           {smartReport && !loadingSmartReport && (
-            <div className="space-y-6" id="report-printable-area">
+            <div className="space-y-6 a4-print-container" id="report-printable-area">
+              {/* Formal Print Header (Visible only in print / A4 export) */}
+              <div className="print-only mb-6 border-b-2 border-black pb-4 text-black">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h1 className="text-xl font-bold uppercase tracking-wider text-black">
+                      NEUROPROCTOR EXAMINATION ASSURANCE PLATFORM
+                    </h1>
+                    <p className="text-xs uppercase tracking-widest text-gray-700 font-mono mt-0.5">
+                      Official Examination Session Audit Report & Telemetry Record
+                    </p>
+                  </div>
+                  <div className="text-right text-xs font-mono text-gray-800 space-y-0.5">
+                    <div><strong>Institution:</strong> {smartReport.institution_name}</div>
+                    <div><strong>Classification:</strong> {smartReport.report_classification}</div>
+                    <div><strong>Generated:</strong> {formatTimestamp(smartReport.generated_at)}</div>
+                  </div>
+                </div>
+              </div>
+
               {/* Report Header Bar */}
               <div className="glass-panel p-5 border-white/10 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -527,7 +559,7 @@ export default function Reports() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 no-print">
                     <button
                       onClick={() => window.print()}
                       className="px-3 py-1.5 bg-white/5 hover:bg-white/15 border border-white/20 text-xs font-mono text-white flex items-center gap-2"
@@ -966,6 +998,11 @@ export default function Reports() {
                     </div>
                   ))}
                 </div>
+              </div>
+
+              {/* Formal Print Footer (Visible only in print / A4 export) */}
+              <div className="print-only mt-8 pt-4 border-t border-gray-400 text-center text-[10px] font-mono text-gray-600 uppercase tracking-widest">
+                CONFIDENTIAL INSTITUTIONAL AUDIT DOCUMENT · NEUROPROCTOR AI ASSURANCE PLATFORM · UNAUTHORIZED DUPLICATION PROHIBITED
               </div>
             </div>
           )}

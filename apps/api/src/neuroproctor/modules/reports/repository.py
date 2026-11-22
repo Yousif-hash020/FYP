@@ -265,7 +265,9 @@ class ReportRepository:
             DemoGroupSessionRow,
             DemoSessionParticipantRow,
             DemoInvigilatorRow,
+            DemoStudentSessionEventRow,
         )
+        from neuroproctor.modules.alerts.models import InvigilatorAlertRow
 
         with DatabaseManager.get_instance().session_scope() as session:
             stmt = select(DemoGroupSessionRow)
@@ -301,15 +303,28 @@ class ReportRepository:
 
             session_ids = [s.id for s in sessions]
             total_candidates = 0
+            total_alerts = 0
             if session_ids:
                 total_candidates = session.scalar(
                     select(func.count(DemoSessionParticipantRow.id)).where(
                         DemoSessionParticipantRow.group_session_id.in_(session_ids)
                     )
                 ) or 0
+                sse_count = session.scalar(
+                    select(func.count(DemoStudentSessionEventRow.id)).where(
+                        DemoStudentSessionEventRow.group_session_id.in_(session_ids)
+                    )
+                ) or 0
+                ia_count = session.scalar(
+                    select(func.count(InvigilatorAlertRow.id)).where(
+                        InvigilatorAlertRow.group_session_id.in_(session_ids)
+                    )
+                ) or 0
+                total_alerts = sse_count + ia_count
 
             return DashboardStatsResponse(
                 total_sessions=total_sessions,
+                total_alerts=total_alerts,
                 scheduled_sessions=scheduled_sessions,
                 live_sessions=live_sessions,
                 completed_sessions=completed_sessions,

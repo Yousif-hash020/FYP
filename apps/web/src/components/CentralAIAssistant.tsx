@@ -23,6 +23,7 @@ import {
   AIChatResponse,
   AIChatMessage,
 } from '../services/aiService';
+import { FormattedAIMessage } from './FormattedAIMessage';
 
 interface CentralAIAssistantProps {
   currentSessionCode?: string;
@@ -230,7 +231,11 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
                       : 'bg-slate-800/80 text-slate-200 border border-slate-700/50 rounded-bl-none shadow-sm'
                   }`}
                 >
-                  <p className="whitespace-pre-wrap">{m.text}</p>
+                  {m.role === 'assistant' ? (
+                    <FormattedAIMessage text={m.text} />
+                  ) : (
+                    <p className="whitespace-pre-wrap">{m.text}</p>
+                  )}
 
                   {/* Video Timecodes Chips */}
                   {m.data?.event_citations && m.data.event_citations.length > 0 && (

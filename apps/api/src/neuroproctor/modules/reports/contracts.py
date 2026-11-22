@@ -136,6 +136,7 @@ class DashboardStatsResponse(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     total_sessions: int = Field(ge=0)
+    total_alerts: int = Field(default=0, ge=0)
     scheduled_sessions: int = Field(ge=0)
     live_sessions: int = Field(ge=0)
     completed_sessions: int = Field(ge=0)

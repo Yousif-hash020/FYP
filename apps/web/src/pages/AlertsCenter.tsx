@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   FileText,
   History,
   Lock,
@@ -121,9 +122,10 @@ export default function AlertsCenter() {
   }, [assignments, exams, groupSessions, isAdmin]);
 
   const [alerts, setAlerts] = useState<InvigilatorAlert[]>([]);
+  const [statusFilter, setStatusFilter] = useState<
+    "ALL" | "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELED"
+  >("ALL");
   const [status, setStatus] = useState<AlertStatus | "ALL">("ALL");
-  const [severity, setSeverity] = useState<AlertSeverity | "ALL">("ALL");
-  const [sourceFilter, setSourceFilter] = useState<AlertSource | "ALL">("ALL");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [actionId, setActionId] = useState("");
@@ -131,6 +133,25 @@ export default function AlertsCenter() {
   const [connection, setConnection] = useState<
     "idle" | "connecting" | "live" | "reconnecting"
   >("idle");
+
+  const filteredSessions = useMemo(() => {
+    if (statusFilter === "ALL") return groupSessions;
+    return groupSessions.filter((s) => {
+      const st = s.status?.toUpperCase();
+      if (statusFilter === "CANCELED") return st === "CANCELLED" || st === "CANCELED";
+      return st === statusFilter;
+    });
+  }, [groupSessions, statusFilter]);
+
+  const activeSession = useMemo(() => {
+    if (selectedSessionId) {
+      return groupSessions.find((s) => s.id === selectedSessionId);
+    }
+    if (examId) {
+      return groupSessions.find((s) => s.exam_id === examId);
+    }
+    return null;
+  }, [groupSessions, selectedSessionId, examId]);
 
   // Phase 3 Modal states
   const [showManualModal, setShowManualModal] = useState(false);
@@ -186,11 +207,16 @@ export default function AlertsCenter() {
           return;
         }
 
-        setExamId((prev) => {
-          if (prev && (isAdmin || invigilatorAllowed.has(prev))) return prev;
-          if (availableExams.length > 0) return availableExams[0].id;
-          return "";
-        });
+        if (allSessions.length > 0 && !sessionQuery && !examQuery) {
+          setSelectedSessionId(allSessions[0].id);
+          setExamId(allSessions[0].exam_id);
+        } else {
+          setExamId((prev) => {
+            if (prev && (isAdmin || invigilatorAllowed.has(prev))) return prev;
+            if (availableExams.length > 0) return availableExams[0].id;
+            return "";
+          });
+        }
         setMoreExams(result.items.length === 20);
       } catch (cause) {
         if (cancelled) return;
@@ -208,13 +234,17 @@ export default function AlertsCenter() {
 
   const refreshAlerts = useCallback(async () => {
     if (!examId || !assignedIds.has(examId)) return;
+    if (activeSession?.status === "SCHEDULED") {
+      setAlerts([]);
+      setLoading(false);
+      return;
+    }
     const stamp = ++alertGeneration.current;
     setLoading(true);
     setError("");
     try {
       const result = await listAlerts(examId, {
         ...(status === "ALL" ? {} : { status }),
-        ...(severity === "ALL" ? {} : { severity }),
         ...(selectedSessionId ? { groupSessionId: selectedSessionId } : {}),
         limit: 200,
       });
@@ -224,7 +254,7 @@ export default function AlertsCenter() {
     } finally {
       if (stamp === alertGeneration.current) setLoading(false);
     }
-  }, [assignedKey, examId, selectedSessionId, severity, status]);
+  }, [activeSession?.status, assignedKey, examId, selectedSessionId, status]);
 
   useEffect(() => {
     setAlerts([]);
@@ -271,8 +301,6 @@ export default function AlertsCenter() {
       if (status !== "ALL" && item.status !== status) {
         if (!(status === "NEW" && item.status === "UNACKNOWLEDGED")) return false;
       }
-      if (severity !== "ALL" && item.severity !== severity) return false;
-      if (sourceFilter !== "ALL" && (item.source || "AI") !== sourceFilter) return false;
       return (
         !normalized ||
         `${item.title} ${item.message} ${item.student_id} ${item.student_number || ""} ${item.attempt_id} ${item.alert_type}`
@@ -280,7 +308,7 @@ export default function AlertsCenter() {
           .includes(normalized)
       );
     });
-  }, [alerts, query, severity, sourceFilter, status]);
+  }, [alerts, query, status]);
 
   const handleAcknowledge = async (alert: InvigilatorAlert, dismiss = false) => {
     if (!alert.id || actionId) return;
@@ -369,68 +397,96 @@ export default function AlertsCenter() {
         )}
       </header>
 
-      {/* Filter Toolbar */}
+      {/* Filter Toolbar: Exactly two primary controls */}
       <section
         className="glass-panel grid gap-4 p-5 md:grid-cols-4"
         aria-label="Alert filters"
       >
         <label className="space-y-1 text-xs text-white/80 md:col-span-1">
-          Assigned exam
+          Examination Status
           <select
-            aria-label="Assigned exam"
+            aria-label="Examination status"
             className={input}
-            value={selectedExamAllowed ? examId : ""}
-            disabled={examLoading || exams.length === 0}
+            value={statusFilter}
             onChange={(event) => {
-              const newExamId = event.target.value;
-              setExamId(newExamId);
-              setSelectedSessionId("");
-            }}
-          >
-            <option value="">
-              {examLoading ? "Loading assigned exams…" : "Select an exam"}
-            </option>
-            {exams.map((exam) => (
-              <option key={exam.id} value={exam.id}>
-                {exam.title} — {exam.course}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="space-y-1 text-xs text-white/80 md:col-span-1">
-          Group session
-          <select
-            aria-label="Group session"
-            className={input}
-            value={selectedSessionId}
-            disabled={!selectedExamAllowed && groupSessions.length === 0}
-            onChange={(event) => {
-              const newSessId = event.target.value;
-              setSelectedSessionId(newSessId);
-              if (newSessId) {
-                const match = groupSessions.find((s) => s.id === newSessId);
-                if (match && match.exam_id && match.exam_id !== examId) {
-                  setExamId(match.exam_id);
+              const newStatus = event.target.value as any;
+              setStatusFilter(newStatus);
+              const compatible = groupSessions.filter((s) => {
+                if (newStatus === "ALL") return true;
+                const st = s.status?.toUpperCase();
+                if (newStatus === "CANCELED") return st === "CANCELLED" || st === "CANCELED";
+                return st === newStatus;
+              });
+              if (compatible.length > 0) {
+                if (!compatible.some((s) => s.id === selectedSessionId)) {
+                  setSelectedSessionId(compatible[0].id);
+                  setExamId(compatible[0].exam_id);
                 }
+              } else {
+                setSelectedSessionId("");
               }
             }}
           >
-            <option value="">
-              {examId ? "All sessions in selected exam" : "All authorized sessions"}
-            </option>
-            {(examId
-              ? groupSessions.filter((s) => s.exam_id === examId)
-              : groupSessions
-            ).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title} [{s.session_code}] ({s.status})
-              </option>
-            ))}
+            <option value="ALL">ALL (All Lifecycle States)</option>
+            <option value="SCHEDULED">SCHEDULED (Upcoming)</option>
+            <option value="LIVE">LIVE (In Progress)</option>
+            <option value="COMPLETED">COMPLETED (Archived)</option>
+            <option value="CANCELED">CANCELED (Withdrawn)</option>
           </select>
         </label>
 
         <label className="space-y-1 text-xs text-white/80 md:col-span-2">
+          Select Examination
+          <select
+            aria-label="Assigned exam"
+            className={input}
+            value={selectedSessionId || (exams.length > 0 ? examId : "")}
+            disabled={examLoading}
+            onChange={(event) => {
+              const val = event.target.value;
+              const match = groupSessions.find((s) => s.id === val);
+              if (match) {
+                setSelectedSessionId(match.id);
+                setExamId(match.exam_id);
+              } else {
+                setExamId(val);
+                setSelectedSessionId("");
+              }
+            }}
+          >
+            {groupSessions.length > 0 ? (
+              <>
+                <option value="">Select an examination session</option>
+                {filteredSessions.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title} — {s.session_code} — {s.scheduled_start ? new Date(s.scheduled_start).toLocaleDateString() : "Date unassigned"} — {s.status}
+                  </option>
+                ))}
+              </>
+            ) : (
+              <>
+                <option value="">{examLoading ? "Loading assigned exams…" : "Select an exam"}</option>
+                {exams.map((exam) => (
+                  <option key={exam.id} value={exam.id}>
+                    {exam.title} — {exam.course}
+                  </option>
+                ))}
+              </>
+            )}
+          </select>
+        </label>
+
+        <div className="flex flex-wrap items-end gap-2 md:col-span-1">
+          <button
+            className={button}
+            onClick={() => void refreshAlerts()}
+            disabled={!selectedExamAllowed || loading}
+          >
+            <RefreshCw aria-hidden className="h-3.5 w-3.5" /> Refresh alerts
+          </button>
+        </div>
+
+        <label className="space-y-1 text-xs text-white/80 md:col-span-4">
           Search alerts
           <span className="relative block">
             <Search
@@ -447,71 +503,6 @@ export default function AlertsCenter() {
             />
           </span>
         </label>
-
-        <label className="space-y-1 text-xs text-white/80">
-          Status
-          <select
-            aria-label="Alert status"
-            className={input}
-            value={status}
-            disabled={!selectedExamAllowed || loading}
-            onChange={(event) => setStatus(event.target.value as AlertStatus | "ALL")}
-          >
-            <option value="ALL">All statuses</option>
-            {statuses.map((item) => (
-              <option key={item} value={item}>
-                {item.replaceAll("_", " ")}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="space-y-1 text-xs text-white/80">
-          Severity
-          <select
-            aria-label="Alert severity"
-            className={input}
-            value={severity}
-            disabled={!selectedExamAllowed || loading}
-            onChange={(event) =>
-              setSeverity(event.target.value as AlertSeverity | "ALL")
-            }
-          >
-            <option value="ALL">All severities</option>
-            {severities.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="space-y-1 text-xs text-white/80">
-          Source
-          <select
-            aria-label="Alert source"
-            className={input}
-            value={sourceFilter}
-            disabled={!selectedExamAllowed || loading}
-            onChange={(event) =>
-              setSourceFilter(event.target.value as AlertSource | "ALL")
-            }
-          >
-            <option value="ALL">All sources</option>
-            <option value="AI">Face AI Telemetry</option>
-            <option value="MANUAL">Proctor Manual</option>
-          </select>
-        </label>
-
-        <div className="flex flex-wrap items-end gap-2 md:col-span-1">
-          <button
-            className={button}
-            onClick={() => void refreshAlerts()}
-            disabled={!selectedExamAllowed || loading}
-          >
-            <RefreshCw aria-hidden className="h-3.5 w-3.5" /> Refresh alerts
-          </button>
-        </div>
 
         <div className="flex flex-wrap items-center gap-3 md:col-span-4 border-t border-white/10 pt-3">
           <span
@@ -594,26 +585,63 @@ export default function AlertsCenter() {
         </nav>
       ) : null}
 
-      {selectedExamAllowed && loading && (
+      {activeSession?.status === "SCHEDULED" && (
+        <div role="status" className="glass-panel p-6 border border-blue-500/30 bg-blue-950/20 text-blue-200 space-y-2">
+          <div className="flex items-center gap-2 text-blue-400 font-bold text-sm">
+            <Clock className="w-5 h-5 shrink-0" />
+            <span>Examination has not started. Monitoring alerts are not available yet.</span>
+          </div>
+          <p className="text-xs text-blue-300/80">
+            Session <strong>{activeSession.session_code}</strong> ({activeSession.title}) is scheduled for {formatTime(activeSession.scheduled_start)}. Telemetry and real-time alerts will stream when the examination commences.
+          </p>
+          {activeSession.assignment_status === "PENDING" && (
+            <p className="text-xs text-amber-300 font-medium flex items-center gap-1.5 pt-1 border-t border-blue-500/20">
+              <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+              Invigilator acceptance pending: {activeSession.primary_invigilator_name || "Unassigned"}.
+            </p>
+          )}
+        </div>
+      )}
+
+      {(activeSession?.status === "CANCELLED" || activeSession?.status === "CANCELED") && (
+        <div role="status" className="glass-panel p-6 border border-red-500/30 bg-red-950/20 text-red-200 space-y-2">
+          <div className="flex items-center gap-2 text-red-400 font-bold text-sm">
+            <XCircle className="w-5 h-5 shrink-0" />
+            <span>Examination was cancelled.</span>
+          </div>
+          <p className="text-xs text-red-300/80">
+            Session <strong>{activeSession.session_code}</strong> ({activeSession.title}) was cancelled and withdrawn.
+          </p>
+          {activeSession.cancellation_reason && (
+            <p className="text-xs text-red-300 font-mono pt-1 border-t border-red-500/20">
+              Reason: "{activeSession.cancellation_reason}"
+            </p>
+          )}
+        </div>
+      )}
+
+      {selectedExamAllowed && loading && activeSession?.status !== "SCHEDULED" && activeSession?.status !== "CANCELLED" && activeSession?.status !== "CANCELED" && (
         <p role="status" className="text-sm text-white/70">
           Loading saved alerts…
         </p>
       )}
 
-      {selectedExamAllowed && !loading && visible.length === 0 && (
+      {selectedExamAllowed && !loading && visible.length === 0 && activeSession?.status !== "SCHEDULED" && activeSession?.status !== "CANCELLED" && activeSession?.status !== "CANCELED" && (
         <div role="status" className="glass-panel p-6 text-sm text-white/80 space-y-1.5 border border-white/10">
           <p className="font-semibold text-emerald-300 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             {alerts.length === 0
               ? selectedSessionId
-                ? "No alerts recorded for this session."
+                ? activeSession?.status === "COMPLETED"
+                  ? "No archived incidents recorded for this completed session."
+                  : "No alerts recorded for this session."
                 : "No saved alerts for this exam."
               : "No alerts match these filters."}
           </p>
           <p className="text-xs text-white/60">
             {alerts.length === 0
               ? "No alerts recorded in this scope. (Note: Zero alerts does not guarantee candidate compliance; continuous invigilator vigilance remains required.)"
-              : "Try adjusting your search query, status, or severity filter."}
+              : "Try adjusting your search query filter."}
           </p>
         </div>
       )}

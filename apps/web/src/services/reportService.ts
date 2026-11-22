@@ -22,6 +22,7 @@ export interface AssociatedSessionSummary {
 
 export interface DashboardStatsResponse {
   total_sessions: number;
+  total_alerts?: number;
   scheduled_sessions: number;
   live_sessions: number;
   completed_sessions: number;

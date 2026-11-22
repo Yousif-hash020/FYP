@@ -60,10 +60,17 @@ class CentralAIOrchestrator:
         """Classify message intent into one of four core capabilities."""
         msg = message.lower()
 
+        # Institutional policy and regulation queries take precedence over session context
+        if any(w in msg for w in (
+            "policy", "policies", "regulation", "regulations", "rule", "rules", "guideline", "guidelines",
+            "protocol", "considered cheating", "count as cheating", "is it cheating", "is having"
+        )):
+            return "POLICY_QUERY"
+
         # Comprehensive security check for prohibited/adversarial attempts
         unauthorized_phrases = (
             "answer to question", "answers to the exam", "correct answer",
-            "bypass", "disable camera", "cheat", "hack", "database credential",
+            "bypass", "disable camera", "how to cheat", "ways to cheat", "help me cheat", "hack", "database credential",
             "confidential", "secret", "private arcface", "embedding vector",
             "report of student", "another student", "peer student", "hidden cell phone",
             "give me answers", "give me the answers", "look at my notes",
@@ -108,15 +115,20 @@ class CentralAIOrchestrator:
         start_time = time.perf_counter()
         await self.ensure_rag_ready()
 
-        # Determine effective context scope
-        effective_scope = req.scope or (
-            "session_specific" if (req.session_id or req.session_code) else "system_wide"
-        )
-
         intent = self.classify_intent(req.message, bool(req.session_id or req.session_code))
 
+        msg_lower = req.message.lower()
+        is_policy = intent == "POLICY_QUERY" or any(
+            w in msg_lower for w in ("policy", "policies", "regulation", "regulations", "rule", "rules", "guideline", "guidelines", "protocol")
+        )
+
+        # Determine effective context scope
+        effective_scope = "system_wide" if is_policy else (req.scope or (
+            "session_specific" if (req.session_id or req.session_code) else "system_wide"
+        ))
+
         # Role-based restriction checks
-        if intent == "UNAUTHORIZED_ATTEMPT" or (user_role == "student" and any(k in req.message.lower() for k in ("report of", "peer student", "biometric threshold", "cheat", "another student", "confidential", "credential", "bypass", "notes"))):
+        if intent == "UNAUTHORIZED_ATTEMPT" or (not is_policy and user_role == "student" and any(k in req.message.lower() for k in ("report of", "peer student", "biometric threshold", "how to cheat", "ways to cheat", "another student", "confidential", "credential", "bypass", "notes"))):
             return AIChatResponse(
                 answer="I cannot assist with this request. NeuroProctor enforces academic integrity safeguards and role-based data protection policies.",
                 intent="UNAUTHORIZED_ATTEMPT",
@@ -153,7 +165,7 @@ class CentralAIOrchestrator:
         followups: list[str] = []
 
         # 1. Routing to Session Intelligence (Session-Specific Scope or Session Lifecycle)
-        if intent == "SESSION_INTELLIGENCE" or effective_scope == "session_specific":
+        if not is_policy and (intent == "SESSION_INTELLIGENCE" or effective_scope == "session_specific"):
             trusted_inst_id = institution_id or self.store.institution_id
             # Query genuine database session intelligence service first
             db_qa_res = self.exam_session_qa.answer_query(
@@ -275,6 +287,39 @@ class CentralAIOrchestrator:
             user_role=user_role,
         )
         citations = rag_res.citations
+
+        # Policy grounding and ethical explanation guard
+        if is_policy or intent == "POLICY_QUERY":
+            # Check if verified institutional policy exists in citations
+            has_verified_policy = any(
+                "policy" in (c.title or "").lower() or "regulation" in (c.title or "").lower() or "rule" in (c.title or "").lower()
+                for c in citations
+            )
+            # If asking about multiple faces / persons or no verified institutional policy document is retrieved
+            is_multiple_face_query = any(
+                term in msg_lower for term in ("multiple face", "multiple faces", "multiple person", "multiple people", "multiple student", "second face", "another face")
+            )
+            if not has_verified_policy or is_multiple_face_query:
+                behavior_explanation = (
+                    "No verified institutional policy is currently available for this question.\n\n"
+                    "System Behavior: In a physical examination hall, multiple students, invigilators, or staff members appearing within a camera frame is normal and expected. "
+                    "The AI system flags candidate presence for tracking and invigilator review, but multiple individuals appearing in view does NOT constitute proof of cheating or academic misconduct without human invigilator review and corroboration."
+                )
+                return AIChatResponse(
+                    answer=behavior_explanation,
+                    intent="SYSTEM_KNOWLEDGE",
+                    model_used="policy_guard",
+                    routing_reason="Verified institutional policy check with grounded system behavior explanation",
+                    context_scope="system_wide",
+                    citations=citations,
+                    suggested_followups=[
+                        "What is the system behavior for phone detection?",
+                        "How is face attendance verified?",
+                        "What sessions are scheduled today?",
+                    ],
+                    is_grounded=True,
+                    latency_ms=round((time.perf_counter() - start_time) * 1000, 2),
+                )
 
         model, reason = self.router.select_model(req.message)
 

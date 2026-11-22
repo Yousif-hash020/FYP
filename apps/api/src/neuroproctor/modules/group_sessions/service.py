@@ -66,6 +66,27 @@ def _parse_uuid(val: Any) -> UUID | None:
         return None
 
 
+def _parse_scheduled_datetime(dt: datetime | str | None, tz_name: str | None = None) -> datetime | None:
+    if dt is None:
+        return None
+    if isinstance(dt, str):
+        try:
+            dt = datetime.fromisoformat(dt)
+        except Exception:
+            return None
+    if dt.tzinfo is None:
+        if tz_name and tz_name.strip() and tz_name.strip().upper() != "UTC":
+            try:
+                import zoneinfo
+                tz = zoneinfo.ZoneInfo(tz_name.strip())
+                dt = dt.replace(tzinfo=tz)
+            except Exception:
+                dt = dt.replace(tzinfo=UTC)
+        else:
+            dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
+
+
 def _record_session_lifecycle_event(
     session: Any,
     institution_id: UUID,
@@ -465,8 +486,8 @@ class GroupSessionService:
             return results
 
     def check_conflicts(self, institution_id: UUID, req: ConflictCheckRequest) -> ConflictCheckResponse:
-        start = _to_utc(req.scheduled_start)
-        end = _to_utc(req.scheduled_end)
+        start = _parse_scheduled_datetime(req.scheduled_start, getattr(req, "timezone", None))
+        end = _parse_scheduled_datetime(req.scheduled_end, getattr(req, "timezone", None))
         if not start or not end or end <= start:
             raise ApiError("INVALID_SCHEDULE", "scheduled_end must be greater than scheduled_start.", 400)
 
@@ -573,8 +594,8 @@ class GroupSessionService:
         admin_email: str | None,
         req: CreateGroupSessionRequest,
     ) -> GroupSessionResponse:
-        start = _to_utc(req.scheduled_start)
-        end = _to_utc(req.scheduled_end)
+        start = _parse_scheduled_datetime(req.scheduled_start, getattr(req, "timezone", None))
+        end = _parse_scheduled_datetime(req.scheduled_end, getattr(req, "timezone", None))
         if not start or not end or end <= start:
             raise ApiError("INVALID_SCHEDULE", "scheduled_end must be later than scheduled_start.", 400)
 
@@ -686,7 +707,7 @@ class GroupSessionService:
                 assignment_status="PENDING",
                 assigned_at=now,
                 room_location=req.room_location.strip() if req.room_location else None,
-                is_demo=True,
+                is_demo=False,
                 created_at=now,
             )
             session.add(group_session)
@@ -704,7 +725,7 @@ class GroupSessionService:
                     attendance_status="SCHEDULED",
                     individual_monitoring_status="ACTIVE",
                     compliance_score=1.0,
-                    is_demo=True,
+                    is_demo=False,
                 )
                 session.add(p)
                 # Session-specific attendance record initialized (NP-FEATURE-21)
@@ -851,8 +872,8 @@ class GroupSessionService:
         admin_email: str | None,
         req: CreateAndScheduleExamRequest,
     ) -> GroupSessionResponse:
-        start = _to_utc(req.scheduled_start)
-        end = _to_utc(req.scheduled_end)
+        start = _parse_scheduled_datetime(req.scheduled_start, getattr(req, "timezone", None))
+        end = _parse_scheduled_datetime(req.scheduled_end, getattr(req, "timezone", None))
         if not start or not end or end <= start:
             raise ApiError("INVALID_SCHEDULE", "scheduled_end must be later than scheduled_start.", 400)
 
@@ -991,7 +1012,7 @@ class GroupSessionService:
                 assigned_at=now,
                 room_location=req.room_location.strip() if req.room_location else None,
                 timezone=req.timezone or "UTC",
-                is_demo=True,
+                is_demo=False,
                 created_at=now,
             )
             session.add(group_session)
@@ -1009,7 +1030,7 @@ class GroupSessionService:
                     attendance_status="SCHEDULED",
                     individual_monitoring_status="ACTIVE",
                     compliance_score=1.0,
-                    is_demo=True,
+                    is_demo=False,
                 )
                 session.add(p)
                 # Session-specific attendance record initialized (NP-FEATURE-21)
@@ -1156,8 +1177,8 @@ class GroupSessionService:
         session_identifier: str | UUID,
         req: UpdateGroupSessionScheduleRequest,
     ) -> GroupSessionResponse:
-        start = _to_utc(req.scheduled_start)
-        end = _to_utc(req.scheduled_end)
+        start = _parse_scheduled_datetime(req.scheduled_start, getattr(req, "timezone", None))
+        end = _parse_scheduled_datetime(req.scheduled_end, getattr(req, "timezone", None))
         if not start or not end or end <= start:
             raise ApiError("INVALID_SCHEDULE", "scheduled_end must be later than scheduled_start.", 400)
 
@@ -1355,8 +1376,9 @@ class GroupSessionService:
                     new_values["room_location"] = new_loc
 
             # 4. Update Schedule & Duration
-            eff_start = _to_utc(req.scheduled_start) if req.scheduled_start else gs.scheduled_start
-            eff_end = _to_utc(req.scheduled_end) if req.scheduled_end else gs.scheduled_end
+            eff_tz = req.timezone or getattr(gs, "timezone", None)
+            eff_start = _parse_scheduled_datetime(req.scheduled_start, eff_tz) if req.scheduled_start else gs.scheduled_start
+            eff_end = _parse_scheduled_datetime(req.scheduled_end, eff_tz) if req.scheduled_end else gs.scheduled_end
             if eff_end <= eff_start:
                 raise ApiError("INVALID_SCHEDULE", "scheduled_end must be later than scheduled_start.", 400)
             dur = int((eff_end - eff_start).total_seconds() / 60)
@@ -1624,14 +1646,28 @@ class GroupSessionService:
                     target_ids.append(invig_cred.id)
                     if invig_cred.invigilator_id:
                         target_ids.append(invig_cred.invigilator_id)
-                elif user_id:
+                demo_invig = session.scalar(
+                    select(DemoInvigilatorRow).where(
+                        DemoInvigilatorRow.institution_id == institution_id,
+                        or_(
+                            func.lower(DemoInvigilatorRow.email) == (user_email or "").lower().strip(),
+                            func.cast(DemoInvigilatorRow.id, String) == str(user_id),
+                        ),
+                    )
+                )
+                if demo_invig and demo_invig.id not in target_ids:
+                    target_ids.append(demo_invig.id)
+                elif user_id and not target_ids:
                     try:
                         target_ids.append(UUID(str(user_id)))
                     except Exception:
                         pass
 
                 if target_ids:
-                    stmt = stmt.where(DemoGroupSessionRow.primary_invigilator_id.in_(target_ids))
+                    stmt = stmt.where(
+                        DemoGroupSessionRow.primary_invigilator_id.in_(target_ids),
+                        ~DemoGroupSessionRow.title.like("Session % - %")
+                    )
                 else:
                     return []
 
@@ -1740,7 +1776,18 @@ class GroupSessionService:
                     target_ids.append(invig_cred.id)
                     if invig_cred.invigilator_id:
                         target_ids.append(invig_cred.invigilator_id)
-                elif parsed_user_id:
+                demo_invig = session.scalar(
+                    select(DemoInvigilatorRow).where(
+                        DemoInvigilatorRow.institution_id == institution_id,
+                        or_(
+                            func.lower(DemoInvigilatorRow.email) == (user_email or "").lower().strip(),
+                            func.cast(DemoInvigilatorRow.id, String) == str(user_id),
+                        ),
+                    )
+                )
+                if demo_invig and demo_invig.id not in target_ids:
+                    target_ids.append(demo_invig.id)
+                elif parsed_user_id and not target_ids:
                     target_ids.append(parsed_user_id)
 
                 if gs.primary_invigilator_id not in target_ids:
@@ -2285,7 +2332,18 @@ class GroupSessionService:
                     target_ids.append(invig_cred.id)
                     if invig_cred.invigilator_id:
                         target_ids.append(invig_cred.invigilator_id)
-                elif parsed_user_id:
+                demo_invig = session.scalar(
+                    select(DemoInvigilatorRow).where(
+                        DemoInvigilatorRow.institution_id == institution_id,
+                        or_(
+                            func.lower(DemoInvigilatorRow.email) == (user_email or "").lower().strip(),
+                            func.cast(DemoInvigilatorRow.id, String) == str(user_id),
+                        ),
+                    )
+                )
+                if demo_invig and demo_invig.id not in target_ids:
+                    target_ids.append(demo_invig.id)
+                elif parsed_user_id and not target_ids:
                     target_ids.append(parsed_user_id)
 
                 if gs.primary_invigilator_id not in target_ids:
@@ -2298,17 +2356,19 @@ class GroupSessionService:
             # Scheduled start time validation
             sched_start = _to_utc(gs.scheduled_start)
             if sched_start and now < sched_start:
+                time_diff = (sched_start - now).total_seconds()
                 if not is_admin:
-                    raise ApiError(
-                        "EARLY_START_PROHIBITED",
-                        f"Examination cannot be started before its scheduled start time ({sched_start.isoformat()}). Current server time: {now.isoformat()}.",
-                        400,
-                    )
+                    if time_diff > 900:
+                        raise ApiError(
+                            "EARLY_START_PROHIBITED",
+                            f"Examination cannot be started more than 15 minutes before its scheduled start time ({sched_start.strftime('%Y-%m-%d %H:%M:%S UTC')}). Current server time: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}.",
+                            400,
+                        )
                 else:
                     if not req.early_start_override or not req.override_reason:
                         raise ApiError(
                             "EARLY_START_OVERRIDE_REQUIRED",
-                            f"Session scheduled start time is {sched_start.isoformat()}. Admin early start requires 'early_start_override: true' and an audit-logged 'override_reason'.",
+                            f"Session scheduled start time is {sched_start.strftime('%Y-%m-%d %H:%M:%S UTC')}. Admin early start requires 'early_start_override: true' and an audit-logged 'override_reason'.",
                             400,
                         )
                     logger.warning(
@@ -2428,7 +2488,18 @@ class GroupSessionService:
                     target_ids.append(invig_cred.id)
                     if invig_cred.invigilator_id:
                         target_ids.append(invig_cred.invigilator_id)
-                elif parsed_user_id:
+                demo_invig = session.scalar(
+                    select(DemoInvigilatorRow).where(
+                        DemoInvigilatorRow.institution_id == institution_id,
+                        or_(
+                            func.lower(DemoInvigilatorRow.email) == (user_email or "").lower().strip(),
+                            func.cast(DemoInvigilatorRow.id, String) == str(user_id),
+                        ),
+                    )
+                )
+                if demo_invig and demo_invig.id not in target_ids:
+                    target_ids.append(demo_invig.id)
+                elif parsed_user_id and not target_ids:
                     target_ids.append(parsed_user_id)
 
                 if gs.primary_invigilator_id not in target_ids:
@@ -2868,7 +2939,18 @@ class GroupSessionService:
                     target_ids.append(invig_cred.id)
                     if invig_cred.invigilator_id:
                         target_ids.append(invig_cred.invigilator_id)
-                elif parsed_user_id:
+                demo_invig = session.scalar(
+                    select(DemoInvigilatorRow).where(
+                        DemoInvigilatorRow.institution_id == institution_id,
+                        or_(
+                            func.lower(DemoInvigilatorRow.email) == (user_email or "").lower().strip(),
+                            func.cast(DemoInvigilatorRow.id, String) == str(user_id),
+                        ),
+                    )
+                )
+                if demo_invig and demo_invig.id not in target_ids:
+                    target_ids.append(demo_invig.id)
+                elif parsed_user_id and not target_ids:
                     target_ids.append(parsed_user_id)
 
                 if gs.primary_invigilator_id not in target_ids:

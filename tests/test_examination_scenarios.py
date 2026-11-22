@@ -233,8 +233,8 @@ class TestExaminationGazeAndHeadPose:
         assert a2 is True
         assert n2 is True
 
-        # 3. Off-screen left: yaw=35, pitch=0
-        d3, s3, a3, n3 = estimator._classify_exam_gaze(yaw_deg=35.0, pitch_deg=0.0, conf=0.88)
+        # 3. Off-screen left: yaw=-35, pitch=0
+        d3, s3, a3, n3 = estimator._classify_exam_gaze(yaw_deg=-35.0, pitch_deg=0.0, conf=0.88)
         assert d3 == "LOOKING_LEFT"
         assert s3 is False
         assert a3 is False

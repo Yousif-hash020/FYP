@@ -468,7 +468,7 @@ export default function LiveMonitoring() {
   const scheduledStartTime = activeSession?.scheduled_start
     ? new Date(activeSession.scheduled_start).getTime()
     : 0;
-  const isEarly = scheduledStartTime > 0 && currentTime < scheduledStartTime;
+  const isEarly = scheduledStartTime > 0 && currentTime < (scheduledStartTime - 15 * 60 * 1000);
   const countdownSeconds = Math.max(0, Math.floor((scheduledStartTime - currentTime) / 1000));
   const countdownStr = `${Math.floor(countdownSeconds / 60)}m ${countdownSeconds % 60}s`;
 
@@ -1443,6 +1443,23 @@ export default function LiveMonitoring() {
         </div>
       </header>
 
+      {/* Operational Error Banner */}
+      {sessionError && (
+        <div className="p-3.5 bg-red-950/80 border-2 border-red-500 rounded-lg flex items-center justify-between gap-3 text-red-200 text-xs font-mono shadow-lg">
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+            <span><strong>Action Failed:</strong> {sessionError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSessionError("")}
+            className="text-red-400 hover:text-white shrink-0 p-1"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Examination Session Operational Lifecycle Header */}
       {activeSession && (
         <div className="glass-panel p-4 border border-blue-500/30 bg-slate-950/70 rounded-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -1491,11 +1508,11 @@ export default function LiveMonitoring() {
                     ) : (
                       <button
                         type="button"
-                        disabled
-                        title="Ordinary invigilators cannot start before scheduled start time."
-                        className="px-3.5 py-2 bg-white/5 border border-white/20 text-white/40 text-xs font-mono uppercase rounded cursor-not-allowed"
+                        disabled={lifecycleActionLoading}
+                        onClick={() => void handleStartSession(false)}
+                        className="px-3.5 py-2 bg-emerald-600/80 hover:bg-emerald-500 text-white text-xs font-mono font-bold uppercase rounded flex items-center gap-1.5 shadow"
                       >
-                        Start Examination
+                        <Play className="w-3.5 h-3.5" /> Start Examination
                       </button>
                     )}
                   </div>
@@ -1658,505 +1675,225 @@ export default function LiveMonitoring() {
         aria-label="Invigilator Station Camera"
         className="glass-panel p-5 border-white/20 bg-black/60 space-y-5"
       >
-        {/* Hub Header & Layout Switcher */}
+        {/* Hub Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div className="flex items-center gap-3">
             <Camera className="w-6 h-6 text-blue-400" />
             <div>
               <h2 className="text-base font-bold uppercase tracking-widest text-white flex items-center gap-2">
-                Invigilator Dual-Camera Surveillance Hub
+                Invigilator Examination Surveillance
                 <span className="px-2 py-0.5 text-[10px] font-mono bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded">
-                  2 Cameras Active
+                  {stationCameraActive ? "● Webcam Active" : "○ Webcam Ready"}
                 </span>
               </h2>
               <p className="text-[11px] text-white/50 font-mono">
-                Primary: Invigilator Laptop Webcam · Secondary: Mobile Phone Room Overview (Hardware Encryption & WebRTC Relay)
+                Primary Surveillance: Invigilator Laptop Webcam · Real-Time Computer Vision & Face Verification
               </p>
-            </div>
-          </div>
-
-          {/* Layout Mode Selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase text-white/50 mr-1 hidden sm:inline">
-              Layout Mode:
-            </span>
-            <div className="flex items-center bg-white/5 border border-white/15 rounded p-0.5">
-              <button
-                onClick={() => setLayoutMode("dual_split")}
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase rounded flex items-center gap-1.5 transition-all ${layoutMode === "dual_split"
-                  ? "bg-blue-600 text-white font-bold"
-                  : "text-white/60 hover:text-white"
-                  }`}
-                title="Split Dual Screen (Side-by-Side)"
-              >
-                <Grid className="w-3.5 h-3.5" /> Dual Split
-              </button>
-              <button
-                onClick={() => setLayoutMode("pip")}
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase rounded flex items-center gap-1.5 transition-all ${layoutMode === "pip"
-                  ? "bg-blue-600 text-white font-bold"
-                  : "text-white/60 hover:text-white"
-                  }`}
-                title="Picture-in-Picture (PiP)"
-              >
-                <Layers className="w-3.5 h-3.5" /> PiP
-              </button>
-              <button
-                onClick={() => setLayoutMode("focus_laptop")}
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase rounded flex items-center gap-1.5 transition-all ${layoutMode === "focus_laptop"
-                  ? "bg-blue-600 text-white font-bold"
-                  : "text-white/60 hover:text-white"
-                  }`}
-                title="Focus Camera 1"
-              >
-                <Video className="w-3.5 h-3.5" /> Cam 1 Focus
-              </button>
-              <button
-                onClick={() => setLayoutMode("focus_mobile")}
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase rounded flex items-center gap-1.5 transition-all ${layoutMode === "focus_mobile"
-                  ? "bg-blue-600 text-white font-bold"
-                  : "text-white/60 hover:text-white"
-                  }`}
-                title="Focus Camera 2"
-              >
-                <Smartphone className="w-3.5 h-3.5" /> Cam 2 Focus
-              </button>
             </div>
           </div>
         </div>
 
-        {/* NP-BUG-16: Main Surveillance Feed Area & Persistent Live Alerts Panel */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          {/* Main Area: Dual Camera Feeds & Controls (xl:col-span-8) */}
-          <div className="xl:col-span-8 space-y-4">
-            {/* ======================================================================
-                CAMERA VIEWPORTS DISPLAY CONTAINER
-            ====================================================================== */}
-            <div
-              className={`grid gap-4 items-start ${layoutMode === "dual_split"
-                ? "grid-cols-1 md:grid-cols-2"
-                : layoutMode === "pip"
-                  ? "relative grid-cols-1"
-                  : "grid-cols-1 max-w-4xl mx-auto"
-                }`}
-            >
-              {/* ==================== CAMERA 1: LAPTOP WEBCAM ==================== */}
-              {(layoutMode === "dual_split" ||
-                layoutMode === "focus_laptop" ||
-                (layoutMode === "pip" && !pipSwapped)) && (
-                  <div className="bg-black/80 rounded-lg border border-white/15 relative overflow-hidden flex flex-col">
-                    <div className="flex items-center justify-between px-3 py-2 bg-white/5 border-b border-white/10 text-xs font-mono">
-                      <div className="flex items-center gap-2">
-                        <Video className="w-4 h-4 text-blue-400" />
-                        <span className="font-bold text-white uppercase">
-                          Camera 1: Invigilator Laptop Webcam
-                        </span>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 text-[9px] uppercase tracking-wider rounded border ${recordedModeActive
-                          ? "bg-purple-500/20 border-purple-500/50 text-purple-300 font-bold animate-pulse"
-                          : stationCameraActive
-                            ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 font-bold animate-pulse"
-                            : "bg-white/5 border-white/20 text-white/50"
-                          }`}
-                      >
-                        {recordedModeActive
-                          ? "● RECORDED TEST MODE"
-                          : stationCameraActive
-                            ? "● ONLINE (WEBCAM)"
-                            : "○ OFFLINE"}
-                      </span>
-                    </div>
-
-                    {/* Video Element & Overlays */}
-                    <div className="aspect-video bg-black relative flex items-center justify-center overflow-hidden">
-                      <video
-                        ref={laptopVideoRef}
-                        autoPlay
-                        playsInline
-                        muted
-                        className={`w-full h-full object-cover ${stationCameraActive && !recordedModeActive ? "block" : "hidden"}`}
-                      />
-                      <canvas
-                        ref={recordedCanvasRef}
-                        width={640}
-                        height={480}
-                        className={`w-full h-full object-cover ${recordedModeActive ? "block" : "hidden"}`}
-                      />
-                      {/* Live Detection Overlay Canvas */}
-                      <canvas
-                        ref={laptopOverlayCanvasRef}
-                        width={640}
-                        height={480}
-                        className="absolute inset-0 pointer-events-none w-full h-full object-cover"
-                      />
-
-                      {!stationCameraActive && !recordedModeActive && (
-                        <div className="text-center p-6 space-y-3">
-                          <Video className="w-10 h-10 text-white/20 mx-auto" />
-                          <p className="text-xs font-mono uppercase tracking-wider text-white/40">
-                            Laptop Webcam Offline
-                          </p>
-                          <div className="flex items-center justify-center gap-2 flex-wrap">
-                            <button
-                              type="button"
-                              onClick={() => void startStationCamera()}
-                              className="px-4 py-2 bg-blue-600/40 hover:bg-blue-600/60 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
-                            >
-                              <Play className="w-3.5 h-3.5 inline" /> Start Laptop Camera
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setRecordedModeActive(true)}
-                              className="px-4 py-2 bg-purple-600/40 hover:bg-purple-600/60 border border-purple-500 text-purple-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
-                            >
-                              <Sparkles className="w-3.5 h-3.5 inline text-purple-300" /> Recorded Test Mode
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Central Face AI HUD Overlay */}
-                      {(stationCameraActive || recordedModeActive) && laptopTelemetry && (
-                        <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            {/* Candidate-wise telemetry if present */}
-                            {laptopTelemetry.candidates && laptopTelemetry.candidates.length > 0 ? (
-                              laptopTelemetry.candidates.map((c) => (
-                                <span
-                                  key={c.track_id}
-                                  className={`px-2 py-0.5 rounded flex items-center gap-1 border ${c.phone_detected
-                                    ? "bg-red-600/30 border-red-500 text-red-200 font-bold animate-pulse"
-                                    : c.proximity_warning
-                                      ? "bg-amber-600/30 border-amber-500 text-amber-200 font-bold"
-                                      : c.writing_detected
-                                        ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold"
-                                        : "bg-blue-500/20 border-blue-400 text-blue-300"
-                                    }`}
-                                >
-                                  {c.writing_detected ? (
-                                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                                  ) : null}
-                                  CANDIDATE #{c.track_id}: {c.writing_detected ? "WRITING AT DESK (BENIGN)" : c.phone_detected ? "UNAUTHORIZED PHONE" : c.proximity_warning ? "PROXIMITY WARNING" : c.identity_status}
-                                </span>
-                              ))
-                            ) : (
-                              <>
-                                {/* Writing Posture Awareness */}
-                                {laptopTelemetry.is_writing ? (
-                                  <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold rounded flex items-center gap-1">
-                                    <CheckCircle2 className="w-3 h-3 text-emerald-400" /> NORMAL WRITING POSTURE (BENIGN)
-                                  </span>
-                                ) : (
-                                  <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 rounded">
-                                    FACE ORIENTATION: {laptopTelemetry.gaze_direction}
-                                  </span>
-                                )}
-
-                                {/* Composite Answer Sheet Detection */}
-                                {laptopTelemetry.composite_answer_sheet_detected && (
-                                  <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 rounded">
-                                    ANSWER SHEET DETECTED
-                                  </span>
-                                )}
-
-                                {/* Identity Verification */}
-                                {laptopTelemetry.identity_verified && (
-                                  <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 rounded">
-                                    ID VERIFIED
-                                  </span>
-                                )}
-                              </>
-                            )}
-
-                            {/* Authorized Invigilator Phone Filter Badge */}
-                            {laptopTelemetry.excluded_proctor_phone && (
-                              <span className="px-2 py-0.5 bg-blue-900/40 border border-blue-400 text-blue-200 text-[9px] rounded">
-                                [AUTHORIZED PROCTOR PHONE EXCLUDED]
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-2 text-white/70">
-                            <span>{laptopTelemetry.device}</span>
-                            <span>{laptopTelemetry.latency_ms}ms</span>
-                          </div>
-                        </div>
-                      )}
-
-                      {stationCameraActive && (
-                        <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/75 border border-white/20 text-[9px] font-mono text-white/90">
-                          [LIVE] STATION PROCTOR PREVIEW
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Camera 1 Controls Bar */}
-                    <div className="p-3 bg-white/5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-                      <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-                        <select
-                          aria-label="Select Video Input Device"
-                          value={selectedDeviceId}
-                          onChange={(e) => setSelectedDeviceId(e.target.value)}
-                          disabled={stationCameraActive}
-                          className="w-full bg-black border border-white/20 p-2 text-white text-xs rounded disabled:opacity-40"
-                        >
-                          {videoDevices.length === 0 && (
-                            <option value="">Default Camera / System Video</option>
-                          )}
-                          {videoDevices.map((d, i) => (
-                            <option key={d.deviceId || i} value={d.deviceId}>
-                              {d.label || `Camera ${i + 1}`}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        {stationCameraActive ? (
-                          <button
-                            type="button"
-                            onClick={stopStationCamera}
-                            className="px-3 py-1.5 bg-red-600/30 hover:bg-red-600/50 border border-red-500 text-red-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
-                          >
-                            <X className="w-3.5 h-3.5" /> Stop Camera
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => void startStationCamera()}
-                            className="px-3 py-1.5 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
-                          >
-                            <Play className="w-3.5 h-3.5" /> Start Camera
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {stationCameraError && (
-                      <div className="p-2.5 bg-red-500/10 border-t border-red-500/30 text-red-300 text-[11px]">
-                        {stationCameraError}
-                      </div>
-                    )}
+        {/* Main Surveillance Feed Area & Persistent Live Alerts Panel */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Main Area: Laptop Camera Feed & Controls (lg:col-span-8 xl:col-span-9) */}
+          <div className="lg:col-span-8 xl:col-span-9 space-y-4">
+            {/* CAMERA VIEWPORT DISPLAY CONTAINER */}
+            <div className="w-full">
+              {/* CAMERA 1: LAPTOP WEBCAM */}
+              <div className="bg-black/80 rounded-lg border border-white/15 relative overflow-hidden flex flex-col">
+                <div className="flex items-center justify-between px-3 py-2 bg-white/5 border-b border-white/10 text-xs font-mono">
+                  <div className="flex items-center gap-2">
+                    <Video className="w-4 h-4 text-blue-400" />
+                    <span className="font-bold text-white uppercase">
+                      Invigilator Monitoring Camera (Laptop Webcam)
+                    </span>
                   </div>
-                )}
+                  <span
+                    className={`px-2 py-0.5 text-[9px] uppercase tracking-wider rounded border ${recordedModeActive
+                      ? "bg-purple-500/20 border-purple-500/50 text-purple-300 font-bold animate-pulse"
+                      : stationCameraActive
+                        ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 font-bold animate-pulse"
+                        : "bg-white/5 border-white/20 text-white/50"
+                      }`}
+                  >
+                    {recordedModeActive
+                      ? "● RECORDED TEST MODE"
+                      : stationCameraActive
+                        ? "● ONLINE (WEBCAM)"
+                        : "○ OFFLINE"}
+                  </span>
+                </div>
 
-              {/* ==================== CAMERA 2: MOBILE PHONE CAMERA ==================== */}
-              {(layoutMode === "dual_split" ||
-                layoutMode === "focus_mobile" ||
-                (layoutMode === "pip" && pipSwapped)) && (
-                  <div className="bg-black/80 rounded-lg border border-white/15 relative overflow-hidden flex flex-col">
-                    <div className="flex items-center justify-between px-3 py-2 bg-white/5 border-b border-white/10 text-xs font-mono">
-                      <div className="flex items-center gap-2">
-                        <Smartphone className="w-4 h-4 text-emerald-400" />
-                        <span className="font-bold text-white uppercase">
-                          Camera 2: Invigilator Mobile Camera (Room / Desk)
-                        </span>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 text-[9px] uppercase tracking-wider rounded border ${mobileStreamActive
-                          ? mobileTransportMode === "webrtc"
-                            ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 font-bold animate-pulse"
-                            : "bg-amber-500/10 border-amber-500/40 text-amber-300 font-bold"
-                          : "bg-white/5 border-white/20 text-white/50"
-                          }`}
-                      >
-                        {mobileStreamActive
-                          ? mobileTransportMode === "webrtc"
-                            ? `● REAL WEBRTC (30 FPS capture · Direct Peer)`
-                            : `● FALLBACK RELAY (~${mobileFps || 4} FPS · JPEG Relay)`
-                          : "○ UNPAIRED"}
-                      </span>
-                    </div>
+                {/* Video Element & Overlays */}
+                <div className="aspect-video bg-black relative flex items-center justify-center overflow-hidden">
+                  <video
+                    ref={laptopVideoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className={`w-full h-full object-cover ${stationCameraActive && !recordedModeActive ? "block" : "hidden"}`}
+                  />
+                  <canvas
+                    ref={recordedCanvasRef}
+                    width={640}
+                    height={480}
+                    className={`w-full h-full object-cover ${recordedModeActive ? "block" : "hidden"}`}
+                  />
+                  {/* Live Detection Overlay Canvas */}
+                  <canvas
+                    ref={laptopOverlayCanvasRef}
+                    width={640}
+                    height={480}
+                    className="absolute inset-0 pointer-events-none w-full h-full object-cover"
+                  />
 
-                    {/* Mobile Video / Canvas Display */}
-                    <div className="aspect-video bg-black relative flex items-center justify-center overflow-hidden">
-                      <video
-                        ref={mobileVideoRef}
-                        autoPlay
-                        playsInline
-                        muted
-                        className={`w-full h-full object-cover ${mobileStreamActive && mobileTransportMode === "webrtc" ? "block" : "hidden"}`}
-                      />
-                      <canvas
-                        ref={mobileCanvasRef}
-                        className={`w-full h-full object-cover ${mobileStreamActive && mobileTransportMode !== "webrtc" ? "block" : "hidden"}`}
-                      />
-                      {/* Live Mobile Detection Overlay Canvas */}
-                      <canvas
-                        ref={mobileOverlayCanvasRef}
-                        width={640}
-                        height={480}
-                        className="absolute inset-0 pointer-events-none w-full h-full object-cover"
-                      />
-
-                      {!mobileStreamActive && (
-                        <div className="text-center p-6 space-y-3">
-                          <Smartphone className="w-10 h-10 text-white/20 mx-auto" />
-                          <p className="text-xs font-mono uppercase tracking-wider text-white/40">
-                            Mobile Overview Camera Not Connected
-                          </p>
-                          <p className="text-[11px] text-white/30 max-w-xs mx-auto">
-                            Pair your mobile phone as a secondary room/desk surveillance camera using a single-use pairing code.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => void handleOpenMobilePairing()}
-                            className="px-4 py-2 bg-emerald-600/40 hover:bg-emerald-600/60 border border-emerald-500 text-emerald-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5 mx-auto"
-                          >
-                            <QrCode className="w-3.5 h-3.5" /> Pair Mobile Camera
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Central Face AI HUD Overlay for Mobile Stream */}
-                      {(mobileStreamActive || recordedModeActive) && mobileTelemetry && (
-                        <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            {mobileTelemetry.candidates && mobileTelemetry.candidates.length > 0 ? (
-                              mobileTelemetry.candidates.map((c) => (
-                                <span
-                                  key={c.track_id}
-                                  className={`px-2 py-0.5 rounded flex items-center gap-1 border ${c.phone_detected
-                                    ? "bg-red-600/30 border-red-500 text-red-200 font-bold animate-pulse"
-                                    : c.proximity_warning
-                                      ? "bg-amber-600/30 border-amber-500 text-amber-200 font-bold"
-                                      : c.writing_detected
-                                        ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold"
-                                        : "bg-blue-500/20 border-blue-400 text-blue-300"
-                                    }`}
-                                >
-                                  {c.writing_detected ? (
-                                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                                  ) : null}
-                                  CANDIDATE #{c.track_id}: {c.writing_detected ? "WRITING AT DESK (BENIGN)" : c.phone_detected ? "UNAUTHORIZED PHONE" : c.proximity_warning ? "PROXIMITY WARNING" : c.identity_status}
-                                </span>
-                              ))
-                            ) : (
-                              <>
-                                {mobileTelemetry.is_writing ? (
-                                  <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold rounded">
-                                    ROOM / DESK FOCUS (BENIGN)
-                                  </span>
-                                ) : (
-                                  <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 rounded">
-                                    TRACKED: {mobileTelemetry.faces_detected} CANDIDATE(S)
-                                  </span>
-                                )}
-
-                                {mobileTelemetry.composite_answer_sheet_detected && (
-                                  <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 rounded">
-                                    DESK PAPERS VISIBLE
-                                  </span>
-                                )}
-
-                                {mobileTelemetry.phone_detected && (
-                                  <span className="px-2 py-0.5 bg-red-600/40 border border-red-500 text-red-200 font-bold rounded animate-pulse">
-                                    UNAUTHORIZED PHONE DETECTED
-                                  </span>
-                                )}
-                              </>
-                            )}
-
-                            {/* Excluded Authorized Proctor Phone Filter Badge */}
-                            {mobileTelemetry.excluded_proctor_phone && (
-                              <span className="px-2 py-0.5 bg-blue-900/40 border border-blue-400 text-blue-200 text-[9px] rounded">
-                                [AUTHORIZED PROCTOR PHONE EXCLUDED]
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-2 text-white/70">
-                            <span>{mobileTelemetry.device}</span>
-                            <span>{mobileTelemetry.latency_ms}ms</span>
-                          </div>
-                        </div>
-                      )}
-
-                      {mobileStreamActive && (
-                        <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/75 border border-white/20 text-[9px] font-mono text-emerald-400 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                          [LIVE] MOBILE ROOM OVERVIEW
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Camera 2 Controls Bar */}
-                    <div className="p-3 bg-white/5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-                      <div className="text-[11px] text-white/60">
-                        {mobileStreamActive ? (
-                          <span>
-                            {mobileTransportMode === "webrtc"
-                              ? "WebRTC Direct P2P Stream · ~30 FPS capture · Rear Camera"
-                              : `WebSocket JPEG Relay Fallback · ~${mobileFps || 4} FPS · Rear Camera`}
-                          </span>
-                        ) : (
-                          <span>Ready to pair mobile phone</span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
+                  {!stationCameraActive && !recordedModeActive && (
+                    <div className="text-center p-6 space-y-3">
+                      <Video className="w-10 h-10 text-white/20 mx-auto" />
+                      <p className="text-xs font-mono uppercase tracking-wider text-white/40">
+                        Laptop Webcam Offline
+                      </p>
+                      <div className="flex items-center justify-center gap-2 flex-wrap">
                         <button
                           type="button"
-                          onClick={() => void handleOpenMobilePairing()}
-                          className="px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs uppercase font-mono rounded flex items-center gap-1.5"
+                          onClick={() => void startStationCamera()}
+                          className="px-4 py-2 bg-blue-600/40 hover:bg-blue-600/60 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
                         >
-                          <QrCode className="w-3.5 h-3.5 text-blue-400" />
-                          {mobileStreamActive ? "Pairing Info" : "Pair Mobile"}
+                          <Play className="w-3.5 h-3.5 inline" /> Start Laptop Camera
                         </button>
-                        {mobileStreamActive && (
-                          <button
-                            type="button"
-                            onClick={() => void handleRevokeMobilePairing()}
-                            className="px-3 py-1.5 bg-red-600/30 hover:bg-red-600/50 border border-red-500 text-red-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
-                          >
-                            <X className="w-3.5 h-3.5" /> Disconnect
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => setRecordedModeActive(true)}
+                          className="px-4 py-2 bg-purple-600/40 hover:bg-purple-600/60 border border-purple-500 text-purple-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 inline text-purple-300" /> Recorded Test Mode
+                        </button>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-              {/* Picture-in-Picture Floating Thumbnail Viewport */}
-              {layoutMode === "pip" && (
-                <div
-                  onClick={() => setPipSwapped(!pipSwapped)}
-                  className="absolute bottom-16 right-4 w-56 aspect-video bg-black/90 rounded border-2 border-blue-500/60 shadow-2xl overflow-hidden cursor-pointer hover:border-blue-400 transition-all z-20"
-                  title="Click to Swap Primary & Secondary Viewports"
-                >
-                  <div className="relative w-full h-full flex items-center justify-center">
-                    {pipSwapped ? (
-                      stationCameraActive ? (
-                        <video
-                          ref={laptopVideoRef}
-                          autoPlay
-                          playsInline
-                          muted
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-[9px] font-mono text-white/50">Cam 1 Offline</span>
-                      )
-                    ) : mobileStreamActive ? (
-                      mobileTransportMode === "webrtc" ? (
-                        <video
-                          ref={mobileVideoRef}
-                          autoPlay
-                          playsInline
-                          muted
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <canvas ref={mobileCanvasRef} className="w-full h-full object-cover" />
-                      )
-                    ) : (
-                      <span className="text-[9px] font-mono text-white/50">Cam 2 Offline</span>
-                    )}
-                    <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 text-[8px] font-mono text-white/80 rounded">
-                      {pipSwapped ? "CAM 1 (CLICK TO SWAP)" : "CAM 2 (CLICK TO SWAP)"}
+                  {/* Central Face AI HUD Overlay */}
+                  {(stationCameraActive || recordedModeActive) && laptopTelemetry && (
+                    <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {/* Candidate-wise telemetry if present */}
+                        {laptopTelemetry.candidates && laptopTelemetry.candidates.length > 0 ? (
+                          laptopTelemetry.candidates.map((c) => (
+                            <span
+                              key={c.track_id}
+                              className={`px-2 py-0.5 rounded flex items-center gap-1 border ${c.phone_detected
+                                ? "bg-red-600/30 border-red-500 text-red-200 font-bold animate-pulse"
+                                : c.proximity_warning
+                                  ? "bg-amber-600/30 border-amber-500 text-amber-200 font-bold"
+                                  : c.writing_detected
+                                    ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold"
+                                    : "bg-blue-500/20 border-blue-400 text-blue-300"
+                                }`}
+                            >
+                              {c.writing_detected ? (
+                                <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                              ) : null}
+                              CANDIDATE #{c.track_id}: {c.writing_detected ? "WRITING AT DESK (BENIGN)" : c.phone_detected ? "UNAUTHORIZED PHONE" : c.proximity_warning ? "PROXIMITY WARNING" : c.identity_status}
+                            </span>
+                          ))
+                        ) : (
+                          <>
+                            {/* Writing Posture Awareness */}
+                            {laptopTelemetry.is_writing ? (
+                              <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold rounded flex items-center gap-1">
+                                <CheckCircle2 className="w-3 h-3 text-emerald-400" /> NORMAL WRITING POSTURE (BENIGN)
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 rounded">
+                                FACE ORIENTATION: {laptopTelemetry.gaze_direction}
+                              </span>
+                            )}
+
+                            {/* Composite Answer Sheet Detection */}
+                            {laptopTelemetry.composite_answer_sheet_detected && (
+                              <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 rounded">
+                                ANSWER SHEET DETECTED
+                              </span>
+                            )}
+
+                            {/* Identity Verification */}
+                            {laptopTelemetry.identity_verified && (
+                              <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 rounded">
+                                ID VERIFIED
+                              </span>
+                            )}
+                          </>
+                        )}
+
+                        {/* Authorized Invigilator Phone Filter Badge */}
+                        {laptopTelemetry.excluded_proctor_phone && (
+                          <span className="px-2 py-0.5 bg-blue-900/40 border border-blue-400 text-blue-200 text-[9px] rounded">
+                            [AUTHORIZED PROCTOR PHONE EXCLUDED]
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 text-white/70">
+                        <span>{laptopTelemetry.device}</span>
+                        <span>{laptopTelemetry.latency_ms}ms</span>
+                      </div>
                     </div>
+                  )}
+
+                  {stationCameraActive && (
+                    <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/75 border border-white/20 text-[9px] font-mono text-white/90">
+                      [LIVE] STATION PROCTOR PREVIEW
+                    </div>
+                  )}
+                </div>
+
+                {/* Camera 1 Controls Bar */}
+                <div className="p-3 bg-white/5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                  <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                    <select
+                      aria-label="Select Video Input Device"
+                      value={selectedDeviceId}
+                      onChange={(e) => setSelectedDeviceId(e.target.value)}
+                      disabled={stationCameraActive}
+                      className="w-full bg-black border border-white/20 p-2 text-white text-xs rounded disabled:opacity-40"
+                    >
+                      {videoDevices.length === 0 && (
+                        <option value="">Default Camera / System Video</option>
+                      )}
+                      {videoDevices.map((d, i) => (
+                        <option key={d.deviceId || i} value={d.deviceId}>
+                          {d.label || `Camera ${i + 1}`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    {stationCameraActive ? (
+                      <button
+                        type="button"
+                        onClick={stopStationCamera}
+                        className="px-3 py-1.5 bg-red-600/30 hover:bg-red-600/50 border border-red-500 text-red-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
+                      >
+                        <X className="w-3.5 h-3.5" /> Stop Camera
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void startStationCamera()}
+                        className="px-3 py-1.5 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
+                      >
+                        <Play className="w-3.5 h-3.5" /> Start Camera
+                      </button>
+                    )}
                   </div>
                 </div>
-              )}
+
+                {stationCameraError && (
+                  <div className="p-2.5 bg-red-500/10 border-t border-red-500/30 text-red-300 text-[11px]">
+                    {stationCameraError}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* System Specs & Biometric Safety Statement */}
@@ -2176,8 +1913,8 @@ export default function LiveMonitoring() {
             </div>
           </div>
 
-          {/* Right Side: Persistent Live Alerts & Warnings Panel (xl:col-span-4) - NP-BUG-16 */}
-          <div className="xl:col-span-4 w-full">
+          {/* Right Side: Persistent Live Alerts & Warnings Panel (lg:col-span-4 xl:col-span-3) */}
+          <div className="lg:col-span-4 xl:col-span-3 w-full">
             <aside
               aria-label="Live Proctoring Warnings Panel"
               className="glass-panel p-4 border-white/20 bg-black/85 rounded-xl space-y-3 flex flex-col h-full min-h-[500px]"
@@ -2683,21 +2420,10 @@ export default function LiveMonitoring() {
                 </div>
               </div>
 
-              {/* Student Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {(activeSession.participants || []).map((p, idx) => (
-                  <StudentMonitoringCard
-                    key={p.id}
-                    participant={p}
-                    index={idx}
-                    simulatorActive={simulatorActive}
-                    onInspect={() => setInspectStudent(p)}
-                    onManualAlert={() => {
-                      setManualAlertTarget(p);
-                      setManualAlertTitle(`Observation: ${p.student_name}`);
-                    }}
-                  />
-                ))}
+              {/* Student Roster Status */}
+              <div className="p-3 bg-white/5 border border-white/10 rounded flex items-center justify-between text-xs font-mono text-white/70">
+                <span>Roster: {activeSession.participants?.length || 0} enrolled candidate(s) under automated camera biometric surveillance.</span>
+                <span className="text-emerald-400 font-bold">Face Identification Active</span>
               </div>
             </div>
           )}

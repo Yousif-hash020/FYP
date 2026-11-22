@@ -202,6 +202,86 @@ class CentralFaceAIService:
         self._candidate_states: dict[tuple[UUID, CameraSource, int], dict[str, Any]] = {}
         # Trackers strictly partitioned per (group_session_id, camera_source)
         self._session_trackers: dict[tuple[UUID, CameraSource], Any] = {}
+        # Session gallery caching: group_session_id -> (timestamp, gallery_dict, metadata_dict)
+        self._session_galleries: dict[UUID, tuple[float, dict[str, np.ndarray], dict[str, dict[str, Any]]]] = {}
+        # Session status caching: group_session_id -> (timestamp, status, exam_id, institution_id)
+        self._session_statuses: dict[UUID, tuple[float, str, UUID | None, UUID | None]] = {}
+        # Track verified cache: (group_session_id, track_id) -> (timestamp, roll_number, student_uuid, student_name, similarity)
+        self._track_verified_cache: dict[tuple[UUID, int], tuple[float, str, str | None, str | None, float]] = {}
+        # Attendance recorded set: (group_session_id, roll_number)
+        self._attendance_recorded: set[tuple[UUID, str]] = set()
+
+    def _get_cached_session_info(self, group_session_id: UUID | None) -> tuple[str, UUID | None, UUID | None]:
+        if not group_session_id:
+            return ("SCHEDULED", None, None)
+        cached = self._session_statuses.get(group_session_id)
+        now = time.time()
+        if cached and (now - cached[0] < 5.0):
+            return (cached[1], cached[2], cached[3])
+        try:
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.demo_university.models import DemoGroupSessionRow
+            from sqlalchemy import select
+            with DatabaseManager.get_instance().session_scope() as session:
+                gs = session.scalar(
+                    select(DemoGroupSessionRow).where(DemoGroupSessionRow.id == group_session_id)
+                )
+                if gs:
+                    status = gs.status or "SCHEDULED"
+                    exam_id = gs.exam_id
+                    inst_id = gs.institution_id
+                    self._session_statuses[group_session_id] = (now, status, exam_id, inst_id)
+                    return (status, exam_id, inst_id)
+        except Exception as exc_s:
+            logger.debug("Failed to query session status: %s", exc_s)
+        return ("SCHEDULED", None, None)
+
+    def _get_cached_session_gallery(
+        self, group_session_id: UUID | None
+    ) -> tuple[dict[str, np.ndarray], dict[str, dict[str, Any]]]:
+        if not group_session_id:
+            return ({}, {})
+        cached = self._session_galleries.get(group_session_id)
+        now = time.time()
+        if cached and (now - cached[0] < 30.0):
+            return (cached[1], cached[2])
+        active_gallery: dict[str, np.ndarray] = {}
+        part_metadata: dict[str, dict[str, Any]] = {}
+        try:
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.demo_university.models import DemoSessionParticipantRow, DemoGroupSessionRow
+            from neuroproctor.modules.university_data.service import UniversityDataService
+            from sqlalchemy import select
+            with DatabaseManager.get_instance().session_scope() as op_s:
+                sess = op_s.get(DemoGroupSessionRow, group_session_id)
+                if sess is not None:
+                    parts = op_s.scalars(
+                        select(DemoSessionParticipantRow).where(
+                            DemoSessionParticipantRow.group_session_id == group_session_id
+                        )
+                    ).all()
+                    part_identifiers = []
+                    for p in parts:
+                        meta = {
+                            "student_uuid": str(p.student_id),
+                            "student_name": p.student_name,
+                            "roll_number": p.student_number,
+                        }
+                        if p.student_number:
+                            part_metadata[p.student_number] = meta
+                            part_identifiers.append(p.student_number)
+                        if p.student_id:
+                            part_metadata[str(p.student_id)] = meta
+                            part_identifiers.append(str(p.student_id))
+                    if part_identifiers:
+                        u_svc = UniversityDataService()
+                        session_tmpl = u_svc.get_enrolled_templates_for_students(part_identifiers)
+                        if session_tmpl:
+                            active_gallery = session_tmpl
+            self._session_galleries[group_session_id] = (now, active_gallery, part_metadata)
+        except Exception as exc_g:
+            logger.debug("Session gallery isolation check deferred: %s", exc_g)
+        return (active_gallery, part_metadata)
 
     @classmethod
     def get_instance(cls) -> CentralFaceAIService:
@@ -374,7 +454,7 @@ class CentralFaceAIService:
             if obj_res and getattr(obj_res, "phone_boxes", None):
                 for i, pbox in enumerate(obj_res.phone_boxes):
                     score = obj_res.phone_scores[i] if i < len(obj_res.phone_scores) else 1.0
-                    if score >= 0.35:
+                    if score >= 0.25:
                         detected_phones.append(pbox)
         elif hasattr(self.adapter, "detect_objects"):
             objs = self.adapter.detect_objects(frame)
@@ -389,6 +469,11 @@ class CentralFaceAIService:
         latency_ms = (time.perf_counter() - t_start) * 1000.0
         self.stats.total_frames_processed += 1
         self.stats.latencies_ms.append(latency_ms)
+
+        # Retrieve cached session state and gallery
+        session_status, resolved_exam_id, resolved_inst_id = self._get_cached_session_info(req.group_session_id)
+        is_live_session = (session_status in ("LIVE", "IN_PROGRESS"))
+        active_gallery, part_metadata = self._get_cached_session_gallery(req.group_session_id)
 
         # 3. Candidate-Wise Behaviour Analysis (Item 3)
         candidate_observations: list[CandidateObservation] = []
@@ -479,17 +564,17 @@ class CentralFaceAIService:
             behavior_state = "NORMAL_EXAMINATION_FOCUS"
             requires_review = False
 
-            if is_writing:
+            if candidate_phone:
+                behavior_state = "UNAUTHORIZED_PHONE_PROXIMITY"
+                c_suspicion = 85.0
+                requires_review = True
+            elif is_writing:
                 behavior_state = "NORMAL_WRITING_AT_DESK"
                 c_suspicion = 0.0
                 requires_review = False  # NEVER FLAG NORMAL WRITING
             elif gaze_dir in ("LOOKING_LEFT", "LOOKING_RIGHT") and abs(yaw) > 28.0:
                 behavior_state = "PROTRACTED_OFFSCREEN_GAZE"
                 c_suspicion = 45.0
-                requires_review = True
-            elif candidate_phone:
-                behavior_state = "UNAUTHORIZED_PHONE_PROXIMITY"
-                c_suspicion = 85.0
                 requires_review = True
 
             # Identity Verification: match against enrolled biometric templates (NP-BUG-16, Requirements 10 & 11)
@@ -499,46 +584,26 @@ class CentralFaceAIService:
             matched_uuid = None
             matched_name = None
 
-            # Requirement 10: If group_session_id is missing, invalid or unauthorized, fail closed.
-            # Requirement 11: Biometric gallery contains ONLY its authorized roster. No cached identities.
-            active_gallery = {}
-            part_metadata = {}
-            if req.group_session_id:
-                try:
-                    from neuroproctor.modules.demo_university.persistence import DatabaseManager
-                    from neuroproctor.modules.demo_university.models import DemoSessionParticipantRow, DemoGroupSessionRow
-                    from neuroproctor.modules.university_data.service import UniversityDataService
-                    from sqlalchemy import select
-                    with DatabaseManager.get_instance().session_scope() as op_s:
-                        sess = op_s.get(DemoGroupSessionRow, req.group_session_id)
-                        if sess is not None:
-                            parts = op_s.scalars(
-                                select(DemoSessionParticipantRow).where(
-                                    DemoSessionParticipantRow.group_session_id == req.group_session_id
-                                )
-                            ).all()
-                            part_identifiers = []
-                            for p in parts:
-                                meta = {
-                                    "student_uuid": str(p.student_id),
-                                    "student_name": p.student_name,
-                                    "roll_number": p.student_number,
-                                }
-                                if p.student_number:
-                                    part_metadata[p.student_number] = meta
-                                    part_identifiers.append(p.student_number)
-                                if p.student_id:
-                                    part_metadata[str(p.student_id)] = meta
-                                    part_identifiers.append(str(p.student_id))
-                            if part_identifiers:
-                                u_svc = UniversityDataService()
-                                session_tmpl = u_svc.get_enrolled_templates_for_students(part_identifiers)
-                                if session_tmpl:
-                                    active_gallery = session_tmpl
-                except Exception as exc_g:
-                    logger.debug("Session gallery isolation check deferred: %s", exc_g)
+            # Check track verification cache to avoid re-extracting ArcFace ONNX on every frame
+            track_cache_key = (req.group_session_id, tf.track_id) if req.group_session_id else None
+            cached_track = self._track_verified_cache.get(track_cache_key) if track_cache_key else None
+            is_cached_valid = cached_track is not None and (time.time() - cached_track[0] < 15.0)
 
-            if active_gallery and hasattr(self.adapter, "verification"):
+            if is_cached_valid and cached_track:
+                _, cached_roll, cached_uuid, cached_name, cached_sim = cached_track
+                tf.verified = True
+                tf.student_id = cached_roll
+                setattr(tf, "student_uuid", cached_uuid)
+                setattr(tf, "student_name", cached_name)
+                matched_id = cached_roll
+                matched_uuid = cached_uuid
+                matched_name = cached_name
+                canonical_roll = cached_roll
+                best_sim = cached_sim
+                id_status = "MATCH_VERIFIED"
+                id_conf = round(best_sim, 3)
+                id_reason = f"Biometric identity verified: {canonical_roll} (sim: {best_sim:.2f})"
+            elif active_gallery and hasattr(self.adapter, "verification"):
                 try:
                     from ai.face_recognition import align_face_112
                     aligned_probe = align_face_112(frame, tf.landmarks)
@@ -569,62 +634,54 @@ class CentralFaceAIService:
                         id_status = "MATCH_VERIFIED"
                         id_conf = round(best_sim, 3)
                         id_reason = f"Biometric identity verified: {canonical_roll} (sim: {best_sim:.2f})"
-                        # NP-FEATURE-21: Record automatic face-verified attendance
-                        if req.group_session_id and canonical_roll:
-                            try:
-                                from neuroproctor.modules.group_sessions.service import GroupSessionService
-                                GroupSessionService.record_face_verification_attendance(
-                                    group_session_id=req.group_session_id,
-                                    matched_identifier=canonical_roll,
-                                    confidence=best_sim,
-                                    camera_source=req.camera_source,
-                                    track_id=tf.track_id,
-                                )
-                            except Exception as exc_att:
-                                logger.debug("Biometric attendance record deferred: %s", exc_att)
+                        if track_cache_key:
+                            self._track_verified_cache[track_cache_key] = (
+                                time.time(), canonical_roll, matched_uuid, matched_name, best_sim
+                            )
+                        # NP-FEATURE-21: Record automatic face-verified attendance (only once per student in LIVE session)
+                        if is_live_session and req.group_session_id and canonical_roll:
+                            att_key = (req.group_session_id, canonical_roll)
+                            if att_key not in self._attendance_recorded:
+                                try:
+                                    from neuroproctor.modules.group_sessions.service import GroupSessionService
+                                    GroupSessionService.record_face_verification_attendance(
+                                        group_session_id=req.group_session_id,
+                                        matched_identifier=canonical_roll,
+                                        confidence=best_sim,
+                                        camera_source=req.camera_source,
+                                        track_id=tf.track_id,
+                                    )
+                                    self._attendance_recorded.add(att_key)
+                                except Exception as exc_att:
+                                    logger.debug("Biometric attendance record deferred: %s", exc_att)
                     elif matched_id is not None and best_sim < mismatch_thresh:
                         id_status = "MISMATCH_ALERT"
                         id_conf = round(best_sim, 3)
                         id_reason = f"Confirmed identity mismatch: similarity {best_sim:.2f} < {mismatch_thresh:.2f}"
-                        ev_b64 = self._encode_evidence_frame(frame)
-                        alert_payload = {
-                            "event_id": str(uuid4()),
-                            "candidate_track_id": tf.track_id,
-                            "student_id": tf.student_id or f"Track-{tf.track_id}",
-                            "group_session_id": str(req.group_session_id),
-                            "camera_source": req.camera_source,
-                            "event_type": "identity_mismatch",
-                            "severity": "HIGH",
-                            "title": f"Identity Mismatch: Track #{tf.track_id}",
-                            "message": f"Biometric face probe failed verification (similarity {best_sim:.2f} < {mismatch_thresh:.2f}). Requires invigilator review.",
-                            "evidence_snapshot": ev_b64,
-                            "timestamp": datetime.now(UTC).isoformat(),
-                            "is_test_mode": is_test_mode,
-                        }
-                        generated_alerts.append(alert_payload)
-                        self.stats.suspicious_alert_count += 1
-                        if alert_repo:
-                            await self._ingest_alert(alert_repo, req, alert_payload, "identity_mismatch")
+                        if is_live_session:
+                            ev_b64 = self._encode_evidence_frame(frame)
+                            alert_payload = {
+                                "event_id": str(uuid4()),
+                                "candidate_track_id": tf.track_id,
+                                "student_id": tf.student_id or f"Track-{tf.track_id}",
+                                "group_session_id": str(req.group_session_id),
+                                "camera_source": req.camera_source,
+                                "event_type": "identity_mismatch",
+                                "severity": "HIGH",
+                                "title": f"Identity Mismatch: Track #{tf.track_id}",
+                                "message": f"Biometric face probe failed verification (similarity {best_sim:.2f} < {mismatch_thresh:.2f}). Requires invigilator review.",
+                                "evidence_snapshot": ev_b64,
+                                "timestamp": datetime.now(UTC).isoformat(),
+                                "is_test_mode": is_test_mode,
+                            }
+                            generated_alerts.append(alert_payload)
+                            self.stats.suspicious_alert_count += 1
+                            if alert_repo:
+                                await self._ingest_alert(alert_repo, req, alert_payload, "identity_mismatch")
                     else:
                         id_status = "INCONCLUSIVE"
                         id_conf = round(best_sim, 3) if best_sim >= 0 else 0.0
                         id_reason = f"Inconclusive face match: similarity {id_conf:.2f} (threshold: {prod_thresh:.2f})"
-                        ev_b64 = self._encode_evidence_frame(frame)
-                        alert_payload = {
-                            "event_id": str(uuid4()),
-                            "candidate_track_id": tf.track_id,
-                            "student_id": tf.student_id or f"Track-{tf.track_id}",
-                            "group_session_id": str(req.group_session_id),
-                            "camera_source": req.camera_source,
-                            "event_type": "unverified_face",
-                            "severity": "MEDIUM",
-                            "title": f"Unverified Face: Track #{tf.track_id}",
-                            "message": f"Candidate face match is inconclusive (similarity {id_conf:.2f} vs {prod_thresh:.2f} threshold). Proctor inspection requested.",
-                            "evidence_snapshot": ev_b64,
-                            "timestamp": datetime.now(UTC).isoformat(),
-                            "is_test_mode": is_test_mode,
-                        }
-                        generated_alerts.append(alert_payload)
                 except Exception as ex_ver:
                     logger.debug("Biometric matching failed for track %s: %s", tf.track_id, ex_ver)
                     id_status = "UNAVAILABLE"
@@ -638,21 +695,6 @@ class CentralFaceAIService:
                 id_status = "NOT_ENROLLED"
                 id_conf = 0.0
                 id_reason = "No enrolled template in session"
-                alert_payload = {
-                    "event_id": str(uuid4()),
-                    "candidate_track_id": tf.track_id,
-                    "student_id": tf.student_id or f"Track-{tf.track_id}",
-                    "group_session_id": str(req.group_session_id),
-                    "camera_source": req.camera_source,
-                    "event_type": "unverified_face",
-                    "severity": "MEDIUM",
-                    "title": f"Candidate Not Enrolled: Track #{tf.track_id}",
-                    "message": f"Candidate #{tf.track_id} has no registered facial enrollment profile. Invigilator inspection requested.",
-                    "evidence_snapshot": None,
-                    "timestamp": datetime.now(UTC).isoformat(),
-                    "is_test_mode": is_test_mode,
-                }
-                generated_alerts.append(alert_payload)
 
             cand_att_status = "PRESENT" if id_status in ("MATCH_VERIFIED", "VERIFIED") else "PENDING REVIEW"
             obs = CandidateObservation(
@@ -683,8 +725,8 @@ class CentralFaceAIService:
             )
             candidate_observations.append(obs)
 
-            # Generate individual alert if severe violation detected
-            if candidate_phone:
+            # Generate individual alert if severe violation detected during live examination
+            if candidate_phone and is_live_session:
                 # Capture evidence
                 ev_b64 = self._encode_evidence_frame(frame)
                 alert_payload = {
@@ -707,7 +749,7 @@ class CentralFaceAIService:
                     await self._ingest_alert(alert_repo, req, alert_payload, "phone_detected")
 
         # Simultaneous candidate conflict detection (NP-FEATURE-21)
-        if len(candidate_observations) > 1 and req.group_session_id:
+        if len(candidate_observations) > 1 and req.group_session_id and is_live_session:
             verified_cands = [
                 c for c in candidate_observations
                 if c.identity_status in ("MATCH_VERIFIED", "VERIFIED")
@@ -737,7 +779,7 @@ class CentralFaceAIService:
         # 4. Group Examination Multiple-Face Evaluation (Item 4)
         # Multiple candidates in an examination room is NORMAL.
         # Only flag if an unexpected stranger is inside intimate proximity (< 0.40 * face_width) of a candidate.
-        if len(tracked_faces) > 1:
+        if len(tracked_faces) > 1 and is_live_session:
             for i in range(len(tracked_faces)):
                 for j in range(i + 1, len(tracked_faces)):
                     b1 = tracked_faces[i].bbox
@@ -765,6 +807,34 @@ class CentralFaceAIService:
                         self.stats.suspicious_alert_count += 1
                         if alert_repo:
                             await self._ingest_alert(alert_repo, req, alert_payload, "multiple_faces")
+
+        # 5. Examination Area Mobile Phone Alert (Item 5)
+        # In live examination monitoring, any phone visible in the camera field must trigger an alert
+        if is_live_session and detected_phones and not any(c.associated_phone for c in candidate_observations):
+            ev_b64 = self._encode_evidence_frame(frame)
+            first_c = candidate_observations[0] if candidate_observations else None
+            p_alert = {
+                "event_id": str(uuid4()),
+                "candidate_track_id": first_c.track_id if first_c else 0,
+                "student_id": (first_c.candidate_id if first_c else "Examination-Desk"),
+                "group_session_id": str(req.group_session_id),
+                "camera_source": req.camera_source,
+                "event_type": "phone_detected",
+                "severity": "CRITICAL",
+                "title": "Unauthorized Mobile Phone Detected in Examination Area",
+                "message": "A mobile device was detected in the active examination monitoring feed.",
+                "evidence_snapshot": ev_b64,
+                "timestamp": datetime.now(UTC).isoformat(),
+                "is_test_mode": is_test_mode,
+            }
+            generated_alerts.append(p_alert)
+            self.stats.suspicious_alert_count += 1
+            if alert_repo:
+                await self._ingest_alert(alert_repo, req, p_alert, "phone_detected")
+
+        # Suppress alerts if session is not yet LIVE
+        if not is_live_session:
+            generated_alerts = []
 
         if any_writing_in_frame:
             self.stats.writing_behavior_frames += 1

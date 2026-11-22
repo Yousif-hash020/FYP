@@ -51,11 +51,11 @@ class ProctoringDetector:
         person_model_path: Optional[str] = None,
         phone_model_path: Optional[str] = None,
         person_conf: float = 0.35,
-        phone_conf: float = 0.40,
+        phone_conf: float = 0.28,
         device: Optional[str] = None,
         use_onnx: bool = False,
-        temporal_window_size: int = 6,
-        phone_confirm_threshold: int = 3,
+        temporal_window_size: int = 5,
+        phone_confirm_threshold: int = 2,
     ):
         if unified_model_path is None:
             if use_onnx:
@@ -98,6 +98,10 @@ class ProctoringDetector:
             self.model = YOLO(self.unified_model_path)
             names = self.model.names
             self.is_two_class = (len(names) == 2 or 1 in names and "phone" in str(names[1]).lower())
+            if self.phone_model_path and Path(self.phone_model_path).exists():
+                self.phone_model = YOLO(self.phone_model_path)
+            else:
+                self.phone_model = None
         elif self.person_model_path and self.phone_model_path and Path(self.person_model_path).exists() and Path(self.phone_model_path).exists():
             self.mode = "DUAL"
             self.model_name = f"{Path(self.person_model_path).name} + {Path(self.phone_model_path).name}"
@@ -166,6 +170,14 @@ class ProctoringDetector:
                             person_scores.append(float(score))
                         elif c == 67 and score >= self.phone_conf:
                             raw_phone_boxes.append((box, score))
+
+            if len(raw_phone_boxes) == 0 and getattr(self, "phone_model", None) is not None:
+                res_ph = self.phone_model.predict(frame, conf=self.phone_conf, verbose=False, device=self.device)[0]
+                if res_ph.boxes is not None and len(res_ph.boxes) > 0:
+                    for b in res_ph.boxes:
+                        score = float(b.conf.item())
+                        box = b.xyxy[0].cpu().numpy().astype(float)
+                        raw_phone_boxes.append((box, score))
 
         elif self.mode == "DUAL":
             res_p = self.person_model.predict(frame, conf=self.person_conf, verbose=False, device=self.device)[0]

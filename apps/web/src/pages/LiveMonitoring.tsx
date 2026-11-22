@@ -215,23 +215,23 @@ function drawDetectionOverlay(
         headerLabel = `[${cand.candidate_id || "STUDENT"}] [CONFLICT] [ATTENDANCE: REVIEW REQUIRED]`;
       } else if (cand.suspicion_score > 60) {
         boxColor = "#ef4444";
-        headerLabel = `[CANDIDATE #${cand.track_id}] [HIGH RISK]`;
+        headerLabel = `CANDIDATE #${cand.track_id} | HIGH RISK`;
       } else if (idStatus === "MATCH_VERIFIED" || idStatus === "VERIFIED") {
         boxColor = "#22c55e";
         const rollDisplay = cand.candidate_id && !cand.candidate_id.startsWith("Track-") ? cand.candidate_id : `CANDIDATE #${cand.track_id}`;
-        headerLabel = `[${rollDisplay}] [VERIFIED] [ATTENDANCE: PRESENT]`;
+        headerLabel = `${rollDisplay} | VERIFIED`;
       } else if (idStatus.includes("NOT_ENROLLED")) {
         boxColor = "#f59e0b";
-        headerLabel = `[UNKNOWN FACE] [NOT ENROLLED] [ATTENDANCE: PENDING REVIEW]`;
+        headerLabel = `UNKNOWN FACE | NOT ENROLLED`;
       } else if (idStatus.includes("INCONCLUSIVE") || idStatus.includes("UNCERTAIN")) {
         boxColor = "#f59e0b";
-        headerLabel = `[UNKNOWN FACE] [INCONCLUSIVE] [ATTENDANCE: PENDING REVIEW]`;
+        headerLabel = `UNKNOWN FACE | INCONCLUSIVE`;
       } else if (idStatus.includes("UNAVAILABLE") || idStatus.includes("NO_FACE") || idStatus.includes("INSUFFICIENT")) {
         boxColor = "#94a3b8";
-        headerLabel = `[CANDIDATE #${cand.track_id}] [UNAVAILABLE]`;
+        headerLabel = `CANDIDATE #${cand.track_id} | UNAVAILABLE`;
       } else {
         boxColor = "#f59e0b";
-        headerLabel = `[UNKNOWN FACE] [UNVERIFIED] [ATTENDANCE: PENDING REVIEW]`;
+        headerLabel = `UNKNOWN FACE | UNVERIFIED`;
       }
 
       ctx.strokeStyle = boxColor;

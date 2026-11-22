@@ -212,6 +212,41 @@ export default function AdminSessions() {
     };
   }, [isAnyModalOpen]);
 
+  const fetchAllData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const [sessData, examData, courseData, invigData, studentData, batchesData, progsData, sectsData, initialRoster] =
+        await Promise.all([
+          listGroupSessions({ limit: 200 }),
+          listExams(),
+          listCourses(),
+          listInvigilators(true),
+          listStudents("", 200, 0),
+          listUniversityBatches().catch(() => []),
+          listUniversityPrograms().catch(() => []),
+          listUniversitySections().catch(() => []),
+          getUniversityRoster("SP23", "BCS", "C").catch(() => null),
+        ]);
+      setSessions(sessData || []);
+      setExams(examData || []);
+      setCourses(courseData || []);
+      setInvigilators(invigData || []);
+      setStudents(studentData || []);
+      setUniversityBatches(batchesData || []);
+      setUniversityPrograms(progsData || []);
+      setUniversitySections(sectsData || []);
+      if (initialRoster) {
+        setUniversityRoster(initialRoster);
+        setSelectedStudentIds((prev) => (prev.length === 0 ? initialRoster.students.map((st) => st.id) : prev));
+      }
+    } catch (err) {
+      setError(apiErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const handleOpenAttendance = useCallback(async (session) => {
     setAttendanceSession(session);
     setAttendanceLoading(true);
@@ -302,41 +337,6 @@ export default function AdminSessions() {
       setRosterLoading(false);
     }
   };
-
-  const fetchAllData = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-      const [sessData, examData, courseData, invigData, studentData, batchesData, progsData, sectsData, initialRoster] =
-        await Promise.all([
-          listGroupSessions({ limit: 200 }),
-          listExams(),
-          listCourses(),
-          listInvigilators(true),
-          listStudents("", 200, 0),
-          listUniversityBatches().catch(() => []),
-          listUniversityPrograms().catch(() => []),
-          listUniversitySections().catch(() => []),
-          getUniversityRoster("SP23", "BCS", "C").catch(() => null),
-        ]);
-      setSessions(sessData || []);
-      setExams(examData || []);
-      setCourses(courseData || []);
-      setInvigilators(invigData || []);
-      setStudents(studentData || []);
-      setUniversityBatches(batchesData || []);
-      setUniversityPrograms(progsData || []);
-      setUniversitySections(sectsData || []);
-      if (initialRoster) {
-        setUniversityRoster(initialRoster);
-        setSelectedStudentIds((prev) => (prev.length === 0 ? initialRoster.students.map((st) => st.id) : prev));
-      }
-    } catch (err) {
-      setError(apiErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(() => {
     fetchAllData();

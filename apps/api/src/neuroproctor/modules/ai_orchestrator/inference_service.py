@@ -76,6 +76,8 @@ class CandidateObservation:
     observation_type: str = "FRESH_INFERENCE"
     observation_timestamp_ms: float = 0.0
     observation_age_seconds: float = 0.0
+    student_uuid: str | None = None
+    student_name: str | None = None
 
     @property
     def writing_detected(self) -> bool:
@@ -93,6 +95,8 @@ class CandidateObservation:
         return {
             "track_id": self.track_id,
             "candidate_id": self.candidate_id,
+            "student_uuid": self.student_uuid,
+            "student_name": self.student_name,
             "face_bbox": [round(c, 1) for c in self.face_bbox],
             "desk_roi": [round(c, 1) for c in self.desk_roi],
             "has_answer_sheet": self.has_answer_sheet,
@@ -488,36 +492,54 @@ class CentralFaceAIService:
                 c_suspicion = 85.0
                 requires_review = True
 
-            # Identity Verification: match against enrolled biometric templates (NP-BUG-16)
+            # Identity Verification: match against enrolled biometric templates (NP-BUG-16, Requirements 10 & 11)
             id_status = "NOT_ENROLLED"
             id_conf = 0.0
             id_reason = "No enrolled reference biometric template in session"
+            matched_uuid = None
+            matched_name = None
 
-            if hasattr(self.adapter, "enrolled_templates") and self.adapter.enrolled_templates:
+            # Requirement 10: If group_session_id is missing, invalid or unauthorized, fail closed.
+            # Requirement 11: Biometric gallery contains ONLY its authorized roster. No cached identities.
+            active_gallery = {}
+            part_metadata = {}
+            if req.group_session_id:
                 try:
-                    # Session-specific gallery isolation (Task 9)
-                    active_gallery = self.adapter.enrolled_templates
-                    if req.group_session_id:
-                        try:
-                            from neuroproctor.modules.demo_university.persistence import DatabaseManager
-                            from neuroproctor.modules.demo_university.models import DemoSessionParticipantRow
-                            from neuroproctor.modules.university_data.service import UniversityDataService
-                            from sqlalchemy import select
-                            with DatabaseManager.get_instance().session_scope() as op_s:
-                                parts = op_s.scalars(
-                                    select(DemoSessionParticipantRow).where(
-                                        DemoSessionParticipantRow.group_session_id == req.group_session_id
-                                    )
-                                ).all()
-                                part_sids = [str(p.student_id) for p in parts]
-                            if part_sids:
+                    from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                    from neuroproctor.modules.demo_university.models import DemoSessionParticipantRow, DemoGroupSessionRow
+                    from neuroproctor.modules.university_data.service import UniversityDataService
+                    from sqlalchemy import select
+                    with DatabaseManager.get_instance().session_scope() as op_s:
+                        sess = op_s.get(DemoGroupSessionRow, req.group_session_id)
+                        if sess is not None:
+                            parts = op_s.scalars(
+                                select(DemoSessionParticipantRow).where(
+                                    DemoSessionParticipantRow.group_session_id == req.group_session_id
+                                )
+                            ).all()
+                            part_identifiers = []
+                            for p in parts:
+                                meta = {
+                                    "student_uuid": str(p.student_id),
+                                    "student_name": p.student_name,
+                                    "roll_number": p.student_number,
+                                }
+                                if p.student_number:
+                                    part_metadata[p.student_number] = meta
+                                    part_identifiers.append(p.student_number)
+                                if p.student_id:
+                                    part_metadata[str(p.student_id)] = meta
+                                    part_identifiers.append(str(p.student_id))
+                            if part_identifiers:
                                 u_svc = UniversityDataService()
-                                session_tmpl = u_svc.get_enrolled_templates_for_students(part_sids)
+                                session_tmpl = u_svc.get_enrolled_templates_for_students(part_identifiers)
                                 if session_tmpl:
                                     active_gallery = session_tmpl
-                        except Exception as exc_g:
-                            logger.debug("Session gallery isolation check deferred: %s", exc_g)
+                except Exception as exc_g:
+                    logger.debug("Session gallery isolation check deferred: %s", exc_g)
 
+            if active_gallery and hasattr(self.adapter, "verification"):
+                try:
                     from ai.face_recognition import align_face_112
                     aligned_probe = align_face_112(frame, tf.landmarks)
                     probe_emb = self.adapter.verification.extract_embedding(aligned_probe, input_color_format="BGR")
@@ -533,20 +555,27 @@ class CentralFaceAIService:
                     prod_thresh = getattr(self.adapter, "production_threshold", 0.35)
                     mismatch_thresh = getattr(self.adapter, "mismatch_threshold", 0.25)
 
+                    matched_meta = part_metadata.get(matched_id, {})
+                    matched_uuid = matched_meta.get("student_uuid")
+                    matched_name = matched_meta.get("student_name")
+                    canonical_roll = matched_meta.get("roll_number") or matched_id
+
                     if best_sim >= prod_thresh:
                         tf.verified = True
-                        tf.student_id = matched_id
+                        tf.student_id = canonical_roll
+                        setattr(tf, "student_uuid", matched_uuid)
+                        setattr(tf, "student_name", matched_name)
                         tf.similarity_history.append(best_sim)
                         id_status = "MATCH_VERIFIED"
                         id_conf = round(best_sim, 3)
-                        id_reason = f"Biometric identity verified: {matched_id} (sim: {best_sim:.2f})"
+                        id_reason = f"Biometric identity verified: {canonical_roll} (sim: {best_sim:.2f})"
                         # NP-FEATURE-21: Record automatic face-verified attendance
-                        if req.group_session_id and matched_id:
+                        if req.group_session_id and canonical_roll:
                             try:
                                 from neuroproctor.modules.group_sessions.service import GroupSessionService
                                 GroupSessionService.record_face_verification_attendance(
                                     group_session_id=req.group_session_id,
-                                    matched_identifier=matched_id,
+                                    matched_identifier=canonical_roll,
                                     confidence=best_sim,
                                     camera_source=req.camera_source,
                                     track_id=tf.track_id,
@@ -601,6 +630,10 @@ class CentralFaceAIService:
                     id_status = "UNAVAILABLE"
                     id_conf = 0.0
                     id_reason = "Face landmark extraction unavailable"
+            elif not req.group_session_id:
+                id_status = "NOT_ENROLLED"
+                id_conf = 0.0
+                id_reason = "No authorized group session roster provided"
             else:
                 id_status = "NOT_ENROLLED"
                 id_conf = 0.0
@@ -625,6 +658,8 @@ class CentralFaceAIService:
             obs = CandidateObservation(
                 track_id=tf.track_id,
                 candidate_id=tf.student_id or (str(req.student_id) if len(tracked_faces) == 1 and req.student_id else f"Track-{tf.track_id}"),
+                student_uuid=getattr(tf, "student_uuid", None),
+                student_name=getattr(tf, "student_name", None),
                 face_bbox=tf.bbox,
                 desk_roi=desk_roi,
                 has_answer_sheet=has_paper,

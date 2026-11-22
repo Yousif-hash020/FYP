@@ -156,6 +156,8 @@ class CandidateReportItem(BaseModel):
     compliance_score: float
     total_events: int
     critical_events: int
+    verification_method: str | None = None
+    first_verified_at: datetime | None = None
 
 
 class IncidentReportItem(BaseModel):

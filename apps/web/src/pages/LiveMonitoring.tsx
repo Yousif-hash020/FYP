@@ -47,8 +47,12 @@ import {
   listGroupSessions,
   startGroupSession,
   finishGroupSession,
+  getSessionAttendance,
+  manualReviewAttendance,
   type GroupSessionResponse,
   type ParticipantDetail,
+  type SessionAttendanceSummary,
+  type StudentAttendanceItem,
 } from "../services/groupSessionService";
 import { getAIDiagnostics, type AIDiagnostics } from "../services/aiService";
 import {
@@ -190,47 +194,51 @@ function drawDetectionOverlay(
       const w = (fx2 - fx1) * scaleX;
       const h = (fy2 - fy1) * scaleY;
 
-      // Determine status-based bounding box color and text label (NP-BUG-16 / TASK 2)
-      // GREEN (#22C55E): Identity successfully verified
-      // AMBER (#F59E0B): Identity pending, unknown or inconclusive
+      // Determine status-based bounding box color and text label (NP-BUG-16 & NP-FEATURE-21)
+      // GREEN (#22C55E): Identity successfully verified -> [ROLL] [VERIFIED] [ATTENDANCE: PRESENT]
+      // AMBER (#F59E0B): Identity pending, unknown or inconclusive -> [UNKNOWN FACE] [UNVERIFIED] [ATTENDANCE: PENDING REVIEW]
       // RED (#EF4444): Phone object detection or confirmed identity mismatch requiring review
       // GREY (#94A3B8): AI unavailable, no valid face observation or insufficient evidence
       let boxColor = "#f59e0b"; // Default Amber (Pending/Unknown)
-      let statusTag = "PENDING";
+      let headerLabel = `[UNKNOWN FACE] [UNVERIFIED] [ATTENDANCE: PENDING REVIEW]`;
 
       const idStatus = (cand.identity_status || "PENDING").toUpperCase();
 
       if (cand.associated_phone) {
         boxColor = "#ef4444";
-        statusTag = "ALERT: PHONE";
+        headerLabel = `[CANDIDATE #${cand.track_id}] [ALERT: PHONE]`;
       } else if (idStatus.includes("MISMATCH")) {
         boxColor = "#ef4444";
-        statusTag = "MISMATCH";
+        headerLabel = `[CANDIDATE #${cand.track_id}] [MISMATCH ALERT]`;
+      } else if (idStatus.includes("CONFLICT")) {
+        boxColor = "#ef4444";
+        headerLabel = `[${cand.candidate_id || "STUDENT"}] [CONFLICT] [ATTENDANCE: REVIEW REQUIRED]`;
       } else if (cand.suspicion_score > 60) {
         boxColor = "#ef4444";
-        statusTag = "HIGH RISK";
+        headerLabel = `[CANDIDATE #${cand.track_id}] [HIGH RISK]`;
       } else if (idStatus === "MATCH_VERIFIED" || idStatus === "VERIFIED") {
         boxColor = "#22c55e";
-        statusTag = "VERIFIED";
+        const rollDisplay = cand.candidate_id && !cand.candidate_id.startsWith("Track-") ? cand.candidate_id : `CANDIDATE #${cand.track_id}`;
+        headerLabel = `[${rollDisplay}] [VERIFIED] [ATTENDANCE: PRESENT]`;
       } else if (idStatus.includes("NOT_ENROLLED")) {
         boxColor = "#f59e0b";
-        statusTag = "NOT ENROLLED";
+        headerLabel = `[UNKNOWN FACE] [NOT ENROLLED] [ATTENDANCE: PENDING REVIEW]`;
       } else if (idStatus.includes("INCONCLUSIVE") || idStatus.includes("UNCERTAIN")) {
         boxColor = "#f59e0b";
-        statusTag = "INCONCLUSIVE";
+        headerLabel = `[UNKNOWN FACE] [INCONCLUSIVE] [ATTENDANCE: PENDING REVIEW]`;
       } else if (idStatus.includes("UNAVAILABLE") || idStatus.includes("NO_FACE") || idStatus.includes("INSUFFICIENT")) {
         boxColor = "#94a3b8";
-        statusTag = "UNAVAILABLE";
+        headerLabel = `[CANDIDATE #${cand.track_id}] [UNAVAILABLE]`;
       } else {
         boxColor = "#f59e0b";
-        statusTag = "UNKNOWN FACE";
+        headerLabel = `[UNKNOWN FACE] [UNVERIFIED] [ATTENDANCE: PENDING REVIEW]`;
       }
 
       ctx.strokeStyle = boxColor;
       ctx.lineWidth = 2.5;
       ctx.strokeRect(x, y, w, h);
 
-      const label = `CANDIDATE #${cand.track_id} [${statusTag}]`;
+      const label = headerLabel;
       ctx.font = "bold 10px monospace";
       const textWidth = ctx.measureText(label).width;
 
@@ -533,6 +541,62 @@ export default function LiveMonitoring() {
     }, 5000);
     return () => clearInterval(interval);
   }, [refreshPersistedAlerts]);
+
+  // Invigilator Live Attendance Panel State (NP-FEATURE-21)
+  const [rightPanelTab, setRightPanelTab] = useState<"warnings" | "attendance">("warnings");
+  const [liveAttendance, setLiveAttendance] = useState<SessionAttendanceSummary | null>(null);
+  const [liveAttendanceLoading, setLiveAttendanceLoading] = useState(false);
+  const [manualReviewTarget, setManualReviewTarget] = useState<StudentAttendanceItem | null>(null);
+  const [manualReviewStatus, setManualReviewStatus] = useState<"PRESENT" | "ABSENT" | "REVIEW_REQUIRED">("PRESENT");
+  const [manualReviewReason, setManualReviewReason] = useState("");
+  const [manualReviewSubmitting, setManualReviewSubmitting] = useState(false);
+  const [manualReviewError, setManualReviewError] = useState("");
+
+  const fetchLiveAttendance = useCallback(async (sessionId: string) => {
+    try {
+      setLiveAttendanceLoading(true);
+      const data = await getSessionAttendance(sessionId);
+      setLiveAttendance(data);
+    } catch (e) {
+      console.warn("Failed to load live attendance:", e);
+    } finally {
+      setLiveAttendanceLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!activeSession?.id) return;
+    void fetchLiveAttendance(activeSession.id);
+    const interval = setInterval(() => {
+      void fetchLiveAttendance(activeSession.id);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [activeSession?.id, fetchLiveAttendance]);
+
+  const handleInvigilatorManualReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeSession?.id || !manualReviewTarget) return;
+    if (!manualReviewReason.trim() || manualReviewReason.trim().length < 3) {
+      setManualReviewError("A reason (minimum 3 characters) is required.");
+      return;
+    }
+    setManualReviewSubmitting(true);
+    setManualReviewError("");
+    try {
+      const updated = await manualReviewAttendance(activeSession.id, {
+        student_id: manualReviewTarget.student_id,
+        new_status: manualReviewStatus,
+        reason: manualReviewReason.trim(),
+      });
+      setLiveAttendance(updated);
+      setManualReviewTarget(null);
+      setManualReviewReason("");
+    } catch (err: any) {
+      setManualReviewError(err?.response?.data?.message || err?.message || "Failed to submit attendance override.");
+    } finally {
+      setManualReviewSubmitting(false);
+    }
+  };
 
   const processTelemetryAlerts = useCallback((
     telem: FrameInferenceTelemetry,
@@ -2118,21 +2182,39 @@ export default function LiveMonitoring() {
               aria-label="Live Proctoring Warnings Panel"
               className="glass-panel p-4 border-white/20 bg-black/85 rounded-xl space-y-3 flex flex-col h-full min-h-[500px]"
             >
-              {/* Panel Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <div className="flex items-center gap-2">
-                  <ShieldAlert className="w-5 h-5 text-red-400 shrink-0" />
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5 font-mono">
-                      Live Warnings Panel
-                      <span className="px-1.5 py-0.5 bg-red-600/30 border border-red-500 text-red-300 text-[10px] rounded font-bold">
-                        {liveWarnings.filter((w) => w.status === "NEW" || w.status === "UNACKNOWLEDGED").length}
+              {/* Panel Header & Navigation Tabs */}
+              <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded border border-white/10 text-[10px] font-mono">
+                  <button
+                    type="button"
+                    onClick={() => setRightPanelTab("warnings")}
+                    className={`px-3 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${
+                      rightPanelTab === "warnings"
+                        ? "bg-red-600/40 text-red-200 border border-red-500/50"
+                        : "text-white/50 hover:text-white"
+                    }`}
+                  >
+                    <ShieldAlert className="w-3.5 h-3.5" /> Warnings
+                    <span className="px-1 py-0.2 bg-red-600/50 text-[9px] rounded">
+                      {liveWarnings.filter((w) => w.status === "NEW" || w.status === "UNACKNOWLEDGED").length}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRightPanelTab("attendance")}
+                    className={`px-3 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${
+                      rightPanelTab === "attendance"
+                        ? "bg-emerald-600/40 text-emerald-200 border border-emerald-500/50"
+                        : "text-white/50 hover:text-white"
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Attendance
+                    {liveAttendance && (
+                      <span className="px-1 py-0.2 bg-emerald-600/50 text-[9px] rounded font-bold">
+                        {liveAttendance.present_count}/{liveAttendance.total_registered}
                       </span>
-                    </h3>
-                    <p className="text-[10px] text-white/40 font-mono">
-                      Real-time anomaly telemetry & warnings
-                    </p>
-                  </div>
+                    )}
+                  </button>
                 </div>
 
                 <div className="flex items-center gap-1.5">
@@ -2144,7 +2226,10 @@ export default function LiveMonitoring() {
                     {panelSoundMuted ? <VolumeX className="w-3.5 h-3.5 text-white/40" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
                   </button>
                   <button
-                    onClick={() => void refreshPersistedAlerts()}
+                    onClick={() => {
+                      void refreshPersistedAlerts();
+                      if (activeSession?.id) void fetchLiveAttendance(activeSession.id);
+                    }}
                     className="p-1.5 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white rounded border border-white/10 text-xs"
                     title="Refresh alerts"
                   >
@@ -2153,21 +2238,256 @@ export default function LiveMonitoring() {
                 </div>
               </div>
 
-              {/* Filter Tabs */}
-              <div className="flex items-center gap-1 bg-white/5 p-1 rounded border border-white/10 text-[10px] font-mono">
-                {(["ALL", "CRITICAL", "UNVERIFIED", "UNACKNOWLEDGED"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setAlertFilter(tab)}
-                    className={`flex-1 py-1 px-1 rounded uppercase transition-all ${alertFilter === tab
-                      ? "bg-blue-600 text-white font-bold"
-                      : "text-white/50 hover:text-white"
-                      }`}
-                  >
-                    {tab === "ALL" ? "All" : tab === "CRITICAL" ? "Red" : tab === "UNVERIFIED" ? "Amber" : "New"}
-                  </button>
-                ))}
-              </div>
+              {rightPanelTab === "warnings" ? (
+                <>
+                  {/* Filter Tabs */}
+                  <div className="flex items-center gap-1 bg-white/5 p-1 rounded border border-white/10 text-[10px] font-mono">
+                    {(["ALL", "CRITICAL", "UNVERIFIED", "UNACKNOWLEDGED"] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        onClick={() => setAlertFilter(tab)}
+                        className={`flex-1 py-1 px-1 rounded uppercase transition-all ${alertFilter === tab
+                          ? "bg-blue-600 text-white font-bold"
+                          : "text-white/50 hover:text-white"
+                          }`}
+                      >
+                        {tab === "ALL" ? "All" : tab === "CRITICAL" ? "Red" : tab === "UNVERIFIED" ? "Amber" : "New"}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Warning Cards List */}
+                  <div className="space-y-2.5 overflow-y-auto max-h-[520px] pr-1 flex-1">
+                    {displayedWarnings.length === 0 ? (
+                      <div className="py-14 text-center space-y-2 border border-dashed border-white/10 rounded-lg">
+                        <CheckCircle2 className="w-8 h-8 text-emerald-400/50 mx-auto" />
+                        <p className="text-xs font-mono uppercase text-white/60 font-bold">
+                          No Active Anomalies
+                        </p>
+                        <p className="text-[10px] text-white/40 font-mono max-w-[200px] mx-auto">
+                          All detected candidates verified and compliant with examination regulations.
+                        </p>
+                      </div>
+                    ) : (
+                      displayedWarnings.map((warn) => {
+                        const isRed =
+                          warn.severity === "CRITICAL" ||
+                          warn.severity === "HIGH" ||
+                          warn.type.toLowerCase().includes("phone") ||
+                          warn.type.toLowerCase().includes("mismatch");
+                        const isAmber =
+                          warn.severity === "MEDIUM" ||
+                          warn.type.toLowerCase().includes("unverified") ||
+                          warn.type.toLowerCase().includes("inconclusive") ||
+                          warn.type.toLowerCase().includes("not_enrolled");
+                        const isAcknowledged =
+                          warn.status === "ACKNOWLEDGED" ||
+                          warn.status === "RESOLVED" ||
+                          warn.status === "DISMISSED";
+
+                        return (
+                          <div
+                            key={warn.id}
+                            className={`p-3 rounded-lg border text-xs font-mono space-y-2 transition-all ${isRed
+                              ? "bg-red-950/40 border-red-600/70"
+                              : isAmber
+                                ? "bg-amber-950/30 border-amber-600/60"
+                                : "bg-white/5 border-white/10"
+                              }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${isRed
+                                    ? "bg-red-600 text-white"
+                                    : isAmber
+                                      ? "bg-amber-500 text-black"
+                                      : "bg-white/20 text-white"
+                                    }`}
+                                >
+                                  {warn.severity}
+                                </span>
+                                <span className="text-[10px] text-white/40">{warn.cameraSource}</span>
+                                <span className="text-[10px] text-white/30">•</span>
+                                <span className="text-[10px] text-white/40">{warn.timestamp}</span>
+                              </div>
+                              {warn.candidateTrackId !== undefined && (
+                                <span className="text-[10px] font-bold text-white/60">
+                                  #{warn.candidateTrackId}
+                                </span>
+                              )}
+                            </div>
+
+                            <div>
+                              <h4 className="font-bold text-white text-[11px] leading-snug">{warn.title}</h4>
+                              <p className="text-[10px] text-white/70 mt-0.5 leading-relaxed">{warn.message}</p>
+                            </div>
+
+                            {/* Actions Row */}
+                            <div className="flex items-center justify-between pt-1 gap-2">
+                              {isAcknowledged ? (
+                                <span className="text-emerald-400 text-[10px] font-bold flex items-center gap-1">
+                                  <CheckCircle2 className="w-3 h-3" /> {warn.status}
+                                </span>
+                              ) : (
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    onClick={() => void handleAcknowledgeWarning(warn)}
+                                    disabled={alertAcknowledgingId === warn.id}
+                                    className="px-2 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                                  >
+                                    <Check className="w-3 h-3 text-emerald-400" /> Acknowledge
+                                  </button>
+                                  <button
+                                    onClick={() => void handleStartReviewWarning(warn)}
+                                    disabled={alertAcknowledgingId === warn.id}
+                                    className="px-2 py-1 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-[10px] font-bold uppercase rounded"
+                                  >
+                                    Review
+                                  </button>
+                                </div>
+                              )}
+
+                              <button
+                                onClick={() => handleInspectWarningEvidence(warn)}
+                                className="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                              >
+                                <Eye className="w-3 h-3" /> Evidence
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-3 flex-1 flex flex-col font-mono text-xs">
+                  {/* Attendance KPIs */}
+                  <div className="grid grid-cols-4 gap-1.5 text-center">
+                    <div className="p-1.5 bg-white/5 border border-white/10 rounded">
+                      <div className="text-[9px] text-white/40 uppercase">Total</div>
+                      <div className="text-sm font-bold text-white">{liveAttendance?.total_registered || 0}</div>
+                    </div>
+                    <div className="p-1.5 bg-emerald-500/10 border border-emerald-500/30 rounded">
+                      <div className="text-[9px] text-emerald-400 uppercase">Present</div>
+                      <div className="text-sm font-bold text-emerald-300">{liveAttendance?.present_count || 0}</div>
+                    </div>
+                    <div className="p-1.5 bg-amber-500/10 border border-amber-500/30 rounded">
+                      <div className="text-[9px] text-amber-400 uppercase">Pending</div>
+                      <div className="text-sm font-bold text-amber-300">{liveAttendance?.pending_count || 0}</div>
+                    </div>
+                    <div className="p-1.5 bg-purple-500/10 border border-purple-500/30 rounded">
+                      <div className="text-[9px] text-purple-400 uppercase">Review</div>
+                      <div className="text-sm font-bold text-purple-300">{liveAttendance?.review_required_count || 0}</div>
+                    </div>
+                  </div>
+
+                  {/* Manual Review Form if student selected */}
+                  {manualReviewTarget && (
+                    <div className="p-2.5 bg-white/10 border border-emerald-500/40 rounded space-y-2 text-[11px]">
+                      <div className="flex items-center justify-between text-emerald-400 font-bold uppercase text-[10px]">
+                        <span>Manual Review: {manualReviewTarget.student_name}</span>
+                        <button type="button" onClick={() => setManualReviewTarget(null)} className="text-white/40 hover:text-white">✕</button>
+                      </div>
+                      {manualReviewError && (
+                        <div className="text-red-300 text-[10px] bg-red-950/60 p-1 border border-red-700">
+                          {manualReviewError}
+                        </div>
+                      )}
+                      <form onSubmit={handleInvigilatorManualReview} className="space-y-2">
+                        <div className="flex gap-2">
+                          <select
+                            value={manualReviewStatus}
+                            onChange={(e) => setManualReviewStatus(e.target.value as any)}
+                            className="bg-black border border-white/20 px-2 py-1 text-white text-[10px] font-mono flex-1"
+                          >
+                            <option value="PRESENT">PRESENT</option>
+                            <option value="REVIEW_REQUIRED">REVIEW_REQUIRED</option>
+                            <option value="ABSENT">ABSENT</option>
+                          </select>
+                        </div>
+                        <input
+                          type="text"
+                          value={manualReviewReason}
+                          onChange={(e) => setManualReviewReason(e.target.value)}
+                          placeholder="Mandatory reason (min 3 chars)"
+                          className="bg-black border border-white/20 px-2 py-1 text-white text-[10px] font-mono w-full"
+                          required
+                        />
+                        <button
+                          type="submit"
+                          disabled={manualReviewSubmitting}
+                          className="w-full py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] uppercase rounded flex items-center justify-center gap-1"
+                        >
+                          {manualReviewSubmitting ? <RefreshCw className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
+                          Confirm Attendance Override
+                        </button>
+                      </form>
+                    </div>
+                  )}
+
+                  {/* Live Student Attendance Table */}
+                  <div className="border border-white/10 rounded flex-1 overflow-hidden flex flex-col">
+                    <div className="p-2 bg-white/5 border-b border-white/10 flex items-center justify-between text-[10px] text-white/50 uppercase">
+                      <span>Roster (Batch SP23 · BCS-C)</span>
+                      <span>Verified / Action</span>
+                    </div>
+                    <div className="overflow-y-auto max-h-[460px] divide-y divide-white/5">
+                      {(liveAttendance?.records || []).map((st) => {
+                        const isPres = st.attendance_status === "PRESENT";
+                        const isRev = st.attendance_status === "REVIEW_REQUIRED";
+                        const isPend = st.attendance_status === "PENDING_VERIFICATION";
+                        return (
+                          <div key={st.attendance_id} className="p-2 flex items-center justify-between text-[11px] hover:bg-white/[0.02]">
+                            <div>
+                              <div className="font-bold text-white flex items-center gap-1.5">
+                                <span>{st.student_name}</span>
+                                <span
+                                  className={`px-1.5 py-0.2 text-[9px] font-bold uppercase rounded border ${
+                                    isPres
+                                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                                      : isRev
+                                      ? "bg-purple-500/20 text-purple-300 border-purple-500/40 animate-pulse"
+                                      : isPend
+                                      ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                                      : "bg-red-500/20 text-red-300 border-red-500/40"
+                                  }`}
+                                >
+                                  {st.attendance_status}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-white/40">{st.canonical_roll_number}</div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] text-white/40">
+                                {st.first_verified_at ? new Date(st.first_verified_at).toLocaleTimeString() : "Unverified"}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setManualReviewTarget(st);
+                                  setManualReviewStatus(isPres ? "REVIEW_REQUIRED" : "PRESENT");
+                                  setManualReviewReason("");
+                                  setManualReviewError("");
+                                }}
+                                className="px-1.5 py-0.5 bg-white/5 hover:bg-white/15 border border-white/20 text-[9px] uppercase text-white/70 hover:text-white rounded"
+                              >
+                                Review
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {(!liveAttendance?.records || liveAttendance.records.length === 0) && (
+                        <div className="p-6 text-center text-white/30 text-xs">
+                          {liveAttendanceLoading ? "Loading attendance..." : "No student roster loaded."}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Warning Cards List */}
               <div className="space-y-2.5 overflow-y-auto max-h-[520px] pr-1 flex-1">

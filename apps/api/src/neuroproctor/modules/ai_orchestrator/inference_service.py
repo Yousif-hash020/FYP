@@ -71,6 +71,7 @@ class CandidateObservation:
     requires_review: bool
     behavior_state: str
     identity_reason: str = ""
+    attendance_status: str = "PENDING_VERIFICATION"
     is_fresh_inference: bool = True
     observation_type: str = "FRESH_INFERENCE"
     observation_timestamp_ms: float = 0.0
@@ -102,6 +103,7 @@ class CandidateObservation:
             "identity_status": self.identity_status,
             "identity_confidence": round(self.identity_confidence, 2),
             "identity_reason": self.identity_reason,
+            "attendance_status": self.attendance_status,
             "suspicion_score": round(self.suspicion_score, 1),
             "associated_phone": self.associated_phone,
             "requires_review": self.requires_review,
@@ -491,11 +493,7 @@ class CentralFaceAIService:
             id_conf = 0.0
             id_reason = "No enrolled reference biometric template in session"
 
-            if tf.verified and tf.student_id:
-                id_status = "MATCH_VERIFIED"
-                id_conf = tf.smoothed_similarity
-                id_reason = f"Biometric identity verified: {tf.student_id}"
-            elif hasattr(self.adapter, "enrolled_templates") and self.adapter.enrolled_templates:
+            if hasattr(self.adapter, "enrolled_templates") and self.adapter.enrolled_templates:
                 try:
                     # Session-specific gallery isolation (Task 9)
                     active_gallery = self.adapter.enrolled_templates
@@ -527,7 +525,8 @@ class CentralFaceAIService:
                     matched_id = None
                     for sid, tmpl in active_gallery.items():
                         sim = float(np.dot(probe_emb, tmpl))
-                        if sim > best_sim:
+                        # Prefer canonical roll numbers over internal UUIDs when similarities are identical
+                        if sim > best_sim or (abs(sim - best_sim) < 1e-6 and "-" in str(sid) and len(str(sid)) < 30):
                             best_sim = sim
                             matched_id = sid
 
@@ -541,6 +540,19 @@ class CentralFaceAIService:
                         id_status = "MATCH_VERIFIED"
                         id_conf = round(best_sim, 3)
                         id_reason = f"Biometric identity verified: {matched_id} (sim: {best_sim:.2f})"
+                        # NP-FEATURE-21: Record automatic face-verified attendance
+                        if req.group_session_id and matched_id:
+                            try:
+                                from neuroproctor.modules.group_sessions.service import GroupSessionService
+                                GroupSessionService.record_face_verification_attendance(
+                                    group_session_id=req.group_session_id,
+                                    matched_identifier=matched_id,
+                                    confidence=best_sim,
+                                    camera_source=req.camera_source,
+                                    track_id=tf.track_id,
+                                )
+                            except Exception as exc_att:
+                                logger.debug("Biometric attendance record deferred: %s", exc_att)
                     elif matched_id is not None and best_sim < mismatch_thresh:
                         id_status = "MISMATCH_ALERT"
                         id_conf = round(best_sim, 3)
@@ -609,6 +621,7 @@ class CentralFaceAIService:
                 }
                 generated_alerts.append(alert_payload)
 
+            cand_att_status = "PRESENT" if id_status in ("MATCH_VERIFIED", "VERIFIED") else "PENDING REVIEW"
             obs = CandidateObservation(
                 track_id=tf.track_id,
                 candidate_id=tf.student_id or (str(req.student_id) if len(tracked_faces) == 1 and req.student_id else f"Track-{tf.track_id}"),
@@ -623,6 +636,7 @@ class CentralFaceAIService:
                 identity_status=id_status,
                 identity_confidence=id_conf,
                 identity_reason=id_reason,
+                attendance_status=cand_att_status,
                 suspicion_score=c_suspicion,
                 associated_phone=candidate_phone,
                 requires_review=requires_review,
@@ -656,6 +670,34 @@ class CentralFaceAIService:
                 self.stats.suspicious_alert_count += 1
                 if alert_repo:
                     await self._ingest_alert(alert_repo, req, alert_payload, "phone_detected")
+
+        # Simultaneous candidate conflict detection (NP-FEATURE-21)
+        if len(candidate_observations) > 1 and req.group_session_id:
+            verified_cands = [
+                c for c in candidate_observations
+                if c.identity_status in ("MATCH_VERIFIED", "VERIFIED")
+                and c.candidate_id and not c.candidate_id.startswith("Track-")
+            ]
+            c_ids = [c.candidate_id for c in verified_cands]
+            dups = set(x for x in c_ids if c_ids.count(x) > 1)
+            for dup_id in dups:
+                for c in candidate_observations:
+                    if c.candidate_id == dup_id:
+                        c.identity_status = "CONFLICT_DETECTED"
+                        c.attendance_status = "REVIEW_REQUIRED"
+                        c.identity_reason = f"Conflicting simultaneous candidate tracks claiming identity {dup_id}"
+                try:
+                    from neuroproctor.modules.group_sessions.service import GroupSessionService
+                    GroupSessionService.record_face_verification_attendance(
+                        group_session_id=req.group_session_id,
+                        matched_identifier=dup_id,
+                        confidence=0.0,
+                        camera_source=req.camera_source,
+                        is_conflict=True,
+                        conflict_reason=f"Conflicting simultaneous candidate tracks claiming identity '{dup_id}'",
+                    )
+                except Exception as exc_conf:
+                    logger.debug("Conflict attendance record deferred: %s", exc_conf)
 
         # 4. Group Examination Multiple-Face Evaluation (Item 4)
         # Multiple candidates in an examination room is NORMAL.

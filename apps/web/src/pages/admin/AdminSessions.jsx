@@ -41,6 +41,8 @@ import {
   reassignGroupSession,
   updateGroupSession,
   updateGroupSessionSchedule,
+  getSessionAttendance,
+  manualReviewAttendance,
 } from "../../services/groupSessionService";
 import { apiErrorMessage } from "../../services/httpClient";
 
@@ -133,6 +135,17 @@ export default function AdminSessions() {
   // View Details Modal state
   const [viewSession, setViewSession] = useState(null);
 
+  // Attendance Management Modal state (NP-FEATURE-21)
+  const [attendanceSession, setAttendanceSession] = useState(null);
+  const [attendanceSummary, setAttendanceSummary] = useState(null);
+  const [attendanceLoading, setAttendanceLoading] = useState(false);
+  const [attendanceFilter, setAttendanceFilter] = useState("ALL");
+  const [manualReviewStudent, setManualReviewStudent] = useState(null);
+  const [manualReviewStatus, setManualReviewStatus] = useState("PRESENT");
+  const [manualReviewReason, setManualReviewReason] = useState("");
+  const [manualReviewSubmitting, setManualReviewSubmitting] = useState(false);
+  const [manualReviewError, setManualReviewError] = useState("");
+
   // Edit Session Modal state
   const [editScheduleSession, setEditScheduleSession] = useState(null);
   const [editTitle, setEditTitle] = useState("");
@@ -172,7 +185,7 @@ export default function AdminSessions() {
 
   // Lock background scroll and support Escape key when any modal is open
   const isAnyModalOpen = Boolean(
-    showCreateModal || reassignSession || cancelTarget || viewSession || showExamModal || editScheduleSession
+    showCreateModal || reassignSession || cancelTarget || viewSession || showExamModal || editScheduleSession || attendanceSession
   );
 
   useEffect(() => {
@@ -188,6 +201,7 @@ export default function AdminSessions() {
         setViewSession(null);
         setShowExamModal(false);
         setEditScheduleSession(null);
+        setAttendanceSession(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -197,6 +211,49 @@ export default function AdminSessions() {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isAnyModalOpen]);
+
+  const handleOpenAttendance = useCallback(async (session) => {
+    setAttendanceSession(session);
+    setAttendanceLoading(true);
+    setAttendanceFilter("ALL");
+    setManualReviewStudent(null);
+    setManualReviewError("");
+    try {
+      const data = await getSessionAttendance(session.id);
+      setAttendanceSummary(data);
+    } catch (err) {
+      console.error("Failed to load attendance summary:", err);
+      setError(apiErrorMessage(err, "Failed to load session attendance records."));
+    } finally {
+      setAttendanceLoading(false);
+    }
+  }, []);
+
+  const handleManualReviewSubmit = useCallback(async (e) => {
+    e?.preventDefault();
+    if (!attendanceSession || !manualReviewStudent) return;
+    if (!manualReviewReason || manualReviewReason.trim().length < 3) {
+      setManualReviewError("A reason (minimum 3 characters) is required for manual override.");
+      return;
+    }
+    setManualReviewSubmitting(true);
+    setManualReviewError("");
+    try {
+      const updated = await manualReviewAttendance(attendanceSession.id, {
+        student_id: manualReviewStudent.student_id,
+        new_status: manualReviewStatus,
+        reason: manualReviewReason.trim(),
+      });
+      setAttendanceSummary(updated);
+      setManualReviewStudent(null);
+      setManualReviewReason("");
+      void fetchAllData();
+    } catch (err) {
+      setManualReviewError(apiErrorMessage(err, "Failed to save attendance override."));
+    } finally {
+      setManualReviewSubmitting(false);
+    }
+  }, [attendanceSession, manualReviewStudent, manualReviewStatus, manualReviewReason, fetchAllData]);
 
   const handleBatchChange = async (batch) => {
     setSelectedBatchCode(batch);
@@ -896,6 +953,14 @@ export default function AdminSessions() {
                     className="flex-1 py-1.5 bg-white/5 hover:bg-white/10 text-white/80 text-[10px] uppercase tracking-widest font-bold border border-white/10 flex items-center justify-center gap-1"
                   >
                     <Eye className="w-3 h-3 text-white/60" /> Details
+                  </button>
+
+                  <button
+                    onClick={() => handleOpenAttendance(s)}
+                    className="py-1.5 px-2 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 text-[10px] uppercase tracking-widest font-bold border border-emerald-500/40 flex items-center justify-center gap-1"
+                    title="View Automatic Biometric Attendance"
+                  >
+                    <CheckCircle2 className="w-3 h-3 text-emerald-400" /> Attendance
                   </button>
 
                   {s.status === "COMPLETED" && (
@@ -1898,6 +1963,16 @@ export default function AdminSessions() {
                 </button>
               )}
               <button
+                onClick={() => {
+                  const target = viewSession;
+                  setViewSession(null);
+                  handleOpenAttendance(target);
+                }}
+                className="px-4 py-2 bg-emerald-600/30 border border-emerald-500 text-xs uppercase tracking-widest text-emerald-300 hover:bg-emerald-600/50 flex items-center gap-1.5"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" /> View Attendance
+              </button>
+              <button
                 onClick={() => setViewSession(null)}
                 className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
               >
@@ -1908,6 +1983,296 @@ export default function AdminSessions() {
         </div>,
         document.body
       )}
+
+      {/* ======================================================================
+          AUTOMATIC BIOMETRIC ATTENDANCE MODAL (NP-FEATURE-21)
+      ====================================================================== */}
+      {attendanceSession &&
+        createPortal(
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !manualReviewStudent) setAttendanceSession(null);
+            }}
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          >
+            <div
+              className="bg-[#0b0f19] border border-white/20 p-6 max-w-4xl w-full my-8 space-y-5 text-white font-mono shadow-2xl relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between border-b border-white/10 pb-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                    <h3 className="text-base font-bold uppercase tracking-wider text-white">
+                      Exam Session Attendance
+                    </h3>
+                    <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                      {attendanceSummary?.session_status || attendanceSession.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/50 mt-1">
+                    {attendanceSession.exam_title || attendanceSession.title} · Session Code:{" "}
+                    <strong className="text-white/80">{attendanceSession.session_code}</strong>
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-white/40 mt-1.5">
+                    <span>Batch: <strong className="text-white/70">SP23</strong></span>
+                    <span>Program: <strong className="text-white/70">BCS</strong></span>
+                    <span>Section: <strong className="text-white/70">C</strong></span>
+                    <span>Invigilator: <strong className="text-blue-300">{attendanceSession.primary_invigilator_name}</strong></span>
+                    <span>Date: <strong className="text-white/70">{fmt(attendanceSession.scheduled_start)}</strong></span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setAttendanceSession(null)}
+                  className="text-white/40 hover:text-white p-1"
+                  title="Close Attendance View"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {attendanceLoading ? (
+                <div className="py-16 text-center text-white/50 text-xs font-mono space-y-2">
+                  <RefreshCw className="w-6 h-6 animate-spin mx-auto text-emerald-400" />
+                  <p>Loading session attendance records...</p>
+                </div>
+              ) : attendanceSummary ? (
+                <>
+                  {/* Summary KPI Cards */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                    <div className="p-2.5 bg-white/5 border border-white/10 text-center">
+                      <div className="text-[10px] uppercase text-white/40">Registered</div>
+                      <div className="text-lg font-bold text-white mt-0.5">{attendanceSummary.total_registered}</div>
+                    </div>
+                    <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 text-center">
+                      <div className="text-[10px] uppercase text-emerald-400">Present</div>
+                      <div className="text-lg font-bold text-emerald-300 mt-0.5">{attendanceSummary.present_count}</div>
+                    </div>
+                    <div className="p-2.5 bg-red-500/10 border border-red-500/30 text-center">
+                      <div className="text-[10px] uppercase text-red-400">Absent</div>
+                      <div className="text-lg font-bold text-red-300 mt-0.5">{attendanceSummary.absent_count}</div>
+                    </div>
+                    <div className="p-2.5 bg-amber-500/10 border border-amber-500/30 text-center">
+                      <div className="text-[10px] uppercase text-amber-400">Pending</div>
+                      <div className="text-lg font-bold text-amber-300 mt-0.5">{attendanceSummary.pending_count}</div>
+                    </div>
+                    <div className="p-2.5 bg-purple-500/10 border border-purple-500/30 text-center">
+                      <div className="text-[10px] uppercase text-purple-400">Review Req.</div>
+                      <div className="text-lg font-bold text-purple-300 mt-0.5">{attendanceSummary.review_required_count}</div>
+                    </div>
+                    <div className="p-2.5 bg-blue-500/10 border border-blue-500/30 text-center">
+                      <div className="text-[10px] uppercase text-blue-400">Attendance %</div>
+                      <div className="text-lg font-bold text-blue-300 mt-0.5">{attendanceSummary.attendance_percentage}%</div>
+                    </div>
+                  </div>
+
+                  {/* Filter Pills */}
+                  <div className="flex items-center justify-between gap-2 flex-wrap text-xs pt-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-white/40 text-[11px] mr-1">Filter:</span>
+                      {[
+                        { key: "ALL", label: `All (${attendanceSummary.records?.length || 0})` },
+                        { key: "PRESENT", label: `Present (${attendanceSummary.present_count})` },
+                        { key: "ABSENT", label: `Absent (${attendanceSummary.absent_count})` },
+                        { key: "PENDING_VERIFICATION", label: `Pending (${attendanceSummary.pending_count})` },
+                        { key: "REVIEW_REQUIRED", label: `Review Required (${attendanceSummary.review_required_count})` },
+                      ].map((tab) => (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => setAttendanceFilter(tab.key)}
+                          className={`px-2.5 py-1 text-[11px] uppercase border transition-all ${
+                            attendanceFilter === tab.key
+                              ? "bg-white/20 border-white text-white font-bold"
+                              : "bg-white/5 border-white/10 text-white/50 hover:text-white"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenAttendance(attendanceSession)}
+                      className="px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-white/60 hover:text-white flex items-center gap-1"
+                    >
+                      <RefreshCw className="w-3 h-3" /> Refresh
+                    </button>
+                  </div>
+
+                  {/* Student Table */}
+                  <div className="border border-white/10 overflow-hidden">
+                    <div className="max-h-72 overflow-y-auto">
+                      <table className="w-full text-left text-xs font-mono">
+                        <thead className="bg-white/5 text-white/60 uppercase text-[10px] tracking-wider border-b border-white/10 sticky top-0">
+                          <tr>
+                            <th className="p-2.5">Roll Number</th>
+                            <th className="p-2.5">Student Name</th>
+                            <th className="p-2.5">Verification</th>
+                            <th className="p-2.5">Attendance</th>
+                            <th className="p-2.5">First Verified</th>
+                            <th className="p-2.5 text-right">Review Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/5">
+                          {attendanceSummary.records
+                            ?.filter((rec) => {
+                              if (attendanceFilter === "ALL") return true;
+                              return rec.attendance_status === attendanceFilter;
+                            })
+                            .map((rec) => {
+                              const isPres = rec.attendance_status === "PRESENT";
+                              const isAbs = rec.attendance_status === "ABSENT";
+                              const isRev = rec.attendance_status === "REVIEW_REQUIRED";
+                              const isPend = rec.attendance_status === "PENDING_VERIFICATION";
+                              return (
+                                <tr key={rec.attendance_id} className="hover:bg-white/[0.02]">
+                                  <td className="p-2.5 font-bold text-white">{rec.canonical_roll_number}</td>
+                                  <td className="p-2.5 text-white/90">{rec.student_name}</td>
+                                  <td className="p-2.5 text-[11px]">
+                                    {rec.verification_method === "ARCFACE_AUTOMATIC" ? (
+                                      <span className="text-emerald-400 flex items-center gap-1">
+                                        <CheckCircle2 className="w-3 h-3" /> ArcFace ({Math.round((rec.verification_confidence || 0) * 100)}%)
+                                      </span>
+                                    ) : rec.verification_method === "MANUAL_PROCTOR_OVERRIDE" ? (
+                                      <span className="text-blue-300" title={rec.manual_review_reason || ""}>
+                                        Manual Override
+                                      </span>
+                                    ) : (
+                                      <span className="text-white/40">Unverified</span>
+                                    )}
+                                  </td>
+                                  <td className="p-2.5">
+                                    <span
+                                      className={`px-2 py-0.5 text-[10px] uppercase font-bold border ${
+                                        isPres
+                                          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                                          : isAbs
+                                          ? "bg-red-500/20 text-red-300 border-red-500/40"
+                                          : isRev
+                                          ? "bg-purple-500/20 text-purple-300 border-purple-500/40 animate-pulse"
+                                          : isPend
+                                          ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                                          : "bg-white/10 text-white/60 border-white/20"
+                                      }`}
+                                    >
+                                      {rec.attendance_status}
+                                    </span>
+                                  </td>
+                                  <td className="p-2.5 text-white/50 text-[11px]">
+                                    {rec.first_verified_at ? fmt(rec.first_verified_at) : "Not recorded"}
+                                  </td>
+                                  <td className="p-2.5 text-right">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setManualReviewStudent(rec);
+                                        setManualReviewStatus(rec.attendance_status === "PRESENT" ? "REVIEW_REQUIRED" : "PRESENT");
+                                        setManualReviewReason("");
+                                        setManualReviewError("");
+                                      }}
+                                      className="px-2 py-1 bg-white/5 hover:bg-white/15 border border-white/20 text-[10px] uppercase text-white/80 hover:text-white font-bold"
+                                    >
+                                      Review
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          {(!attendanceSummary.records || attendanceSummary.records.length === 0) && (
+                            <tr>
+                              <td colSpan={6} className="p-6 text-center text-white/30 text-xs">
+                                No attendance records found for this examination session.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Manual Review Drawer / Form */}
+                  {manualReviewStudent && (
+                    <div className="p-4 bg-white/5 border border-white/20 space-y-3 rounded">
+                      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                          <UserCog className="w-3.5 h-3.5" /> Manual Attendance Override: {manualReviewStudent.student_name} ({manualReviewStudent.canonical_roll_number})
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => setManualReviewStudent(null)}
+                          className="text-white/40 hover:text-white text-xs"
+                        >
+                          ✕
+                        </button>
+                      </div>
+
+                      {manualReviewError && (
+                        <div className="p-2 bg-red-950/60 border border-red-700 text-red-200 text-xs flex items-center gap-1.5">
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{manualReviewError}</span>
+                        </div>
+                      )}
+
+                      <form onSubmit={handleManualReviewSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[10px] uppercase tracking-wider text-white/50 mb-1">
+                            New Attendance Status
+                          </label>
+                          <select
+                            value={manualReviewStatus}
+                            onChange={(e) => setManualReviewStatus(e.target.value)}
+                            className={inputStyle}
+                          >
+                            <option value="PRESENT">PRESENT</option>
+                            <option value="REVIEW_REQUIRED">REVIEW_REQUIRED</option>
+                            <option value="ABSENT">ABSENT</option>
+                          </select>
+                        </div>
+                        <div className="md:col-span-2">
+                          <label className="block text-[10px] uppercase tracking-wider text-white/50 mb-1">
+                            Mandatory Audit Reason (min 3 chars)
+                          </label>
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={manualReviewReason}
+                              onChange={(e) => setManualReviewReason(e.target.value)}
+                              placeholder="e.g. Student physically present at Desk 4 verified by Invigilator ID card inspection"
+                              className={inputStyle}
+                              required
+                            />
+                            <button
+                              type="submit"
+                              disabled={manualReviewSubmitting}
+                              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs uppercase font-bold shrink-0 flex items-center gap-1.5"
+                            >
+                              {manualReviewSubmitting ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
+                              Save Override
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+                  )}
+                </>
+              ) : null}
+
+              {/* Modal Footer */}
+              <div className="pt-3 border-t border-white/10 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setAttendanceSession(null)}
+                  className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* ======================================================================
           EDIT EXAMINATION SESSION MODAL

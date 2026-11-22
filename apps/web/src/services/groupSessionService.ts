@@ -448,3 +448,78 @@ export async function getUniversityRoster(
   });
   return data;
 }
+
+export interface StudentAttendanceItem {
+  attendance_id: string;
+  student_id: string;
+  student_name: string;
+  canonical_roll_number: string;
+  university_student_uuid?: string | null;
+  attendance_status:
+    | "NOT_STARTED"
+    | "PENDING_VERIFICATION"
+    | "PRESENT"
+    | "ABSENT"
+    | "REVIEW_REQUIRED"
+    | "NOT_APPLICABLE";
+  verification_method?: string | null;
+  first_verified_at?: string | null;
+  last_verified_at?: string | null;
+  verification_confidence?: number | null;
+  verification_observation_count: number;
+  camera_source?: string | null;
+  track_reference?: string | null;
+  evidence_reference?: string | null;
+  manually_reviewed_by?: string | null;
+  manual_review_reason?: string | null;
+  last_updated_at: string;
+}
+
+export interface SessionAttendanceSummary {
+  session_id: string;
+  session_code: string;
+  exam_title: string;
+  course_code: string;
+  scheduled_start?: string | null;
+  scheduled_end?: string | null;
+  session_status: string;
+  invigilator_name?: string | null;
+  batch?: string | null;
+  program?: string | null;
+  section?: string | null;
+  total_registered: number;
+  present_count: number;
+  absent_count: number;
+  pending_count: number;
+  review_required_count: number;
+  not_started_count: number;
+  not_applicable_count: number;
+  attendance_percentage: number;
+  records: StudentAttendanceItem[];
+}
+
+export interface ManualAttendanceReviewPayload {
+  student_id: string;
+  new_status: "PRESENT" | "ABSENT" | "REVIEW_REQUIRED";
+  reason: string;
+}
+
+export async function getSessionAttendance(
+  sessionId: string
+): Promise<SessionAttendanceSummary> {
+  const { data } = await httpClient.get<SessionAttendanceSummary>(
+    `/group-sessions/${sessionId}/attendance`
+  );
+  return data;
+}
+
+export async function manualReviewAttendance(
+  sessionId: string,
+  payload: ManualAttendanceReviewPayload
+): Promise<SessionAttendanceSummary> {
+  const { data } = await httpClient.post<SessionAttendanceSummary>(
+    `/group-sessions/${sessionId}/attendance/manual-review`,
+    payload
+  );
+  return data;
+}

@@ -46,6 +46,8 @@ from neuroproctor.modules.demo_university.models import (
     DemoStudentSessionEvent,
     DemoStudentSessionEventRow,
     SessionLifecycleEventRow,
+    ExamSessionAttendanceRow,
+    ExamSessionAttendance,
     RAGKnowledgeChunkRow,
     RAGKnowledgeDocRow,
 )
@@ -197,6 +199,7 @@ class DatabaseManager:
         InvigilatorCredentialRow.__table__,
         InvigilatorInvitationRow.__table__,
         SessionLifecycleEventRow.__table__,
+        ExamSessionAttendanceRow.__table__,
     ]
 
     def init_db(self) -> None:

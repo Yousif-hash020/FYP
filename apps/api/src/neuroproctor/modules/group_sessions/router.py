@@ -31,8 +31,10 @@ from neuroproctor.modules.group_sessions.models import (
     FinishGroupSessionRequest,
     GroupSessionResponse,
     InvigilatorSummary,
+    ManualAttendanceReviewRequest,
     ReassignGroupSessionRequest,
     RespondAssignmentRequest,
+    SessionAttendanceSummary,
     StartGroupSessionRequest,
     StudentFaceProfileStatus,
     StudentSummary,
@@ -386,5 +388,41 @@ async def finish_group_session(
         user_email=session.email,
         role=role,
         req=body,
+    )
+
+
+@router.get("/{session_id}/attendance", response_model=SessionAttendanceSummary)
+async def get_session_attendance(
+    session_id: str,
+    session: CurrentSession = None,
+    service: Service = None,
+) -> SessionAttendanceSummary:
+    """Retrieve session-specific automatic attendance records and summary (NP-FEATURE-21)."""
+    return service.get_session_attendance_summary(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
+    )
+
+
+@router.post("/{session_id}/attendance/manual-review", response_model=SessionAttendanceSummary)
+async def manual_review_attendance(
+    session_id: str,
+    body: ManualAttendanceReviewRequest,
+    session: CurrentSession = None,
+    request: Request = None,
+    service: Service = None,
+) -> SessionAttendanceSummary:
+    """Authorized manual review and override of student session attendance (NP-FEATURE-21)."""
+    role = await resolve_session_role(session, request)
+    reviewer_id = UUID(str(session.subject)) if session.subject else None
+    return service.manual_review_attendance(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
+        student_id=body.student_id,
+        new_status=body.new_status,
+        reason=body.reason,
+        reviewer_id=reviewer_id,
+        reviewer_email=session.email,
+        reviewer_role=role,
     )
 

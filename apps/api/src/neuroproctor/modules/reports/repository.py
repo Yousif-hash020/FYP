@@ -330,6 +330,8 @@ class ReportRepository:
             DemoStudentSessionEventRow,
             SessionLifecycleEventRow,
             DemoInvigilatorRow,
+            ExamSessionAttendanceRow,
+            _to_utc,
         )
 
         with DatabaseManager.get_instance().session_scope() as session:
@@ -386,23 +388,31 @@ class ReportRepository:
                 .order_by(DemoSessionParticipantRow.student_number)
             ).all()
 
+            att_rows = session.scalars(
+                select(ExamSessionAttendanceRow).where(ExamSessionAttendanceRow.session_id == session_row.id)
+            ).all()
+            att_map = {att.student_id: att for att in att_rows}
+
             registered_count = len(participants)
             observed_candidates = [
                 p for p in participants
                 if (p.attendance_status and p.attendance_status.upper() in ("ATTENDED", "PRESENT", "JOINED"))
                 or p.join_time is not None
+                or (att_map.get(p.student_id) and att_map[p.student_id].attendance_status == "PRESENT")
             ]
             unique_observed_count = len(observed_candidates)
 
             verified_count = sum(
                 1 for p in participants
-                if (p.individual_monitoring_status and p.individual_monitoring_status.upper() in ("CLEARED", "VERIFIED"))
+                if (att_map.get(p.student_id) and att_map[p.student_id].attendance_status == "PRESENT")
+                or (p.individual_monitoring_status and p.individual_monitoring_status.upper() in ("CLEARED", "VERIFIED"))
                 or (p.compliance_score is not None and p.compliance_score >= 0.85)
             )
             unverified_count = sum(
                 1 for p in participants
-                if (p.individual_monitoring_status and p.individual_monitoring_status.upper() in ("UNDER_REVIEW", "PENDING", "INCONCLUSIVE"))
-                and (p.compliance_score is None or p.compliance_score < 0.85)
+                if (att_map.get(p.student_id) and att_map[p.student_id].attendance_status in ("PENDING_VERIFICATION", "REVIEW_REQUIRED"))
+                or ((p.individual_monitoring_status and p.individual_monitoring_status.upper() in ("UNDER_REVIEW", "PENDING", "INCONCLUSIVE"))
+                    and (p.compliance_score is None or p.compliance_score < 0.85))
             )
             mismatch_count = sum(
                 1 for p in participants
@@ -414,11 +424,13 @@ class ReportRepository:
                     student_id=p.student_id,
                     student_name=p.student_name,
                     student_number=p.student_number,
-                    attendance_status=p.attendance_status or "REGISTERED",
+                    attendance_status=(att_map[p.student_id].attendance_status if p.student_id in att_map else (p.attendance_status or "REGISTERED")),
                     individual_monitoring_status=p.individual_monitoring_status or "PENDING",
                     compliance_score=round(p.compliance_score or 1.0, 2),
                     total_events=p.total_events or 0,
                     critical_events=p.critical_events or 0,
+                    verification_method=att_map[p.student_id].verification_method if p.student_id in att_map else None,
+                    first_verified_at=_to_utc(att_map[p.student_id].first_verified_at) if p.student_id in att_map and att_map[p.student_id].first_verified_at else _to_utc(p.join_time),
                 )
                 for p in participants
             ]
@@ -500,6 +512,14 @@ class ReportRepository:
                     "HIGH": sum(1 for e in events if (e.severity or "").upper() == "HIGH"),
                     "MEDIUM": sum(1 for e in events if (e.severity or "").upper() == "MEDIUM"),
                     "LOW": sum(1 for e in events if (e.severity or "").upper() in ("LOW", "INFO")),
+                },
+                "attendance_summary": {
+                    "total_registered": registered_count,
+                    "present_count": sum(1 for c in candidate_items if c.attendance_status == "PRESENT"),
+                    "absent_count": sum(1 for c in candidate_items if c.attendance_status == "ABSENT"),
+                    "pending_count": sum(1 for c in candidate_items if c.attendance_status in ("PENDING_VERIFICATION", "PENDING", "REGISTERED", "NOT_STARTED")),
+                    "review_required_count": sum(1 for c in candidate_items if c.attendance_status == "REVIEW_REQUIRED"),
+                    "attendance_percentage": round((sum(1 for c in candidate_items if c.attendance_status == "PRESENT") / registered_count * 100.0), 1) if registered_count > 0 and session_row.status in ("LIVE", "COMPLETED") else 0.0,
                 },
             }
 

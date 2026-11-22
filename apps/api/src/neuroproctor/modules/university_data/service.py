@@ -225,8 +225,6 @@ class UniversityDataService:
                 if template_row and template_row.embedding_data:
                     emb = np.frombuffer(template_row.embedding_data, dtype=np.float32)
                     result[st.roll_number] = emb
-                    # Also map UUID for convenience
-                    result[str(st.id)] = emb
 
         return result
 

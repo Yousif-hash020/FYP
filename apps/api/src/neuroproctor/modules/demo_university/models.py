@@ -972,3 +972,90 @@ class SessionLifecycleEventRow(Base):
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
+
+
+class ExamSessionAttendance(BaseModel):
+    attendance_id: UUID = Field(default_factory=uuid4)
+    institution_id: UUID
+    session_id: UUID
+    student_id: UUID
+    university_student_uuid: str | None = None
+    canonical_roll_number: str
+    attendance_status: Literal[
+        "NOT_STARTED",
+        "PENDING_VERIFICATION",
+        "PRESENT",
+        "ABSENT",
+        "REVIEW_REQUIRED",
+        "NOT_APPLICABLE",
+    ] = "NOT_STARTED"
+    verification_method: str | None = None
+    first_verified_at: datetime | None = None
+    last_verified_at: datetime | None = None
+    verification_confidence: float | None = None
+    verification_observation_count: int = 0
+    camera_source: str | None = None
+    track_reference: str | None = None
+    evidence_reference: str | None = None
+    manually_reviewed_by: str | None = None
+    manual_review_reason: str | None = None
+    last_updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class ExamSessionAttendanceRow(Base):
+    """Session-specific automated biometric attendance record."""
+
+    __tablename__ = "exam_session_attendance"
+
+    attendance_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    institution_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("demo_institutions.id"), index=True, nullable=False
+    )
+    session_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("group_sessions.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    student_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("demo_students.id"), index=True, nullable=False
+    )
+    university_student_uuid: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    canonical_roll_number: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    attendance_status: Mapped[str] = mapped_column(String(32), default="NOT_STARTED", nullable=False)
+    verification_method: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    first_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    verification_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    verification_observation_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    camera_source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    track_reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    evidence_reference: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    manually_reviewed_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    manual_review_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+
+    __table_args__ = (
+        UniqueConstraint("session_id", "student_id", name="uq_session_student_attendance"),
+    )
+
+    def to_pydantic(self) -> ExamSessionAttendance:
+        return ExamSessionAttendance(
+            attendance_id=self.attendance_id,
+            institution_id=self.institution_id,
+            session_id=self.session_id,
+            student_id=self.student_id,
+            university_student_uuid=self.university_student_uuid,
+            canonical_roll_number=self.canonical_roll_number,
+            attendance_status=self.attendance_status,  # type: ignore[arg-type]
+            verification_method=self.verification_method,
+            first_verified_at=_to_utc(self.first_verified_at),
+            last_verified_at=_to_utc(self.last_verified_at),
+            verification_confidence=self.verification_confidence,
+            verification_observation_count=self.verification_observation_count,
+            camera_source=self.camera_source,
+            track_reference=self.track_reference,
+            evidence_reference=self.evidence_reference,
+            manually_reviewed_by=self.manually_reviewed_by,
+            manual_review_reason=self.manual_review_reason,
+            last_updated_at=_to_utc(self.last_updated_at) or datetime.now(UTC),
+        )

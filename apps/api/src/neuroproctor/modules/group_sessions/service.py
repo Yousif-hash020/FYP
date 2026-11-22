@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, or_, select, String
+from sqlalchemy import delete, func, or_, select, String
 from sqlalchemy.orm import Session
 
 from neuroproctor.common.email_service import EmailService
@@ -22,6 +22,8 @@ from neuroproctor.modules.demo_university.models import (
     DemoSessionParticipantRow,
     DemoStudentRow,
     SessionLifecycleEventRow,
+    ExamSessionAttendanceRow,
+    ExamSessionAttendance,
     _to_utc,
 )
 from neuroproctor.modules.demo_university.persistence import DatabaseManager
@@ -38,8 +40,11 @@ from neuroproctor.modules.group_sessions.models import (
     GroupSessionResponse,
     InvigilatorConflictDetail,
     InvigilatorSummary,
+    ManualAttendanceReviewRequest,
     ParticipantDetail,
+    SessionAttendanceSummary,
     StartGroupSessionRequest,
+    StudentAttendanceItem,
     StudentConflictDetail,
     StudentSummary,
     UpdateGroupSessionRequest,
@@ -702,6 +707,19 @@ class GroupSessionService:
                     is_demo=True,
                 )
                 session.add(p)
+                # Session-specific attendance record initialized (NP-FEATURE-21)
+                att_row = ExamSessionAttendanceRow(
+                    attendance_id=uuid4(),
+                    institution_id=institution_id,
+                    session_id=group_session.id,
+                    student_id=st.id,
+                    university_student_uuid=str(st.id),
+                    canonical_roll_number=st.student_number,
+                    attendance_status="NOT_STARTED",
+                    verification_observation_count=0,
+                    last_updated_at=now,
+                )
+                session.add(att_row)
                 participants.append(
                     ParticipantDetail(
                         id=p.id,
@@ -746,7 +764,7 @@ class GroupSessionService:
                 actor_id=admin_id,
                 actor_role="admin",
                 actor_email=admin_email,
-                new_values={"start": str(start), "end": str(end), "duration": duration, "timezone": req.timezone or "UTC"},
+                new_values={"start": str(start), "end": str(end), "duration": duration, "timezone": getattr(req, "timezone", "UTC") or "UTC"},
                 created_at=now,
             )
             _record_session_lifecycle_event(
@@ -994,6 +1012,19 @@ class GroupSessionService:
                     is_demo=True,
                 )
                 session.add(p)
+                # Session-specific attendance record initialized (NP-FEATURE-21)
+                att_row = ExamSessionAttendanceRow(
+                    attendance_id=uuid4(),
+                    institution_id=institution_id,
+                    session_id=group_session.id,
+                    student_id=st.id,
+                    university_student_uuid=str(st.id),
+                    canonical_roll_number=st.student_number,
+                    attendance_status="NOT_STARTED",
+                    verification_observation_count=0,
+                    last_updated_at=now,
+                )
+                session.add(att_row)
                 participants.append(
                     ParticipantDetail(
                         id=p.id,
@@ -1038,7 +1069,7 @@ class GroupSessionService:
                 actor_id=admin_id,
                 actor_role="admin",
                 actor_email=admin_email,
-                new_values={"start": str(start), "end": str(end), "duration": duration, "timezone": req.timezone or "UTC"},
+                new_values={"start": str(start), "end": str(end), "duration": duration, "timezone": getattr(req, "timezone", "UTC") or "UTC"},
                 created_at=now,
             )
             _record_session_lifecycle_event(
@@ -1436,6 +1467,12 @@ class GroupSessionService:
                 for sid, part_row in current_student_ids.items():
                     if sid not in new_student_ids_set:
                         session.delete(part_row)
+                        session.execute(
+                            delete(ExamSessionAttendanceRow).where(
+                                ExamSessionAttendanceRow.session_id == gs.id,
+                                ExamSessionAttendanceRow.student_id == sid,
+                            )
+                        )
 
                 # Add new students
                 for st in target_students:
@@ -1453,6 +1490,19 @@ class GroupSessionService:
                             is_demo=True,
                         )
                         session.add(new_p)
+                        att_status = "PENDING_VERIFICATION" if gs.status in ("LIVE", "IN_PROGRESS") else "NOT_STARTED"
+                        new_att = ExamSessionAttendanceRow(
+                            attendance_id=uuid4(),
+                            institution_id=institution_id,
+                            session_id=gs.id,
+                            student_id=st.id,
+                            university_student_uuid=str(st.id),
+                            canonical_roll_number=st.student_number,
+                            attendance_status=att_status,
+                            verification_observation_count=0,
+                            last_updated_at=now,
+                        )
+                        session.add(new_att)
 
                 new_values["participant_count"] = len(req.student_ids)
 
@@ -2114,11 +2164,29 @@ class GroupSessionService:
                 raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
 
             now = datetime.now(UTC)
+            was_live = gs.status in ("LIVE", "IN_PROGRESS")
             gs.status = "CANCELLED"
             gs.assignment_status = "REVOKED"
             gs.cancellation_reason = reason
             gs.canceled_at = now
             gs.canceled_by = admin_id
+
+            # Finalize session attendance for canceled session (NP-FEATURE-21)
+            att_rows = session.scalars(
+                select(ExamSessionAttendanceRow).where(ExamSessionAttendanceRow.session_id == gs.id)
+            ).all()
+            for a in att_rows:
+                if not was_live or a.attendance_status != "PRESENT":
+                    a.attendance_status = "NOT_APPLICABLE"
+                    a.verification_method = "SESSION_CANCELLED"
+                    a.last_updated_at = now
+
+            parts = session.scalars(
+                select(DemoSessionParticipantRow).where(DemoSessionParticipantRow.group_session_id == gs.id)
+            ).all()
+            for p in parts:
+                if not was_live or p.attendance_status != "PRESENT":
+                    p.attendance_status = "NOT_APPLICABLE"
 
             _record_session_lifecycle_event(
                 session=session,
@@ -2253,6 +2321,25 @@ class GroupSessionService:
             # Transition to LIVE
             gs.status = "LIVE"
             gs.actual_start = now
+
+            # Transition attendance to PENDING_VERIFICATION (NP-FEATURE-21)
+            att_rows = session.scalars(
+                select(ExamSessionAttendanceRow).where(
+                    ExamSessionAttendanceRow.session_id == gs.id,
+                    ExamSessionAttendanceRow.attendance_status == "NOT_STARTED",
+                )
+            ).all()
+            for a in att_rows:
+                a.attendance_status = "PENDING_VERIFICATION"
+                a.last_updated_at = now
+
+            parts = session.scalars(
+                select(DemoSessionParticipantRow).where(DemoSessionParticipantRow.group_session_id == gs.id)
+            ).all()
+            for p in parts:
+                if p.attendance_status in ("SCHEDULED", "NOT_STARTED"):
+                    p.attendance_status = "PENDING_VERIFICATION"
+
             session.flush()
 
             _record_session_lifecycle_event(
@@ -2281,7 +2368,7 @@ class GroupSessionService:
                 user_email or user_id,
             )
 
-        return self.get_group_session(institution_id, sess_str, role=role)
+        return self.get_group_session(institution_id, sess_str, role=role, user_id=user_id, user_email=user_email)
 
     def finish_group_session(
         self,
@@ -2354,6 +2441,64 @@ class GroupSessionService:
             # Transition to COMPLETED
             gs.status = "COMPLETED"
             gs.actual_end = now
+
+            # Finalize session attendance (NP-FEATURE-21)
+            # Determine monitoring coverage
+            from neuroproctor.modules.demo_university.models import DemoStudentSessionEventRow
+            has_observations = (
+                session.scalar(
+                    select(func.count(ExamSessionAttendanceRow.attendance_id)).where(
+                        ExamSessionAttendanceRow.session_id == gs.id,
+                        ExamSessionAttendanceRow.verification_observation_count > 0,
+                    )
+                ) or 0
+            ) > 0
+            has_telemetry_events = (
+                session.scalar(
+                    select(func.count(DemoStudentSessionEventRow.id)).where(
+                        DemoStudentSessionEventRow.group_session_id == gs.id
+                    )
+                ) or 0
+            ) > 0
+            has_present_students = (
+                session.scalar(
+                    select(func.count(ExamSessionAttendanceRow.attendance_id)).where(
+                        ExamSessionAttendanceRow.session_id == gs.id,
+                        ExamSessionAttendanceRow.attendance_status == "PRESENT",
+                    )
+                ) or 0
+            ) > 0
+
+            had_coverage = (
+                req.had_monitoring_coverage
+                if (req and req.had_monitoring_coverage is not None)
+                else (has_observations or has_telemetry_events or has_present_students)
+            )
+
+            att_rows = session.scalars(
+                select(ExamSessionAttendanceRow).where(ExamSessionAttendanceRow.session_id == gs.id)
+            ).all()
+
+            for a in att_rows:
+                if a.attendance_status in ("PENDING_VERIFICATION", "NOT_STARTED"):
+                    if had_coverage:
+                        a.attendance_status = "ABSENT"
+                        a.verification_method = "COVERED_UNVERIFIED_ABSENCE"
+                    else:
+                        a.attendance_status = "REVIEW_REQUIRED"
+                        a.verification_method = "INADEQUATE_CAMERA_COVERAGE"
+                        a.manual_review_reason = "Inadequate camera coverage during session; presence/absence cannot be confirmed."
+                    a.last_updated_at = now
+
+            # Sync DemoSessionParticipantRow
+            att_status_map = {a.student_id: a.attendance_status for a in att_rows}
+            parts = session.scalars(
+                select(DemoSessionParticipantRow).where(DemoSessionParticipantRow.group_session_id == gs.id)
+            ).all()
+            for p in parts:
+                if p.student_id in att_status_map:
+                    p.attendance_status = att_status_map[p.student_id]
+
             session.flush()
 
             _record_session_lifecycle_event(
@@ -2389,4 +2534,408 @@ class GroupSessionService:
                 user_email or user_id,
             )
 
-        return self.get_group_session(institution_id, sess_str, role=role)
+        return self.get_group_session(institution_id, sess_str, role=role, user_id=user_id, user_email=user_email)
+
+    @classmethod
+    def record_face_verification_attendance(
+        cls,
+        group_session_id: UUID | str,
+        matched_identifier: str,
+        confidence: float,
+        camera_source: str | None = None,
+        track_id: int | str | None = None,
+        evidence_reference: str | None = None,
+        is_conflict: bool = False,
+        conflict_reason: str | None = None,
+    ) -> ExamSessionAttendance | None:
+        """Records automatic ArcFace face-verified session attendance (NP-FEATURE-21)."""
+        sess_uuid = _parse_uuid(group_session_id)
+        if not sess_uuid:
+            return None
+
+        clean_id = str(matched_identifier).strip()
+        matched_uuid = _parse_uuid(clean_id)
+        now = datetime.now(UTC)
+
+        with DatabaseManager.get_instance().session_scope() as session:
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(DemoGroupSessionRow.id == sess_uuid)
+            )
+            if not gs or gs.status not in ("LIVE", "IN_PROGRESS"):
+                logger.debug(
+                    "Biometric attendance skipped for session %s: status is %s",
+                    sess_uuid,
+                    gs.status if gs else "NOT_FOUND",
+                )
+                return None
+
+            # Find matching student among registered participants for THIS session
+            match_conds = [func.lower(ExamSessionAttendanceRow.canonical_roll_number) == clean_id.lower()]
+            if matched_uuid:
+                match_conds.append(ExamSessionAttendanceRow.student_id == matched_uuid)
+                match_conds.append(ExamSessionAttendanceRow.university_student_uuid == str(matched_uuid))
+
+            att = session.scalar(
+                select(ExamSessionAttendanceRow).where(
+                    ExamSessionAttendanceRow.session_id == sess_uuid,
+                    or_(*match_conds),
+                )
+            )
+
+            # If not matched directly on ExamSessionAttendanceRow, check DemoStudentRow
+            if not att:
+                stu_conds = [func.lower(DemoStudentRow.student_number) == clean_id.lower()]
+                if matched_uuid:
+                    stu_conds.append(DemoStudentRow.id == matched_uuid)
+                stu = session.scalar(
+                    select(DemoStudentRow).where(
+                        DemoStudentRow.institution_id == gs.institution_id,
+                        or_(*stu_conds),
+                    )
+                )
+                if stu:
+                    att = session.scalar(
+                        select(ExamSessionAttendanceRow).where(
+                            ExamSessionAttendanceRow.session_id == sess_uuid,
+                            ExamSessionAttendanceRow.student_id == stu.id,
+                        )
+                    )
+
+            if not att and matched_uuid:
+                try:
+                    from neuroproctor.modules.university_data.database import UniversityDatabaseManager
+                    from neuroproctor.modules.university_data.models import UniversityStudent
+                    with UniversityDatabaseManager.get_instance().session() as u_session:
+                        u_st = u_session.execute(
+                            select(UniversityStudent).where(
+                                (UniversityStudent.id == str(matched_uuid)) | (UniversityStudent.roll_number == clean_id)
+                            )
+                        ).scalar_one_or_none()
+                        if u_st:
+                            att = session.scalar(
+                                select(ExamSessionAttendanceRow).where(
+                                    ExamSessionAttendanceRow.session_id == sess_uuid,
+                                    func.lower(ExamSessionAttendanceRow.canonical_roll_number) == u_st.roll_number.lower(),
+                                )
+                            )
+                except Exception:
+                    pass
+
+            if not att:
+                # Student is NOT enrolled in this specific session's roster
+                logger.warning(
+                    "Candidate '%s' verified by AI but NOT registered in session %s",
+                    clean_id,
+                    gs.session_code,
+                )
+                return None
+
+            if is_conflict:
+                att.attendance_status = "REVIEW_REQUIRED"
+                att.verification_method = "IDENTITY_CONFLICT_DETECTED"
+                att.manual_review_reason = conflict_reason or "Conflicting simultaneous face tracks claiming same identity."
+                att.last_updated_at = now
+            else:
+                att.attendance_status = "PRESENT"
+                if att.first_verified_at is None:
+                    att.first_verified_at = now
+                att.last_verified_at = now
+                att.verification_observation_count += 1
+                curr_conf = att.verification_confidence or 0.0
+                att.verification_confidence = round(max(curr_conf, float(confidence)), 3)
+                att.verification_method = "ARCFACE_AUTOMATIC"
+                if camera_source:
+                    att.camera_source = camera_source
+                if track_id is not None:
+                    att.track_reference = str(track_id)
+                if evidence_reference:
+                    att.evidence_reference = evidence_reference
+                att.last_updated_at = now
+
+            # Sync DemoSessionParticipantRow
+            part = session.scalar(
+                select(DemoSessionParticipantRow).where(
+                    DemoSessionParticipantRow.group_session_id == sess_uuid,
+                    DemoSessionParticipantRow.student_id == att.student_id,
+                )
+            )
+            if part:
+                part.attendance_status = att.attendance_status
+                if not is_conflict:
+                    part.individual_monitoring_status = "VERIFIED"
+                    if part.join_time is None:
+                        part.join_time = att.first_verified_at
+
+            session.flush()
+            return att.to_pydantic()
+
+    def get_session_attendance_summary(
+        self,
+        institution_id: UUID,
+        session_identifier: str | UUID,
+    ) -> SessionAttendanceSummary:
+        """Retrieves session-specific attendance summary and student roster records (NP-FEATURE-21)."""
+        sess_str = str(session_identifier).strip()
+        parsed_id = _parse_uuid(sess_str)
+        with self.db_manager.session_scope() as session:
+            gs_conds = [DemoGroupSessionRow.session_code == sess_str]
+            if parsed_id:
+                gs_conds.append(DemoGroupSessionRow.id == parsed_id)
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    or_(*gs_conds),
+                )
+            )
+            if not gs:
+                raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
+
+            # Check if attendance rows exist; if not (e.g. created prior to feature), backfill from participants
+            existing_att = session.scalars(
+                select(ExamSessionAttendanceRow).where(ExamSessionAttendanceRow.session_id == gs.id)
+            ).all()
+
+            if not existing_att:
+                parts = session.scalars(
+                    select(DemoSessionParticipantRow).where(DemoSessionParticipantRow.group_session_id == gs.id)
+                ).all()
+                now = datetime.now(UTC)
+                for p in parts:
+                    status = "NOT_STARTED"
+                    if gs.status in ("LIVE", "IN_PROGRESS"):
+                        status = "PRESENT" if p.attendance_status in ("PRESENT", "ATTENDED") else "PENDING_VERIFICATION"
+                    elif gs.status == "COMPLETED":
+                        status = "PRESENT" if p.attendance_status in ("PRESENT", "ATTENDED") else "ABSENT"
+                    elif gs.status == "CANCELLED":
+                        status = "NOT_APPLICABLE"
+
+                    new_row = ExamSessionAttendanceRow(
+                        attendance_id=uuid4(),
+                        institution_id=institution_id,
+                        session_id=gs.id,
+                        student_id=p.student_id,
+                        university_student_uuid=str(p.student_id),
+                        canonical_roll_number=p.student_number,
+                        attendance_status=status,
+                        verification_method="INITIAL_BACKFILL" if status == "PRESENT" else None,
+                        first_verified_at=_to_utc(p.join_time) if status == "PRESENT" else None,
+                        last_verified_at=_to_utc(p.join_time) if status == "PRESENT" else None,
+                        verification_observation_count=1 if status == "PRESENT" else 0,
+                        last_updated_at=now,
+                    )
+                    session.add(new_row)
+                session.flush()
+                existing_att = session.scalars(
+                    select(ExamSessionAttendanceRow).where(ExamSessionAttendanceRow.session_id == gs.id)
+                ).all()
+
+            # Join student names from DemoSessionParticipantRow or DemoStudentRow
+            parts = session.scalars(
+                select(DemoSessionParticipantRow).where(DemoSessionParticipantRow.group_session_id == gs.id)
+            ).all()
+            name_map = {p.student_id: p.student_name for p in parts}
+
+            items: list[StudentAttendanceItem] = []
+            for att in existing_att:
+                stu_name = name_map.get(att.student_id)
+                if not stu_name:
+                    stu = session.scalar(select(DemoStudentRow).where(DemoStudentRow.id == att.student_id))
+                    stu_name = stu.full_name if stu else att.canonical_roll_number
+
+                items.append(
+                    StudentAttendanceItem(
+                        attendance_id=att.attendance_id,
+                        student_id=att.student_id,
+                        student_name=stu_name,
+                        canonical_roll_number=att.canonical_roll_number,
+                        university_student_uuid=att.university_student_uuid,
+                        attendance_status=att.attendance_status,  # type: ignore[arg-type]
+                        verification_method=att.verification_method,
+                        first_verified_at=_to_utc(att.first_verified_at),
+                        last_verified_at=_to_utc(att.last_verified_at),
+                        verification_confidence=att.verification_confidence,
+                        verification_observation_count=att.verification_observation_count,
+                        camera_source=att.camera_source,
+                        track_reference=att.track_reference,
+                        evidence_reference=att.evidence_reference,
+                        manually_reviewed_by=att.manually_reviewed_by,
+                        manual_review_reason=att.manual_review_reason,
+                        last_updated_at=_to_utc(att.last_updated_at) or datetime.now(UTC),
+                    )
+                )
+
+            # Sort by roll number
+            items.sort(key=lambda x: x.canonical_roll_number)
+
+            total_registered = len(items)
+            present_cnt = sum(1 for x in items if x.attendance_status == "PRESENT")
+            absent_cnt = sum(1 for x in items if x.attendance_status == "ABSENT")
+            pending_cnt = sum(1 for x in items if x.attendance_status == "PENDING_VERIFICATION")
+            review_cnt = sum(1 for x in items if x.attendance_status == "REVIEW_REQUIRED")
+            not_started_cnt = sum(1 for x in items if x.attendance_status == "NOT_STARTED")
+            na_cnt = sum(1 for x in items if x.attendance_status == "NOT_APPLICABLE")
+
+            att_pct = 0.0
+            if total_registered > 0 and gs.status in ("LIVE", "COMPLETED"):
+                att_pct = round((present_cnt / total_registered) * 100.0, 1)
+
+            return SessionAttendanceSummary(
+                session_id=gs.id,
+                session_code=gs.session_code,
+                exam_title=gs.exam_title or gs.title,
+                course_code=gs.course_code or "CS101",
+                scheduled_start=_to_utc(gs.scheduled_start),
+                scheduled_end=_to_utc(gs.scheduled_end),
+                session_status=gs.status,
+                invigilator_name=gs.primary_invigilator_name,
+                batch="SP23",
+                program="BCS",
+                section="C",
+                total_registered=total_registered,
+                present_count=present_cnt,
+                absent_count=absent_cnt,
+                pending_count=pending_cnt,
+                review_required_count=review_cnt,
+                not_started_count=not_started_cnt,
+                not_applicable_count=na_cnt,
+                attendance_percentage=att_pct,
+                records=items,
+            )
+
+    def manual_review_attendance(
+        self,
+        institution_id: UUID,
+        session_identifier: str | UUID,
+        student_id: UUID,
+        new_status: str,
+        reason: str,
+        reviewer_id: UUID | None,
+        reviewer_email: str | None,
+        reviewer_role: str,
+    ) -> SessionAttendanceSummary:
+        """Authorized manual review and override of student session attendance (NP-FEATURE-21)."""
+        sess_str = str(session_identifier).strip()
+        parsed_id = _parse_uuid(sess_str)
+        role_lower = (reviewer_role or "").lower()
+        if role_lower not in {"university_admin", "exam_admin", "admin", "superadmin", "invigilator"}:
+            raise ApiError("ACCESS_DENIED", "Unauthorized role for manual attendance override.", 403)
+
+        if new_status not in ("PRESENT", "ABSENT", "REVIEW_REQUIRED"):
+            raise ApiError(
+                "INVALID_ATTENDANCE_STATUS",
+                f"Status '{new_status}' is invalid. Allowed: PRESENT, ABSENT, REVIEW_REQUIRED.",
+                400,
+            )
+
+        if not reason or len(reason.strip()) < 3:
+            raise ApiError(
+                "REASON_REQUIRED",
+                "Explicit audit reason (minimum 3 characters) is required for manual attendance override.",
+                400,
+            )
+
+        now = datetime.now(UTC)
+
+        with self.db_manager.session_scope() as session:
+            gs_conds = [DemoGroupSessionRow.session_code == sess_str]
+            if parsed_id:
+                gs_conds.append(DemoGroupSessionRow.id == parsed_id)
+            gs = session.scalar(
+                select(DemoGroupSessionRow).where(
+                    DemoGroupSessionRow.institution_id == institution_id,
+                    or_(*gs_conds),
+                )
+            )
+            if not gs:
+                raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
+
+            # Check invigilator authorization
+            is_admin = role_lower in {"university_admin", "exam_admin", "admin", "superadmin"}
+            if not is_admin:
+                parsed_user_id = _parse_uuid(reviewer_id)
+                cred_conds = [func.lower(InvigilatorCredentialRow.email) == (reviewer_email or "").lower().strip()]
+                if parsed_user_id:
+                    cred_conds.append(InvigilatorCredentialRow.id == parsed_user_id)
+                    cred_conds.append(InvigilatorCredentialRow.invigilator_id == parsed_user_id)
+                invig_cred = session.scalar(
+                    select(InvigilatorCredentialRow).where(
+                        InvigilatorCredentialRow.institution_id == institution_id,
+                        or_(*cred_conds),
+                    )
+                )
+                target_ids = []
+                if invig_cred:
+                    target_ids.append(invig_cred.id)
+                    if invig_cred.invigilator_id:
+                        target_ids.append(invig_cred.invigilator_id)
+                elif parsed_user_id:
+                    target_ids.append(parsed_user_id)
+
+                if gs.primary_invigilator_id not in target_ids:
+                    raise ApiError(
+                        "ACCESS_DENIED",
+                        f"Forbidden: You are not the assigned invigilator for examination session '{sess_str}'.",
+                        403,
+                    )
+
+            # Find attendance record
+            att = session.scalar(
+                select(ExamSessionAttendanceRow).where(
+                    ExamSessionAttendanceRow.session_id == gs.id,
+                    ExamSessionAttendanceRow.student_id == student_id,
+                )
+            )
+            if not att:
+                raise ApiError(
+                    "STUDENT_NOT_ENROLLED",
+                    f"Student '{student_id}' is not enrolled in session '{gs.session_code}'.",
+                    404,
+                )
+
+            old_status = att.attendance_status
+            att.attendance_status = new_status
+            att.verification_method = "MANUAL_PROCTOR_OVERRIDE"
+            att.manually_reviewed_by = reviewer_email or str(reviewer_id)
+            att.manual_review_reason = reason.strip()
+            if new_status == "PRESENT" and att.first_verified_at is None:
+                att.first_verified_at = now
+            att.last_updated_at = now
+
+            # Sync participant row
+            part = session.scalar(
+                select(DemoSessionParticipantRow).where(
+                    DemoSessionParticipantRow.group_session_id == gs.id,
+                    DemoSessionParticipantRow.student_id == student_id,
+                )
+            )
+            if part:
+                part.attendance_status = new_status
+                if new_status == "PRESENT" and part.join_time is None:
+                    part.join_time = att.first_verified_at
+
+            _record_session_lifecycle_event(
+                session=session,
+                institution_id=institution_id,
+                group_session_id=gs.id,
+                event_type="ATTENDANCE_MANUALLY_OVERRIDDEN",
+                actor_id=_parse_uuid(reviewer_id),
+                actor_role=role_lower,
+                actor_email=reviewer_email,
+                previous_values={"student_id": str(student_id), "attendance_status": old_status},
+                new_values={"student_id": str(student_id), "attendance_status": new_status},
+                reason=reason.strip(),
+                created_at=now,
+            )
+
+            logger.info(
+                "AUDIT SUCCESS [ATTENDANCE_OVERRIDE]: Student %s attendance in session %s changed %s -> %s by %s (reason: %s)",
+                att.canonical_roll_number,
+                gs.session_code,
+                old_status,
+                new_status,
+                reviewer_email or reviewer_id,
+                reason,
+            )
+
+        return self.get_session_attendance_summary(institution_id, sess_str)
+

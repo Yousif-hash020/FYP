@@ -123,6 +123,7 @@ class CreateGroupSessionRequest(BaseModel):
     scheduled_start: datetime
     scheduled_end: datetime
     student_ids: list[UUID] = Field(min_length=1)
+    timezone: str | None = "UTC"
     room_location: str | None = None
 
 
@@ -224,6 +225,7 @@ class StartGroupSessionRequest(BaseModel):
 
 class FinishGroupSessionRequest(BaseModel):
     summary_notes: str | None = None
+    had_monitoring_coverage: bool | None = None
 
 
 class ReassignGroupSessionRequest(BaseModel):
@@ -233,4 +235,61 @@ class ReassignGroupSessionRequest(BaseModel):
 
 class CancelGroupSessionRequest(BaseModel):
     reason: str | None = None
+
+
+class StudentAttendanceItem(BaseModel):
+    attendance_id: UUID
+    student_id: UUID
+    student_name: str
+    canonical_roll_number: str
+    university_student_uuid: str | None = None
+    attendance_status: Literal[
+        "NOT_STARTED",
+        "PENDING_VERIFICATION",
+        "PRESENT",
+        "ABSENT",
+        "REVIEW_REQUIRED",
+        "NOT_APPLICABLE",
+    ]
+    verification_method: str | None = None
+    first_verified_at: datetime | None = None
+    last_verified_at: datetime | None = None
+    verification_confidence: float | None = None
+    verification_observation_count: int = 0
+    camera_source: str | None = None
+    track_reference: str | None = None
+    evidence_reference: str | None = None
+    manually_reviewed_by: str | None = None
+    manual_review_reason: str | None = None
+    last_updated_at: datetime
+
+
+class SessionAttendanceSummary(BaseModel):
+    session_id: UUID
+    session_code: str
+    exam_title: str
+    course_code: str
+    scheduled_start: datetime | None = None
+    scheduled_end: datetime | None = None
+    session_status: str
+    invigilator_name: str | None = None
+    batch: str | None = "SP23"
+    program: str | None = "BCS"
+    section: str | None = "C"
+    total_registered: int = 0
+    present_count: int = 0
+    absent_count: int = 0
+    pending_count: int = 0
+    review_required_count: int = 0
+    not_started_count: int = 0
+    not_applicable_count: int = 0
+    attendance_percentage: float = 0.0
+    records: list[StudentAttendanceItem] = []
+
+
+class ManualAttendanceReviewRequest(BaseModel):
+    student_id: UUID
+    new_status: Literal["PRESENT", "ABSENT", "REVIEW_REQUIRED"]
+    reason: str = Field(..., min_length=3, description="Mandatory audit reason for manual attendance override")
+
 

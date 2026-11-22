@@ -244,6 +244,10 @@ class Exam(ExamSchedule):
     revision: int
     policy_version: int
     policy: MonitoringPolicy
+    invigilator_id: UUID | None = None
+    invigilator_name: str | None = None
+    timezone: str | None = None
+    participant_count: int | None = None
 
 
 class ExamPage(StrictModel):

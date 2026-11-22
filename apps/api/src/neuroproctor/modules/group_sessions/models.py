@@ -126,6 +126,24 @@ class CreateGroupSessionRequest(BaseModel):
     room_location: str | None = None
 
 
+class CreateAndScheduleExamRequest(BaseModel):
+    course_id: UUID
+    title: str = Field(min_length=3, max_length=120)
+    scheduled_start: datetime
+    scheduled_end: datetime
+    primary_invigilator_id: UUID
+    student_ids: list[UUID] = Field(min_length=1)
+    timezone: str = "UTC"
+    room_location: str | None = None
+    ruleset: dict[str, Any] = Field(default_factory=dict)
+
+
+class UpdateGroupSessionScheduleRequest(BaseModel):
+    scheduled_start: datetime
+    scheduled_end: datetime
+    room_location: str | None = None
+
+
 class ParticipantDetail(BaseModel):
     id: UUID
     student_id: UUID
@@ -177,6 +195,7 @@ class GroupSessionResponse(BaseModel):
     assigned_at: datetime | None = None
     responded_at: datetime | None = None
     room_location: str | None = None
+    timezone: str | None = "UTC"
     participant_count: int = 0
     participants: list[ParticipantDetail] = Field(default_factory=list)
     history: list[AssignmentHistoryEntry] = Field(default_factory=list)

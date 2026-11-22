@@ -22,6 +22,7 @@ from neuroproctor.modules.group_sessions.models import (
     ConflictCheckRequest,
     ConflictCheckResponse,
     CourseSummary,
+    CreateAndScheduleExamRequest,
     CreateExamRequest,
     CreateGroupSessionRequest,
     EnrollStudentFaceRequest,
@@ -35,6 +36,7 @@ from neuroproctor.modules.group_sessions.models import (
     StartGroupSessionRequest,
     StudentFaceProfileStatus,
     StudentSummary,
+    UpdateGroupSessionScheduleRequest,
 )
 from neuroproctor.modules.group_sessions.service import GroupSessionService
 from neuroproctor.modules.identity.service import UserSession
@@ -173,6 +175,37 @@ async def create_group_session(
         institution_id=session.institution_id,
         admin_id=admin_id,
         admin_email=session.email,
+        req=body,
+    )
+
+
+@router.post("/create-and-schedule", response_model=GroupSessionResponse, status_code=201)
+async def create_and_schedule_exam(
+    body: CreateAndScheduleExamRequest,
+    session: AdminSession,
+    service: Service,
+) -> GroupSessionResponse:
+    """Atomically creates an examination, schedules its group session, enlists students, and assigns primary invigilator."""
+    admin_id = UUID(str(session.subject)) if session.subject else None
+    return await service.create_and_schedule_exam(
+        institution_id=session.institution_id,
+        admin_id=admin_id,
+        admin_email=session.email,
+        req=body,
+    )
+
+
+@router.patch("/{session_id}/schedule", response_model=GroupSessionResponse)
+async def update_group_session_schedule(
+    session_id: str,
+    body: UpdateGroupSessionScheduleRequest,
+    session: AdminSession,
+    service: Service,
+) -> GroupSessionResponse:
+    """Administrator updates scheduled start, end, and room location for an examination session."""
+    return service.update_group_session_schedule(
+        institution_id=session.institution_id,
+        session_identifier=session_id,
         req=body,
     )
 

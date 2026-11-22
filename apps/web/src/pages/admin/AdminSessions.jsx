@@ -25,6 +25,7 @@ import {
 import {
   cancelGroupSession,
   checkConflicts,
+  createAndScheduleExam,
   createExam,
   createGroupSession,
   listCourses,
@@ -33,6 +34,7 @@ import {
   listInvigilators,
   listStudents,
   reassignGroupSession,
+  updateGroupSessionSchedule,
 } from "../../services/groupSessionService";
 import { apiErrorMessage } from "../../services/httpClient";
 
@@ -75,23 +77,22 @@ export default function AdminSessions() {
   const [students, setStudents] = useState([]);
 
   // Modals
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(() => searchParams.get("create") === "1");
   const [wizardStep, setWizardStep] = useState(1);
   const [creating, setCreating] = useState(false);
 
-  // Create wizard state
+  // Create wizard state (Admin creates exam & schedules session in one unified workflow)
+  const [selectedCourseId, setSelectedCourseId] = useState("");
   const [selectedExamId, setSelectedExamId] = useState("");
   const [sessionTitle, setSessionTitle] = useState("");
   const [selectedStudentIds, setSelectedStudentIds] = useState([]);
   const [studentSearch, setStudentSearch] = useState("");
   const [scheduledStart, setScheduledStart] = useState("");
   const [scheduledEnd, setScheduledEnd] = useState("");
-  const [sessionDate, setSessionDate] = useState(() => {
-    const today = new Date();
-    return today.toISOString().split("T")[0];
-  });
-  const [sessionStartTime, setSessionStartTime] = useState("09:00");
-  const [sessionEndTime, setSessionEndTime] = useState("10:30");
+  // No hidden defaults for date or time: Admin must explicitly choose scheduling window
+  const [sessionDate, setSessionDate] = useState("");
+  const [sessionStartTime, setSessionStartTime] = useState("");
+  const [sessionEndTime, setSessionEndTime] = useState("");
   const [sessionEndDate, setSessionEndDate] = useState("");
   const [isOvernight, setIsOvernight] = useState(false);
   const [timeZone, setTimeZone] = useState("UTC");
@@ -115,7 +116,17 @@ export default function AdminSessions() {
   // View Details Modal state
   const [viewSession, setViewSession] = useState(null);
 
-  // Create Exam Modal state
+  // Edit Schedule Modal state
+  const [editScheduleSession, setEditScheduleSession] = useState(null);
+  const [editDate, setEditDate] = useState("");
+  const [editStartTime, setEditStartTime] = useState("");
+  const [editEndTime, setEditEndTime] = useState("");
+  const [editRoom, setEditRoom] = useState("");
+  const [editOvernight, setEditOvernight] = useState(false);
+  const [editEndDate, setEditEndDate] = useState("");
+  const [savingSchedule, setSavingSchedule] = useState(false);
+
+  // Create Exam Modal state (retained for backward compatibility, but unified workflow is primary)
   const [showExamModal, setShowExamModal] = useState(false);
   const [newExamCourseId, setNewExamCourseId] = useState("");
   const [newExamTitle, setNewExamTitle] = useState("");
@@ -130,12 +141,15 @@ export default function AdminSessions() {
       const endIso = `${endD}T${sessionEndTime}:00`;
       setScheduledStart(startIso);
       setScheduledEnd(endIso);
+    } else {
+      setScheduledStart("");
+      setScheduledEnd("");
     }
   }, [sessionDate, sessionStartTime, sessionEndTime, sessionEndDate, isOvernight]);
 
   // Lock background scroll and support Escape key when any modal is open
   const isAnyModalOpen = Boolean(
-    showCreateModal || reassignSession || cancelTarget || viewSession || showExamModal
+    showCreateModal || reassignSession || cancelTarget || viewSession || showExamModal || editScheduleSession
   );
 
   useEffect(() => {
@@ -150,6 +164,7 @@ export default function AdminSessions() {
         setCancelTarget(null);
         setViewSession(null);
         setShowExamModal(false);
+        setEditScheduleSession(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -236,11 +251,43 @@ export default function AdminSessions() {
     }
   }, [scheduledStart, scheduledEnd, selectedStudentIds, selectedInvigilatorId, runConflictCheck]);
 
-  // Handle Create Group Session
+  // Handle Create Examination and Group Session (Unified Workflow)
   const handleCreateGroupSession = async () => {
     try {
       setCreating(true);
       setError("");
+
+      if (!selectedCourseId && !selectedExamId) {
+        setError("Please select a subject / course for the examination.");
+        setCreating(false);
+        return;
+      }
+      if (!sessionTitle.trim()) {
+        setError("Examination title is mandatory.");
+        setCreating(false);
+        return;
+      }
+      if (selectedStudentIds.length === 0) {
+        setError("At least one registered student participant must be selected.");
+        setCreating(false);
+        return;
+      }
+      if (!sessionDate) {
+        setError("Examination date is mandatory.");
+        setCreating(false);
+        return;
+      }
+      if (!sessionStartTime || !sessionEndTime) {
+        setError("Examination start time and end time are mandatory.");
+        setCreating(false);
+        return;
+      }
+      if (!selectedInvigilatorId) {
+        setError("Primary invigilator selection is mandatory. No automatic assignment is permitted.");
+        setCreating(false);
+        return;
+      }
+
       const startDt = new Date(scheduledStart);
       const endDt = new Date(scheduledEnd);
       if (isNaN(startDt.getTime()) || isNaN(endDt.getTime())) {
@@ -260,18 +307,34 @@ export default function AdminSessions() {
         return;
       }
 
-      const created = await createGroupSession({
-        exam_id: selectedExamId,
-        title: sessionTitle,
-        primary_invigilator_id: selectedInvigilatorId,
-        scheduled_start: startDt.toISOString(),
-        scheduled_end: endDt.toISOString(),
-        student_ids: selectedStudentIds,
-        room_location: roomLocation || undefined,
-      });
+      let created;
+      if (selectedCourseId) {
+        // Unified flow: creates both DemoExamRow and DemoGroupSessionRow atomically
+        created = await createAndScheduleExam({
+          course_id: selectedCourseId,
+          title: sessionTitle.trim(),
+          primary_invigilator_id: selectedInvigilatorId,
+          scheduled_start: startDt.toISOString(),
+          scheduled_end: endDt.toISOString(),
+          student_ids: selectedStudentIds,
+          timezone: timeZone,
+          room_location: roomLocation || undefined,
+        });
+      } else {
+        // Fallback for existing exam linkage
+        created = await createGroupSession({
+          exam_id: selectedExamId,
+          title: sessionTitle.trim(),
+          primary_invigilator_id: selectedInvigilatorId,
+          scheduled_start: startDt.toISOString(),
+          scheduled_end: endDt.toISOString(),
+          student_ids: selectedStudentIds,
+          room_location: roomLocation || undefined,
+        });
+      }
 
       setSuccessMsg(
-        `Group session "${created.title}" [${created.session_code}] scheduled successfully! Assigned to ${created.primary_invigilator_name || "selected invigilator"}.`
+        `Examination session "${created.title}" [${created.session_code}] scheduled successfully! Assigned to ${created.primary_invigilator_name || "selected invigilator"} (${timeZone}).`
       );
       setShowCreateModal(false);
       resetWizard();
@@ -287,14 +350,14 @@ export default function AdminSessions() {
 
   const resetWizard = () => {
     setWizardStep(1);
+    setSelectedCourseId("");
     setSelectedExamId("");
     setSessionTitle("");
     setSelectedStudentIds([]);
     setStudentSearch("");
-    const today = new Date().toISOString().split("T")[0];
-    setSessionDate(today);
-    setSessionStartTime("09:00");
-    setSessionEndTime("10:30");
+    setSessionDate("");
+    setSessionStartTime("");
+    setSessionEndTime("");
     setSessionEndDate("");
     setIsOvernight(false);
     setTimeZone("UTC");
@@ -303,6 +366,69 @@ export default function AdminSessions() {
     setRoomLocation("");
     setSelectedInvigilatorId("");
     setConflicts(null);
+  };
+
+  // Open Edit Schedule Modal
+  const openEditScheduleModal = (s) => {
+    setEditScheduleSession(s);
+    if (s.scheduled_start && s.scheduled_end) {
+      const startD = new Date(s.scheduled_start);
+      const endD = new Date(s.scheduled_end);
+      const pad = (n) => String(n).padStart(2, "0");
+      const sDateStr = `${startD.getFullYear()}-${pad(startD.getMonth() + 1)}-${pad(startD.getDate())}`;
+      const eDateStr = `${endD.getFullYear()}-${pad(endD.getMonth() + 1)}-${pad(endD.getDate())}`;
+      setEditDate(sDateStr);
+      setEditStartTime(`${pad(startD.getHours())}:${pad(startD.getMinutes())}`);
+      setEditEndTime(`${pad(endD.getHours())}:${pad(endD.getMinutes())}`);
+      setEditRoom(s.room_location || "");
+      if (sDateStr !== eDateStr) {
+        setEditOvernight(true);
+        setEditEndDate(eDateStr);
+      } else {
+        setEditOvernight(false);
+        setEditEndDate("");
+      }
+    }
+  };
+
+  // Handle Save Schedule Updates
+  const handleSaveSchedule = async (e) => {
+    e.preventDefault();
+    if (!editScheduleSession || !editDate || !editStartTime || !editEndTime) {
+      setError("Please specify date, start time, and end time to update schedule.");
+      return;
+    }
+    try {
+      setSavingSchedule(true);
+      setError("");
+      const startIso = `${editDate}T${editStartTime}:00`;
+      const endD = editOvernight && editEndDate ? editEndDate : editDate;
+      const endIso = `${endD}T${editEndTime}:00`;
+      const sDt = new Date(startIso);
+      const eDt = new Date(endIso);
+      if (isNaN(sDt.getTime()) || isNaN(eDt.getTime())) {
+        setError("Invalid date or time values provided.");
+        setSavingSchedule(false);
+        return;
+      }
+      if (eDt <= sDt) {
+        setError("Scheduled end time must be later than scheduled start time.");
+        setSavingSchedule(false);
+        return;
+      }
+      await updateGroupSessionSchedule(editScheduleSession.id, {
+        scheduled_start: sDt.toISOString(),
+        scheduled_end: eDt.toISOString(),
+        room_location: editRoom || undefined,
+      });
+      setSuccessMsg(`Schedule updated successfully for examination session ${editScheduleSession.session_code}.`);
+      setEditScheduleSession(null);
+      await fetchAllData();
+    } catch (err) {
+      setError(apiErrorMessage(err));
+    } finally {
+      setSavingSchedule(false);
+    }
   };
 
   // Handle Reassignment
@@ -411,19 +537,13 @@ export default function AdminSessions() {
         </div>
         <div className="flex items-center gap-3">
           <button
-            onClick={() => setShowExamModal(true)}
-            className="px-3 py-2 bg-white/5 border border-white/20 text-white/80 hover:text-white hover:bg-white/10 text-xs uppercase tracking-widest flex items-center gap-2"
-          >
-            <Plus className="w-3.5 h-3.5 text-blue-400" /> New Exam
-          </button>
-          <button
             onClick={() => {
               resetWizard();
               setShowCreateModal(true);
             }}
             className="px-4 py-2 bg-blue-600/30 border border-blue-500 text-white text-xs uppercase tracking-widest font-bold flex items-center gap-2 hover:bg-blue-600/50"
           >
-            <CalendarClock className="w-4 h-4 text-blue-400" /> Schedule Group Session
+            <Plus className="w-4 h-4 text-blue-400" /> Create &amp; Schedule Examination
           </button>
           <button
             onClick={fetchAllData}
@@ -444,7 +564,7 @@ export default function AdminSessions() {
         </div>
       )}
       {successMsg && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
+        <div data-testid="success-banner" className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
           <span>{successMsg}</span>
           <button onClick={() => setSuccessMsg("")}><X className="w-4 h-4" /></button>
         </div>
@@ -678,16 +798,25 @@ export default function AdminSessions() {
                   )}
 
                   {!isCancelled && s.status === "SCHEDULED" && (
-                    <button
-                      onClick={() => {
-                        setCancelTarget(s);
-                        setCancelReason("");
-                      }}
-                      className="p-1.5 text-white/40 hover:text-red-400 border border-white/10 hover:border-red-500/40"
-                      title="Cancel session"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
+                    <>
+                      <button
+                        onClick={() => openEditScheduleModal(s)}
+                        className="px-2.5 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-[10px] uppercase font-bold tracking-wider flex items-center gap-1"
+                        title="Edit examination schedule"
+                      >
+                        <CalendarClock className="w-3 h-3" /> Edit
+                      </button>
+                      <button
+                        onClick={() => {
+                          setCancelTarget(s);
+                          setCancelReason("");
+                        }}
+                        className="p-1.5 text-white/40 hover:text-red-400 border border-white/10 hover:border-red-500/40"
+                        title="Cancel session"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
@@ -734,28 +863,30 @@ export default function AdminSessions() {
 
             {/* Wizard Body */}
             <div className="flex-1 overflow-y-auto py-4 space-y-4">
-              {/* STEP 1: Exam & Title */}
+              {/* STEP 1: Course & Title */}
               {wizardStep === 1 && (
                 <div className="space-y-4">
                   <div>
                     <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
-                      Select Examination *
+                      Subject / Course *
                     </label>
                     <select
-                      value={selectedExamId}
+                      value={selectedCourseId}
                       onChange={(e) => {
-                        setSelectedExamId(e.target.value);
-                        const exam = exams.find((x) => x.id === e.target.value);
-                        if (exam && !sessionTitle) {
-                          setSessionTitle(`${exam.course_code} - ${exam.title} (Main Cohort)`);
+                        const cid = e.target.value;
+                        setSelectedCourseId(cid);
+                        setSelectedExamId("");
+                        const course = courses.find((c) => c.id === cid);
+                        if (course && !sessionTitle) {
+                          setSessionTitle(`${course.code} - ${course.name} Examination`);
                         }
                       }}
                       className={inputStyle}
                     >
-                      <option value="">-- Choose an examination --</option>
-                      {exams.map((ex) => (
-                        <option key={ex.id} value={ex.id}>
-                          {ex.course_code} · {ex.title} ({ex.duration_minutes} mins)
+                      <option value="">-- Choose course / subject --</option>
+                      {courses.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.code} · {c.name} ({c.department})
                         </option>
                       ))}
                     </select>
@@ -763,15 +894,45 @@ export default function AdminSessions() {
 
                   <div>
                     <label className="block text-[10px] uppercase font-mono tracking-widest text-white/70 mb-1">
-                      Group Session Title *
+                      Examination &amp; Session Title *
                     </label>
                     <input
                       value={sessionTitle}
                       onChange={(e) => setSessionTitle(e.target.value)}
-                      placeholder="e.g. CS-301 Operating Systems - Final Group Session"
+                      placeholder="e.g. CS-301 Operating Systems - Final Examination"
                       className={inputStyle}
                     />
                   </div>
+
+                  {exams.length > 0 && (
+                    <div className="pt-2 border-t border-white/10">
+                      <label className="block text-[10px] uppercase font-mono tracking-widest text-white/50 mb-1">
+                        Or Link Existing Examination (Optional)
+                      </label>
+                      <select
+                        value={selectedExamId}
+                        onChange={(e) => {
+                          const eid = e.target.value;
+                          setSelectedExamId(eid);
+                          if (eid) {
+                            setSelectedCourseId("");
+                            const ex = exams.find((x) => x.id === eid);
+                            if (ex && !sessionTitle) {
+                              setSessionTitle(`${ex.course_code} - ${ex.title}`);
+                            }
+                          }
+                        }}
+                        className={`${inputStyle} text-white/80`}
+                      >
+                        <option value="">-- Or link existing exam --</option>
+                        {exams.map((ex) => (
+                          <option key={ex.id} value={ex.id}>
+                            {ex.course_code} · {ex.title} ({ex.duration_minutes} mins)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1037,13 +1198,28 @@ export default function AdminSessions() {
                   {/* Summary Box */}
                   <div className="p-4 bg-white/5 border border-white/10 space-y-2 text-xs font-mono">
                     <div className="text-[10px] uppercase font-bold text-white/40 tracking-widest pb-1 border-b border-white/10">
-                      Summary of Group Session
+                      Confirmation Summary of Examination &amp; Schedule
                     </div>
                     <div>
-                      <span className="text-white/40">Title:</span> {sessionTitle}
+                      <span className="text-white/40">Subject / Course:</span>{" "}
+                      <strong className="text-white">
+                        {courses.find((c) => c.id === selectedCourseId)?.code ||
+                          exams.find((x) => x.id === selectedExamId)?.course_code ||
+                          "N/A"}{" "}
+                        ({courses.find((c) => c.id === selectedCourseId)?.name ||
+                          exams.find((x) => x.id === selectedExamId)?.title ||
+                          "N/A"})
+                      </strong>
                     </div>
                     <div>
-                      <span className="text-white/40">Scheduled Time:</span> {fmt(scheduledStart)} to {fmt(scheduledEnd)}
+                      <span className="text-white/40">Examination Title:</span>{" "}
+                      <strong className="text-white">{sessionTitle}</strong>
+                    </div>
+                    <div>
+                      <span className="text-white/40">Scheduled Window:</span>{" "}
+                      <strong className="text-emerald-400">
+                        {fmt(scheduledStart)} to {fmt(scheduledEnd)} ({timeZone})
+                      </strong>
                     </div>
                     <div>
                       <span className="text-white/40">Student Participants:</span>{" "}
@@ -1055,6 +1231,12 @@ export default function AdminSessions() {
                         {invigilators.find((i) => i.id === selectedInvigilatorId)?.full_name || "None selected"}
                       </strong>
                     </div>
+                    {roomLocation && (
+                      <div>
+                        <span className="text-white/40">Room / Location:</span>{" "}
+                        <strong className="text-white/80">{roomLocation}</strong>
+                      </div>
+                    )}
                     <div className="pt-2 text-[10px] text-yellow-300">
                       Note: Initial assignment status will be <strong>PENDING</strong>. The invigilator must accept the
                       assignment before they are granted session monitoring access.
@@ -1079,9 +1261,9 @@ export default function AdminSessions() {
                 <button
                   type="button"
                   disabled={
-                    (wizardStep === 1 && (!selectedExamId || !sessionTitle.trim())) ||
+                    (wizardStep === 1 && ((!selectedCourseId && !selectedExamId) || !sessionTitle.trim())) ||
                     (wizardStep === 2 && selectedStudentIds.length === 0) ||
-                    (wizardStep === 3 && (!scheduledStart || !scheduledEnd))
+                    (wizardStep === 3 && (!scheduledStart || !scheduledEnd || (new Date(scheduledEnd) <= new Date(scheduledStart))))
                   }
                   onClick={() => setWizardStep((prev) => prev + 1)}
                   className="px-4 py-2 bg-blue-600/30 border border-blue-500 text-xs uppercase tracking-widest text-white font-bold hover:bg-blue-600/50 disabled:opacity-30"
@@ -1304,6 +1486,14 @@ export default function AdminSessions() {
                   <span className="text-white/40">Scheduled End:</span> {fmt(viewSession.scheduled_end)}
                 </div>
                 <div>
+                  <span className="text-white/40">Time Zone:</span>{" "}
+                  <strong className="text-emerald-400">{viewSession.timezone || "UTC"}</strong>
+                </div>
+                <div>
+                  <span className="text-white/40">Room / Location:</span>{" "}
+                  <span className="text-white/80">{viewSession.room_location || "Not specified"}</span>
+                </div>
+                <div>
                   <span className="text-white/40">Assigned Invigilator:</span>{" "}
                   <strong className="text-blue-300">{viewSession.primary_invigilator_name}</strong>
                 </div>
@@ -1378,7 +1568,19 @@ export default function AdminSessions() {
               )}
             </div>
 
-            <div className="pt-3 border-t border-white/10 flex justify-end">
+            <div className="pt-3 border-t border-white/10 flex justify-end gap-3">
+              {viewSession.status === "SCHEDULED" && (
+                <button
+                  onClick={() => {
+                    const target = viewSession;
+                    setViewSession(null);
+                    openEditScheduleModal(target);
+                  }}
+                  className="px-4 py-2 bg-emerald-600/30 border border-emerald-500 text-xs uppercase tracking-widest text-emerald-300 hover:bg-emerald-600/50 flex items-center gap-1.5"
+                >
+                  <CalendarClock className="w-3.5 h-3.5" /> Edit Schedule
+                </button>
+              )}
               <button
                 onClick={() => setViewSession(null)}
                 className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
@@ -1390,6 +1592,159 @@ export default function AdminSessions() {
         </div>,
         document.body
       )}
+
+      {/* ======================================================================
+          EDIT SCHEDULE MODAL
+      ====================================================================== */}
+      {editScheduleSession &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit Examination Schedule"
+            className="fixed inset-0 z-50 flex items-start justify-center pt-6 md:pt-10 pb-6 overflow-y-auto bg-black/80 backdrop-blur-sm p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setEditScheduleSession(null);
+            }}
+          >
+            <form
+              onSubmit={handleSaveSchedule}
+              className="glass-panel w-full max-w-lg p-6 border-white/20 space-y-4 shadow-2xl relative font-mono"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                <div>
+                  <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+                    <CalendarClock className="w-4 h-4 text-emerald-400" /> Edit Examination Schedule
+                  </h3>
+                  <p className="text-[10px] text-white/50 tracking-wider uppercase mt-0.5">
+                    {editScheduleSession.session_code} · {editScheduleSession.title}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditScheduleSession(null)}
+                  className="text-white/40 hover:text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                    Examination Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={editDate}
+                    onChange={(e) => setEditDate(e.target.value)}
+                    className={`${inputStyle} scheme-dark`}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                      Start Time *
+                    </label>
+                    <input
+                      type="time"
+                      required
+                      value={editStartTime}
+                      onChange={(e) => setEditStartTime(e.target.value)}
+                      className={`${inputStyle} scheme-dark`}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                      End Time *
+                    </label>
+                    <input
+                      type="time"
+                      required
+                      value={editEndTime}
+                      onChange={(e) => setEditEndTime(e.target.value)}
+                      className={`${inputStyle} scheme-dark`}
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-1">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs text-white/80">
+                    <input
+                      type="checkbox"
+                      checked={editOvernight}
+                      onChange={(e) => {
+                        setEditOvernight(e.target.checked);
+                        if (e.target.checked && !editEndDate && editDate) {
+                          const nextDay = new Date(editDate);
+                          nextDay.setDate(nextDay.getDate() + 1);
+                          setEditEndDate(nextDay.toISOString().split("T")[0]);
+                        }
+                      }}
+                      className="rounded border-white/30"
+                    />
+                    <span>Overnight session (ends next calendar day)</span>
+                  </label>
+                  {editOvernight && (
+                    <div className="mt-2">
+                      <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                        End Date *
+                      </label>
+                      <input
+                        type="date"
+                        value={editEndDate}
+                        onChange={(e) => setEditEndDate(e.target.value)}
+                        className={`${inputStyle} scheme-dark`}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-widest text-white/70 mb-1">
+                    Room / Examination Hall Location
+                  </label>
+                  <input
+                    value={editRoom}
+                    onChange={(e) => setEditRoom(e.target.value)}
+                    placeholder="e.g. Hall B, Online SFU, Lab 4"
+                    className={inputStyle}
+                  />
+                </div>
+
+                {editDate && editStartTime && editEndTime && (
+                  <div className="p-2.5 bg-white/5 border border-white/10 text-[11px] text-white/70">
+                    <span className="text-white/40">Updated Window:</span>{" "}
+                    <strong className="text-emerald-400">
+                      {editDate} {editStartTime} → {editOvernight && editEndDate ? editEndDate : editDate} {editEndTime}
+                    </strong>
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-3 border-t border-white/10 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setEditScheduleSession(null)}
+                  className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingSchedule}
+                  className="px-5 py-2 bg-emerald-600/30 border border-emerald-500 text-white text-xs uppercase tracking-widest font-bold hover:bg-emerald-600/50 flex items-center gap-1.5 disabled:opacity-30"
+                >
+                  {savingSchedule && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                  Save Schedule
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
 
       {/* ======================================================================
           CREATE EXAM MODAL

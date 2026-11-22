@@ -311,3 +311,42 @@ export async function getStudentFaceStatus(
   return data;
 }
 
+export interface CreateAndScheduleExamPayload {
+  course_id: string;
+  title: string;
+  scheduled_start: string;
+  scheduled_end: string;
+  primary_invigilator_id: string;
+  student_ids: string[];
+  timezone?: string;
+  room_location?: string;
+  ruleset?: Record<string, unknown>;
+}
+
+export async function createAndScheduleExam(
+  payload: CreateAndScheduleExamPayload
+): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.post<GroupSessionResponse>(
+    "/group-sessions/create-and-schedule",
+    payload
+  );
+  return data;
+}
+
+export interface UpdateGroupSessionSchedulePayload {
+  scheduled_start: string;
+  scheduled_end: string;
+  room_location?: string;
+}
+
+export async function updateGroupSessionSchedule(
+  sessionId: string,
+  payload: UpdateGroupSessionSchedulePayload
+): Promise<GroupSessionResponse> {
+  const { data } = await httpClient.patch<GroupSessionResponse>(
+    `/group-sessions/${sessionId}/schedule`,
+    payload
+  );
+  return data;
+}
+

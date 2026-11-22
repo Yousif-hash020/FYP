@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Activity,
   AlertTriangle,
@@ -209,7 +210,7 @@ export default function SessionManagement() {
         </div>
       )}
       {successMsg && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between font-mono">
+        <div data-testid="success-banner" className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between font-mono">
           <span>{successMsg}</span>
           <button onClick={() => setSuccessMsg("")}>
             <X className="w-4 h-4" />
@@ -646,61 +647,71 @@ export default function SessionManagement() {
       )}
 
       {/* Candidate Roster Modal (Strictly unlocked only when accepted) */}
-      {rosterSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="glass-panel w-full max-w-lg p-6 border-white/20 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
-              <div>
-                <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-400" /> Authorized Candidate Roster ({rosterSession.session_code})
-                </h3>
-                <p className="text-[10px] text-white/40 font-mono tracking-widest uppercase mt-0.5">
-                  {rosterSession.title} · {rosterSession.course_code}
-                </p>
+      {rosterSession &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Authorized Candidate Roster"
+            className="fixed inset-0 z-50 flex items-start justify-center pt-6 md:pt-10 pb-6 overflow-y-auto bg-black/80 backdrop-blur-sm p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setRosterSession(null);
+            }}
+          >
+            <div className="glass-panel w-full max-w-lg p-6 border-white/20 max-h-[85vh] flex flex-col shadow-2xl relative">
+              <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+                <div>
+                  <h3 className="text-sm font-bold tracking-widest uppercase text-white flex items-center gap-2">
+                    <Users className="w-4 h-4 text-blue-400" /> Authorized Candidate Roster ({rosterSession.session_code})
+                  </h3>
+                  <p className="text-[10px] text-white/40 font-mono tracking-widest uppercase mt-0.5">
+                    {rosterSession.title} · {rosterSession.course_code}
+                  </p>
+                </div>
+                <button onClick={() => setRosterSession(null)} className="text-white/40 hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button onClick={() => setRosterSession(null)} className="text-white/40 hover:text-white">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            <div className="flex-1 overflow-y-auto py-4">
-              <div className="divide-y divide-white/5 border border-white/10">
-                {(rosterSession.participants || []).map((p, idx) => (
-                  <div key={p.id} className="p-3 flex items-center justify-between text-xs font-mono">
-                    <div className="flex items-center gap-3">
-                      <span className="text-white/30 text-[10px] w-5">{idx + 1}.</span>
-                      <div>
-                        <div className="font-bold text-white">{p.student_name}</div>
-                        <div className="text-[10px] text-white/40">{p.student_number}</div>
+              <div className="flex-1 overflow-y-auto py-4">
+                <div className="divide-y divide-white/5 border border-white/10">
+                  {(rosterSession.participants || []).map((p, idx) => (
+                    <div key={p.id} className="p-3 flex items-center justify-between text-xs font-mono">
+                      <div className="flex items-center gap-3">
+                        <span className="text-white/30 text-[10px] w-5">{idx + 1}.</span>
+                        <div>
+                          <div className="font-bold text-white">{p.student_name}</div>
+                          <div className="text-[10px] text-white/40">{p.student_number}</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 text-[9px] uppercase border border-white/20 text-white/70">
+                          {p.attendance_status}
+                        </span>
+                        <span className="text-[10px] text-emerald-400">
+                          Score: {(p.compliance_score * 100).toFixed(0)}%
+                        </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 text-[9px] uppercase border border-white/20 text-white/70">
-                        {p.attendance_status}
-                      </span>
-                      <span className="text-[10px] text-emerald-400">
-                        Score: {(p.compliance_score * 100).toFixed(0)}%
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-white/10 flex justify-between items-center">
+                <span className="text-[10px] text-white/40 font-mono">
+                  Total Candidates: {rosterSession.participants?.length || 0}
+                </span>
+                <button
+                  onClick={() => setRosterSession(null)}
+                  className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
+                >
+                  Close
+                </button>
               </div>
             </div>
-
-            <div className="pt-3 border-t border-white/10 flex justify-between items-center">
-              <span className="text-[10px] text-white/40 font-mono">
-                Total Candidates: {rosterSession.participants?.length || 0}
-              </span>
-              <button
-                onClick={() => setRosterSession(null)}
-                className="px-4 py-2 border border-white/20 text-xs uppercase tracking-widest text-white/60 hover:text-white"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
@@ -798,6 +809,10 @@ function SessionCard({
           <div className="flex justify-between">
             <span className="text-white/40">Duration:</span>
             <span className="text-white/90">{s.duration_minutes} mins</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-white/40">Time Zone:</span>
+            <span className="text-emerald-400 font-bold">{s.timezone || "UTC"}</span>
           </div>
           {s.room_location && (
             <div className="flex justify-between">

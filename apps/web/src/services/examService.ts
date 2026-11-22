@@ -1,7 +1,12 @@
 import { httpClient } from "./httpClient";
 import type { components } from "./generated/api";
 
-export type Exam = components["schemas"]["Exam"];
+export type Exam = components["schemas"]["Exam"] & {
+  invigilator_id?: string | null;
+  invigilator_name?: string | null;
+  timezone?: string | null;
+  participant_count?: number | null;
+};
 export type MonitoringPolicy = components["schemas"]["MonitoringPolicy"];
 export type ExamCreate = components["schemas"]["ExamCreate"];
 export type ExamUpdate = components["schemas"]["ExamUpdate"];

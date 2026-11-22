@@ -482,6 +482,7 @@ class DemoExamRow(Base):
     invigilator_name: Mapped[str] = mapped_column(String(120), nullable=False)
     ruleset: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
+    timezone: Mapped[str | None] = mapped_column(String(64), nullable=True, default="UTC")
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     def to_pydantic(self) -> DemoExam:
@@ -764,6 +765,7 @@ class DemoGroupSessionRow(Base):
     assigned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     room_location: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    timezone: Mapped[str | None] = mapped_column(String(64), nullable=True, default="UTC")
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 

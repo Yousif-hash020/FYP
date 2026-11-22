@@ -1,4 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { CalendarClock, Plus, Video } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import VerificationPolicyFields from "../components/VerificationPolicyFields";
@@ -449,16 +450,24 @@ export default function ExamManagement() {
           </p>
         </div>
         {canCreate && (
-          <button
-            className={button}
-            disabled={busy}
-            onClick={() => {
-              clearDetail();
-              setForm("create");
-            }}
-          >
-            <Plus className="inline w-4" /> New exam
-          </button>
+          <div className="flex gap-2">
+            <Link
+              to="/app/sessions?create=1"
+              className="glass-button px-4 py-2 text-xs uppercase tracking-widest border border-blue-500 bg-blue-600/30 text-white flex items-center gap-1.5 hover:bg-blue-600/50"
+            >
+              <Plus className="inline w-4" /> Create &amp; Schedule Exam
+            </Link>
+            <button
+              className={button}
+              disabled={busy}
+              onClick={() => {
+                clearDetail();
+                setForm("create");
+              }}
+            >
+              Draft Only
+            </button>
+          </div>
         )}
       </div>
       <p className="glass-panel p-4 text-white/60 text-sm">
@@ -532,9 +541,26 @@ export default function ExamManagement() {
             <p>
               {exam.course} · {exam.status} · policy v{exam.policy_version}
             </p>
-            <p className="font-mono text-xs text-white/50 break-all">
-              UTC: {exam.start_at} → {exam.end_at}
-            </p>
+            <div className="text-xs font-mono space-y-1 border-t border-b border-white/5 py-2">
+              <div className="flex justify-between">
+                <span className="text-white/40">Window:</span>
+                <span className="text-emerald-400 font-bold">
+                  {new Date(exam.start_at).toLocaleDateString()} {new Date(exam.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} – {new Date(exam.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-white/40">Time Zone:</span>
+                <span className="text-white/80">{exam.timezone || "UTC"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-white/40">Invigilator:</span>
+                <span className="text-blue-300 font-bold">{exam.invigilator_name || "Pending Assignment"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-white/40">Enrolled:</span>
+                <span className="text-white/90">{exam.participant_count ?? "—"} students</span>
+              </div>
+            </div>
             <button
               className={button}
               disabled={busy}
@@ -559,6 +585,22 @@ export default function ExamManagement() {
             Exam ID: {selected.id} · revision {selected.revision} · policy v
             {selected.policy_version}
           </p>
+          <div className="p-3 bg-white/5 border border-white/10 text-xs font-mono space-y-1.5">
+            <div>
+              <span className="text-white/40">Scheduled Window:</span>{" "}
+              <strong className="text-emerald-400">
+                {new Date(selected.start_at).toLocaleDateString()} {new Date(selected.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} – {new Date(selected.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ({selected.timezone || "UTC"})
+              </strong>
+            </div>
+            <div>
+              <span className="text-white/40">Assigned Primary Invigilator:</span>{" "}
+              <strong className="text-blue-300">{selected.invigilator_name || "Pending Assignment"}</strong>
+            </div>
+            <div>
+              <span className="text-white/40">Enrolled Candidates:</span>{" "}
+              <strong className="text-white">{selected.participant_count ?? students.length} students</strong>
+            </div>
+          </div>
           <p>{selected.policy.coverage_notice}</p>
           <p className="text-sm text-white/50">
             Camera:{" "}

@@ -22,6 +22,7 @@ playwright-report/
 .vscode/
 *.log
 artifacts/
+university_media/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm

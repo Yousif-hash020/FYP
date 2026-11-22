@@ -642,6 +642,10 @@ class GroupSessionService:
                 )
 
             # 4. Validate all student IDs
+            if req.student_ids:
+                from neuroproctor.modules.university_data.router import get_university_service
+                get_university_service().sync_students_to_operational(institution_id, req.student_ids, session)
+
             students = session.scalars(
                 select(DemoStudentRow).where(
                     DemoStudentRow.institution_id == institution_id,
@@ -909,6 +913,10 @@ class GroupSessionService:
                 )
 
             # 4. Validate all student IDs
+            if req.student_ids:
+                from neuroproctor.modules.university_data.router import get_university_service
+                get_university_service().sync_students_to_operational(institution_id, req.student_ids, session)
+
             students = session.scalars(
                 select(DemoStudentRow).where(
                     DemoStudentRow.institution_id == institution_id,
@@ -1403,6 +1411,8 @@ class GroupSessionService:
             if req.student_ids is not None:
                 if not req.student_ids:
                     raise ApiError("STUDENTS_REQUIRED", "At least one student participant is required for examination session.", 400)
+                from neuroproctor.modules.university_data.router import get_university_service
+                get_university_service().sync_students_to_operational(institution_id, req.student_ids, session)
                 target_students = session.scalars(
                     select(DemoStudentRow).where(
                         DemoStudentRow.institution_id == institution_id,

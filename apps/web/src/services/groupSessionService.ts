@@ -372,3 +372,79 @@ export async function updateGroupSession(
 }
 
 
+
+
+export interface UniversityBatch {
+  id: string;
+  batch_code: string;
+  name: string;
+  academic_year: string;
+}
+
+export interface UniversityProgram {
+  id: string;
+  program_code: string;
+  name: string;
+  department: string;
+}
+
+export interface UniversitySection {
+  id: string;
+  section_code: string;
+  batch_code: string;
+  program_code: string;
+}
+
+export interface UniversityRosterStudent {
+  id: string;
+  roll_number: string;
+  full_name: string;
+  email: string;
+  enrollment_status: string;
+  face_enrolled: boolean;
+  template_count: number;
+  photo_count: number;
+  has_primary_frontal: boolean;
+}
+
+export interface UniversityRosterResponse {
+  batch_code: string;
+  program_code: string;
+  section_code: string;
+  total_students: number;
+  face_enrolled_count: number;
+  pending_count: number;
+  students: UniversityRosterStudent[];
+}
+
+export async function listUniversityBatches(): Promise<UniversityBatch[]> {
+  const { data } = await httpClient.get<UniversityBatch[]>("/university/batches");
+  return data;
+}
+
+export async function listUniversityPrograms(): Promise<UniversityProgram[]> {
+  const { data } = await httpClient.get<UniversityProgram[]>("/university/programs");
+  return data;
+}
+
+export async function listUniversitySections(
+  batchCode?: string,
+  programCode?: string
+): Promise<UniversitySection[]> {
+  const params: Record<string, string> = {};
+  if (batchCode) params.batch_code = batchCode;
+  if (programCode) params.program_code = programCode;
+  const { data } = await httpClient.get<UniversitySection[]>("/university/sections", { params });
+  return data;
+}
+
+export async function getUniversityRoster(
+  batch: string,
+  program: string,
+  section: string
+): Promise<UniversityRosterResponse> {
+  const { data } = await httpClient.get<UniversityRosterResponse>("/university/roster", {
+    params: { batch, program, section },
+  });
+  return data;
+}

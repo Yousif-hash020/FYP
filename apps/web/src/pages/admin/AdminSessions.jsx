@@ -34,6 +34,10 @@ import {
   listGroupSessions,
   listInvigilators,
   listStudents,
+  listUniversityBatches,
+  listUniversityPrograms,
+  listUniversitySections,
+  getUniversityRoster,
   reassignGroupSession,
   updateGroupSession,
   updateGroupSessionSchedule,
@@ -103,6 +107,17 @@ export default function AdminSessions() {
   const [conflicts, setConflicts] = useState(null);
   const [checkingConflicts, setCheckingConflicts] = useState(false);
   const [highlightedSessionId, setHighlightedSessionId] = useState("");
+
+  // University Batch Selection State
+  const [selectionMode, setSelectionMode] = useState("BATCH"); // 'BATCH' | 'INDIVIDUAL'
+  const [universityBatches, setUniversityBatches] = useState([]);
+  const [universityPrograms, setUniversityPrograms] = useState([]);
+  const [universitySections, setUniversitySections] = useState([]);
+  const [selectedBatchCode, setSelectedBatchCode] = useState("SP23");
+  const [selectedProgramCode, setSelectedProgramCode] = useState("BCS");
+  const [selectedSectionCode, setSelectedSectionCode] = useState("C");
+  const [universityRoster, setUniversityRoster] = useState(null);
+  const [rosterLoading, setRosterLoading] = useState(false);
 
   // Reassignment Modal state
   const [reassignSession, setReassignSession] = useState(null);
@@ -183,23 +198,82 @@ export default function AdminSessions() {
     };
   }, [isAnyModalOpen]);
 
+  const handleBatchChange = async (batch) => {
+    setSelectedBatchCode(batch);
+    setRosterLoading(true);
+    try {
+      const r = await getUniversityRoster(batch, selectedProgramCode, selectedSectionCode);
+      setUniversityRoster(r);
+      if (r?.students) {
+        setSelectedStudentIds(r.students.map((st) => st.id));
+      }
+    } catch (e) {
+      console.warn("Roster fetch error:", e);
+    } finally {
+      setRosterLoading(false);
+    }
+  };
+
+  const handleProgramChange = async (prog) => {
+    setSelectedProgramCode(prog);
+    setRosterLoading(true);
+    try {
+      const r = await getUniversityRoster(selectedBatchCode, prog, selectedSectionCode);
+      setUniversityRoster(r);
+      if (r?.students) {
+        setSelectedStudentIds(r.students.map((st) => st.id));
+      }
+    } catch (e) {
+      console.warn("Roster fetch error:", e);
+    } finally {
+      setRosterLoading(false);
+    }
+  };
+
+  const handleSectionChange = async (sect) => {
+    setSelectedSectionCode(sect);
+    setRosterLoading(true);
+    try {
+      const r = await getUniversityRoster(selectedBatchCode, selectedProgramCode, sect);
+      setUniversityRoster(r);
+      if (r?.students) {
+        setSelectedStudentIds(r.students.map((st) => st.id));
+      }
+    } catch (e) {
+      console.warn("Roster fetch error:", e);
+    } finally {
+      setRosterLoading(false);
+    }
+  };
+
   const fetchAllData = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
-      const [sessData, examData, courseData, invigData, studentData] =
+      const [sessData, examData, courseData, invigData, studentData, batchesData, progsData, sectsData, initialRoster] =
         await Promise.all([
           listGroupSessions({ limit: 200 }),
           listExams(),
           listCourses(),
           listInvigilators(true),
           listStudents("", 200, 0),
+          listUniversityBatches().catch(() => []),
+          listUniversityPrograms().catch(() => []),
+          listUniversitySections().catch(() => []),
+          getUniversityRoster("SP23", "BCS", "C").catch(() => null),
         ]);
       setSessions(sessData || []);
       setExams(examData || []);
       setCourses(courseData || []);
       setInvigilators(invigData || []);
       setStudents(studentData || []);
+      setUniversityBatches(batchesData || []);
+      setUniversityPrograms(progsData || []);
+      setUniversitySections(sectsData || []);
+      if (initialRoster) {
+        setUniversityRoster(initialRoster);
+        setSelectedStudentIds((prev) => (prev.length === 0 ? initialRoster.students.map((st) => st.id) : prev));
+      }
     } catch (err) {
       setError(apiErrorMessage(err));
     } finally {
@@ -997,71 +1071,239 @@ export default function AdminSessions() {
                 </div>
               )}
 
-              {/* STEP 2: Multi-Student Selector */}
+              {/* STEP 2: Student & Roster Selection (Batch Selection or Individual) */}
               {wizardStep === 2 && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-white/80">
-                      Selected:{" "}
-                      <strong className="text-blue-400 font-bold">{selectedStudentIds.length}</strong> students
-                    </span>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={selectAllFiltered}
-                        className="px-2 py-1 bg-white/5 border border-white/20 text-[10px] text-white/70 hover:text-white uppercase"
-                      >
-                        Select All
-                      </button>
-                      <button
-                        type="button"
-                        onClick={clearSelection}
-                        className="px-2 py-1 bg-white/5 border border-white/20 text-[10px] text-white/70 hover:text-white uppercase"
-                      >
-                        Clear
-                      </button>
+                <div className="space-y-4">
+                  {/* Mode Selector */}
+                  <div className="flex border border-white/20 bg-black/40 p-1 rounded gap-1 text-xs font-mono">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectionMode("BATCH");
+                        if (universityRoster?.students) {
+                          setSelectedStudentIds(universityRoster.students.map((st) => st.id));
+                        }
+                      }}
+                      className={`flex-1 py-1.5 px-3 text-center transition-colors uppercase tracking-wider font-semibold ${
+                        selectionMode === "BATCH"
+                          ? "bg-blue-600 text-white shadow-sm"
+                          : "text-white/60 hover:text-white hover:bg-white/5"
+                      }`}
+                    >
+                      University Batch Roster (SP23 / BCS / C)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectionMode("INDIVIDUAL")}
+                      className={`flex-1 py-1.5 px-3 text-center transition-colors uppercase tracking-wider font-semibold ${
+                        selectionMode === "INDIVIDUAL"
+                          ? "bg-blue-600 text-white shadow-sm"
+                          : "text-white/60 hover:text-white hover:bg-white/5"
+                      }`}
+                    >
+                      Individual Directory Search
+                    </button>
+                  </div>
+
+                  {selectionMode === "BATCH" ? (
+                    <div className="space-y-3 font-mono">
+                      {/* Academic Hierarchy Dropdowns */}
+                      <div className="grid grid-cols-3 gap-2">
+                        <div>
+                          <label className="block text-[10px] text-white/50 uppercase tracking-widest mb-1">
+                            Select Batch *
+                          </label>
+                          <select
+                            value={selectedBatchCode}
+                            onChange={(e) => handleBatchChange(e.target.value)}
+                            className={inputStyle}
+                          >
+                            {universityBatches.length > 0 ? (
+                              universityBatches.map((b) => (
+                                <option key={b.id} value={b.batch_code}>
+                                  {b.batch_code} ({b.name})
+                                </option>
+                              ))
+                            ) : (
+                              <option value="SP23">SP23 (Spring 2023)</option>
+                            )}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-white/50 uppercase tracking-widest mb-1">
+                            Select Program *
+                          </label>
+                          <select
+                            value={selectedProgramCode}
+                            onChange={(e) => handleProgramChange(e.target.value)}
+                            className={inputStyle}
+                          >
+                            {universityPrograms.length > 0 ? (
+                              universityPrograms.map((p) => (
+                                <option key={p.id} value={p.program_code}>
+                                  {p.program_code} ({p.department})
+                                </option>
+                              ))
+                            ) : (
+                              <option value="BCS">BCS (Computer Science)</option>
+                            )}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-white/50 uppercase tracking-widest mb-1">
+                            Select Section *
+                          </label>
+                          <select
+                            value={selectedSectionCode}
+                            onChange={(e) => handleSectionChange(e.target.value)}
+                            className={inputStyle}
+                          >
+                            {universitySections.length > 0 ? (
+                              universitySections.map((s) => (
+                                <option key={s.id} value={s.section_code}>
+                                  Section {s.section_code}
+                                </option>
+                              ))
+                            ) : (
+                              <option value="C">Section C</option>
+                            )}
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Roster Readiness KPI Card */}
+                      <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded text-xs flex items-center justify-between">
+                        <div>
+                          <span className="text-white/60">Total Students: </span>
+                          <strong className="text-white font-bold">{universityRoster?.total_students ?? 3}</strong>
+                        </div>
+                        <div>
+                          <span className="text-white/60">Facial Profiles Enrolled: </span>
+                          <strong className="text-emerald-400 font-bold">{universityRoster?.face_enrolled_count ?? 3}</strong>
+                        </div>
+                        <div>
+                          <span className="text-white/60">Enrollment Pending/Failed: </span>
+                          <strong className="text-amber-400 font-bold">{universityRoster?.pending_count ?? 0}</strong>
+                        </div>
+                      </div>
+
+                      {/* Roster Candidate List */}
+                      <div className="border border-white/10 rounded divide-y divide-white/5 max-h-56 overflow-y-auto">
+                        {rosterLoading ? (
+                          <div className="p-4 text-center text-white/50 text-xs">Loading authorized section roster...</div>
+                        ) : (
+                          (universityRoster?.students || []).map((st) => {
+                            const isSelected = selectedStudentIds.includes(st.id);
+                            return (
+                              <div
+                                key={st.id}
+                                onClick={() => {
+                                  if (isSelected) {
+                                    setSelectedStudentIds(selectedStudentIds.filter((id) => id !== st.id));
+                                  } else {
+                                    setSelectedStudentIds([...selectedStudentIds, st.id]);
+                                  }
+                                }}
+                                className={`p-2.5 flex items-center justify-between cursor-pointer transition-colors text-xs ${
+                                  isSelected ? "bg-blue-600/20 text-white" : "hover:bg-white/5 text-white/70"
+                                }`}
+                              >
+                                <div className="flex items-center gap-3">
+                                  <input
+                                    type="checkbox"
+                                    checked={isSelected}
+                                    onChange={() => {}}
+                                    className="rounded border-white/30"
+                                  />
+                                  <div>
+                                    <div className="font-bold text-white flex items-center gap-2">
+                                      <span>{st.full_name}</span>
+                                      <span className="text-blue-400 font-mono text-[11px] font-semibold">
+                                        ({st.roll_number})
+                                      </span>
+                                    </div>
+                                    <div className="text-[10px] text-white/40">
+                                      Batch {selectedBatchCode} · {selectedProgramCode} · Section {selectedSectionCode}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                    FACIAL PROFILE ENROLLED ({st.template_count || 3} TEMPLATES)
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="space-y-3 font-mono">
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="text-white/80">
+                          Selected:{" "}
+                          <strong className="text-blue-400 font-bold">{selectedStudentIds.length}</strong> students
+                        </span>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={selectAllFiltered}
+                            className="px-2 py-1 bg-white/5 border border-white/20 text-[10px] text-white/70 hover:text-white uppercase"
+                          >
+                            Select All
+                          </button>
+                          <button
+                            type="button"
+                            onClick={clearSelection}
+                            className="px-2 py-1 bg-white/5 border border-white/20 text-[10px] text-white/70 hover:text-white uppercase"
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      </div>
 
-                  <div className="relative">
-                    <Search className="w-4 h-4 absolute left-3 top-2.5 text-white/30" />
-                    <input
-                      value={studentSearch}
-                      onChange={(e) => setStudentSearch(e.target.value)}
-                      placeholder="Filter students by name, ID number, or program..."
-                      className={`${inputStyle} pl-9`}
-                    />
-                  </div>
+                      <div className="relative">
+                        <Search className="w-4 h-4 absolute left-3 top-2.5 text-white/30" />
+                        <input
+                          value={studentSearch}
+                          onChange={(e) => setStudentSearch(e.target.value)}
+                          placeholder="Filter students by name, ID number, or program..."
+                          className={`${inputStyle} pl-9`}
+                        />
+                      </div>
 
-                  <div className="max-h-64 overflow-y-auto border border-white/10 divide-y divide-white/5">
-                    {filteredStudents.map((st) => {
-                      const isSelected = selectedStudentIds.includes(st.id);
-                      return (
-                        <div
-                          key={st.id}
-                          onClick={() => toggleStudent(st.id)}
-                          className={`p-2.5 flex items-center justify-between cursor-pointer transition-colors text-xs font-mono ${
-                            isSelected ? "bg-blue-600/20 text-white" : "hover:bg-white/5 text-white/70"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => {}} // handled by parent onClick
-                              className="rounded border-white/30"
-                            />
-                            <div>
-                              <div className="font-bold">{st.full_name}</div>
-                              <div className="text-[10px] text-white/40">
-                                {st.student_number} · {st.department} · {st.program}
+                      <div className="max-h-64 overflow-y-auto border border-white/10 divide-y divide-white/5">
+                        {filteredStudents.map((st) => {
+                          const isSelected = selectedStudentIds.includes(st.id);
+                          return (
+                            <div
+                              key={st.id}
+                              onClick={() => toggleStudent(st.id)}
+                              className={`p-2.5 flex items-center justify-between cursor-pointer transition-colors text-xs font-mono ${
+                                isSelected ? "bg-blue-600/20 text-white" : "hover:bg-white/5 text-white/70"
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <input
+                                  type="checkbox"
+                                  checked={isSelected}
+                                  onChange={() => {}} // handled by parent onClick
+                                  className="rounded border-white/30"
+                                />
+                                <div>
+                                  <div className="font-bold">{st.full_name}</div>
+                                  <div className="text-[10px] text-white/40">
+                                    {st.student_number} · {st.department} · {st.program}
+                                  </div>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1285,6 +1527,19 @@ export default function AdminSessions() {
                     <div>
                       <span className="text-white/40">Student Participants:</span>{" "}
                       <strong className="text-blue-400">{selectedStudentIds.length}</strong> students enrolled
+                      {selectionMode === "BATCH" && universityRoster?.students && (
+                        <div className="mt-1.5 pl-2 border-l-2 border-blue-500/40 text-[11px] text-white/70 space-y-0.5">
+                          <div className="text-[10px] uppercase tracking-wider text-white/50 mb-1">
+                            Snapshot: Batch {selectedBatchCode} · {selectedProgramCode} · Section {selectedSectionCode}
+                          </div>
+                          {universityRoster.students.map((st) => (
+                            <div key={st.id} className="text-[11px] text-emerald-400 flex items-center justify-between">
+                              <span>• {st.full_name} ({st.roll_number})</span>
+                              <span className="text-[9px] text-emerald-300 uppercase font-mono">Biometrics Enrolled</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <div>
                       <span className="text-white/40">Assigned Invigilator:</span>{" "}

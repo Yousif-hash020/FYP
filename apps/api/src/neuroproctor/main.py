@@ -61,6 +61,7 @@ from neuroproctor.modules.evidence.repository import RecordingRepository
 from neuroproctor.modules.evidence.router import router as evidence_router
 from neuroproctor.modules.evidence.sealing import EvidenceSealer
 from neuroproctor.modules.group_sessions.router import router as group_sessions_router
+from neuroproctor.modules.university_data.router import router as university_router
 from neuroproctor.modules.exams.alert_access import SQLExamAlertAccess
 from neuroproctor.modules.exams.appeals_access import SQLExamAppealsAccess
 from neuroproctor.modules.exams.attempt_access import SQLAttemptExamAccess
@@ -444,6 +445,7 @@ def create_app(
     app.include_router(demo_router)
     app.include_router(invigilators_router)
     app.include_router(group_sessions_router)
+    app.include_router(university_router)
     return app
 
 

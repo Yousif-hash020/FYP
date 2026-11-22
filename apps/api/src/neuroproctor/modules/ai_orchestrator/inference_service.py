@@ -113,6 +113,7 @@ class CandidateObservation:
             "writing_detected": self.is_writing,
             "phone_detected": self.associated_phone,
             "proximity_warning": self.proximity_warning,
+            "is_verified": self.identity_status in ("MATCH_VERIFIED", "VERIFIED"),
         }
 
 
@@ -237,6 +238,28 @@ class CentralFaceAIService:
                 logger.info("Hydrated %d enrolled student face templates into AI memory", len(rows))
         except Exception as exc_hyd:
             logger.debug("Database enrollment hydration deferred: %s", exc_hyd)
+
+        # Hydrate enrolled student biometric templates from isolated University Student Database
+        try:
+            from neuroproctor.modules.university_data.database import UniversityDatabaseManager
+            from neuroproctor.modules.university_data.models import UniversityFaceTemplate, UniversityStudent
+            from sqlalchemy import select
+            with UniversityDatabaseManager.get_instance().session() as u_session:
+                u_templates = u_session.execute(
+                    select(UniversityFaceTemplate, UniversityStudent.roll_number, UniversityStudent.full_name)
+                    .join(UniversityStudent, UniversityFaceTemplate.student_id == UniversityStudent.id)
+                    .where(UniversityFaceTemplate.template_status.in_(["ACTIVE", "ACTIVE_SECONDARY"]))
+                ).all()
+                for tmpl_row, roll_num, full_name in u_templates:
+                    if tmpl_row.embedding_data and len(tmpl_row.embedding_data) == 2048:
+                        vec = np.frombuffer(tmpl_row.embedding_data, dtype=np.float32)
+                        self.adapter.enrolled_templates[str(tmpl_row.student_id)] = vec
+                        self.adapter.enrolled_templates[roll_num] = vec
+                        self.adapter.verification.enrolled_templates[str(tmpl_row.student_id)] = vec
+                        self.adapter.verification.enrolled_templates[roll_num] = vec
+                logger.info("Hydrated %d university student face templates into AI memory", len(u_templates))
+        except Exception as exc_u_hyd:
+            logger.debug("University enrollment hydration deferred: %s", exc_u_hyd)
 
         self._is_initialized = True
         logger.info(
@@ -474,12 +497,35 @@ class CentralFaceAIService:
                 id_reason = f"Biometric identity verified: {tf.student_id}"
             elif hasattr(self.adapter, "enrolled_templates") and self.adapter.enrolled_templates:
                 try:
+                    # Session-specific gallery isolation (Task 9)
+                    active_gallery = self.adapter.enrolled_templates
+                    if req.group_session_id:
+                        try:
+                            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                            from neuroproctor.modules.demo_university.models import DemoSessionParticipantRow
+                            from neuroproctor.modules.university_data.service import UniversityDataService
+                            from sqlalchemy import select
+                            with DatabaseManager.get_instance().session_scope() as op_s:
+                                parts = op_s.scalars(
+                                    select(DemoSessionParticipantRow).where(
+                                        DemoSessionParticipantRow.group_session_id == req.group_session_id
+                                    )
+                                ).all()
+                                part_sids = [str(p.student_id) for p in parts]
+                            if part_sids:
+                                u_svc = UniversityDataService()
+                                session_tmpl = u_svc.get_enrolled_templates_for_students(part_sids)
+                                if session_tmpl:
+                                    active_gallery = session_tmpl
+                        except Exception as exc_g:
+                            logger.debug("Session gallery isolation check deferred: %s", exc_g)
+
                     from ai.face_recognition import align_face_112
                     aligned_probe = align_face_112(frame, tf.landmarks)
                     probe_emb = self.adapter.verification.extract_embedding(aligned_probe, input_color_format="BGR")
                     best_sim = -1.0
                     matched_id = None
-                    for sid, tmpl in self.adapter.enrolled_templates.items():
+                    for sid, tmpl in active_gallery.items():
                         sim = float(np.dot(probe_emb, tmpl))
                         if sim > best_sim:
                             best_sim = sim

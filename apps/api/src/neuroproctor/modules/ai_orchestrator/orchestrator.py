@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import AsyncGenerator
 from typing import Any
@@ -83,14 +84,28 @@ class CentralAIOrchestrator:
         if any(w in msg for w in ("generate report", "invigilator report", "full report", "export report", "compare session")):
             return "REPORT_INTELLIGENCE"
 
+        # Alert analysis intent (NP-BUG-22/23: high-severity, critical, phone detections, resolved alerts)
+        if any(w in msg for w in (
+            "critical alert", "critical alerts", "high severity", "high-severity", "severity incident",
+            "severity incidents", "what warnings", "warnings were generated", "warning generated",
+            "mobile phone", "mobile phones", "phone detected", "phones detected", "unauthorized device",
+            "alerts resolved", "alert resolved", "were any alerts", "how many alerts",
+            "summarize examination incident", "summarize examination incidents",
+            "explain any critical", "explain critical", "incident store", "recorded alerts",
+        )):
+            return "ALERT_ANALYSIS"
+
+        session_code_match = bool(re.search(r"\b(GS-[A-Za-z0-9_-]+)\b", message, re.IGNORECASE))
+
         # Session intelligence & lifecycle intelligence
-        if has_session_context or any(w in msg for w in (
+        if has_session_context or session_code_match or any(w in msg for w in (
             "this exam", "this session", "phone detected", "multiple people", "face missing",
             "candidate left", "timecode", "timeline", "gaze deviation", "was identity verified",
             "session", "sessions", "exam scheduled", "exams scheduled", "duty", "invigilator",
             "canceled", "cancelled", "cancellation", "decline", "declined", "reassigned", "replace",
             "attendance", "registered vs attended", "tomorrow", "yesterday", "status of", "cs101",
             "cs201", "cs301", "cs401", "math101", "phys101", "ee201", "computer science exam",
+            "actual start", "actual end", "compliance", "compliant",
         )):
             return "SESSION_INTELLIGENCE"
 
@@ -115,7 +130,11 @@ class CentralAIOrchestrator:
         start_time = time.perf_counter()
         await self.ensure_rag_ready()
 
-        intent = self.classify_intent(req.message, bool(req.session_id or req.session_code))
+        session_match = re.search(r"\b(GS-[A-Za-z0-9_-]+)\b", req.message, re.IGNORECASE)
+        extracted_session_code = session_match.group(1).upper() if session_match else None
+        canonical_session_code = req.session_code or extracted_session_code
+
+        intent = self.classify_intent(req.message, bool(req.session_id or canonical_session_code))
 
         msg_lower = req.message.lower()
         is_policy = intent == "POLICY_QUERY" or any(
@@ -124,7 +143,7 @@ class CentralAIOrchestrator:
 
         # Determine effective context scope
         effective_scope = "system_wide" if is_policy else (req.scope or (
-            "session_specific" if (req.session_id or req.session_code) else "system_wide"
+            "session_specific" if (req.session_id or canonical_session_code) else "system_wide"
         ))
 
         # Role-based restriction checks
@@ -164,15 +183,15 @@ class CentralAIOrchestrator:
         session_code: str | None = req.session_code
         followups: list[str] = []
 
-        # 1. Routing to Session Intelligence (Session-Specific Scope or Session Lifecycle)
-        if not is_policy and (intent == "SESSION_INTELLIGENCE" or effective_scope == "session_specific"):
+        # 1. Routing to Session Intelligence or Alert Analysis (Session-Specific Scope or Session Lifecycle)
+        if not is_policy and (intent in ("SESSION_INTELLIGENCE", "ALERT_ANALYSIS") or effective_scope == "session_specific"):
             trusted_inst_id = institution_id or self.store.institution_id
             # Query genuine database session intelligence service first
             db_qa_res = self.exam_session_qa.answer_query(
                 question=req.message,
                 institution_id=trusted_inst_id,
                 user_role=user_role,
-                session_identifier=req.session_id or req.session_code,
+                session_identifier=req.session_id or canonical_session_code,
             )
             # If answer was determined from persistent database
             if db_qa_res.human_review_status not in ("NO_DATA", "NOT_FOUND"):
@@ -183,13 +202,13 @@ class CentralAIOrchestrator:
                 ]
                 return AIChatResponse(
                     answer=db_qa_res.answer,
-                    intent="SESSION_INTELLIGENCE",
+                    intent=intent if intent == "ALERT_ANALYSIS" else "SESSION_INTELLIGENCE",
                     model_used="database_session_intelligence",
                     routing_reason="Evidence-grounded query executed via ExamSessionIntelligenceService",
-                    context_scope="session_specific" if (req.session_id or req.session_code) else "system_wide",
+                    context_scope="session_specific" if (req.session_id or canonical_session_code) else "system_wide",
                     citations=[],
                     event_citations=db_qa_res.citations,
-                    session_code=db_qa_res.session_code,
+                    session_code=db_qa_res.session_code or canonical_session_code,
                     suggested_followups=followups,
                     is_grounded=True,
                     latency_ms=round((time.perf_counter() - start_time) * 1000, 2),

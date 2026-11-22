@@ -11,6 +11,7 @@ from neuroproctor.modules.session_intelligence.contracts import EventCitation
 
 IntentCategory = Literal[
     "SESSION_INTELLIGENCE",
+    "ALERT_ANALYSIS",
     "SYSTEM_KNOWLEDGE",
     "REPORT_INTELLIGENCE",
     "TECHNICAL_SUPPORT",

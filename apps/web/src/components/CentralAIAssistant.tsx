@@ -125,13 +125,22 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
     setIsLoading(true);
 
     try {
-      const targetSession = currentScope === 'session_specific' ? effectiveSession : undefined;
+      const sessionMatch = text.match(/\b(GS-[A-Za-z0-9_-]+)\b/i);
+      let targetSession = currentScope === 'session_specific' ? effectiveSession : undefined;
+      let reqScope = currentScope;
+      if (sessionMatch) {
+        targetSession = sessionMatch[1].toUpperCase();
+        setSelectedSessionCode(targetSession);
+        reqScope = 'session_specific';
+        setCurrentScope('session_specific');
+      }
+
       const response = await chatWithAI(
         text,
         [],
         targetSession,
         userRole,
-        currentScope
+        reqScope
       );
       setActiveIntent(response.intent);
       setMessages((prev) => [

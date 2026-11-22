@@ -16,7 +16,11 @@ import cv2
 import numpy as np
 import torch
 from PIL import Image
-from sixdrepnet import SixDRepNet, utils
+try:
+    from sixdrepnet import SixDRepNet, utils
+except ImportError:
+    SixDRepNet = None
+    utils = None
 
 from .model_paths import get_model_path
 

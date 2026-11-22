@@ -176,7 +176,7 @@ class AssignmentHistoryEntry(BaseModel):
     invigilator_name: str
     assigned_by: UUID | None = None
     assigned_at: datetime
-    status: Literal["PENDING", "ACCEPTED", "DECLINED", "REVOKED"]
+    status: Literal["PENDING", "ACCEPTED", "DECLINED", "REVOKED", "EXPIRED"]
     responded_at: datetime | None = None
     decline_reason: str | None = None
     created_at: datetime
@@ -201,10 +201,11 @@ class GroupSessionResponse(BaseModel):
     actual_end: datetime | None = None
     actual_duration_seconds: float | None = None
     status: str  # SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED
-    assignment_status: Literal["PENDING", "ACCEPTED", "DECLINED", "REVOKED"]
+    assignment_status: Literal["PENDING", "ACCEPTED", "DECLINED", "REVOKED", "EXPIRED"]
     decline_reason: str | None = None
     assigned_at: datetime | None = None
     responded_at: datetime | None = None
+    acceptance_deadline: datetime | None = None
     room_location: str | None = None
     timezone: str | None = "UTC"
     participant_count: int = 0

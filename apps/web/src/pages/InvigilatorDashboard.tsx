@@ -158,13 +158,14 @@ export default function InvigilatorDashboard() {
       );
     });
 
-  // Calculate start permission (Strict enforcement: strictly on or after scheduled start time)
+  // Calculate start permission (Allow within 15-minute early start grace window: 900 seconds)
   const now = Date.now();
+  const EARLY_START_WINDOW_MS = 15 * 60 * 1000;
   const canStartSession = (s: GroupSessionResponse) => {
     if (s.status !== "SCHEDULED") return false;
     if (!s.scheduled_start) return true;
     const startMs = new Date(s.scheduled_start).getTime();
-    return now >= startMs;
+    return now >= (startMs - EARLY_START_WINDOW_MS);
   };
 
   return (
@@ -321,6 +322,12 @@ export default function InvigilatorDashboard() {
                     <span>Hall: <strong className="text-white/80">{s.room_location || "Assigned Hall"}</strong></span>
                     <span>•</span>
                     <span>Roster: <strong className="text-white/80">{s.participant_count} candidates</strong></span>
+                    {s.acceptance_deadline && (
+                      <>
+                        <span>•</span>
+                        <span className="text-amber-300 font-bold">Accept before: {fmt(s.acceptance_deadline)}</span>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -471,19 +478,28 @@ export default function InvigilatorDashboard() {
                             <Eye className="w-3 h-3" /> Monitor
                           </Link>
                         ) : s.status === "SCHEDULED" && s.assignment_status === "ACCEPTED" ? (
-                          isReadyToStart ? (
-                            <button
-                              onClick={() => void handleStartExam(s)}
-                              disabled={actionLoadingId === s.id}
-                              className="px-3 py-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold text-[10px] uppercase tracking-wider rounded inline-flex items-center gap-1"
+                          <div className="inline-flex items-center gap-2">
+                            <Link
+                              to={`/app/live-monitoring?session=${s.session_code}`}
+                              className="px-2.5 py-1 bg-slate-700/60 hover:bg-slate-600 border border-slate-500/50 text-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider rounded inline-flex items-center gap-1"
+                              title="Early Camera Setup & Hardware Preparation Mode"
                             >
-                              <Play className="w-3 h-3" /> Start Exam
-                            </button>
-                          ) : (
-                            <span className="text-[10px] text-amber-300/90 border border-amber-500/30 bg-amber-950/20 px-2 py-0.5 rounded font-mono">
-                              Examination available at {fmtTime(s.scheduled_start)}
-                            </span>
-                          )
+                              <Video className="w-3 h-3 text-cyan-400" /> Prepare Camera
+                            </Link>
+                            {isReadyToStart ? (
+                              <button
+                                onClick={() => void handleStartExam(s)}
+                                disabled={actionLoadingId === s.id}
+                                className="px-3 py-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold text-[10px] uppercase tracking-wider rounded inline-flex items-center gap-1"
+                              >
+                                <Play className="w-3 h-3" /> Start Exam
+                              </button>
+                            ) : (
+                              <span className="text-[10px] text-amber-300/90 border border-amber-500/30 bg-amber-950/20 px-2 py-0.5 rounded font-mono">
+                                Starts {fmtTime(s.scheduled_start)}
+                              </span>
+                            )}
+                          </div>
                         ) : s.status === "COMPLETED" ? (
                           <Link
                             to={`/app/reports`}
@@ -499,6 +515,10 @@ export default function InvigilatorDashboard() {
                           >
                             Accept
                           </button>
+                        ) : s.assignment_status === "EXPIRED" ? (
+                          <span className="text-[10px] text-amber-400/80 border border-amber-500/30 bg-amber-950/20 px-2 py-0.5 rounded font-mono">
+                            Expired
+                          </span>
                         ) : (
                           <span className="text-white/30 text-[10px]">—</span>
                         )}
@@ -685,6 +705,12 @@ function DutyBadge({ status }: { status?: string }) {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-mono uppercase bg-amber-500/10 border border-amber-500/30 text-amber-400">
           <Clock className="w-2.5 h-2.5" /> Pending
+        </span>
+      );
+    case "EXPIRED":
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-mono uppercase bg-amber-500/20 border border-amber-500/50 text-amber-300">
+          <Clock className="w-2.5 h-2.5" /> Expired
         </span>
       );
     case "DECLINED":

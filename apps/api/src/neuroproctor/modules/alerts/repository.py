@@ -63,6 +63,21 @@ async def _safe_add(session: Any, entity: Any) -> None:
         await res
 
 
+def _extract_actor_uuid(principal: Any) -> UUID:
+    if principal is None:
+        return uuid4()
+    val = getattr(principal, "id", None) or getattr(principal, "subject", None)
+    if isinstance(val, UUID):
+        return val
+    if isinstance(val, str) and val.strip():
+        try:
+            return UUID(val.strip())
+        except (ValueError, TypeError):
+            import uuid
+            return uuid.uuid5(uuid.NAMESPACE_DNS, val.strip())
+    return uuid4()
+
+
 def row_to_view(
     row: InvigilatorAlertRow,
     history: list[AlertAuditLogEntry] | None = None,
@@ -396,7 +411,7 @@ class AlertRepository:
                 source="MANUAL",
                 title=request.title,
                 message=request.message,
-                source_id=tx.principal.id,
+                source_id=_extract_actor_uuid(tx.principal),
                 confidence=1.0,
                 payload={"manual_notes": request.notes},
                 occurrence_count=1,
@@ -428,7 +443,7 @@ class AlertRepository:
                 institution_id=tx.principal.institution_id,
                 previous_status=None,
                 new_status="NEW",
-                actor_id=tx.principal.id,
+                actor_id=_extract_actor_uuid(tx.principal),
                 actor_name=actor_name,
                 actor_role=actor_role,
                 notes=request.notes or "Manual alert raised by invigilator during examination.",
@@ -875,7 +890,8 @@ class AlertRepository:
                     action_time = now()
                     row.status = new_status
                     row.acknowledged_at = action_time
-                    row.acknowledged_by = tx.principal.id
+                    actor_uuid = _extract_actor_uuid(tx.principal)
+                    row.acknowledged_by = actor_uuid
 
                     audit_row = AlertAuditLogRow(
                         id=uuid4(),
@@ -883,7 +899,7 @@ class AlertRepository:
                         institution_id=tx.principal.institution_id,
                         previous_status=prev_status,
                         new_status=new_status,
-                        actor_id=tx.principal.id,
+                        actor_id=actor_uuid,
                         actor_name=current.display_name or "Invigilator",
                         actor_role=current.role or "invigilator",
                         notes=request.notes or f"Alert {new_status.lower()} by invigilator.",
@@ -945,44 +961,85 @@ class AlertRepository:
         request: StartReviewRequest,
     ) -> InvigilatorAlert:
         """Transition alert to UNDER_REVIEW."""
-        if self.access is None:
-            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+        if self.access is not None:
+            try:
+                async with self.access.transaction(current) as tx:
+                    row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                    if row is None or row.institution_id != tx.principal.institution_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
 
-        async with self.access.transaction(current) as tx:
-            row = await tx.session.get(InvigilatorAlertRow, alert_id)
-            if row is None or row.institution_id != tx.principal.institution_id:
+                    if self.exam_access is not None:
+                        await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+                    prev_status = row.status
+                    if prev_status in ("RESOLVED", "DISMISSED"):
+                        raise ApiError("INVALID_TRANSITION", f"Cannot review a terminal alert ({prev_status}).", 400)
+
+                    action_time = now()
+                    row.status = "UNDER_REVIEW"
+                    row.review_started_at = action_time
+                    actor_uuid = _extract_actor_uuid(tx.principal)
+                    row.reviewed_by = actor_uuid
+
+                    audit_row = AlertAuditLogRow(
+                        id=uuid4(),
+                        alert_id=alert_id,
+                        institution_id=tx.principal.institution_id,
+                        previous_status=prev_status,
+                        new_status="UNDER_REVIEW",
+                        actor_id=actor_uuid,
+                        actor_name=current.display_name or "Invigilator",
+                        actor_role=current.role or "invigilator",
+                        notes=request.notes or "Formal investigation initiated.",
+                        created_at=action_time,
+                    )
+                    await _safe_add(tx.session, audit_row)
+                    await tx.session.flush()
+
+                    history = await self._load_history(tx, alert_id)
+                    view = row_to_view(row, history=history)
+                    await self.broadcaster.publish(view)
+                    return view
+            except ApiError:
+                raise
+            except Exception as ex_db:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
+                logger.warning("Primary database unavailable for start_review (%s); falling back to SQLite", ex_db)
+
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        with DatabaseManager.get_instance().session_scope() as session:
+            target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+            row = session.get(InvigilatorAlertRow, target_id)
+            if row is None:
                 raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
-
-            if self.exam_access is not None:
-                await self.exam_access.authorize_exam(tx, current, row.exam_id)
-
             prev_status = row.status
             if prev_status in ("RESOLVED", "DISMISSED"):
                 raise ApiError("INVALID_TRANSITION", f"Cannot review a terminal alert ({prev_status}).", 400)
-
             action_time = now()
             row.status = "UNDER_REVIEW"
             row.review_started_at = action_time
-            row.reviewed_by = tx.principal.id
-
+            actor_uuid = _extract_actor_uuid(current)
+            row.reviewed_by = actor_uuid
             audit_row = AlertAuditLogRow(
                 id=uuid4(),
-                alert_id=alert_id,
-                institution_id=tx.principal.institution_id,
+                alert_id=target_id,
+                institution_id=row.institution_id,
                 previous_status=prev_status,
                 new_status="UNDER_REVIEW",
-                actor_id=tx.principal.id,
-                actor_name=current.display_name or "Invigilator",
-                actor_role=current.role or "invigilator",
+                actor_id=actor_uuid,
+                actor_name=getattr(current, "display_name", None) or "Invigilator",
+                actor_role=getattr(current, "role", None) or "invigilator",
                 notes=request.notes or "Formal investigation initiated.",
                 created_at=action_time,
             )
-            await _safe_add(tx.session, audit_row)
-            await tx.session.flush()
-
-            history = await self._load_history(tx, alert_id)
-            view = row_to_view(row, history=history)
-
+            session.add(audit_row)
+            session.commit()
+            hist_rows = session.scalars(
+                select(AlertAuditLogRow).where(AlertAuditLogRow.alert_id == target_id).order_by(AlertAuditLogRow.created_at)
+            ).all()
+            view = row_to_view(row, history=[audit_row_to_view(h) for h in hist_rows])
         await self.broadcaster.publish(view)
         return view
 
@@ -993,49 +1050,109 @@ class AlertRepository:
         request: ResolveAlertRequest,
     ) -> InvigilatorAlert:
         """Transition alert to RESOLVED with documented investigation findings."""
-        if self.access is None:
-            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+        if not request.resolution_reason or not request.resolution_reason.strip():
+            raise ApiError("INVALID_RESOLUTION_REASON", "A valid resolution reason is required to resolve this alert.", 400)
 
-        async with self.access.transaction(current) as tx:
-            row = await tx.session.get(InvigilatorAlertRow, alert_id)
-            if row is None or row.institution_id != tx.principal.institution_id:
+        if self.access is not None:
+            try:
+                async with self.access.transaction(current) as tx:
+                    row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                    if row is None or row.institution_id != tx.principal.institution_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+                    if self.exam_access is not None:
+                        await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+                    prev_status = row.status
+                    if prev_status == "RESOLVED":
+                        history = await self._load_history(tx, alert_id)
+                        return row_to_view(row, history=history)
+                    if prev_status == "DISMISSED":
+                        raise ApiError("INVALID_TRANSITION", f"Alert is already terminal ({prev_status}).", 400)
+
+                    action_time = now()
+                    row.status = "RESOLVED"
+                    row.resolved_at = action_time
+                    actor_uuid = _extract_actor_uuid(tx.principal)
+                    row.resolved_by = actor_uuid
+                    row.resolution_notes = request.resolution_reason.strip()
+
+                    full_notes = f"Resolution Reason: {request.resolution_reason.strip()}."
+                    if request.notes and request.notes.strip():
+                        full_notes += f" Notes: {request.notes.strip()}"
+
+                    audit_row = AlertAuditLogRow(
+                        id=uuid4(),
+                        alert_id=alert_id,
+                        institution_id=tx.principal.institution_id,
+                        previous_status=prev_status,
+                        new_status="RESOLVED",
+                        actor_id=actor_uuid,
+                        actor_name=current.display_name or "Invigilator",
+                        actor_role=current.role or "invigilator",
+                        notes=full_notes,
+                        created_at=action_time,
+                    )
+                    await _safe_add(tx.session, audit_row)
+                    await tx.session.flush()
+
+                    history = await self._load_history(tx, alert_id)
+                    view = row_to_view(row, history=history)
+                    await self.broadcaster.publish(view)
+                    return view
+            except ApiError:
+                raise
+            except Exception as ex_db:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
+                logger.warning("Primary database unavailable for resolve (%s); falling back to SQLite storage", ex_db)
+
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        with DatabaseManager.get_instance().session_scope() as session:
+            target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+            row = session.get(InvigilatorAlertRow, target_id)
+            if row is None:
                 raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
-
-            if self.exam_access is not None:
-                await self.exam_access.authorize_exam(tx, current, row.exam_id)
-
             prev_status = row.status
-            if prev_status in ("RESOLVED", "DISMISSED"):
+            if prev_status == "RESOLVED":
+                hist_rows = session.scalars(
+                    select(AlertAuditLogRow).where(AlertAuditLogRow.alert_id == target_id).order_by(AlertAuditLogRow.created_at)
+                ).all()
+                return row_to_view(row, history=[audit_row_to_view(h) for h in hist_rows])
+            if prev_status == "DISMISSED":
                 raise ApiError("INVALID_TRANSITION", f"Alert is already terminal ({prev_status}).", 400)
 
             action_time = now()
             row.status = "RESOLVED"
             row.resolved_at = action_time
-            row.resolved_by = tx.principal.id
-            row.resolution_notes = request.resolution_reason
+            actor_uuid = _extract_actor_uuid(current)
+            row.resolved_by = actor_uuid
+            row.resolution_notes = request.resolution_reason.strip()
 
-            full_notes = f"Resolution Reason: {request.resolution_reason}."
-            if request.notes:
-                full_notes += f" Notes: {request.notes}"
+            full_notes = f"Resolution Reason: {request.resolution_reason.strip()}."
+            if request.notes and request.notes.strip():
+                full_notes += f" Notes: {request.notes.strip()}"
 
             audit_row = AlertAuditLogRow(
                 id=uuid4(),
-                alert_id=alert_id,
-                institution_id=tx.principal.institution_id,
+                alert_id=target_id,
+                institution_id=row.institution_id,
                 previous_status=prev_status,
                 new_status="RESOLVED",
-                actor_id=tx.principal.id,
-                actor_name=current.display_name or "Invigilator",
-                actor_role=current.role or "invigilator",
+                actor_id=actor_uuid,
+                actor_name=getattr(current, "display_name", None) or "Invigilator",
+                actor_role=getattr(current, "role", None) or "invigilator",
                 notes=full_notes,
                 created_at=action_time,
             )
-            await _safe_add(tx.session, audit_row)
-            await tx.session.flush()
+            session.add(audit_row)
+            session.commit()
 
-            history = await self._load_history(tx, alert_id)
-            view = row_to_view(row, history=history)
-
+            hist_rows = session.scalars(
+                select(AlertAuditLogRow).where(AlertAuditLogRow.alert_id == target_id).order_by(AlertAuditLogRow.created_at)
+            ).all()
+            view = row_to_view(row, history=[audit_row_to_view(h) for h in hist_rows])
         await self.broadcaster.publish(view)
         return view
 
@@ -1046,49 +1163,109 @@ class AlertRepository:
         request: DismissAlertRequest,
     ) -> InvigilatorAlert:
         """Transition alert to DISMISSED with recorded reason."""
-        if self.access is None:
-            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+        if not request.dismissal_reason or not request.dismissal_reason.strip():
+            raise ApiError("INVALID_DISMISSAL_REASON", "A valid dismissal reason is required.", 400)
 
-        async with self.access.transaction(current) as tx:
-            row = await tx.session.get(InvigilatorAlertRow, alert_id)
-            if row is None or row.institution_id != tx.principal.institution_id:
+        if self.access is not None:
+            try:
+                async with self.access.transaction(current) as tx:
+                    row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                    if row is None or row.institution_id != tx.principal.institution_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+
+                    if self.exam_access is not None:
+                        await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+                    prev_status = row.status
+                    if prev_status == "DISMISSED":
+                        history = await self._load_history(tx, alert_id)
+                        return row_to_view(row, history=history)
+                    if prev_status == "RESOLVED":
+                        raise ApiError("INVALID_TRANSITION", f"Alert is already terminal ({prev_status}).", 400)
+
+                    action_time = now()
+                    row.status = "DISMISSED"
+                    row.resolved_at = action_time
+                    actor_uuid = _extract_actor_uuid(tx.principal)
+                    row.resolved_by = actor_uuid
+                    row.dismissal_reason = request.dismissal_reason.strip()
+
+                    full_notes = f"Dismissal Reason: {request.dismissal_reason.strip()}."
+                    if request.notes and request.notes.strip():
+                        full_notes += f" Notes: {request.notes.strip()}"
+
+                    audit_row = AlertAuditLogRow(
+                        id=uuid4(),
+                        alert_id=alert_id,
+                        institution_id=tx.principal.institution_id,
+                        previous_status=prev_status,
+                        new_status="DISMISSED",
+                        actor_id=actor_uuid,
+                        actor_name=current.display_name or "Invigilator",
+                        actor_role=current.role or "invigilator",
+                        notes=full_notes,
+                        created_at=action_time,
+                    )
+                    await _safe_add(tx.session, audit_row)
+                    await tx.session.flush()
+
+                    history = await self._load_history(tx, alert_id)
+                    view = row_to_view(row, history=history)
+                    await self.broadcaster.publish(view)
+                    return view
+            except ApiError:
+                raise
+            except Exception as ex_db:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
+                logger.warning("Primary database unavailable for dismiss (%s); falling back to SQLite storage", ex_db)
+
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        with DatabaseManager.get_instance().session_scope() as session:
+            target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+            row = session.get(InvigilatorAlertRow, target_id)
+            if row is None:
                 raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
-
-            if self.exam_access is not None:
-                await self.exam_access.authorize_exam(tx, current, row.exam_id)
-
             prev_status = row.status
-            if prev_status in ("RESOLVED", "DISMISSED"):
+            if prev_status == "DISMISSED":
+                hist_rows = session.scalars(
+                    select(AlertAuditLogRow).where(AlertAuditLogRow.alert_id == target_id).order_by(AlertAuditLogRow.created_at)
+                ).all()
+                return row_to_view(row, history=[audit_row_to_view(h) for h in hist_rows])
+            if prev_status == "RESOLVED":
                 raise ApiError("INVALID_TRANSITION", f"Alert is already terminal ({prev_status}).", 400)
 
             action_time = now()
             row.status = "DISMISSED"
             row.resolved_at = action_time
-            row.resolved_by = tx.principal.id
-            row.dismissal_reason = request.dismissal_reason
+            actor_uuid = _extract_actor_uuid(current)
+            row.resolved_by = actor_uuid
+            row.dismissal_reason = request.dismissal_reason.strip()
 
-            full_notes = f"Dismissal Reason: {request.dismissal_reason}."
-            if request.notes:
-                full_notes += f" Notes: {request.notes}"
+            full_notes = f"Dismissal Reason: {request.dismissal_reason.strip()}."
+            if request.notes and request.notes.strip():
+                full_notes += f" Notes: {request.notes.strip()}"
 
             audit_row = AlertAuditLogRow(
                 id=uuid4(),
-                alert_id=alert_id,
-                institution_id=tx.principal.institution_id,
+                alert_id=target_id,
+                institution_id=row.institution_id,
                 previous_status=prev_status,
                 new_status="DISMISSED",
-                actor_id=tx.principal.id,
-                actor_name=current.display_name or "Invigilator",
-                actor_role=current.role or "invigilator",
+                actor_id=actor_uuid,
+                actor_name=getattr(current, "display_name", None) or "Invigilator",
+                actor_role=getattr(current, "role", None) or "invigilator",
                 notes=full_notes,
                 created_at=action_time,
             )
-            await _safe_add(tx.session, audit_row)
-            await tx.session.flush()
+            session.add(audit_row)
+            session.commit()
 
-            history = await self._load_history(tx, alert_id)
-            view = row_to_view(row, history=history)
-
+            hist_rows = session.scalars(
+                select(AlertAuditLogRow).where(AlertAuditLogRow.alert_id == target_id).order_by(AlertAuditLogRow.created_at)
+            ).all()
+            view = row_to_view(row, history=[audit_row_to_view(h) for h in hist_rows])
         await self.broadcaster.publish(view)
         return view
 
@@ -1099,34 +1276,67 @@ class AlertRepository:
         request: AddReviewNoteRequest,
     ) -> InvigilatorAlert:
         """Add intermediate note to alert investigation audit trail."""
-        if self.access is None:
-            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+        if self.access is not None:
+            try:
+                async with self.access.transaction(current) as tx:
+                    row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                    if row is None or row.institution_id != tx.principal.institution_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
 
-        async with self.access.transaction(current) as tx:
-            row = await tx.session.get(InvigilatorAlertRow, alert_id)
-            if row is None or row.institution_id != tx.principal.institution_id:
+                    if self.exam_access is not None:
+                        await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+                    actor_uuid = _extract_actor_uuid(tx.principal)
+                    audit_row = AlertAuditLogRow(
+                        id=uuid4(),
+                        alert_id=alert_id,
+                        institution_id=tx.principal.institution_id,
+                        previous_status=row.status,
+                        new_status=row.status,
+                        actor_id=actor_uuid,
+                        actor_name=current.display_name or "Invigilator",
+                        actor_role=current.role or "invigilator",
+                        notes=request.notes,
+                        created_at=now(),
+                    )
+                    await _safe_add(tx.session, audit_row)
+                    await tx.session.flush()
+
+                    history = await self._load_history(tx, alert_id)
+                    return row_to_view(row, history=history)
+            except ApiError:
+                raise
+            except Exception as ex_db:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
+                logger.warning("Primary database unavailable for note (%s); falling back to SQLite storage", ex_db)
+
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        with DatabaseManager.get_instance().session_scope() as session:
+            target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+            row = session.get(InvigilatorAlertRow, target_id)
+            if row is None:
                 raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
-
-            if self.exam_access is not None:
-                await self.exam_access.authorize_exam(tx, current, row.exam_id)
-
+            actor_uuid = _extract_actor_uuid(current)
             audit_row = AlertAuditLogRow(
                 id=uuid4(),
-                alert_id=alert_id,
-                institution_id=tx.principal.institution_id,
+                alert_id=target_id,
+                institution_id=row.institution_id,
                 previous_status=row.status,
                 new_status=row.status,
-                actor_id=tx.principal.id,
-                actor_name=current.display_name or "Invigilator",
-                actor_role=current.role or "invigilator",
+                actor_id=actor_uuid,
+                actor_name=getattr(current, "display_name", None) or "Invigilator",
+                actor_role=getattr(current, "role", None) or "invigilator",
                 notes=request.notes,
                 created_at=now(),
             )
-            await _safe_add(tx.session, audit_row)
-            await tx.session.flush()
-
-            history = await self._load_history(tx, alert_id)
-            return row_to_view(row, history=history)
+            session.add(audit_row)
+            session.commit()
+            hist_rows = session.scalars(
+                select(AlertAuditLogRow).where(AlertAuditLogRow.alert_id == target_id).order_by(AlertAuditLogRow.created_at)
+            ).all()
+            return row_to_view(row, history=[audit_row_to_view(h) for h in hist_rows])
 
     async def escalate_alert(
         self,
@@ -1135,41 +1345,79 @@ class AlertRepository:
         request: EscalateAlertRequest,
     ) -> InvigilatorAlert:
         """Escalate alert severity based on newly discovered evidence."""
-        if self.access is None:
-            raise ApiError("ALERTS_UNAVAILABLE", "Storage unconfigured", 503)
+        if self.access is not None:
+            try:
+                async with self.access.transaction(current) as tx:
+                    row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                    if row is None or row.institution_id != tx.principal.institution_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
 
-        async with self.access.transaction(current) as tx:
-            row = await tx.session.get(InvigilatorAlertRow, alert_id)
-            if row is None or row.institution_id != tx.principal.institution_id:
+                    if self.exam_access is not None:
+                        await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+                    if row.status in ("RESOLVED", "DISMISSED"):
+                        raise ApiError("INVALID_TRANSITION", f"Cannot escalate a terminal alert ({row.status}).", 400)
+
+                    old_sev = row.severity
+                    row.severity = request.severity
+                    actor_uuid = _extract_actor_uuid(tx.principal)
+
+                    audit_row = AlertAuditLogRow(
+                        id=uuid4(),
+                        alert_id=alert_id,
+                        institution_id=tx.principal.institution_id,
+                        previous_status=row.status,
+                        new_status=row.status,
+                        actor_id=actor_uuid,
+                        actor_name=current.display_name or "Invigilator",
+                        actor_role=current.role or "invigilator",
+                        notes=f"Severity escalated from {old_sev} to {request.severity}. Reason: {request.reason}",
+                        created_at=now(),
+                    )
+                    await _safe_add(tx.session, audit_row)
+                    await tx.session.flush()
+
+                    history = await self._load_history(tx, alert_id)
+                    view = row_to_view(row, history=history)
+                    await self.broadcaster.publish(view)
+                    return view
+            except ApiError:
+                raise
+            except Exception as ex_db:
+                from neuroproctor.common.database import is_production_mode
+                if is_production_mode():
+                    raise
+                logger.warning("Primary database unavailable for escalate (%s); falling back to SQLite storage", ex_db)
+
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        with DatabaseManager.get_instance().session_scope() as session:
+            target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+            row = session.get(InvigilatorAlertRow, target_id)
+            if row is None:
                 raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
-
-            if self.exam_access is not None:
-                await self.exam_access.authorize_exam(tx, current, row.exam_id)
-
             if row.status in ("RESOLVED", "DISMISSED"):
                 raise ApiError("INVALID_TRANSITION", f"Cannot escalate a terminal alert ({row.status}).", 400)
-
             old_sev = row.severity
             row.severity = request.severity
-
+            actor_uuid = _extract_actor_uuid(current)
             audit_row = AlertAuditLogRow(
                 id=uuid4(),
-                alert_id=alert_id,
-                institution_id=tx.principal.institution_id,
+                alert_id=target_id,
+                institution_id=row.institution_id,
                 previous_status=row.status,
                 new_status=row.status,
-                actor_id=tx.principal.id,
-                actor_name=current.display_name or "Invigilator",
-                actor_role=current.role or "invigilator",
+                actor_id=actor_uuid,
+                actor_name=getattr(current, "display_name", None) or "Invigilator",
+                actor_role=getattr(current, "role", None) or "invigilator",
                 notes=f"Severity escalated from {old_sev} to {request.severity}. Reason: {request.reason}",
                 created_at=now(),
             )
-            await _safe_add(tx.session, audit_row)
-            await tx.session.flush()
-
-            history = await self._load_history(tx, alert_id)
-            view = row_to_view(row, history=history)
-
+            session.add(audit_row)
+            session.commit()
+            hist_rows = session.scalars(
+                select(AlertAuditLogRow).where(AlertAuditLogRow.alert_id == target_id).order_by(AlertAuditLogRow.created_at)
+            ).all()
+            view = row_to_view(row, history=[audit_row_to_view(h) for h in hist_rows])
         await self.broadcaster.publish(view)
         return view
 
@@ -1183,18 +1431,29 @@ class AlertRepository:
         alert_id: UUID,
     ) -> list[AlertAuditLogEntry]:
         """Retrieve full immutable audit history for an alert."""
-        if self.access is None:
-            return []
+        if self.access is not None:
+            try:
+                async with self.access.transaction(current) as tx:
+                    row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                    if row is None or row.institution_id != tx.principal.institution_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
 
-        async with self.access.transaction(current) as tx:
-            row = await tx.session.get(InvigilatorAlertRow, alert_id)
-            if row is None or row.institution_id != tx.principal.institution_id:
-                raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
+                    if self.exam_access is not None:
+                        await self.exam_access.authorize_exam(tx, current, row.exam_id)
 
-            if self.exam_access is not None:
-                await self.exam_access.authorize_exam(tx, current, row.exam_id)
+                    return await self._load_history(tx, alert_id)
+            except ApiError:
+                raise
+            except Exception:
+                pass
 
-            return await self._load_history(tx, alert_id)
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        with DatabaseManager.get_instance().session_scope() as session:
+            target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+            hist_rows = session.scalars(
+                select(AlertAuditLogRow).where(AlertAuditLogRow.alert_id == target_id).order_by(AlertAuditLogRow.created_at)
+            ).all()
+            return [audit_row_to_view(h) for h in hist_rows]
 
     async def get_alert_evidence(
         self,
@@ -1202,11 +1461,29 @@ class AlertRepository:
         alert_id: UUID,
     ) -> list[AlertEvidence]:
         """Retrieve authorized evidence references for an alert."""
-        if self.access is None:
-            return []
+        if self.access is not None:
+            try:
+                async with self.access.transaction(current) as tx:
+                    row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                    if row is None or row.institution_id != tx.principal.institution_id:
+                        raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
 
-        async with self.access.transaction(current) as tx:
-            row = await tx.session.get(InvigilatorAlertRow, alert_id)
+                    if self.exam_access is not None:
+                        await self.exam_access.authorize_exam(tx, current, row.exam_id)
+
+                    return await self._load_evidence(tx, alert_id)
+            except ApiError:
+                raise
+            except Exception:
+                pass
+
+        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+        with DatabaseManager.get_instance().session_scope() as session:
+            target_id = alert_id if isinstance(alert_id, UUID) else UUID(str(alert_id))
+            ev_rows = session.scalars(
+                select(AlertEvidenceRow).where(AlertEvidenceRow.alert_id == target_id).order_by(AlertEvidenceRow.captured_at)
+            ).all()
+            return [self.evidence_mgr.row_to_view(ev) for ev in ev_rows]
             if row is None or row.institution_id != tx.principal.institution_id:
                 raise ApiError("RESOURCE_NOT_FOUND", "Alert not found", 404)
 

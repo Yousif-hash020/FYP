@@ -115,10 +115,11 @@ export interface GroupSessionResponse {
   actual_end?: string;
   actual_duration_seconds?: number;
   status: string;
-  assignment_status: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED";
+  assignment_status: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
   decline_reason?: string;
   assigned_at?: string;
   responded_at?: string;
+  acceptance_deadline?: string;
   room_location?: string;
   participant_count: number;
   participants: ParticipantDetail[];

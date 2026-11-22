@@ -468,6 +468,8 @@ export default function LiveMonitoring() {
   const scheduledStartTime = activeSession?.scheduled_start
     ? new Date(activeSession.scheduled_start).getTime()
     : 0;
+  const EARLY_WINDOW_MS = 15 * 60 * 1000;
+  const isWithinEarlyWindow = scheduledStartTime > 0 && currentTime >= (scheduledStartTime - EARLY_WINDOW_MS);
   const isEarly = scheduledStartTime > 0 && currentTime < scheduledStartTime;
   const countdownSeconds = Math.max(0, Math.floor((scheduledStartTime - currentTime) / 1000));
   const countdownStr = `${Math.floor(countdownSeconds / 60)}m ${countdownSeconds % 60}s`;
@@ -603,6 +605,10 @@ export default function LiveMonitoring() {
     camName: string,
     frameB64?: string
   ) => {
+    // Suppress production live alerts if session is not LIVE
+    if (!recordedModeActive && activeSession?.status !== "LIVE") {
+      return;
+    }
     if (telem.generated_alerts && telem.generated_alerts.length > 0) {
       const isTest = recordedModeActive || telem.generated_alerts.some((a) => a.is_test_mode);
       const newItems: LiveAlertWarning[] = telem.generated_alerts.map((al) => ({
@@ -646,7 +652,7 @@ export default function LiveMonitoring() {
         });
       }
     }
-  }, [recordedModeActive]);
+  }, [recordedModeActive, activeSession?.status]);
 
   const handleAcknowledgeWarning = async (warn: LiveAlertWarning) => {
     setAlertAcknowledgingId(warn.id);
@@ -740,7 +746,7 @@ export default function LiveMonitoring() {
     return () => {
       running = false;
     };
-  }, [recordedModeActive]);
+  }, [recordedModeActive, activeSession?.status]);
 
   // Live Canvas Overlays Render Effects
   useEffect(() => {
@@ -1502,7 +1508,7 @@ export default function LiveMonitoring() {
             {/* Lifecycle Start/End Controls */}
             {activeSession.status === "SCHEDULED" && (
               <>
-                {isEarly ? (
+                {isEarly && !isWithinEarlyWindow ? (
                   <div className="flex items-center gap-2.5">
                     <span className="text-xs font-mono text-amber-300 flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 animate-spin" /> Starts in {countdownStr}
@@ -1517,7 +1523,7 @@ export default function LiveMonitoring() {
                       </button>
                     ) : (
                       <span className="px-3.5 py-2 bg-amber-950/40 border border-amber-500/50 text-amber-300 text-xs font-mono rounded flex items-center gap-1.5 cursor-not-allowed">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" /> Examination available at {fmt(activeSession.scheduled_start)}
+                        <Clock className="w-3.5 h-3.5 text-amber-400" /> Start window opens {fmt(new Date(scheduledStartTime - EARLY_WINDOW_MS).toISOString())}
                       </span>
                     )}
                   </div>
@@ -1585,6 +1591,39 @@ export default function LiveMonitoring() {
               <Sparkles className="w-3.5 h-3.5" />
               {recordedModeActive ? "Recorded Mode: ACTIVE" : "Recorded Test Mode"}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Preparation Mode Banner */}
+      {activeSession?.status === "SCHEDULED" && (
+        <div className="p-4 bg-amber-950/40 border-2 border-amber-500/60 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-200 text-xs font-mono shadow-lg">
+          <div className="flex items-center gap-3">
+            <Video className="w-5 h-5 text-amber-400 shrink-0" />
+            <div>
+              <strong className="text-amber-300 uppercase block font-bold text-sm">
+                PREPARATION MODE — EXAMINATION NOT STARTED
+              </strong>
+              <p className="text-white/70 mt-0.5">
+                Camera preview, device selection, and hardware diagnostics are active. Examination monitoring alerts and face attendance will activate once the examination is formally started.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {isWithinEarlyWindow || !isEarly ? (
+              <button
+                type="button"
+                disabled={lifecycleActionLoading}
+                onClick={() => void handleStartSession(false)}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold uppercase rounded flex items-center gap-1.5 shadow-lg shadow-emerald-600/30 transition-all"
+              >
+                <Play className="w-3.5 h-3.5" /> Start Examination
+              </button>
+            ) : (
+              <span className="text-xs text-amber-300 border border-amber-500/40 bg-amber-950/50 px-3 py-1.5 rounded flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" /> Starts in {countdownStr}
+              </span>
+            )}
           </div>
         </div>
       )}

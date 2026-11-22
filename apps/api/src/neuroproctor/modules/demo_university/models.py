@@ -764,6 +764,7 @@ class DemoGroupSessionRow(Base):
     decline_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     assigned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    acceptance_deadline: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     room_location: Mapped[str | None] = mapped_column(String(120), nullable=True)
     timezone: Mapped[str | None] = mapped_column(String(64), nullable=True, default="UTC")
     cancellation_reason: Mapped[str | None] = mapped_column(Text, nullable=True)

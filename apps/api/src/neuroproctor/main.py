@@ -134,9 +134,31 @@ def create_app(
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         del application
+        expiry_task = None
         try:
+            async def _assignment_expiry_worker() -> None:
+                while True:
+                    try:
+                        await asyncio.sleep(60)
+                        from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                        from neuroproctor.modules.group_sessions.service import GroupSessionService
+                        svc = GroupSessionService.get_instance()
+                        with DatabaseManager.get_instance().session_scope() as s:
+                            svc.reconcile_expired_assignments(s)
+                    except asyncio.CancelledError:
+                        break
+                    except Exception as ex_exp:
+                        logging.getLogger("neuroproctor.lifecycle").debug("Periodic assignment expiry check error: %s", ex_exp)
+
+            expiry_task = asyncio.create_task(_assignment_expiry_worker())
             yield
         finally:
+            if expiry_task is not None:
+                expiry_task.cancel()
+                try:
+                    await expiry_task
+                except asyncio.CancelledError:
+                    pass
             for close in reversed(closers):
                 await close()
 

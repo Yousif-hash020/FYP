@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import secrets
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -126,6 +126,64 @@ class GroupSessionService:
     def __init__(self, db_manager: DatabaseManager | None = None) -> None:
         self.db_manager = db_manager or DatabaseManager.get_instance()
         self.email_service = EmailService.get_instance()
+        self.early_start_window_seconds = 900  # 15 minutes grace period
+
+    def reconcile_expired_assignments(self, session: Any, institution_id: UUID | None = None) -> int:
+        """Check all pending scheduled assignments and automatically expire those past the 24h/start deadline."""
+        now_utc = datetime.now(UTC)
+        conds = [
+            DemoGroupSessionRow.status == "SCHEDULED",
+            DemoGroupSessionRow.assignment_status == "PENDING",
+        ]
+        if institution_id:
+            conds.append(DemoGroupSessionRow.institution_id == institution_id)
+        pending_sessions = session.scalars(select(DemoGroupSessionRow).where(*conds)).all()
+        expired_count = 0
+        for gs in pending_sessions:
+            assigned = _to_utc(gs.assigned_at) or _to_utc(gs.created_at)
+            sched_start = _to_utc(gs.scheduled_start)
+            deadline = _to_utc(gs.acceptance_deadline) if getattr(gs, "acceptance_deadline", None) else None
+            if not deadline and assigned:
+                raw_dl = assigned + timedelta(hours=24)
+                deadline = min(raw_dl, sched_start) if sched_start else raw_dl
+            if deadline and now_utc >= deadline:
+                gs.assignment_status = "EXPIRED"
+                gs.responded_at = now_utc
+                expired_count += 1
+                hist = DemoGroupSessionAssignmentHistoryRow(
+                    id=uuid4(),
+                    institution_id=gs.institution_id,
+                    group_session_id=gs.id,
+                    invigilator_id=gs.primary_invigilator_id,
+                    invigilator_name=gs.primary_invigilator_name,
+                    assigned_by=None,
+                    assigned_at=gs.assigned_at or now_utc,
+                    status="EXPIRED",
+                    responded_at=now_utc,
+                    decline_reason="Automatic 24-hour acceptance window expired without invigilator response.",
+                    created_at=now_utc,
+                )
+                session.add(hist)
+                _record_session_lifecycle_event(
+                    session=session,
+                    institution_id=gs.institution_id,
+                    group_session_id=gs.id,
+                    event_type="DUTY_EXPIRED",
+                    actor_id=None,
+                    actor_role="system",
+                    actor_email="system@neuroproctor.internal",
+                    new_values={"assignment_status": "EXPIRED", "expired_at": now_utc.isoformat()},
+                    reason="24-hour invigilator assignment acceptance deadline passed without response.",
+                    created_at=now_utc,
+                )
+                logger.warning(
+                    "AUDIT EXPIRED [DUTY_EXPIRED]: Group session %s duty assignment expired at %s",
+                    gs.session_code,
+                    deadline.isoformat(),
+                )
+        if expired_count > 0:
+            session.flush()
+        return expired_count
 
     def list_courses(self, institution_id: UUID) -> list[CourseSummary]:
         with self.db_manager.session_scope() as session:
@@ -706,6 +764,7 @@ class GroupSessionService:
                 status="SCHEDULED",
                 assignment_status="PENDING",
                 assigned_at=now,
+                acceptance_deadline=min(now + timedelta(hours=24), _to_utc(start)) if _to_utc(start) else (now + timedelta(hours=24)),
                 room_location=req.room_location.strip() if req.room_location else None,
                 is_demo=False,
                 created_at=now,
@@ -842,6 +901,7 @@ class GroupSessionService:
                 status=group_session.status,
                 assignment_status="PENDING",
                 assigned_at=now,
+                acceptance_deadline=_to_utc(group_session.acceptance_deadline),
                 room_location=group_session.room_location,
                 participant_count=len(participants),
                 participants=participants,
@@ -1010,6 +1070,7 @@ class GroupSessionService:
                 status="SCHEDULED",
                 assignment_status="PENDING",
                 assigned_at=now,
+                acceptance_deadline=min(now + timedelta(hours=24), _to_utc(start)) if _to_utc(start) else (now + timedelta(hours=24)),
                 room_location=req.room_location.strip() if req.room_location else None,
                 timezone=req.timezone or "UTC",
                 is_demo=False,
@@ -1147,6 +1208,7 @@ class GroupSessionService:
                 status=group_session.status,
                 assignment_status="PENDING",
                 assigned_at=now,
+                acceptance_deadline=_to_utc(group_session.acceptance_deadline),
                 room_location=group_session.room_location,
                 timezone=req.timezone or "UTC",
                 participant_count=len(participants),
@@ -1190,6 +1252,7 @@ class GroupSessionService:
         parsed_id = _parse_uuid(sess_str)
 
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)
@@ -1291,6 +1354,7 @@ class GroupSessionService:
         now = datetime.now(UTC)
 
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)
@@ -1625,6 +1689,7 @@ class GroupSessionService:
             )
 
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             stmt = select(DemoGroupSessionRow).where(
                 DemoGroupSessionRow.institution_id == institution_id
             )
@@ -1719,6 +1784,7 @@ class GroupSessionService:
                         decline_reason=s.decline_reason,
                         assigned_at=_to_utc(s.assigned_at),
                         responded_at=_to_utc(s.responded_at),
+                        acceptance_deadline=_to_utc(getattr(s, "acceptance_deadline", None)),
                         room_location=s.room_location,
                         timezone=getattr(s, "timezone", None) or "UTC",
                         participant_count=part_count,
@@ -1745,6 +1811,7 @@ class GroupSessionService:
         sess_str = str(session_identifier).strip()
         parsed_id = _parse_uuid(sess_str)
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)
@@ -1872,6 +1939,7 @@ class GroupSessionService:
                 decline_reason=gs.decline_reason,
                 assigned_at=_to_utc(gs.assigned_at),
                 responded_at=_to_utc(gs.responded_at),
+                acceptance_deadline=_to_utc(getattr(gs, "acceptance_deadline", None)),
                 room_location=gs.room_location,
                 timezone=getattr(gs, "timezone", None) or "UTC",
                 participant_count=len(participants),
@@ -1898,6 +1966,7 @@ class GroupSessionService:
         now = datetime.now(UTC)
 
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)
@@ -1942,6 +2011,24 @@ class GroupSessionService:
                 raise ApiError(
                     "INVALID_SESSION_STATE",
                     f"Cannot respond to session in status '{gs.status}'.",
+                    400,
+                )
+
+            # Check 24-hour / scheduled-start acceptance deadline expiry
+            assigned_dt = _to_utc(gs.assigned_at) or _to_utc(gs.created_at)
+            sched_start_dt = _to_utc(gs.scheduled_start)
+            deadline = _to_utc(gs.acceptance_deadline) if getattr(gs, "acceptance_deadline", None) else None
+            if not deadline and assigned_dt:
+                raw_dl = assigned_dt + timedelta(hours=24)
+                deadline = min(raw_dl, sched_start_dt) if sched_start_dt else raw_dl
+
+            if (deadline and now >= deadline) or gs.assignment_status == "EXPIRED":
+                gs.assignment_status = "EXPIRED"
+                gs.responded_at = now
+                session.flush()
+                raise ApiError(
+                    "ASSIGNMENT_EXPIRED",
+                    f"The acceptance window for this duty assignment expired at {deadline.strftime('%Y-%m-%d %H:%M:%S UTC') if deadline else 'deadline'}. Administrative reassignment is required.",
                     400,
                 )
 
@@ -2038,6 +2125,7 @@ class GroupSessionService:
         now = datetime.now(UTC)
 
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)
@@ -2050,11 +2138,17 @@ class GroupSessionService:
             if not gs:
                 raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
 
-            if gs.status in ("COMPLETED", "CANCELLED"):
+            if gs.status in ("COMPLETED", "CANCELLED", "CANCELED", "LIVE"):
                 raise ApiError(
-                    "INVALID_SESSION_STATE",
-                    f"Cannot reassign session in status '{gs.status}'.",
-                    400,
+                    "IMMUTABLE_SESSION_ASSIGNMENT",
+                    f"Cannot reassign invigilator for {gs.status} examination session. Reassignment is only allowed for scheduled sessions needing duty assignment.",
+                    409,
+                )
+            if gs.status != "SCHEDULED":
+                raise ApiError(
+                    "IMMUTABLE_SESSION_ASSIGNMENT",
+                    f"Cannot reassign invigilator for session with status '{gs.status}'. Only SCHEDULED sessions can be reassigned.",
+                    409,
                 )
 
             # Validate new invigilator
@@ -2123,6 +2217,9 @@ class GroupSessionService:
             gs.decline_reason = None
             gs.assigned_at = now
             gs.responded_at = None
+            sched_start = _to_utc(gs.scheduled_start)
+            raw_deadline = now + timedelta(hours=24)
+            gs.acceptance_deadline = min(raw_deadline, sched_start) if sched_start else raw_deadline
 
             # Add new assignment history entry
             history_row = DemoGroupSessionAssignmentHistoryRow(
@@ -2198,6 +2295,7 @@ class GroupSessionService:
         sess_str = str(session_identifier).strip()
         parsed_id = _parse_uuid(sess_str)
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)
@@ -2286,6 +2384,7 @@ class GroupSessionService:
         now = datetime.now(UTC)
 
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)
@@ -2353,28 +2452,31 @@ class GroupSessionService:
                         403,
                     )
 
-            # Scheduled start time validation (Strict: zero grace period for non-admins)
+            # Scheduled start time validation (15-minute early start grace window)
             sched_start = _to_utc(gs.scheduled_start)
             if sched_start and now < sched_start:
-                if not is_admin:
-                    raise ApiError(
-                        "EARLY_START_PROHIBITED",
-                        f"Examination cannot be started prior to its scheduled start time ({sched_start.strftime('%Y-%m-%d %H:%M:%S UTC')}). Current server time: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}.",
-                        400,
-                    )
-                else:
-                    if not req.early_start_override or not req.override_reason:
+                time_diff = (sched_start - now).total_seconds()
+                early_start_window = getattr(self, "early_start_window_seconds", 900)  # default 15 minutes
+                if time_diff > early_start_window:
+                    if not is_admin:
                         raise ApiError(
-                            "EARLY_START_OVERRIDE_REQUIRED",
-                            f"Session scheduled start time is {sched_start.strftime('%Y-%m-%d %H:%M:%S UTC')}. Admin early start requires 'early_start_override: true' and an audit-logged 'override_reason'.",
+                            "EARLY_START_PROHIBITED",
+                            f"Examination cannot be started more than {int(early_start_window // 60)} minutes prior to its scheduled start time ({sched_start.strftime('%Y-%m-%d %H:%M:%S UTC')}). Current server time: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}.",
                             400,
                         )
-                    logger.warning(
-                        "AUDIT OVERRIDE [ADMIN_EARLY_START]: Admin %s started session %s early (reason: %s)",
-                        user_id,
-                        gs.session_code,
-                        req.override_reason,
-                    )
+                    else:
+                        if not req.early_start_override or not req.override_reason:
+                            raise ApiError(
+                                "EARLY_START_OVERRIDE_REQUIRED",
+                                f"Session scheduled start time is {sched_start.strftime('%Y-%m-%d %H:%M:%S UTC')}. Admin early start beyond the allowed grace window requires 'early_start_override: true' and an audit-logged 'override_reason'.",
+                                400,
+                            )
+                        logger.warning(
+                            "AUDIT OVERRIDE [ADMIN_EARLY_START]: Admin %s started session %s early (reason: %s)",
+                            user_id,
+                            gs.session_code,
+                            req.override_reason,
+                        )
 
             # Transition to LIVE
             gs.status = "LIVE"
@@ -2446,6 +2548,7 @@ class GroupSessionService:
         now = datetime.now(UTC)
 
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)
@@ -2457,14 +2560,6 @@ class GroupSessionService:
             )
             if not gs:
                 raise ApiError("SESSION_NOT_FOUND", f"Group session '{sess_str}' was not found.", 404)
-
-            # Check status
-            if gs.status not in ("LIVE", "IN_PROGRESS"):
-                raise ApiError(
-                    "INVALID_SESSION_STATE",
-                    f"Cannot finish session with status '{gs.status}'. Session must be LIVE to complete.",
-                    400,
-                )
 
             # Check invigilator authorization
             is_admin = role_lower in {"university_admin", "exam_admin", "admin", "superadmin"}
@@ -2506,6 +2601,18 @@ class GroupSessionService:
                         f"Forbidden: You are not the assigned invigilator for examination session '{sess_str}'.",
                         403,
                     )
+
+            # Idempotent completion check: if already completed, return without duplicating events
+            if gs.status == "COMPLETED":
+                return self.get_group_session(institution_id, sess_str, role=role, user_id=user_id, user_email=user_email)
+
+            # Check status
+            if gs.status not in ("LIVE", "IN_PROGRESS"):
+                raise ApiError(
+                    "INVALID_SESSION_STATE",
+                    f"Cannot finish session with status '{gs.status}'. Session must be LIVE to complete.",
+                    400,
+                )
 
             # Transition to COMPLETED
             gs.status = "COMPLETED"
@@ -2747,6 +2854,7 @@ class GroupSessionService:
         sess_str = str(session_identifier).strip()
         parsed_id = _parse_uuid(sess_str)
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)
@@ -2906,6 +3014,7 @@ class GroupSessionService:
         now = datetime.now(UTC)
 
         with self.db_manager.session_scope() as session:
+            self.reconcile_expired_assignments(session, institution_id)
             gs_conds = [DemoGroupSessionRow.session_code == sess_str]
             if parsed_id:
                 gs_conds.append(DemoGroupSessionRow.id == parsed_id)

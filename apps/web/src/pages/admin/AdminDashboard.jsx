@@ -112,7 +112,7 @@ export default function AdminDashboard() {
     (s) => s.status === "SCHEDULED",
   ).length;
   const activeSessions = sessions.filter(
-    (s) => s.status === "IN_PROGRESS",
+    (s) => s.status === "IN_PROGRESS" || s.status === "LIVE",
   ).length;
   const completedSessions = sessions.filter(
     (s) => s.status === "COMPLETED",
@@ -356,6 +356,7 @@ export default function AdminDashboard() {
                   <th className="pb-3">Scheduled Start</th>
                   <th className="pb-3">Invigilator</th>
                   <th className="pb-3">Candidates</th>
+                  <th className="pb-3">Session Status</th>
                   <th className="pb-3">Duty Status</th>
                   <th className="pb-3 text-right">Action</th>
                 </tr>
@@ -373,6 +374,21 @@ export default function AdminDashboard() {
                       <span className="text-white/80">{s.primary_invigilator_name || "Unassigned"}</span>
                     </td>
                     <td className="py-3 text-white/80">{s.participant_count} candidates</td>
+                    <td className="py-3">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded text-[9px] font-mono uppercase font-bold border ${
+                          s.status === "COMPLETED"
+                            ? "bg-slate-500/10 border-slate-500/30 text-slate-300"
+                            : s.status === "LIVE" || s.status === "IN_PROGRESS"
+                            ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-300 animate-pulse"
+                            : s.status === "CANCELLED" || s.status === "CANCELED"
+                            ? "bg-gray-500/10 border-gray-500/30 text-gray-400"
+                            : "bg-blue-500/10 border-blue-500/30 text-blue-300"
+                        }`}
+                      >
+                        {s.status}
+                      </span>
+                    </td>
                     <td className="py-3">
                       <AssignmentBadge status={s.assignment_status} />
                     </td>
@@ -489,6 +505,12 @@ function AssignmentBadge({ status }) {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-mono uppercase bg-amber-500/10 border border-amber-500/30 text-amber-400">
           <Clock className="w-2.5 h-2.5" /> Pending
+        </span>
+      );
+    case "EXPIRED":
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-mono uppercase bg-amber-500/20 border border-amber-500/50 text-amber-300">
+          <Clock className="w-2.5 h-2.5" /> Expired
         </span>
       );
     case "DECLINED":

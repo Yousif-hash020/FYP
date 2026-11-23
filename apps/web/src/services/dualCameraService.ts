@@ -142,6 +142,7 @@ export interface FrameInferenceTelemetry {
   pitch?: number;
   yaw?: number;
   device?: string;
+  execution_providers?: Record<string, any>;
   excluded_proctor_phone?: boolean;
   requires_human_review?: boolean;
   [key: string]: unknown;

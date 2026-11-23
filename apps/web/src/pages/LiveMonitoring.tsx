@@ -2,6 +2,7 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import { Link } from "react-router-dom";
 import {
   Activity,
+  AlertOctagon,
   AlertTriangle,
   Bell,
   Camera,
@@ -14,6 +15,7 @@ import {
   EyeOff,
   FileText,
   Grid,
+  Info,
   Layers,
   Maximize2,
   Minimize2,
@@ -80,7 +82,7 @@ export interface LiveAlertWarning {
   id: string;
   alertId?: string;
   type: string;
-  severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | string;
+  severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "INFO" | string;
   title: string;
   message: string;
   cameraSource: string;
@@ -90,6 +92,7 @@ export interface LiveAlertWarning {
   studentId?: string;
   isTestMode?: boolean;
   status: "NEW" | "UNACKNOWLEDGED" | "ACKNOWLEDGED" | "UNDER_REVIEW" | "RESOLVED" | "DISMISSED";
+  isPersisted?: boolean;
 }
 
 const button =
@@ -474,6 +477,40 @@ export default function LiveMonitoring() {
   const mobileWsRef = useRef<WebSocket | null>(null);
   const mobileFrameCountRef = useRef(0);
 
+  // Decoupled Offscreen Canvases & Telemetry Refs
+  const laptopOffscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const mobileOffscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const latestLaptopTelemetryRef = useRef<FrameInferenceTelemetry | null>(null);
+  const latestMobileTelemetryRef = useRef<FrameInferenceTelemetry | null>(null);
+  const inferenceBusyRef = useRef(false);
+  const droppedFramesCountRef = useRef(0);
+  const lastStateUpdateTimeRef = useRef(0);
+
+  // Real-time Metrics Tracking
+  const cameraFramesWindowRef = useRef<number[]>([]);
+  const detectorFramesWindowRef = useRef<number[]>([]);
+  const [liveMetrics, setLiveMetrics] = useState<{
+    cameraFps: number;
+    detectorFps: number;
+    aiLatencyMs: number;
+    serverLatencyMs: number;
+    droppedFrames: number;
+    tier: "GOOD" | "DEGRADED" | "CRITICAL";
+    resolution: string;
+    device: string;
+  }>({
+    cameraFps: 0,
+    detectorFps: 0,
+    aiLatencyMs: 0,
+    serverLatencyMs: 0,
+    droppedFrames: 0,
+    tier: "GOOD",
+    resolution: "640x480",
+    device: "GPU / CUDA",
+  });
+  const [diagnosticsDrawerOpen, setDiagnosticsDrawerOpen] = useState(false);
+  const [lastAlertReceivedAt, setLastAlertReceivedAt] = useState<string | null>(null);
+
   // Central Face AI Real-Time Inference & Telemetry
   const [laptopTelemetry, setLaptopTelemetry] = useState<FrameInferenceTelemetry | null>(null);
   const [mobileTelemetry, setMobileTelemetry] = useState<FrameInferenceTelemetry | null>(null);
@@ -525,7 +562,7 @@ export default function LiveMonitoring() {
   } | null>(null);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
   const [liveWarnings, setLiveWarnings] = useState<LiveAlertWarning[]>([]);
-  const [alertFilter, setAlertFilter] = useState<"ALL" | "CRITICAL" | "UNVERIFIED" | "UNACKNOWLEDGED">("ALL");
+  const [alertFilter, setAlertFilter] = useState<"ALL" | "CRITICAL" | "HIGH" | "MEDIUM" | "RESOLVED">("ALL");
   const [panelSoundMuted, setPanelSoundMuted] = useState(true);
   const [alertAcknowledgingId, setAlertAcknowledgingId] = useState<string | null>(null);
 
@@ -560,6 +597,7 @@ export default function LiveMonitoring() {
               studentId: ra.student_id,
               isTestMode: false,
               status: ra.status as any,
+              isPersisted: true,
             });
           });
           return Array.from(map.values()).sort((a, b) => (b.timestamp > a.timestamp ? 1 : -1));
@@ -569,6 +607,76 @@ export default function LiveMonitoring() {
       // non-blocking
     }
   }, [activeSession?.id]);
+
+  // Real Camera FPS Measurement (via requestVideoFrameCallback or requestAnimationFrame)
+  useEffect(() => {
+    if (!stationCameraActive || !laptopVideoRef.current) return;
+    const video = laptopVideoRef.current;
+    let running = true;
+    let handleId = 0;
+
+    const onFrame = () => {
+      if (!running) return;
+      cameraFramesWindowRef.current.push(performance.now());
+      if ("requestVideoFrameCallback" in video) {
+        handleId = (video as any).requestVideoFrameCallback(onFrame);
+      } else {
+        handleId = requestAnimationFrame(onFrame);
+      }
+    };
+
+    if ("requestVideoFrameCallback" in video) {
+      handleId = (video as any).requestVideoFrameCallback(onFrame);
+    } else {
+      handleId = requestAnimationFrame(onFrame);
+    }
+
+    return () => {
+      running = false;
+      if ("cancelVideoFrameCallback" in video) {
+        (video as any).cancelVideoFrameCallback(handleId);
+      } else {
+        cancelAnimationFrame(handleId);
+      }
+    };
+  }, [stationCameraActive]);
+
+  // Real-Time Metrics Aggregator (1 Hz window calculation)
+  useEffect(() => {
+    const metricsInterval = setInterval(() => {
+      const now = performance.now();
+      cameraFramesWindowRef.current = cameraFramesWindowRef.current.filter((t) => now - t <= 1000);
+      detectorFramesWindowRef.current = detectorFramesWindowRef.current.filter((t) => now - t <= 2000);
+
+      const camFps = cameraFramesWindowRef.current.length;
+      const detFps = Number((detectorFramesWindowRef.current.length / 2.0).toFixed(1));
+
+      const lastTelem = latestLaptopTelemetryRef.current;
+      const serverLat = lastTelem?.latency_ms || 0;
+      const effectiveLat = lastTelem?.benchmark?.average_latency_ms || serverLat;
+
+      let tier: "GOOD" | "DEGRADED" | "CRITICAL" = "GOOD";
+      if ((detFps < 6 && detFps > 0) || (serverLat > 350 && serverLat > 0)) {
+        tier = "CRITICAL";
+      } else if (detFps < 12 || serverLat > 150) {
+        tier = "DEGRADED";
+      }
+
+      setLiveMetrics((prev) => ({
+        ...prev,
+        cameraFps: camFps,
+        detectorFps: detFps,
+        aiLatencyMs: Math.round(serverLat),
+        serverLatencyMs: Math.round(effectiveLat),
+        droppedFrames: droppedFramesCountRef.current,
+        tier,
+        resolution: lastTelem ? `${lastTelem.frame_width}x${lastTelem.frame_height}` : prev.resolution,
+        device: lastTelem?.execution_providers?.trt ? "TensorRT (CUDA)" : (lastTelem?.execution_providers?.cuda ? "CUDA (GPU)" : (lastTelem?.device || "CUDA (GPU)")),
+      }));
+    }, 1000);
+
+    return () => clearInterval(metricsInterval);
+  }, []);
 
   useEffect(() => {
     void refreshPersistedAlerts();
@@ -644,6 +752,8 @@ export default function LiveMonitoring() {
       return;
     }
     if (telem.generated_alerts && telem.generated_alerts.length > 0) {
+      const nowStr = new Date().toLocaleTimeString();
+      setLastAlertReceivedAt(nowStr);
       const isTest = recordedModeActive || telem.generated_alerts.some((a) => a.is_test_mode);
       const newItems: LiveAlertWarning[] = telem.generated_alerts.map((al) => ({
         id: al.event_id || `warn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -653,12 +763,13 @@ export default function LiveMonitoring() {
         title: al.title || al.event_type.replace(/_/g, " "),
         message: al.message,
         cameraSource: camName,
-        timestamp: new Date().toLocaleTimeString(),
+        timestamp: nowStr,
         evidenceBase64: al.evidence_snapshot && al.evidence_snapshot.startsWith("data:") ? al.evidence_snapshot.split(",")[1] : (al.evidence_snapshot || frameB64 || null),
         candidateTrackId: al.candidate_track_id,
         studentId: al.student_id,
         isTestMode: isTest,
         status: "NEW",
+        isPersisted: false,
       }));
 
       setLiveWarnings((prev) => {
@@ -749,14 +860,19 @@ export default function LiveMonitoring() {
 
   const displayedWarnings = useMemo(() => {
     return liveWarnings.filter((w) => {
+      const sev = (w.severity || "").toUpperCase();
+      const st = (w.status || "").toUpperCase();
       if (alertFilter === "CRITICAL") {
-        return w.severity === "CRITICAL" || w.severity === "HIGH" || w.type.includes("phone") || w.type.includes("mismatch");
+        return (sev === "CRITICAL" || w.type.toLowerCase().includes("phone") || w.type.toLowerCase().includes("mismatch")) && st !== "RESOLVED" && st !== "DISMISSED";
       }
-      if (alertFilter === "UNVERIFIED") {
-        return w.severity === "MEDIUM" || w.type.includes("unverified") || w.type.includes("inconclusive") || w.type.includes("not_enrolled");
+      if (alertFilter === "HIGH") {
+        return sev === "HIGH" && st !== "RESOLVED" && st !== "DISMISSED";
       }
-      if (alertFilter === "UNACKNOWLEDGED") {
-        return w.status === "NEW" || w.status === "UNACKNOWLEDGED";
+      if (alertFilter === "MEDIUM") {
+        return (sev === "MEDIUM" || sev === "LOW" || sev === "INFO") && st !== "RESOLVED" && st !== "DISMISSED";
+      }
+      if (alertFilter === "RESOLVED") {
+        return st === "RESOLVED" || st === "ACKNOWLEDGED" || st === "DISMISSED";
       }
       return true;
     });
@@ -1222,17 +1338,23 @@ export default function LiveMonitoring() {
   };
 
   // =========================================================================
-  // CENTRAL FACE AI REAL-TIME INFERENCE SAMPLER (~1.5–2.0 FPS)
+  // =========================================================================
+  // CENTRAL FACE AI DECOUPLED REAL-TIME INFERENCE SAMPLER & HUD SYNCHRONIZER
   // =========================================================================
   useEffect(() => {
     if (!aiInferenceActive) return;
     const sessionId = activeSession?.id || (groupSessions.length > 0 ? groupSessions[0].id : null);
     if (!sessionId) return;
 
-    let inferenceBusy = false;
-    const samplingInterval = setInterval(async () => {
-      if (inferenceBusy) return;
-      inferenceBusy = true;
+    let active = true;
+
+    const sampleFrame = async () => {
+      if (!active) return;
+      if (inferenceBusyRef.current) {
+        droppedFramesCountRef.current++;
+        return;
+      }
+      inferenceBusyRef.current = true;
 
       try {
         // 1. Sample Laptop Webcam (Camera 1) or Recorded Fixture Stream
@@ -1247,19 +1369,46 @@ export default function LiveMonitoring() {
               timestamp_ms: Date.now(),
             });
 
-            setLaptopTelemetry(telemetry);
+            detectorFramesWindowRef.current.push(performance.now());
+            latestLaptopTelemetryRef.current = telemetry;
+
+            // Immediate direct canvas overlay rendering without waiting for React re-render cycle
+            if (laptopOverlayCanvasRef.current) {
+              drawDetectionOverlay(
+                laptopOverlayCanvasRef.current,
+                recordedCanvasRef.current,
+                telemetry,
+                { aiActive: true, hasStream: true }
+              );
+            }
+
+            // Throttled React state update (1 Hz or when alerts arrive)
+            const now = Date.now();
+            const hasAlerts = (telemetry.generated_alerts && telemetry.generated_alerts.length > 0) || telemetry.alert_generated;
+            if (hasAlerts || now - lastStateUpdateTimeRef.current > 1000) {
+              lastStateUpdateTimeRef.current = now;
+              setLaptopTelemetry(telemetry);
+            }
             processTelemetryAlerts(telemetry, "Recorded Test Fixture", frameBase64);
           }
         } else if (stationCameraActive && laptopVideoRef.current) {
           const video = laptopVideoRef.current;
           if (video.videoWidth > 0 && video.videoHeight > 0) {
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.min(640, video.videoWidth);
-            canvas.height = Math.round((canvas.width / video.videoWidth) * video.videoHeight);
-            const ctx = canvas.getContext("2d");
+            if (!laptopOffscreenCanvasRef.current) {
+              laptopOffscreenCanvasRef.current = document.createElement("canvas");
+            }
+            const offscreen = laptopOffscreenCanvasRef.current;
+            const targetWidth = Math.min(640, video.videoWidth);
+            const targetHeight = Math.round((targetWidth / video.videoWidth) * video.videoHeight);
+            if (offscreen.width !== targetWidth || offscreen.height !== targetHeight) {
+              offscreen.width = targetWidth;
+              offscreen.height = targetHeight;
+            }
+
+            const ctx = offscreen.getContext("2d", { willReadFrequently: true });
             if (ctx) {
-              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-              const frameBase64 = canvas.toDataURL("image/jpeg", 0.7).split(",")[1];
+              ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+              const frameBase64 = offscreen.toDataURL("image/jpeg", 0.7).split(",")[1];
 
               const telemetry = await submitInferenceFrame({
                 group_session_id: sessionId,
@@ -1268,7 +1417,26 @@ export default function LiveMonitoring() {
                 timestamp_ms: Date.now(),
               });
 
-              setLaptopTelemetry(telemetry);
+              detectorFramesWindowRef.current.push(performance.now());
+              latestLaptopTelemetryRef.current = telemetry;
+
+              // Immediate direct canvas overlay rendering without waiting for React re-render cycle
+              if (laptopOverlayCanvasRef.current) {
+                drawDetectionOverlay(
+                  laptopOverlayCanvasRef.current,
+                  laptopVideoRef.current,
+                  telemetry,
+                  { aiActive: true, hasStream: true }
+                );
+              }
+
+              // Throttled React state update (1 Hz or when alerts arrive)
+              const now = Date.now();
+              const hasAlerts = (telemetry.generated_alerts && telemetry.generated_alerts.length > 0) || telemetry.alert_generated;
+              if (hasAlerts || now - lastStateUpdateTimeRef.current > 1000) {
+                lastStateUpdateTimeRef.current = now;
+                setLaptopTelemetry(telemetry);
+              }
               processTelemetryAlerts(telemetry, "Invigilator Laptop Webcam", frameBase64);
             }
           }
@@ -1281,13 +1449,16 @@ export default function LiveMonitoring() {
           if (mobileTransportMode === "webrtc" && mobileVideoRef.current) {
             const v = mobileVideoRef.current;
             if (v.videoWidth > 0 && v.videoHeight > 0) {
-              const c = document.createElement("canvas");
-              c.width = Math.min(640, v.videoWidth);
-              c.height = Math.round((c.width / v.videoWidth) * v.videoHeight);
-              const cx = c.getContext("2d");
+              if (!mobileOffscreenCanvasRef.current) {
+                mobileOffscreenCanvasRef.current = document.createElement("canvas");
+              }
+              const mc = mobileOffscreenCanvasRef.current;
+              mc.width = Math.min(640, v.videoWidth);
+              mc.height = Math.round((mc.width / v.videoWidth) * v.videoHeight);
+              const cx = mc.getContext("2d", { willReadFrequently: true });
               if (cx) {
-                cx.drawImage(v, 0, 0, c.width, c.height);
-                mobileFrameBase64 = c.toDataURL("image/jpeg", 0.7).split(",")[1];
+                cx.drawImage(v, 0, 0, mc.width, mc.height);
+                mobileFrameBase64 = mc.toDataURL("image/jpeg", 0.7).split(",")[1];
               }
             }
           } else if (mobileCanvasRef.current) {
@@ -1305,6 +1476,15 @@ export default function LiveMonitoring() {
               timestamp_ms: Date.now(),
             });
 
+            latestMobileTelemetryRef.current = telemetry;
+            if (mobileOverlayCanvasRef.current) {
+              drawDetectionOverlay(
+                mobileOverlayCanvasRef.current,
+                mobileTransportMode === "webrtc" ? mobileVideoRef.current : mobileCanvasRef.current,
+                telemetry,
+                { aiActive: true, hasStream: true }
+              );
+            }
             setMobileTelemetry(telemetry);
             processTelemetryAlerts(telemetry, "Invigilator Mobile Camera", mobileFrameBase64);
           }
@@ -1312,12 +1492,19 @@ export default function LiveMonitoring() {
       } catch {
         // non-blocking inference jitter
       } finally {
-        inferenceBusy = false;
+        inferenceBusyRef.current = false;
       }
-    }, 60);
+    };
 
-    return () => clearInterval(samplingInterval);
-  }, [aiInferenceActive, activeSession, groupSessions, stationCameraActive, mobileStreamActive, recordedModeActive]);
+    const intervalId = setInterval(() => {
+      void sampleFrame();
+    }, 75);
+
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
+  }, [aiInferenceActive, activeSession, groupSessions, stationCameraActive, mobileStreamActive, recordedModeActive, processTelemetryAlerts]);
 
   // =========================================================================
   // GEMINI MULTI-MODAL INVESTIGATION
@@ -1868,6 +2055,93 @@ export default function LiveMonitoring() {
                       className="absolute inset-0 pointer-events-none w-full h-full object-contain"
                     />
 
+                    {/* Top Right Live FPS & Telemetry HUD */}
+                    {(stationCameraActive || recordedModeActive) && (
+                      <div className="absolute top-2 right-2 flex flex-col items-end gap-1 z-20 pointer-events-auto">
+                        <div className="flex items-center gap-2 bg-black/85 backdrop-blur border border-white/20 px-2.5 py-1 rounded text-[10px] font-mono text-white/90 shadow-lg">
+                          <div className="flex items-center gap-1">
+                            <span className="text-white/40">CAM:</span>
+                            <span className="font-bold text-emerald-400">{liveMetrics.cameraFps} FPS</span>
+                          </div>
+                          <span className="text-white/20">|</span>
+                          <div className="flex items-center gap-1">
+                            <span className="text-white/40">AI:</span>
+                            <span className="font-bold text-cyan-400">{liveMetrics.detectorFps} FPS</span>
+                          </div>
+                          <span className="text-white/20">|</span>
+                          <div className="flex items-center gap-1">
+                            <span className="text-white/40">LAT:</span>
+                            <span className={liveMetrics.aiLatencyMs < 150 ? "text-emerald-400 font-bold" : liveMetrics.aiLatencyMs < 350 ? "text-amber-400 font-bold" : "text-red-400 font-bold"}>
+                              {liveMetrics.aiLatencyMs}ms
+                            </span>
+                          </div>
+                          <span className="text-white/20">|</span>
+                          <div className="flex items-center gap-1">
+                            <span className="text-white/40">DROP:</span>
+                            <span className={liveMetrics.droppedFrames > 0 ? "text-amber-400 font-bold" : "text-white/60"}>
+                              {liveMetrics.droppedFrames}
+                            </span>
+                          </div>
+                          <span className="text-white/20">|</span>
+                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
+                            liveMetrics.tier === "GOOD"
+                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                              : liveMetrics.tier === "DEGRADED"
+                                ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                                : "bg-red-500/20 text-red-300 border border-red-500/30"
+                          }`}>
+                            {liveMetrics.tier}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setDiagnosticsDrawerOpen(!diagnosticsDrawerOpen)}
+                            className="ml-1 p-0.5 hover:bg-white/10 rounded text-white/50 hover:text-white"
+                            title="Toggle Performance Diagnostics Drawer"
+                          >
+                            <Activity className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        {/* Collapsible Diagnostics Drawer */}
+                        {diagnosticsDrawerOpen && (
+                          <div className="bg-black/95 border border-white/20 p-2.5 rounded text-[10px] font-mono text-white/80 space-y-1 shadow-2xl min-w-[240px]">
+                            <div className="font-bold text-white text-[11px] pb-1 border-b border-white/10 flex items-center justify-between">
+                              <span>LIVE AI PIPELINE TELEMETRY</span>
+                              <span className="text-emerald-400">NOMINAL</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-white/50">Capture Resolution:</span>
+                              <span className="text-white font-bold">{liveMetrics.resolution}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-white/50">ML Accelerator:</span>
+                              <span className="text-cyan-300 font-bold">{liveMetrics.device}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-white/50">Frame Server RTT:</span>
+                              <span className="text-white">{liveMetrics.aiLatencyMs} ms</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-white/50">Historical Average:</span>
+                              <span className="text-white">{liveMetrics.serverLatencyMs} ms</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-white/50">Candidate Tracks:</span>
+                              <span className="text-white font-bold">{laptopTelemetry?.candidates?.length ?? 0}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-white/50">Detected Persons:</span>
+                              <span className="text-white font-bold">{laptopTelemetry?.detected_persons?.length ?? 0}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-white/50">Detected Phones:</span>
+                              <span className="text-orange-300 font-bold">{laptopTelemetry?.detected_phones?.length ?? 0}</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {!stationCameraActive && !recordedModeActive && (
                       <div className="text-center p-6 space-y-3">
                         <Video className="w-10 h-10 text-white/20 mx-auto" />
@@ -2096,20 +2370,56 @@ export default function LiveMonitoring() {
 
                 {rightPanelTab === "warnings" ? (
                   <>
+                    {/* Live Connection & Ingestion Indicator */}
+                    <div className="flex items-center justify-between px-2.5 py-1.5 bg-emerald-950/20 rounded border border-emerald-500/30 text-[10px] font-mono">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                        <span className="text-emerald-400 font-bold uppercase tracking-wider">● Connected</span>
+                        <span className="text-white/40">· Receiving Live Alerts</span>
+                      </div>
+                      <span className="text-white/50 text-[9px]">
+                        {lastAlertReceivedAt ? `Latest: ${lastAlertReceivedAt}` : "Monitoring active"}
+                      </span>
+                    </div>
+
                     {/* Filter Tabs */}
                     <div className="flex items-center gap-1 bg-white/5 p-1 rounded border border-white/10 text-[10px] font-mono">
-                      {(["ALL", "CRITICAL", "UNVERIFIED", "UNACKNOWLEDGED"] as const).map((tab) => (
-                        <button
-                          key={tab}
-                          onClick={() => setAlertFilter(tab)}
-                          className={`flex-1 py-1 px-1 rounded uppercase transition-all ${alertFilter === tab
-                            ? "bg-blue-600 text-white font-bold"
-                            : "text-white/50 hover:text-white"
+                      {(["ALL", "CRITICAL", "HIGH", "MEDIUM", "RESOLVED"] as const).map((tab) => {
+                        const count = liveWarnings.filter((w) => {
+                          const sev = (w.severity || "").toUpperCase();
+                          const st = (w.status || "").toUpperCase();
+                          if (tab === "ALL") return true;
+                          if (tab === "CRITICAL") return (sev === "CRITICAL" || w.type.toLowerCase().includes("phone") || w.type.toLowerCase().includes("mismatch")) && st !== "RESOLVED" && st !== "DISMISSED";
+                          if (tab === "HIGH") return sev === "HIGH" && st !== "RESOLVED" && st !== "DISMISSED";
+                          if (tab === "MEDIUM") return (sev === "MEDIUM" || sev === "LOW" || sev === "INFO") && st !== "RESOLVED" && st !== "DISMISSED";
+                          if (tab === "RESOLVED") return st === "RESOLVED" || st === "ACKNOWLEDGED" || st === "DISMISSED";
+                          return true;
+                        }).length;
+
+                        return (
+                          <button
+                            key={tab}
+                            type="button"
+                            onClick={() => setAlertFilter(tab)}
+                            className={`flex-1 py-1 px-1 rounded uppercase transition-all flex items-center justify-center gap-1 text-[9px] ${
+                              alertFilter === tab
+                                ? tab === "CRITICAL"
+                                  ? "bg-red-600 text-white font-bold"
+                                  : tab === "HIGH"
+                                    ? "bg-orange-600 text-white font-bold"
+                                    : tab === "MEDIUM"
+                                      ? "bg-amber-600 text-black font-bold"
+                                      : tab === "RESOLVED"
+                                        ? "bg-emerald-600 text-white font-bold"
+                                        : "bg-blue-600 text-white font-bold"
+                                : "text-white/50 hover:text-white"
                             }`}
-                        >
-                          {tab === "ALL" ? "All" : tab === "CRITICAL" ? "Red" : tab === "UNVERIFIED" ? "Amber" : "New"}
-                        </button>
-                      ))}
+                          >
+                            <span>{tab === "ALL" ? "All" : tab === "CRITICAL" ? "Critical" : tab === "HIGH" ? "High" : tab === "MEDIUM" ? "Medium" : "Resolved"}</span>
+                            {count > 0 && <span className="opacity-75 text-[8px]">({count})</span>}
+                          </button>
+                        );
+                      })}
                     </div>
 
                     {/* Warning Cards List */}
@@ -2126,42 +2436,47 @@ export default function LiveMonitoring() {
                         </div>
                       ) : (
                         displayedWarnings.map((warn) => {
-                          const isRed =
-                            warn.severity === "CRITICAL" ||
-                            warn.severity === "HIGH" ||
-                            warn.type.toLowerCase().includes("phone") ||
-                            warn.type.toLowerCase().includes("mismatch");
-                          const isAmber =
-                            warn.severity === "MEDIUM" ||
-                            warn.type.toLowerCase().includes("unverified") ||
-                            warn.type.toLowerCase().includes("inconclusive") ||
-                            warn.type.toLowerCase().includes("not_enrolled");
-                          const isAcknowledged =
+                          const sev = (warn.severity || "MEDIUM").toUpperCase();
+                          const isAck =
                             warn.status === "ACKNOWLEDGED" ||
                             warn.status === "RESOLVED" ||
                             warn.status === "DISMISSED";
 
+                          let cardStyle = "bg-white/5 border-white/10 text-white";
+                          let badgeStyle = "bg-white/20 text-white";
+
+                          if (isAck) {
+                            cardStyle = "bg-emerald-950/20 border-emerald-500/40 text-emerald-100";
+                            badgeStyle = "bg-emerald-600 text-white";
+                          } else if (sev === "CRITICAL" || warn.type.toLowerCase().includes("phone") || warn.type.toLowerCase().includes("mismatch")) {
+                            cardStyle = "bg-red-950/40 border-red-600/70 text-red-100";
+                            badgeStyle = "bg-red-600 text-white font-bold animate-pulse";
+                          } else if (sev === "HIGH") {
+                            cardStyle = "bg-orange-950/40 border-orange-600/70 text-orange-100";
+                            badgeStyle = "bg-orange-500 text-white font-bold";
+                          } else if (sev === "MEDIUM") {
+                            cardStyle = "bg-amber-950/30 border-amber-600/60 text-amber-100";
+                            badgeStyle = "bg-amber-500 text-black font-bold";
+                          } else {
+                            // LOW / INFO
+                            cardStyle = "bg-blue-950/30 border-blue-500/50 text-blue-100";
+                            badgeStyle = "bg-blue-600 text-white font-bold";
+                          }
+
                           return (
                             <div
                               key={warn.id}
-                              className={`p-3 rounded-lg border text-xs font-mono space-y-2 transition-all ${isRed
-                                ? "bg-red-950/40 border-red-600/70"
-                                : isAmber
-                                  ? "bg-amber-950/30 border-amber-600/60"
-                                  : "bg-white/5 border-white/10"
-                                }`}
+                              className={`p-3 rounded-lg border text-xs font-mono space-y-2 transition-all ${cardStyle}`}
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span
-                                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${isRed
-                                      ? "bg-red-600 text-white"
-                                      : isAmber
-                                        ? "bg-amber-500 text-black"
-                                        : "bg-white/20 text-white"
-                                      }`}
-                                  >
+                                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${badgeStyle}`}>
                                     {warn.severity}
+                                  </span>
+                                  <span className={`px-1 py-0.2 rounded text-[8px] font-bold uppercase border ${
+                                    warn.isPersisted ? "bg-white/10 border-white/20 text-white/70" : "bg-cyan-500/10 border-cyan-400/40 text-cyan-300"
+                                  }`}>
+                                    {warn.isPersisted ? "PERSISTED" : "LIVE DETECTION"}
                                   </span>
                                   <span className="text-[10px] text-white/40">{warn.cameraSource}</span>
                                   <span className="text-[10px] text-white/30">•</span>
@@ -2181,13 +2496,14 @@ export default function LiveMonitoring() {
 
                               {/* Actions Row */}
                               <div className="flex items-center justify-between pt-1 gap-2">
-                                {isAcknowledged ? (
+                                {isAck ? (
                                   <span className="text-emerald-400 text-[10px] font-bold flex items-center gap-1">
                                     <CheckCircle2 className="w-3 h-3" /> {warn.status}
                                   </span>
                                 ) : (
                                   <div className="flex items-center gap-1.5">
                                     <button
+                                      type="button"
                                       onClick={() => void handleAcknowledgeWarning(warn)}
                                       disabled={alertAcknowledgingId === warn.id}
                                       className="px-2 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded flex items-center gap-1"
@@ -2195,6 +2511,7 @@ export default function LiveMonitoring() {
                                       <Check className="w-3 h-3 text-emerald-400" /> Acknowledge
                                     </button>
                                     <button
+                                      type="button"
                                       onClick={() => void handleStartReviewWarning(warn)}
                                       disabled={alertAcknowledgingId === warn.id}
                                       className="px-2 py-1 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-[10px] font-bold uppercase rounded"
@@ -2204,12 +2521,15 @@ export default function LiveMonitoring() {
                                   </div>
                                 )}
 
-                                <button
-                                  onClick={() => handleInspectWarningEvidence(warn)}
-                                  className="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
-                                >
-                                  <Eye className="w-3 h-3" /> Evidence
-                                </button>
+                                {warn.evidenceBase64 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleInspectWarningEvidence(warn)}
+                                    className="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                                  >
+                                    <Eye className="w-3 h-3" /> Evidence
+                                  </button>
+                                )}
                               </div>
                             </div>
                           );

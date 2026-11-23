@@ -521,6 +521,7 @@ export default function LiveMonitoring() {
   const [laptopTelemetry, setLaptopTelemetry] = useState<FrameInferenceTelemetry | null>(null);
   const [mobileTelemetry, setMobileTelemetry] = useState<FrameInferenceTelemetry | null>(null);
   const [aiInferenceActive, setAiInferenceActive] = useState(true);
+  const [aiInferenceError, setAiInferenceError] = useState<string>("");
 
   // Recorded Test Mode & Canvas Overlay Refs
   const [recordedModeActive, setRecordedModeActive] = useState(false);
@@ -1534,6 +1535,7 @@ export default function LiveMonitoring() {
               lastSuccessfulInferenceTimeRef.current = Date.now();
               detectorFramesWindowRef.current.push(performance.now());
               latestLaptopTelemetryRef.current = telemetry;
+              setAiInferenceError("");
 
               // Immediate direct canvas overlay rendering without waiting for React re-render cycle
               if (laptopOverlayCanvasRef.current) {
@@ -1605,8 +1607,10 @@ export default function LiveMonitoring() {
             processTelemetryAlerts(telemetry, "Invigilator Mobile Camera", mobileFrameBase64);
           }
         }
-      } catch {
-        // non-blocking inference jitter
+      } catch (err: any) {
+        const errMsg = err?.response?.data?.message || err?.message || "Inference connection error";
+        console.error("AI Inference Error:", errMsg, err);
+        setAiInferenceError(errMsg);
       } finally {
         inferenceBusyRef.current = false;
       }
@@ -2712,16 +2716,20 @@ export default function LiveMonitoring() {
                           className={`font-bold uppercase tracking-wider ${
                             (stationCameraActive || recordedModeActive) && (currentTime - lastSuccessfulInferenceTimeRef.current < 4000)
                               ? "text-emerald-400"
-                              : (stationCameraActive || recordedModeActive)
-                                ? "text-amber-400"
-                                : "text-white/40"
+                              : aiInferenceError
+                                ? "text-rose-400"
+                                : (stationCameraActive || recordedModeActive)
+                                  ? "text-amber-400"
+                                  : "text-white/40"
                           }`}
                         >
                           {(stationCameraActive || recordedModeActive) && (currentTime - lastSuccessfulInferenceTimeRef.current < 4000)
                             ? "● Connected"
-                            : (stationCameraActive || recordedModeActive)
-                              ? "◌ Awaiting Frames"
-                              : "○ Ingestion Offline"}
+                            : aiInferenceError
+                              ? `✕ AI Error: ${aiInferenceError}`
+                              : (stationCameraActive || recordedModeActive)
+                                ? "◌ Awaiting Frames"
+                                : "○ Ingestion Offline"}
                         </span>
                         <span className="text-white/40">·</span>
                         <span className="text-white/50">

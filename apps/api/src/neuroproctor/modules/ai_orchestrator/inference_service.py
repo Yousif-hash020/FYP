@@ -541,6 +541,25 @@ class CentralFaceAIService:
                 "label": f"PERSON #{matched_tid}" if matched_tid is not None else f"PERSON #{i+1}",
             })
 
+        # Ensure every visible candidate face has a corresponding person detection bounding box
+        img_h, img_w = frame.shape[:2]
+        covered_tracks = {p["track_id"] for p in detected_persons if p["track_id"] is not None}
+        for tf in tracked_faces:
+            if tf.track_id not in covered_tracks:
+                fx1, fy1, fx2, fy2 = tf.bbox
+                fw = fx2 - fx1
+                fh = fy2 - fy1
+                px1 = max(0.0, fx1 - 0.35 * fw)
+                py1 = max(0.0, fy1 - 0.20 * fh)
+                px2 = min(float(img_w), fx2 + 0.35 * fw)
+                py2 = min(float(img_h), fy2 + 2.80 * fh)
+                detected_persons.append({
+                    "bbox": [round(float(px1), 1), round(float(py1), 1), round(float(px2), 1), round(float(py2), 1)],
+                    "confidence": 0.90,
+                    "track_id": tf.track_id,
+                    "label": f"PERSON #{tf.track_id}",
+                })
+
         self.stats.total_frames_processed += 1
 
         # Retrieve cached session state and gallery

@@ -4,12 +4,7 @@ Tests the 5 exact required prompts + cross-tenant authorization and non-existent
 """
 
 import asyncio
-import os
-import sys
 from uuid import UUID
-
-sys.path.insert(0, os.path.abspath("apps/api/src"))
-
 from neuroproctor.modules.ai_orchestrator.contracts import AIChatRequest
 from neuroproctor.modules.ai_orchestrator.orchestrator import CentralAIOrchestrator
 from neuroproctor.modules.session_intelligence.session_qa_service import ExamSessionIntelligenceService
@@ -47,10 +42,10 @@ async def main():
     print("Answer snippet:\n" + res1.answer[:500] + "...\n")
 
     assert "Critical Alert Review — GS-8D040E98" in res1.answer, "Header missing"
-    assert "Critical Alerts:" in res1.answer and "0" in res1.answer, "Expected 0 critical alerts"
-    assert "High-Severity Alerts:" in res1.answer and "6" in res1.answer, "Expected 6 high-severity alerts"
-    assert "Resolved:" in res1.answer and "0" in res1.answer, "Expected 0 resolved"
-    assert "Pending Review:" in res1.answer and "6" in res1.answer, "Expected 6 pending review"
+    assert "Critical Alerts: 0" in res1.answer, "Expected 0 critical alerts"
+    assert "High-Severity Alerts: 6" in res1.answer, "Expected 6 high-severity alerts"
+    assert "Resolved: 0" in res1.answer, "Expected 0 resolved"
+    assert "Pending Review: 6" in res1.answer, "Expected 6 pending review"
     assert "GS-D19A0507" not in res1.answer, "Leaked unrelated session GS-D19A0507!"
     assert "Please specify" not in res1.answer, "Incorrect disambiguation prompt returned!"
     print(">>> TEST 1 PASSED\n")
@@ -75,8 +70,8 @@ async def main():
     assert "Insufficient monitoring evidence to determine overall compliance" in res2.answer
     assert "Human Review Status:" in res2.answer and "Not reviewed" in res2.answer
     assert "100.0%" not in res2.answer, "Hallucinated 100% compliance score!"
-    assert "12:24" in res2.answer, "Missing actual start time"
-    assert "17:37" in res2.answer, "Missing actual end time"
+    assert "12:24:48" in res2.answer, "Missing actual start time"
+    assert "17:37:57" in res2.answer, "Missing actual end time"
     assert "GS-D19A0507" not in res2.answer, "Leaked unrelated session GS-D19A0507!"
     print(">>> TEST 2 PASSED\n")
 
@@ -185,3 +180,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+

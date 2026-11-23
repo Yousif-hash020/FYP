@@ -572,7 +572,7 @@ class GroupSessionService:
                     )
                     .where(
                         DemoGroupSessionRow.institution_id == institution_id,
-                        DemoGroupSessionRow.status != "CANCELLED",
+                        DemoGroupSessionRow.status.notin_(["CANCELLED", "COMPLETED"]),
                         DemoSessionParticipantRow.student_id.in_(req.student_ids),
                         # Time overlap condition: (start < existing_end) and (end > existing_start)
                         DemoGroupSessionRow.scheduled_start < end,
@@ -617,7 +617,7 @@ class GroupSessionService:
 
                 inv_stmt = select(DemoGroupSessionRow).where(
                     DemoGroupSessionRow.institution_id == institution_id,
-                    DemoGroupSessionRow.status != "CANCELLED",
+                    DemoGroupSessionRow.status.notin_(["CANCELLED", "COMPLETED"]),
                     DemoGroupSessionRow.assignment_status != "DECLINED",
                     DemoGroupSessionRow.primary_invigilator_id.in_(invig_ids),
                     DemoGroupSessionRow.scheduled_start < end,

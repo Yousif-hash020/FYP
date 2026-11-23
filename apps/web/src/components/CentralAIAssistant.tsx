@@ -235,21 +235,19 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
                 <button
                   onClick={() => setCurrentScope('session_specific')}
                   disabled={!effectiveSession && assignedSessions.length === 0}
-                  className={`px-3 py-1 rounded font-medium transition ${
-                    currentScope === 'session_specific'
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-slate-200 disabled:opacity-40'
-                  }`}
+                  className={`px-3 py-1 rounded font-medium transition ${currentScope === 'session_specific'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200 disabled:opacity-40'
+                    }`}
                 >
                   Session Specific
                 </button>
                 <button
                   onClick={() => setCurrentScope('system_wide')}
-                  className={`px-3 py-1 rounded font-medium transition ${
-                    currentScope === 'system_wide'
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
+                  className={`px-3 py-1 rounded font-medium transition ${currentScope === 'system_wide'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
+                    }`}
                 >
                   System Wide
                 </button>
@@ -306,11 +304,10 @@ export const CentralAIAssistant: React.FC<CentralAIAssistantProps> = ({
                   </div>
                 )}
                 <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                    m.role === 'user'
-                      ? 'bg-blue-600 text-white rounded-br-none shadow-lg shadow-blue-600/20'
-                      : 'bg-slate-900/90 text-slate-200 border border-white/10 rounded-bl-none shadow-md'
-                  }`}
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${m.role === 'user'
+                    ? 'bg-blue-600 text-white rounded-br-none shadow-lg shadow-blue-600/20'
+                    : 'bg-slate-900/90 text-slate-200 border border-white/10 rounded-bl-none shadow-md'
+                    }`}
                 >
                   {m.role === 'assistant' ? (
                     <FormattedAIMessage text={m.text} />

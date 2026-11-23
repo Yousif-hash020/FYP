@@ -1757,683 +1757,680 @@ export default function LiveMonitoring() {
           </div>
         </section>
       ) : (
-      <section
-        aria-label="Invigilator Station Camera"
-        className="glass-panel p-5 border-white/20 bg-black/60 space-y-5"
-      >
-        {/* Hub Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <Camera className="w-6 h-6 text-blue-400" />
-            <div>
-              <h2 className="text-base font-bold uppercase tracking-widest text-white flex items-center gap-2">
-                Invigilator Examination Surveillance
-                <span className="px-2 py-0.5 text-[10px] font-mono bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded">
-                  {stationCameraActive ? "● Webcam Active" : "○ Webcam Ready"}
-                </span>
-              </h2>
-              <p className="text-[11px] text-white/50 font-mono">
-                Primary Surveillance: Invigilator Laptop Webcam · Real-Time Computer Vision & Face Verification
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Surveillance Feed Area & Persistent Live Alerts Panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Main Area: Laptop Camera Feed & Controls (lg:col-span-8 xl:col-span-9) */}
-          <div className="lg:col-span-8 xl:col-span-9 space-y-4">
-            {/* CAMERA VIEWPORT DISPLAY CONTAINER */}
-            <div className="w-full">
-              {/* CAMERA 1: LAPTOP WEBCAM */}
-              <div className="bg-black/80 rounded-lg border border-white/15 relative overflow-hidden flex flex-col">
-                <div className="flex items-center justify-between px-3 py-2 bg-white/5 border-b border-white/10 text-xs font-mono">
-                  <div className="flex items-center gap-2">
-                    <Video className="w-4 h-4 text-blue-400" />
-                    <span className="font-bold text-white uppercase">
-                      Invigilator Monitoring Camera (Laptop Webcam)
-                    </span>
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 text-[9px] uppercase tracking-wider rounded border ${recordedModeActive
-                      ? "bg-purple-500/20 border-purple-500/50 text-purple-300 font-bold animate-pulse"
-                      : stationCameraActive
-                        ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 font-bold animate-pulse"
-                        : "bg-white/5 border-white/20 text-white/50"
-                      }`}
-                  >
-                    {recordedModeActive
-                      ? "● RECORDED TEST MODE"
-                      : stationCameraActive
-                        ? "● ONLINE (WEBCAM)"
-                        : "○ OFFLINE"}
+        <section
+          aria-label="Invigilator Station Camera"
+          className="glass-panel p-5 border-white/20 bg-black/60 space-y-5"
+        >
+          {/* Hub Header */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/10">
+            <div className="flex items-center gap-3">
+              <Camera className="w-6 h-6 text-blue-400" />
+              <div>
+                <h2 className="text-base font-bold uppercase tracking-widest text-white flex items-center gap-2">
+                  Invigilator Examination Surveillance
+                  <span className="px-2 py-0.5 text-[10px] font-mono bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded">
+                    {stationCameraActive ? "● Webcam Active" : "○ Webcam Ready"}
                   </span>
-                </div>
-
-                {/* Video Element & Overlays */}
-                <div className="aspect-video bg-black relative flex items-center justify-center overflow-hidden">
-                  <video
-                    ref={laptopVideoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className={`w-full h-full object-cover ${stationCameraActive && !recordedModeActive ? "block" : "hidden"}`}
-                  />
-                  <canvas
-                    ref={recordedCanvasRef}
-                    width={640}
-                    height={480}
-                    className={`w-full h-full object-cover ${recordedModeActive ? "block" : "hidden"}`}
-                  />
-                  {/* Live Detection Overlay Canvas */}
-                  <canvas
-                    ref={laptopOverlayCanvasRef}
-                    width={640}
-                    height={480}
-                    className="absolute inset-0 pointer-events-none w-full h-full object-cover"
-                  />
-
-                  {!stationCameraActive && !recordedModeActive && (
-                    <div className="text-center p-6 space-y-3">
-                      <Video className="w-10 h-10 text-white/20 mx-auto" />
-                      <p className="text-xs font-mono uppercase tracking-wider text-white/40">
-                        Laptop Webcam Offline
-                      </p>
-                      <div className="flex items-center justify-center gap-2 flex-wrap">
-                        <button
-                          type="button"
-                          onClick={() => void startStationCamera()}
-                          className="px-4 py-2 bg-blue-600/40 hover:bg-blue-600/60 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
-                        >
-                          <Play className="w-3.5 h-3.5 inline" /> Start Laptop Camera
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setRecordedModeActive(true)}
-                          className="px-4 py-2 bg-purple-600/40 hover:bg-purple-600/60 border border-purple-500 text-purple-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 inline text-purple-300" /> Recorded Test Mode
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Central Face AI HUD Overlay */}
-                  {(stationCameraActive || recordedModeActive) && laptopTelemetry && (
-                    <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {/* Candidate-wise telemetry if present */}
-                        {laptopTelemetry.candidates && laptopTelemetry.candidates.length > 0 ? (
-                          laptopTelemetry.candidates.map((c) => (
-                            <span
-                              key={c.track_id}
-                              className={`px-2 py-0.5 rounded flex items-center gap-1 border ${c.phone_detected
-                                ? "bg-red-600/30 border-red-500 text-red-200 font-bold animate-pulse"
-                                : c.proximity_warning
-                                  ? "bg-amber-600/30 border-amber-500 text-amber-200 font-bold"
-                                  : c.writing_detected
-                                    ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold"
-                                    : "bg-blue-500/20 border-blue-400 text-blue-300"
-                                }`}
-                            >
-                              {c.writing_detected ? (
-                                <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                              ) : null}
-                              CANDIDATE #{c.track_id}: {c.writing_detected ? "WRITING AT DESK (BENIGN)" : c.phone_detected ? "UNAUTHORIZED PHONE" : c.proximity_warning ? "PROXIMITY WARNING" : c.identity_status}
-                            </span>
-                          ))
-                        ) : (
-                          <>
-                            {/* Writing Posture Awareness */}
-                            {laptopTelemetry.is_writing ? (
-                              <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold rounded flex items-center gap-1">
-                                <CheckCircle2 className="w-3 h-3 text-emerald-400" /> NORMAL WRITING POSTURE (BENIGN)
-                              </span>
-                            ) : (
-                              <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 rounded">
-                                FACE ORIENTATION: {laptopTelemetry.gaze_direction}
-                              </span>
-                            )}
-
-                            {/* Composite Answer Sheet Detection */}
-                            {laptopTelemetry.composite_answer_sheet_detected && (
-                              <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 rounded">
-                                ANSWER SHEET DETECTED
-                              </span>
-                            )}
-
-                            {/* Identity Verification */}
-                            {laptopTelemetry.identity_verified && (
-                              <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 rounded">
-                                ID VERIFIED
-                              </span>
-                            )}
-                          </>
-                        )}
-
-                        {/* Authorized Invigilator Phone Filter Badge */}
-                        {laptopTelemetry.excluded_proctor_phone && (
-                          <span className="px-2 py-0.5 bg-blue-900/40 border border-blue-400 text-blue-200 text-[9px] rounded">
-                            [AUTHORIZED PROCTOR PHONE EXCLUDED]
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 text-white/70">
-                        <span>{laptopTelemetry.device}</span>
-                        <span>{laptopTelemetry.latency_ms}ms</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {stationCameraActive && (
-                    <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/75 border border-white/20 text-[9px] font-mono text-white/90">
-                      [LIVE] STATION PROCTOR PREVIEW
-                    </div>
-                  )}
-                </div>
-
-                {/* Camera 1 Controls Bar */}
-                <div className="p-3 bg-white/5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-                  <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-                    <select
-                      aria-label="Select Video Input Device"
-                      value={selectedDeviceId}
-                      onChange={(e) => setSelectedDeviceId(e.target.value)}
-                      disabled={stationCameraActive}
-                      className="w-full bg-black border border-white/20 p-2 text-white text-xs rounded disabled:opacity-40"
-                    >
-                      {videoDevices.length === 0 && (
-                        <option value="">Default Camera / System Video</option>
-                      )}
-                      {videoDevices.map((d, i) => (
-                        <option key={d.deviceId || i} value={d.deviceId}>
-                          {d.label || `Camera ${i + 1}`}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    {stationCameraActive ? (
-                      <button
-                        type="button"
-                        onClick={stopStationCamera}
-                        className="px-3 py-1.5 bg-red-600/30 hover:bg-red-600/50 border border-red-500 text-red-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
-                      >
-                        <X className="w-3.5 h-3.5" /> Stop Camera
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => void startStationCamera()}
-                        className="px-3 py-1.5 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
-                      >
-                        <Play className="w-3.5 h-3.5" /> Start Camera
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {stationCameraError && (
-                  <div className="p-2.5 bg-red-500/10 border-t border-red-500/30 text-red-300 text-[11px]">
-                    {stationCameraError}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* System Specs & Biometric Safety Statement */}
-            <div className="p-3 bg-white/5 border border-white/10 rounded font-mono text-[11px] text-white/60 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-4 flex-wrap">
-                <span className="text-white/80 font-bold uppercase">Surveillance Engine:</span>
-                <span>• Models: SCRFD-10G · ArcFace-w600k · 6DRepNet · L2CS-Net · MiniFAS · YOLO11n</span>
-                <span>• Acceleration: CUDA GPU ML Runtime</span>
-                <span>• Answer Sheet Writing Mode: Active (False Alerts Suppressed)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-emerald-400 font-bold uppercase text-[10px]">
-                  Active Proctoring Online
-                </span>
+                </h2>
+                <p className="text-[11px] text-white/50 font-mono">
+                  Primary Surveillance: Invigilator Laptop Webcam · Real-Time Computer Vision & Face Verification
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Right Side: Persistent Live Alerts & Warnings Panel (lg:col-span-4 xl:col-span-3) */}
-          <div className="lg:col-span-4 xl:col-span-3 w-full">
-            <aside
-              aria-label="Live Proctoring Warnings Panel"
-              className="glass-panel p-4 border-white/20 bg-black/85 rounded-xl space-y-3 flex flex-col h-full min-h-[500px]"
-            >
-              {/* Panel Header & Navigation Tabs */}
-              <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded border border-white/10 text-[10px] font-mono">
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelTab("warnings")}
-                    className={`px-3 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${
-                      rightPanelTab === "warnings"
-                        ? "bg-red-600/40 text-red-200 border border-red-500/50"
-                        : "text-white/50 hover:text-white"
-                    }`}
-                  >
-                    <ShieldAlert className="w-3.5 h-3.5" /> Warnings
-                    <span className="px-1 py-0.2 bg-red-600/50 text-[9px] rounded">
-                      {liveWarnings.filter((w) => w.status === "NEW" || w.status === "UNACKNOWLEDGED").length}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelTab("attendance")}
-                    className={`px-3 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${
-                      rightPanelTab === "attendance"
-                        ? "bg-emerald-600/40 text-emerald-200 border border-emerald-500/50"
-                        : "text-white/50 hover:text-white"
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Attendance
-                    {liveAttendance && (
-                      <span className="px-1 py-0.2 bg-emerald-600/50 text-[9px] rounded font-bold">
-                        {liveAttendance.present_count}/{liveAttendance.total_registered}
+          {/* Main Surveillance Feed Area & Persistent Live Alerts Panel */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Main Area: Laptop Camera Feed & Controls (lg:col-span-8 xl:col-span-9) */}
+            <div className="lg:col-span-8 xl:col-span-9 space-y-4">
+              {/* CAMERA VIEWPORT DISPLAY CONTAINER */}
+              <div className="w-full">
+                {/* CAMERA 1: LAPTOP WEBCAM */}
+                <div className="bg-black/80 rounded-lg border border-white/15 relative overflow-hidden flex flex-col">
+                  <div className="flex items-center justify-between px-3 py-2 bg-white/5 border-b border-white/10 text-xs font-mono">
+                    <div className="flex items-center gap-2">
+                      <Video className="w-4 h-4 text-blue-400" />
+                      <span className="font-bold text-white uppercase">
+                        Invigilator Monitoring Camera (Laptop Webcam)
                       </span>
-                    )}
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => setPanelSoundMuted(!panelSoundMuted)}
-                    className="p-1.5 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white rounded border border-white/10 text-xs"
-                    title={panelSoundMuted ? "Audio warnings muted" : "Audio warnings active"}
-                  >
-                    {panelSoundMuted ? <VolumeX className="w-3.5 h-3.5 text-white/40" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
-                  </button>
-                  <button
-                    onClick={() => {
-                      void refreshPersistedAlerts();
-                      if (activeSession?.id) void fetchLiveAttendance(activeSession.id);
-                    }}
-                    className="p-1.5 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white rounded border border-white/10 text-xs"
-                    title="Refresh alerts"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {rightPanelTab === "warnings" ? (
-                <>
-                  {/* Filter Tabs */}
-                  <div className="flex items-center gap-1 bg-white/5 p-1 rounded border border-white/10 text-[10px] font-mono">
-                    {(["ALL", "CRITICAL", "UNVERIFIED", "UNACKNOWLEDGED"] as const).map((tab) => (
-                      <button
-                        key={tab}
-                        onClick={() => setAlertFilter(tab)}
-                        className={`flex-1 py-1 px-1 rounded uppercase transition-all ${alertFilter === tab
-                          ? "bg-blue-600 text-white font-bold"
-                          : "text-white/50 hover:text-white"
-                          }`}
-                      >
-                        {tab === "ALL" ? "All" : tab === "CRITICAL" ? "Red" : tab === "UNVERIFIED" ? "Amber" : "New"}
-                      </button>
-                    ))}
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 text-[9px] uppercase tracking-wider rounded border ${recordedModeActive
+                        ? "bg-purple-500/20 border-purple-500/50 text-purple-300 font-bold animate-pulse"
+                        : stationCameraActive
+                          ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 font-bold animate-pulse"
+                          : "bg-white/5 border-white/20 text-white/50"
+                        }`}
+                    >
+                      {recordedModeActive
+                        ? "● RECORDED TEST MODE"
+                        : stationCameraActive
+                          ? "● ONLINE (WEBCAM)"
+                          : "○ OFFLINE"}
+                    </span>
                   </div>
 
-                  {/* Warning Cards List */}
-                  <div className="space-y-2.5 overflow-y-auto max-h-[520px] pr-1 flex-1">
-                    {displayedWarnings.length === 0 ? (
-                      <div className="py-14 text-center space-y-2 border border-dashed border-white/10 rounded-lg">
-                        <CheckCircle2 className="w-8 h-8 text-emerald-400/50 mx-auto" />
-                        <p className="text-xs font-mono uppercase text-white/60 font-bold">
-                          No Active Anomalies
+                  {/* Video Element & Overlays */}
+                  <div className="aspect-video bg-black relative flex items-center justify-center overflow-hidden">
+                    <video
+                      ref={laptopVideoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      className={`w-full h-full object-cover ${stationCameraActive && !recordedModeActive ? "block" : "hidden"}`}
+                    />
+                    <canvas
+                      ref={recordedCanvasRef}
+                      width={640}
+                      height={480}
+                      className={`w-full h-full object-cover ${recordedModeActive ? "block" : "hidden"}`}
+                    />
+                    {/* Live Detection Overlay Canvas */}
+                    <canvas
+                      ref={laptopOverlayCanvasRef}
+                      width={640}
+                      height={480}
+                      className="absolute inset-0 pointer-events-none w-full h-full object-cover"
+                    />
+
+                    {!stationCameraActive && !recordedModeActive && (
+                      <div className="text-center p-6 space-y-3">
+                        <Video className="w-10 h-10 text-white/20 mx-auto" />
+                        <p className="text-xs font-mono uppercase tracking-wider text-white/40">
+                          Laptop Webcam Offline
                         </p>
-                        <p className="text-[10px] text-white/40 font-mono max-w-[200px] mx-auto">
-                          All detected candidates verified and compliant with examination regulations.
-                        </p>
-                      </div>
-                    ) : (
-                      displayedWarnings.map((warn) => {
-                        const isRed =
-                          warn.severity === "CRITICAL" ||
-                          warn.severity === "HIGH" ||
-                          warn.type.toLowerCase().includes("phone") ||
-                          warn.type.toLowerCase().includes("mismatch");
-                        const isAmber =
-                          warn.severity === "MEDIUM" ||
-                          warn.type.toLowerCase().includes("unverified") ||
-                          warn.type.toLowerCase().includes("inconclusive") ||
-                          warn.type.toLowerCase().includes("not_enrolled");
-                        const isAcknowledged =
-                          warn.status === "ACKNOWLEDGED" ||
-                          warn.status === "RESOLVED" ||
-                          warn.status === "DISMISSED";
-
-                        return (
-                          <div
-                            key={warn.id}
-                            className={`p-3 rounded-lg border text-xs font-mono space-y-2 transition-all ${isRed
-                              ? "bg-red-950/40 border-red-600/70"
-                              : isAmber
-                                ? "bg-amber-950/30 border-amber-600/60"
-                                : "bg-white/5 border-white/10"
-                              }`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span
-                                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${isRed
-                                    ? "bg-red-600 text-white"
-                                    : isAmber
-                                      ? "bg-amber-500 text-black"
-                                      : "bg-white/20 text-white"
-                                    }`}
-                                >
-                                  {warn.severity}
-                                </span>
-                                <span className="text-[10px] text-white/40">{warn.cameraSource}</span>
-                                <span className="text-[10px] text-white/30">•</span>
-                                <span className="text-[10px] text-white/40">{warn.timestamp}</span>
-                              </div>
-                              {warn.candidateTrackId !== undefined && (
-                                <span className="text-[10px] font-bold text-white/60">
-                                  #{warn.candidateTrackId}
-                                </span>
-                              )}
-                            </div>
-
-                            <div>
-                              <h4 className="font-bold text-white text-[11px] leading-snug">{warn.title}</h4>
-                              <p className="text-[10px] text-white/70 mt-0.5 leading-relaxed">{warn.message}</p>
-                            </div>
-
-                            {/* Actions Row */}
-                            <div className="flex items-center justify-between pt-1 gap-2">
-                              {isAcknowledged ? (
-                                <span className="text-emerald-400 text-[10px] font-bold flex items-center gap-1">
-                                  <CheckCircle2 className="w-3 h-3" /> {warn.status}
-                                </span>
-                              ) : (
-                                <div className="flex items-center gap-1.5">
-                                  <button
-                                    onClick={() => void handleAcknowledgeWarning(warn)}
-                                    disabled={alertAcknowledgingId === warn.id}
-                                    className="px-2 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded flex items-center gap-1"
-                                  >
-                                    <Check className="w-3 h-3 text-emerald-400" /> Acknowledge
-                                  </button>
-                                  <button
-                                    onClick={() => void handleStartReviewWarning(warn)}
-                                    disabled={alertAcknowledgingId === warn.id}
-                                    className="px-2 py-1 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-[10px] font-bold uppercase rounded"
-                                  >
-                                    Review
-                                  </button>
-                                </div>
-                              )}
-
-                              <button
-                                onClick={() => handleInspectWarningEvidence(warn)}
-                                className="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
-                              >
-                                <Eye className="w-3 h-3" /> Evidence
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-                </>
-              ) : (
-                <div className="space-y-3 flex-1 flex flex-col font-mono text-xs">
-                  {/* Attendance KPIs */}
-                  <div className="grid grid-cols-4 gap-1.5 text-center">
-                    <div className="p-1.5 bg-white/5 border border-white/10 rounded">
-                      <div className="text-[9px] text-white/40 uppercase">Total</div>
-                      <div className="text-sm font-bold text-white">{liveAttendance?.total_registered || 0}</div>
-                    </div>
-                    <div className="p-1.5 bg-emerald-500/10 border border-emerald-500/30 rounded">
-                      <div className="text-[9px] text-emerald-400 uppercase">Present</div>
-                      <div className="text-sm font-bold text-emerald-300">{liveAttendance?.present_count || 0}</div>
-                    </div>
-                    <div className="p-1.5 bg-amber-500/10 border border-amber-500/30 rounded">
-                      <div className="text-[9px] text-amber-400 uppercase">Pending</div>
-                      <div className="text-sm font-bold text-amber-300">{liveAttendance?.pending_count || 0}</div>
-                    </div>
-                    <div className="p-1.5 bg-purple-500/10 border border-purple-500/30 rounded">
-                      <div className="text-[9px] text-purple-400 uppercase">Review</div>
-                      <div className="text-sm font-bold text-purple-300">{liveAttendance?.review_required_count || 0}</div>
-                    </div>
-                  </div>
-
-                  {/* Manual Review Form if student selected */}
-                  {manualReviewTarget && (
-                    <div className="p-2.5 bg-white/10 border border-emerald-500/40 rounded space-y-2 text-[11px]">
-                      <div className="flex items-center justify-between text-emerald-400 font-bold uppercase text-[10px]">
-                        <span>Manual Review: {manualReviewTarget.student_name}</span>
-                        <button type="button" onClick={() => setManualReviewTarget(null)} className="text-white/40 hover:text-white">✕</button>
-                      </div>
-                      {manualReviewError && (
-                        <div className="text-red-300 text-[10px] bg-red-950/60 p-1 border border-red-700">
-                          {manualReviewError}
-                        </div>
-                      )}
-                      <form onSubmit={handleInvigilatorManualReview} className="space-y-2">
-                        <div className="flex gap-2">
-                          <select
-                            value={manualReviewStatus}
-                            onChange={(e) => setManualReviewStatus(e.target.value as any)}
-                            className="bg-black border border-white/20 px-2 py-1 text-white text-[10px] font-mono flex-1"
-                          >
-                            <option value="PRESENT">PRESENT</option>
-                            <option value="REVIEW_REQUIRED">REVIEW_REQUIRED</option>
-                            <option value="ABSENT">ABSENT</option>
-                          </select>
-                        </div>
-                        <input
-                          type="text"
-                          value={manualReviewReason}
-                          onChange={(e) => setManualReviewReason(e.target.value)}
-                          placeholder="Mandatory reason (min 3 chars)"
-                          className="bg-black border border-white/20 px-2 py-1 text-white text-[10px] font-mono w-full"
-                          required
-                        />
-                        <button
-                          type="submit"
-                          disabled={manualReviewSubmitting}
-                          className="w-full py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] uppercase rounded flex items-center justify-center gap-1"
-                        >
-                          {manualReviewSubmitting ? <RefreshCw className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
-                          Confirm Attendance Override
-                        </button>
-                      </form>
-                    </div>
-                  )}
-
-                  {/* Live Student Attendance Table */}
-                  <div className="border border-white/10 rounded flex-1 overflow-hidden flex flex-col">
-                    <div className="p-2 bg-white/5 border-b border-white/10 flex items-center justify-between text-[10px] text-white/50 uppercase">
-                      <span>Roster (Batch SP23 · BCS-C)</span>
-                      <span>Verified / Action</span>
-                    </div>
-                    <div className="overflow-y-auto max-h-[460px] divide-y divide-white/5">
-                      {(liveAttendance?.records || []).map((st) => {
-                        const isPres = st.attendance_status === "PRESENT";
-                        const isRev = st.attendance_status === "REVIEW_REQUIRED";
-                        const isPend = st.attendance_status === "PENDING_VERIFICATION";
-                        return (
-                          <div key={st.attendance_id} className="p-2 flex items-center justify-between text-[11px] hover:bg-white/[0.02]">
-                            <div>
-                              <div className="font-bold text-white flex items-center gap-1.5">
-                                <span>{st.student_name}</span>
-                                <span
-                                  className={`px-1.5 py-0.2 text-[9px] font-bold uppercase rounded border ${
-                                    isPres
-                                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                                      : isRev
-                                      ? "bg-purple-500/20 text-purple-300 border-purple-500/40 animate-pulse"
-                                      : isPend
-                                      ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                      : "bg-red-500/20 text-red-300 border-red-500/40"
-                                  }`}
-                                >
-                                  {st.attendance_status}
-                                </span>
-                              </div>
-                              <div className="text-[10px] text-white/40">{st.canonical_roll_number}</div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="text-[10px] text-white/40">
-                                {st.first_verified_at ? new Date(st.first_verified_at).toLocaleTimeString() : "Unverified"}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setManualReviewTarget(st);
-                                  setManualReviewStatus(isPres ? "REVIEW_REQUIRED" : "PRESENT");
-                                  setManualReviewReason("");
-                                  setManualReviewError("");
-                                }}
-                                className="px-1.5 py-0.5 bg-white/5 hover:bg-white/15 border border-white/20 text-[9px] uppercase text-white/70 hover:text-white rounded"
-                              >
-                                Review
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                      {(!liveAttendance?.records || liveAttendance.records.length === 0) && (
-                        <div className="p-6 text-center text-white/30 text-xs">
-                          {liveAttendanceLoading ? "Loading attendance..." : "No student roster loaded."}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Warning Cards List */}
-              <div className="space-y-2.5 overflow-y-auto max-h-[520px] pr-1 flex-1">
-                {displayedWarnings.length === 0 ? (
-                  <div className="py-14 text-center space-y-2 border border-dashed border-white/10 rounded-lg">
-                    <CheckCircle2 className="w-8 h-8 text-emerald-400/50 mx-auto" />
-                    <p className="text-xs font-mono uppercase text-white/60 font-bold">
-                      No Active Anomalies
-                    </p>
-                    <p className="text-[10px] text-white/40 font-mono max-w-[200px] mx-auto">
-                      All detected candidates verified and compliant with examination regulations.
-                    </p>
-                  </div>
-                ) : (
-                  displayedWarnings.map((warn) => {
-                    const isRed =
-                      warn.severity === "CRITICAL" ||
-                      warn.severity === "HIGH" ||
-                      warn.type.toLowerCase().includes("phone") ||
-                      warn.type.toLowerCase().includes("mismatch");
-                    const isAmber =
-                      warn.severity === "MEDIUM" ||
-                      warn.type.toLowerCase().includes("unverified") ||
-                      warn.type.toLowerCase().includes("inconclusive") ||
-                      warn.type.toLowerCase().includes("not_enrolled");
-                    const isAcknowledged =
-                      warn.status === "ACKNOWLEDGED" ||
-                      warn.status === "RESOLVED" ||
-                      warn.status === "DISMISSED";
-
-                    return (
-                      <div
-                        key={warn.id}
-                        className={`p-3 rounded-lg border transition-all text-xs font-mono space-y-2 ${isRed
-                          ? "bg-red-950/30 border-red-500/60 shadow-[0_0_15px_rgba(239,68,68,0.15)]"
-                          : isAmber
-                            ? "bg-amber-950/25 border-amber-500/60"
-                            : "bg-white/5 border-white/15"
-                          } ${isAcknowledged ? "opacity-75" : ""}`}
-                      >
-                        {/* Card Header */}
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span
-                              className={`px-1.5 py-0.5 text-[9px] font-black uppercase rounded ${isRed
-                                ? "bg-red-600 text-white"
-                                : isAmber
-                                  ? "bg-amber-500 text-black font-bold"
-                                  : "bg-white/20 text-white"
-                                }`}
-                            >
-                              {warn.severity}
-                            </span>
-                            <span className="text-[11px] font-bold text-white uppercase tracking-tight">
-                              {warn.title}
-                            </span>
-                          </div>
-
-                          {warn.isTestMode && (
-                            <span className="px-1.5 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 text-[8px] rounded uppercase font-bold shrink-0">
-                              TEST MODE
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Card Message */}
-                        <p className="text-[11px] text-white/80 leading-relaxed">
-                          {warn.message}
-                        </p>
-
-                        {/* Metadata Row */}
-                        <div className="flex items-center justify-between text-[10px] text-white/50 pt-1 border-t border-white/10 flex-wrap gap-1">
-                          <span className="flex items-center gap-1">
-                            <Camera className="w-3 h-3 text-white/40" />
-                            {warn.cameraSource}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-white/40" />
-                            {warn.timestamp}
-                          </span>
-                        </div>
-
-                        {/* Actions Row */}
-                        <div className="flex items-center justify-between pt-1 gap-2">
-                          {isAcknowledged ? (
-                            <span className="text-emerald-400 text-[10px] font-bold flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" /> {warn.status}
-                            </span>
-                          ) : (
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                onClick={() => void handleAcknowledgeWarning(warn)}
-                                disabled={alertAcknowledgingId === warn.id}
-                                className="px-2 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded flex items-center gap-1"
-                              >
-                                <Check className="w-3 h-3 text-emerald-400" /> Acknowledge
-                              </button>
-                              <button
-                                onClick={() => void handleStartReviewWarning(warn)}
-                                disabled={alertAcknowledgingId === warn.id}
-                                className="px-2 py-1 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-[10px] font-bold uppercase rounded"
-                              >
-                                Review
-                              </button>
-                            </div>
-                          )}
-
+                        <div className="flex items-center justify-center gap-2 flex-wrap">
                           <button
-                            onClick={() => handleInspectWarningEvidence(warn)}
-                            className="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                            type="button"
+                            onClick={() => void startStationCamera()}
+                            className="px-4 py-2 bg-blue-600/40 hover:bg-blue-600/60 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
                           >
-                            <Eye className="w-3 h-3" /> Evidence
+                            <Play className="w-3.5 h-3.5 inline" /> Start Laptop Camera
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRecordedModeActive(true)}
+                            className="px-4 py-2 bg-purple-600/40 hover:bg-purple-600/60 border border-purple-500 text-purple-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
+                          >
+                            <Sparkles className="w-3.5 h-3.5 inline text-purple-300" /> Recorded Test Mode
                           </button>
                         </div>
                       </div>
-                    );
-                  })
-                )}
+                    )}
+
+                    {/* Central Face AI HUD Overlay */}
+                    {(stationCameraActive || recordedModeActive) && laptopTelemetry && (
+                      <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-[10px] font-mono flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {/* Candidate-wise telemetry if present */}
+                          {laptopTelemetry.candidates && laptopTelemetry.candidates.length > 0 ? (
+                            laptopTelemetry.candidates.map((c) => (
+                              <span
+                                key={c.track_id}
+                                className={`px-2 py-0.5 rounded flex items-center gap-1 border ${c.phone_detected
+                                  ? "bg-red-600/30 border-red-500 text-red-200 font-bold animate-pulse"
+                                  : c.proximity_warning
+                                    ? "bg-amber-600/30 border-amber-500 text-amber-200 font-bold"
+                                    : c.writing_detected
+                                      ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold"
+                                      : "bg-blue-500/20 border-blue-400 text-blue-300"
+                                  }`}
+                              >
+                                {c.writing_detected ? (
+                                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                                ) : null}
+                                CANDIDATE #{c.track_id}: {c.writing_detected ? "WRITING AT DESK (BENIGN)" : c.phone_detected ? "UNAUTHORIZED PHONE" : c.proximity_warning ? "PROXIMITY WARNING" : c.identity_status}
+                              </span>
+                            ))
+                          ) : (
+                            <>
+                              {/* Writing Posture Awareness */}
+                              {laptopTelemetry.is_writing ? (
+                                <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold rounded flex items-center gap-1">
+                                  <CheckCircle2 className="w-3 h-3 text-emerald-400" /> NORMAL WRITING POSTURE (BENIGN)
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 rounded">
+                                  FACE ORIENTATION: {laptopTelemetry.gaze_direction}
+                                </span>
+                              )}
+
+                              {/* Composite Answer Sheet Detection */}
+                              {laptopTelemetry.composite_answer_sheet_detected && (
+                                <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 rounded">
+                                  ANSWER SHEET DETECTED
+                                </span>
+                              )}
+
+                              {/* Identity Verification */}
+                              {laptopTelemetry.identity_verified && (
+                                <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400 text-emerald-300 rounded">
+                                  ID VERIFIED
+                                </span>
+                              )}
+                            </>
+                          )}
+
+                          {/* Authorized Invigilator Phone Filter Badge */}
+                          {laptopTelemetry.excluded_proctor_phone && (
+                            <span className="px-2 py-0.5 bg-blue-900/40 border border-blue-400 text-blue-200 text-[9px] rounded">
+                              [AUTHORIZED PROCTOR PHONE EXCLUDED]
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 text-white/70">
+                          <span>{laptopTelemetry.device}</span>
+                          <span>{laptopTelemetry.latency_ms}ms</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {stationCameraActive && (
+                      <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/75 border border-white/20 text-[9px] font-mono text-white/90">
+                        [LIVE] STATION PROCTOR PREVIEW
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Camera 1 Controls Bar */}
+                  <div className="p-3 bg-white/5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                    <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                      <select
+                        aria-label="Select Video Input Device"
+                        value={selectedDeviceId}
+                        onChange={(e) => setSelectedDeviceId(e.target.value)}
+                        disabled={stationCameraActive}
+                        className="w-full bg-black border border-white/20 p-2 text-white text-xs rounded disabled:opacity-40"
+                      >
+                        {videoDevices.length === 0 && (
+                          <option value="">Default Camera / System Video</option>
+                        )}
+                        {videoDevices.map((d, i) => (
+                          <option key={d.deviceId || i} value={d.deviceId}>
+                            {d.label || `Camera ${i + 1}`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      {stationCameraActive ? (
+                        <button
+                          type="button"
+                          onClick={stopStationCamera}
+                          className="px-3 py-1.5 bg-red-600/30 hover:bg-red-600/50 border border-red-500 text-red-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
+                        >
+                          <X className="w-3.5 h-3.5" /> Stop Camera
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => void startStationCamera()}
+                          className="px-3 py-1.5 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500 text-blue-200 text-xs uppercase font-mono font-bold rounded flex items-center gap-1.5"
+                        >
+                          <Play className="w-3.5 h-3.5" /> Start Camera
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {stationCameraError && (
+                    <div className="p-2.5 bg-red-500/10 border-t border-red-500/30 text-red-300 text-[11px]">
+                      {stationCameraError}
+                    </div>
+                  )}
+                </div>
               </div>
-            </aside>
+
+              {/* System Specs & Biometric Safety Statement */}
+              <div className="p-3 bg-white/5 border border-white/10 rounded font-mono text-[11px] text-white/60 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-4 flex-wrap">
+                  <span className="text-white/80 font-bold uppercase">Surveillance Engine:</span>
+                  <span>• Models: SCRFD-10G · ArcFace-w600k · 6DRepNet · L2CS-Net · MiniFAS · YOLO11n</span>
+                  <span>• Acceleration: CUDA GPU ML Runtime</span>
+                  <span>• Answer Sheet Writing Mode: Active (False Alerts Suppressed)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-emerald-400 font-bold uppercase text-[10px]">
+                    Active Proctoring Online
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Side: Persistent Live Alerts & Warnings Panel (lg:col-span-4 xl:col-span-3) */}
+            <div className="lg:col-span-4 xl:col-span-3 w-full">
+              <aside
+                aria-label="Live Proctoring Warnings Panel"
+                className="glass-panel p-4 border-white/20 bg-black/85 rounded-xl space-y-3 flex flex-col h-full min-h-[500px]"
+              >
+                {/* Panel Header & Navigation Tabs */}
+                <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                  <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded border border-white/10 text-[10px] font-mono">
+                    <button
+                      type="button"
+                      onClick={() => setRightPanelTab("warnings")}
+                      className={`px-3 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${rightPanelTab === "warnings"
+                        ? "bg-red-600/40 text-red-200 border border-red-500/50"
+                        : "text-white/50 hover:text-white"
+                        }`}
+                    >
+                      <ShieldAlert className="w-3.5 h-3.5" /> Warnings
+                      <span className="px-1 py-0.2 bg-red-600/50 text-[9px] rounded">
+                        {liveWarnings.filter((w) => w.status === "NEW" || w.status === "UNACKNOWLEDGED").length}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRightPanelTab("attendance")}
+                      className={`px-3 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${rightPanelTab === "attendance"
+                        ? "bg-emerald-600/40 text-emerald-200 border border-emerald-500/50"
+                        : "text-white/50 hover:text-white"
+                        }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Attendance
+                      {liveAttendance && (
+                        <span className="px-1 py-0.2 bg-emerald-600/50 text-[9px] rounded font-bold">
+                          {liveAttendance.present_count}/{liveAttendance.total_registered}
+                        </span>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => setPanelSoundMuted(!panelSoundMuted)}
+                      className="p-1.5 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white rounded border border-white/10 text-xs"
+                      title={panelSoundMuted ? "Audio warnings muted" : "Audio warnings active"}
+                    >
+                      {panelSoundMuted ? <VolumeX className="w-3.5 h-3.5 text-white/40" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
+                    </button>
+                    <button
+                      onClick={() => {
+                        void refreshPersistedAlerts();
+                        if (activeSession?.id) void fetchLiveAttendance(activeSession.id);
+                      }}
+                      className="p-1.5 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white rounded border border-white/10 text-xs"
+                      title="Refresh alerts"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {rightPanelTab === "warnings" ? (
+                  <>
+                    {/* Filter Tabs */}
+                    <div className="flex items-center gap-1 bg-white/5 p-1 rounded border border-white/10 text-[10px] font-mono">
+                      {(["ALL", "CRITICAL", "UNVERIFIED", "UNACKNOWLEDGED"] as const).map((tab) => (
+                        <button
+                          key={tab}
+                          onClick={() => setAlertFilter(tab)}
+                          className={`flex-1 py-1 px-1 rounded uppercase transition-all ${alertFilter === tab
+                            ? "bg-blue-600 text-white font-bold"
+                            : "text-white/50 hover:text-white"
+                            }`}
+                        >
+                          {tab === "ALL" ? "All" : tab === "CRITICAL" ? "Red" : tab === "UNVERIFIED" ? "Amber" : "New"}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Warning Cards List */}
+                    <div className="space-y-2.5 overflow-y-auto max-h-[520px] pr-1 flex-1">
+                      {displayedWarnings.length === 0 ? (
+                        <div className="py-14 text-center space-y-2 border border-dashed border-white/10 rounded-lg">
+                          <CheckCircle2 className="w-8 h-8 text-emerald-400/50 mx-auto" />
+                          <p className="text-xs font-mono uppercase text-white/60 font-bold">
+                            No Active Anomalies
+                          </p>
+                          <p className="text-[10px] text-white/40 font-mono max-w-[200px] mx-auto">
+                            All detected candidates verified and compliant with examination regulations.
+                          </p>
+                        </div>
+                      ) : (
+                        displayedWarnings.map((warn) => {
+                          const isRed =
+                            warn.severity === "CRITICAL" ||
+                            warn.severity === "HIGH" ||
+                            warn.type.toLowerCase().includes("phone") ||
+                            warn.type.toLowerCase().includes("mismatch");
+                          const isAmber =
+                            warn.severity === "MEDIUM" ||
+                            warn.type.toLowerCase().includes("unverified") ||
+                            warn.type.toLowerCase().includes("inconclusive") ||
+                            warn.type.toLowerCase().includes("not_enrolled");
+                          const isAcknowledged =
+                            warn.status === "ACKNOWLEDGED" ||
+                            warn.status === "RESOLVED" ||
+                            warn.status === "DISMISSED";
+
+                          return (
+                            <div
+                              key={warn.id}
+                              className={`p-3 rounded-lg border text-xs font-mono space-y-2 transition-all ${isRed
+                                ? "bg-red-950/40 border-red-600/70"
+                                : isAmber
+                                  ? "bg-amber-950/30 border-amber-600/60"
+                                  : "bg-white/5 border-white/10"
+                                }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${isRed
+                                      ? "bg-red-600 text-white"
+                                      : isAmber
+                                        ? "bg-amber-500 text-black"
+                                        : "bg-white/20 text-white"
+                                      }`}
+                                  >
+                                    {warn.severity}
+                                  </span>
+                                  <span className="text-[10px] text-white/40">{warn.cameraSource}</span>
+                                  <span className="text-[10px] text-white/30">•</span>
+                                  <span className="text-[10px] text-white/40">{warn.timestamp}</span>
+                                </div>
+                                {warn.candidateTrackId !== undefined && (
+                                  <span className="text-[10px] font-bold text-white/60">
+                                    #{warn.candidateTrackId}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div>
+                                <h4 className="font-bold text-white text-[11px] leading-snug">{warn.title}</h4>
+                                <p className="text-[10px] text-white/70 mt-0.5 leading-relaxed">{warn.message}</p>
+                              </div>
+
+                              {/* Actions Row */}
+                              <div className="flex items-center justify-between pt-1 gap-2">
+                                {isAcknowledged ? (
+                                  <span className="text-emerald-400 text-[10px] font-bold flex items-center gap-1">
+                                    <CheckCircle2 className="w-3 h-3" /> {warn.status}
+                                  </span>
+                                ) : (
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      onClick={() => void handleAcknowledgeWarning(warn)}
+                                      disabled={alertAcknowledgingId === warn.id}
+                                      className="px-2 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                                    >
+                                      <Check className="w-3 h-3 text-emerald-400" /> Acknowledge
+                                    </button>
+                                    <button
+                                      onClick={() => void handleStartReviewWarning(warn)}
+                                      disabled={alertAcknowledgingId === warn.id}
+                                      className="px-2 py-1 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-[10px] font-bold uppercase rounded"
+                                    >
+                                      Review
+                                    </button>
+                                  </div>
+                                )}
+
+                                <button
+                                  onClick={() => handleInspectWarningEvidence(warn)}
+                                  className="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                                >
+                                  <Eye className="w-3 h-3" /> Evidence
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-3 flex-1 flex flex-col font-mono text-xs">
+                    {/* Attendance KPIs */}
+                    <div className="grid grid-cols-4 gap-1.5 text-center">
+                      <div className="p-1.5 bg-white/5 border border-white/10 rounded">
+                        <div className="text-[9px] text-white/40 uppercase">Total</div>
+                        <div className="text-sm font-bold text-white">{liveAttendance?.total_registered || 0}</div>
+                      </div>
+                      <div className="p-1.5 bg-emerald-500/10 border border-emerald-500/30 rounded">
+                        <div className="text-[9px] text-emerald-400 uppercase">Present</div>
+                        <div className="text-sm font-bold text-emerald-300">{liveAttendance?.present_count || 0}</div>
+                      </div>
+                      <div className="p-1.5 bg-amber-500/10 border border-amber-500/30 rounded">
+                        <div className="text-[9px] text-amber-400 uppercase">Pending</div>
+                        <div className="text-sm font-bold text-amber-300">{liveAttendance?.pending_count || 0}</div>
+                      </div>
+                      <div className="p-1.5 bg-purple-500/10 border border-purple-500/30 rounded">
+                        <div className="text-[9px] text-purple-400 uppercase">Review</div>
+                        <div className="text-sm font-bold text-purple-300">{liveAttendance?.review_required_count || 0}</div>
+                      </div>
+                    </div>
+
+                    {/* Manual Review Form if student selected */}
+                    {manualReviewTarget && (
+                      <div className="p-2.5 bg-white/10 border border-emerald-500/40 rounded space-y-2 text-[11px]">
+                        <div className="flex items-center justify-between text-emerald-400 font-bold uppercase text-[10px]">
+                          <span>Manual Review: {manualReviewTarget.student_name}</span>
+                          <button type="button" onClick={() => setManualReviewTarget(null)} className="text-white/40 hover:text-white">✕</button>
+                        </div>
+                        {manualReviewError && (
+                          <div className="text-red-300 text-[10px] bg-red-950/60 p-1 border border-red-700">
+                            {manualReviewError}
+                          </div>
+                        )}
+                        <form onSubmit={handleInvigilatorManualReview} className="space-y-2">
+                          <div className="flex gap-2">
+                            <select
+                              value={manualReviewStatus}
+                              onChange={(e) => setManualReviewStatus(e.target.value as any)}
+                              className="bg-black border border-white/20 px-2 py-1 text-white text-[10px] font-mono flex-1"
+                            >
+                              <option value="PRESENT">PRESENT</option>
+                              <option value="REVIEW_REQUIRED">REVIEW_REQUIRED</option>
+                              <option value="ABSENT">ABSENT</option>
+                            </select>
+                          </div>
+                          <input
+                            type="text"
+                            value={manualReviewReason}
+                            onChange={(e) => setManualReviewReason(e.target.value)}
+                            placeholder="Mandatory reason (min 3 chars)"
+                            className="bg-black border border-white/20 px-2 py-1 text-white text-[10px] font-mono w-full"
+                            required
+                          />
+                          <button
+                            type="submit"
+                            disabled={manualReviewSubmitting}
+                            className="w-full py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] uppercase rounded flex items-center justify-center gap-1"
+                          >
+                            {manualReviewSubmitting ? <RefreshCw className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
+                            Confirm Attendance Override
+                          </button>
+                        </form>
+                      </div>
+                    )}
+
+                    {/* Live Student Attendance Table */}
+                    <div className="border border-white/10 rounded flex-1 overflow-hidden flex flex-col">
+                      <div className="p-2 bg-white/5 border-b border-white/10 flex items-center justify-between text-[10px] text-white/50 uppercase">
+                        <span>Roster (Batch SP23 · BCS-C)</span>
+                        <span>Verified / Action</span>
+                      </div>
+                      <div className="overflow-y-auto max-h-[460px] divide-y divide-white/5">
+                        {(liveAttendance?.records || []).map((st) => {
+                          const isPres = st.attendance_status === "PRESENT";
+                          const isRev = st.attendance_status === "REVIEW_REQUIRED";
+                          const isPend = st.attendance_status === "PENDING_VERIFICATION";
+                          return (
+                            <div key={st.attendance_id} className="p-2 flex items-center justify-between text-[11px] hover:bg-white/[0.02]">
+                              <div>
+                                <div className="font-bold text-white flex items-center gap-1.5">
+                                  <span>{st.student_name}</span>
+                                  <span
+                                    className={`px-1.5 py-0.2 text-[9px] font-bold uppercase rounded border ${isPres
+                                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                                      : isRev
+                                        ? "bg-purple-500/20 text-purple-300 border-purple-500/40 animate-pulse"
+                                        : isPend
+                                          ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                                          : "bg-red-500/20 text-red-300 border-red-500/40"
+                                      }`}
+                                  >
+                                    {st.attendance_status}
+                                  </span>
+                                </div>
+                                <div className="text-[10px] text-white/40">{st.canonical_roll_number}</div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-white/40">
+                                  {st.first_verified_at ? new Date(st.first_verified_at).toLocaleTimeString() : "Unverified"}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setManualReviewTarget(st);
+                                    setManualReviewStatus(isPres ? "REVIEW_REQUIRED" : "PRESENT");
+                                    setManualReviewReason("");
+                                    setManualReviewError("");
+                                  }}
+                                  className="px-1.5 py-0.5 bg-white/5 hover:bg-white/15 border border-white/20 text-[9px] uppercase text-white/70 hover:text-white rounded"
+                                >
+                                  Review
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                        {(!liveAttendance?.records || liveAttendance.records.length === 0) && (
+                          <div className="p-6 text-center text-white/30 text-xs">
+                            {liveAttendanceLoading ? "Loading attendance..." : "No student roster loaded."}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Warning Cards List */}
+                <div className="space-y-2.5 overflow-y-auto max-h-[520px] pr-1 flex-1">
+                  {displayedWarnings.length === 0 ? (
+                    <div className="py-14 text-center space-y-2 border border-dashed border-white/10 rounded-lg">
+                      <CheckCircle2 className="w-8 h-8 text-emerald-400/50 mx-auto" />
+                      <p className="text-xs font-mono uppercase text-white/60 font-bold">
+                        No Active Anomalies
+                      </p>
+                      <p className="text-[10px] text-white/40 font-mono max-w-[200px] mx-auto">
+                        All detected candidates verified and compliant with examination regulations.
+                      </p>
+                    </div>
+                  ) : (
+                    displayedWarnings.map((warn) => {
+                      const isRed =
+                        warn.severity === "CRITICAL" ||
+                        warn.severity === "HIGH" ||
+                        warn.type.toLowerCase().includes("phone") ||
+                        warn.type.toLowerCase().includes("mismatch");
+                      const isAmber =
+                        warn.severity === "MEDIUM" ||
+                        warn.type.toLowerCase().includes("unverified") ||
+                        warn.type.toLowerCase().includes("inconclusive") ||
+                        warn.type.toLowerCase().includes("not_enrolled");
+                      const isAcknowledged =
+                        warn.status === "ACKNOWLEDGED" ||
+                        warn.status === "RESOLVED" ||
+                        warn.status === "DISMISSED";
+
+                      return (
+                        <div
+                          key={warn.id}
+                          className={`p-3 rounded-lg border transition-all text-xs font-mono space-y-2 ${isRed
+                            ? "bg-red-950/30 border-red-500/60 shadow-[0_0_15px_rgba(239,68,68,0.15)]"
+                            : isAmber
+                              ? "bg-amber-950/25 border-amber-500/60"
+                              : "bg-white/5 border-white/15"
+                            } ${isAcknowledged ? "opacity-75" : ""}`}
+                        >
+                          {/* Card Header */}
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`px-1.5 py-0.5 text-[9px] font-black uppercase rounded ${isRed
+                                  ? "bg-red-600 text-white"
+                                  : isAmber
+                                    ? "bg-amber-500 text-black font-bold"
+                                    : "bg-white/20 text-white"
+                                  }`}
+                              >
+                                {warn.severity}
+                              </span>
+                              <span className="text-[11px] font-bold text-white uppercase tracking-tight">
+                                {warn.title}
+                              </span>
+                            </div>
+
+                            {warn.isTestMode && (
+                              <span className="px-1.5 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 text-[8px] rounded uppercase font-bold shrink-0">
+                                TEST MODE
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Card Message */}
+                          <p className="text-[11px] text-white/80 leading-relaxed">
+                            {warn.message}
+                          </p>
+
+                          {/* Metadata Row */}
+                          <div className="flex items-center justify-between text-[10px] text-white/50 pt-1 border-t border-white/10 flex-wrap gap-1">
+                            <span className="flex items-center gap-1">
+                              <Camera className="w-3 h-3 text-white/40" />
+                              {warn.cameraSource}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-white/40" />
+                              {warn.timestamp}
+                            </span>
+                          </div>
+
+                          {/* Actions Row */}
+                          <div className="flex items-center justify-between pt-1 gap-2">
+                            {isAcknowledged ? (
+                              <span className="text-emerald-400 text-[10px] font-bold flex items-center gap-1">
+                                <CheckCircle2 className="w-3 h-3" /> {warn.status}
+                              </span>
+                            ) : (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  onClick={() => void handleAcknowledgeWarning(warn)}
+                                  disabled={alertAcknowledgingId === warn.id}
+                                  className="px-2 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                                >
+                                  <Check className="w-3 h-3 text-emerald-400" /> Acknowledge
+                                </button>
+                                <button
+                                  onClick={() => void handleStartReviewWarning(warn)}
+                                  disabled={alertAcknowledgingId === warn.id}
+                                  className="px-2 py-1 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-[10px] font-bold uppercase rounded"
+                                >
+                                  Review
+                                </button>
+                              </div>
+                            )}
+
+                            <button
+                              onClick={() => handleInspectWarningEvidence(warn)}
+                              className="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                            >
+                              <Eye className="w-3 h-3" /> Evidence
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </aside>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       )}
 
       {/* ======================================================================
@@ -2509,206 +2506,206 @@ export default function LiveMonitoring() {
           SECTION 2: LEGACY TEST FIXTURES (REMOVED FROM PRODUCTION UI)
       ====================================================================== */}
       {import.meta.env.MODE === "test" && (
-      <section aria-label="Individual Exam Surveillance" className="space-y-6">
-        <h2 className="text-xs font-mono uppercase tracking-[0.3em] text-white/50">
-          Individual Candidate Surveillance & Live Media
-        </h2>
+        <section aria-label="Individual Exam Surveillance" className="space-y-6">
+          <h2 className="text-xs font-mono uppercase tracking-[0.3em] text-white/50">
+            Individual Candidate Surveillance & Live Media
+          </h2>
 
-        <div className="glass-panel p-5 grid gap-4 md:grid-cols-2">
-          <label className="space-y-2">
-            Assigned exam
-            <select
-              aria-label="Assigned exam"
-              className={input}
-              value={isAdmin || assignedIds.has(examId) ? examId : ""}
-              onChange={(e) => {
-                setExamId(e.target.value);
-                setOffset(0);
-                resetView();
-              }}
-            >
-              <option value="">Select an exam</option>
-              {exams.map((exam) => (
-                <option key={exam.id} value={exam.id}>
-                  {exam.title} — {exam.course}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-2">
-            Search student or session
-            <input
-              className={input}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                resetView();
-              }}
-            />
-          </label>
-          <label className="space-y-2">
-            Attempt state
-            <select
-              className={input}
-              value={state}
-              onChange={(e) => {
-                setState(e.target.value);
-                resetView();
-              }}
-            >
-              <option value="all">All states</option>
-              {[
-                "ACTIVE",
-                "DISCONNECTED",
-                "INTERRUPTED",
-                "READY",
-                "SUBMITTED",
-                "ENDED",
-              ].map((item) => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </label>
-          <div className="flex flex-wrap gap-4 items-center">
-            <label className="flex items-center gap-3 text-sm">
-              <input
-                type="checkbox"
-                checked={lowBandwidth}
-                onChange={(e) => setLowBandwidth(e.target.checked)}
-              />
-              Low bandwidth
-            </label>
-            <button
-              className={button}
-              onClick={() => {
-                void refresh();
-              }}
-            >
-              Refresh sessions
-            </button>
-          </div>
-          <div className="flex gap-3 md:col-span-2">
-            <button
-              className={button}
-              disabled={examOffset === 0}
-              onClick={() => {
-                setExamOffset((n) => Math.max(0, n - 20));
-              }}
-            >
-              Previous exams
-            </button>
-            <button
-              className={button}
-              disabled={!moreExams}
-              onClick={() => {
-                setExamOffset((n) => n + 20);
-                setExamId("");
-                resetView();
-              }}
-            >
-              Next exams
-            </button>
-          </div>
-        </div>
-
-        {error && (
-          <p role="alert" className="p-4 border border-red-400 text-red-200">
-            {error}
-          </p>
-        )}
-        {!visible && (
-          <p role="status">Viewers are stopped while this page is hidden.</p>
-        )}
-        {!examId && (
-          <p className="text-white/70">
-            Select an assigned exam to see its attempts.
-          </p>
-        )}
-        {examId && current.length === 0 && (
-          <p className="text-white/70">
-            No attempts match the current selection.
-          </p>
-        )}
-        <div className="grid gap-5 xl:grid-cols-2">
-          {current.map((attempt) => {
-            const viewing =
-              visible &&
-              (isAdmin || assignedIds.has(examId)) &&
-              eligible(attempt) &&
-              selected.includes(attempt.id);
-            return viewing ? (
-              <LiveViewerTile
-                key={attempt.id}
-                attempt={attempt}
-                lowBandwidth={lowBandwidth}
-                onClose={() => close(attempt.id)}
-              />
-            ) : (
-              <section
-                key={attempt.id}
-                className="glass-panel p-5 space-y-3"
-                aria-label={`Attempt ${attempt.id}`}
+          <div className="glass-panel p-5 grid gap-4 md:grid-cols-2">
+            <label className="space-y-2">
+              Assigned exam
+              <select
+                aria-label="Assigned exam"
+                className={input}
+                value={isAdmin || assignedIds.has(examId) ? examId : ""}
+                onChange={(e) => {
+                  setExamId(e.target.value);
+                  setOffset(0);
+                  resetView();
+                }}
               >
-                <h2 className="text-lg">
-                  Student {attempt.student_id.slice(0, 8)}
-                </h2>
-                <p className="font-mono text-sm break-all">
-                  Attempt {attempt.id}
-                </p>
-                <p>
-                  {attempt.exam.title} · {attempt.effective_state}
-                </p>
-                <p className="text-white/60 text-sm">
-                  Media availability is shown after joining the authorized viewer.
-                </p>
-                <button
-                  className={button}
-                  disabled={
-                    !visible || !eligible(attempt) || (!isAdmin && !assignedIds.has(examId))
-                  }
-                  onClick={() =>
-                    setSelected((ids) =>
-                      [...new Set([...ids, attempt.id])].slice(-4),
-                    )
-                  }
+                <option value="">Select an exam</option>
+                {exams.map((exam) => (
+                  <option key={exam.id} value={exam.id}>
+                    {exam.title} — {exam.course}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-2">
+              Search student or session
+              <input
+                className={input}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  resetView();
+                }}
+              />
+            </label>
+            <label className="space-y-2">
+              Attempt state
+              <select
+                className={input}
+                value={state}
+                onChange={(e) => {
+                  setState(e.target.value);
+                  resetView();
+                }}
+              >
+                <option value="all">All states</option>
+                {[
+                  "ACTIVE",
+                  "DISCONNECTED",
+                  "INTERRUPTED",
+                  "READY",
+                  "SUBMITTED",
+                  "ENDED",
+                ].map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <div className="flex flex-wrap gap-4 items-center">
+              <label className="flex items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={lowBandwidth}
+                  onChange={(e) => setLowBandwidth(e.target.checked)}
+                />
+                Low bandwidth
+              </label>
+              <button
+                className={button}
+                onClick={() => {
+                  void refresh();
+                }}
+              >
+                Refresh sessions
+              </button>
+            </div>
+            <div className="flex gap-3 md:col-span-2">
+              <button
+                className={button}
+                disabled={examOffset === 0}
+                onClick={() => {
+                  setExamOffset((n) => Math.max(0, n - 20));
+                }}
+              >
+                Previous exams
+              </button>
+              <button
+                className={button}
+                disabled={!moreExams}
+                onClick={() => {
+                  setExamOffset((n) => n + 20);
+                  setExamId("");
+                  resetView();
+                }}
+              >
+                Next exams
+              </button>
+            </div>
+          </div>
+
+          {error && (
+            <p role="alert" className="p-4 border border-red-400 text-red-200">
+              {error}
+            </p>
+          )}
+          {!visible && (
+            <p role="status">Viewers are stopped while this page is hidden.</p>
+          )}
+          {!examId && (
+            <p className="text-white/70">
+              Select an assigned exam to see its attempts.
+            </p>
+          )}
+          {examId && current.length === 0 && (
+            <p className="text-white/70">
+              No attempts match the current selection.
+            </p>
+          )}
+          <div className="grid gap-5 xl:grid-cols-2">
+            {current.map((attempt) => {
+              const viewing =
+                visible &&
+                (isAdmin || assignedIds.has(examId)) &&
+                eligible(attempt) &&
+                selected.includes(attempt.id);
+              return viewing ? (
+                <LiveViewerTile
+                  key={attempt.id}
+                  attempt={attempt}
+                  lowBandwidth={lowBandwidth}
+                  onClose={() => close(attempt.id)}
+                />
+              ) : (
+                <section
+                  key={attempt.id}
+                  className="glass-panel p-5 space-y-3"
+                  aria-label={`Attempt ${attempt.id}`}
                 >
-                  View live
-                </button>
-              </section>
-            );
-          })}
-        </div>
-        {examId && (
-          <nav aria-label="Attempt pages" className="flex flex-wrap gap-3">
-            <button
-              className={button}
-              disabled={page === 0 && offset === 0}
-              onClick={() => {
-                resetView();
-                if (page > 0) setPage(page - 1);
-                else {
-                  setOffset(Math.max(0, offset - 20));
-                  setPage(4);
-                }
-              }}
-            >
-              Previous attempts
-            </button>
-            <span className="py-2">At most four live viewers per page</span>
-            <button
-              className={button}
-              disabled={(page + 1) * 4 >= filtered.length && attempts.length < 20}
-              onClick={() => {
-                resetView();
-                if ((page + 1) * 4 < filtered.length) setPage(page + 1);
-                else setOffset(offset + 20);
-              }}
-            >
-              Next attempts
-            </button>
-          </nav>
-        )}
-      </section>
+                  <h2 className="text-lg">
+                    Student {attempt.student_id.slice(0, 8)}
+                  </h2>
+                  <p className="font-mono text-sm break-all">
+                    Attempt {attempt.id}
+                  </p>
+                  <p>
+                    {attempt.exam.title} · {attempt.effective_state}
+                  </p>
+                  <p className="text-white/60 text-sm">
+                    Media availability is shown after joining the authorized viewer.
+                  </p>
+                  <button
+                    className={button}
+                    disabled={
+                      !visible || !eligible(attempt) || (!isAdmin && !assignedIds.has(examId))
+                    }
+                    onClick={() =>
+                      setSelected((ids) =>
+                        [...new Set([...ids, attempt.id])].slice(-4),
+                      )
+                    }
+                  >
+                    View live
+                  </button>
+                </section>
+              );
+            })}
+          </div>
+          {examId && (
+            <nav aria-label="Attempt pages" className="flex flex-wrap gap-3">
+              <button
+                className={button}
+                disabled={page === 0 && offset === 0}
+                onClick={() => {
+                  resetView();
+                  if (page > 0) setPage(page - 1);
+                  else {
+                    setOffset(Math.max(0, offset - 20));
+                    setPage(4);
+                  }
+                }}
+              >
+                Previous attempts
+              </button>
+              <span className="py-2">At most four live viewers per page</span>
+              <button
+                className={button}
+                disabled={(page + 1) * 4 >= filtered.length && attempts.length < 20}
+                onClick={() => {
+                  resetView();
+                  if ((page + 1) * 4 < filtered.length) setPage(page + 1);
+                  else setOffset(offset + 20);
+                }}
+              >
+                Next attempts
+              </button>
+            </nav>
+          )}
+        </section>
       )}
 
       {/* ======================================================================

@@ -11,7 +11,7 @@ ADMIN_PASSWORD = "SaminaSecure#9872!"
 INVIG_EMAIL = "yousaf@gmail.com"
 INVIG_PASSWORD = "12345678"
 
-BASE_URL = "http://127.0.0.1:5173"
+BASE_URL = "http://localhost:5173"
 
 async def run_verification():
     async with async_playwright() as p:

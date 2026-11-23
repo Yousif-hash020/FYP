@@ -31,20 +31,20 @@ import { apiErrorMessage } from "../services/httpClient";
 const fmt = (d: string | null | undefined) =>
   d
     ? new Date(d).toLocaleString([], {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
     : "—";
 
 const fmtTime = (d: string | null | undefined) =>
   d
     ? new Date(d).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      })
+      hour: "2-digit",
+      minute: "2-digit",
+    })
     : "—";
 
 export default function InvigilatorDashboard() {
@@ -592,26 +592,24 @@ function DutyKpiCard({
   return (
     <div
       onClick={onClick}
-      className={`glass-panel p-4 border rounded-xl transition-all duration-200 cursor-pointer ${
-        alert
+      className={`glass-panel p-4 border rounded-xl transition-all duration-200 cursor-pointer ${alert
           ? "border-amber-500/50 bg-amber-950/20 hover:border-amber-400"
           : highlight
-          ? "border-emerald-500/50 bg-emerald-950/20 hover:border-emerald-400"
-          : "border-white/10 hover:border-white/30 bg-black/40"
-      }`}
+            ? "border-emerald-500/50 bg-emerald-950/20 hover:border-emerald-400"
+            : "border-white/10 hover:border-white/30 bg-black/40"
+        }`}
     >
       <div className="flex items-center justify-between mb-2">
         <span className="text-[10px] font-mono uppercase tracking-wider text-white/50">
           {label}
         </span>
         <div
-          className={`p-1.5 rounded ${
-            alert
+          className={`p-1.5 rounded ${alert
               ? "bg-amber-500/20 text-amber-300"
               : highlight
-              ? "bg-emerald-500/20 text-emerald-300"
-              : "bg-white/5 text-white/60"
-          }`}
+                ? "bg-emerald-500/20 text-emerald-300"
+                : "bg-white/5 text-white/60"
+            }`}
         >
           <Icon className="w-4 h-4" />
         </div>
@@ -682,11 +680,10 @@ function TabBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`px-2.5 py-1 rounded transition-colors uppercase tracking-wider ${
-        active
+      className={`px-2.5 py-1 rounded transition-colors uppercase tracking-wider ${active
           ? "bg-white/20 text-white font-bold"
           : "text-white/50 hover:text-white hover:bg-white/5"
-      }`}
+        }`}
     >
       {label} ({count})
     </button>

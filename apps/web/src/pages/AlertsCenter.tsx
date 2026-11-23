@@ -583,27 +583,26 @@ export default function AlertsCenter() {
             className="text-xs text-white/70 flex items-center gap-2"
           >
             <span
-              className={`h-2 w-2 rounded-full ${
-                connection === "live"
-                  ? "bg-emerald-400 animate-pulse"
-                  : connection === "connecting"
+              className={`h-2 w-2 rounded-full ${connection === "live"
+                ? "bg-emerald-400 animate-pulse"
+                : connection === "connecting"
                   ? "bg-amber-400"
                   : connection === "reconnecting"
-                  ? "bg-purple-400"
-                  : connection === "historical"
-                  ? "bg-sky-400"
-                  : "bg-zinc-600"
-              }`}
+                    ? "bg-purple-400"
+                    : connection === "historical"
+                      ? "bg-sky-400"
+                      : "bg-zinc-600"
+                }`}
             />
             {connection === "live"
               ? "Live updates connected"
               : connection === "connecting"
-              ? "Connecting to live updates"
-              : connection === "reconnecting"
-              ? "Live updates reconnecting; refreshing saved alerts"
-              : connection === "historical"
-              ? "Completed Examination — Historical Alerts"
-              : "Live updates disconnected"}
+                ? "Connecting to live updates"
+                : connection === "reconnecting"
+                  ? "Live updates reconnecting; refreshing saved alerts"
+                  : connection === "historical"
+                    ? "Completed Examination — Historical Alerts"
+                    : "Live updates disconnected"}
           </span>
         </div>
 
@@ -906,17 +905,17 @@ export default function AlertsCenter() {
               ? activeEvidenceAlert.evidence_refs
               : activeEvidenceAlert.evidence_data
                 ? [
-                    {
-                      id: (activeEvidenceAlert.evidence_data.id as string) || `${activeEvidenceAlert.id}-ev-0`,
-                      alert_id: activeEvidenceAlert.id,
-                      evidence_type: (activeEvidenceAlert.evidence_data.evidence_type as string) || "FRAME",
-                      storage_ref: (activeEvidenceAlert.evidence_data.storage_ref as string) || "local://evidence-data",
-                      media_url: (activeEvidenceAlert.evidence_data.media_url as string) || null,
-                      confidence: (activeEvidenceAlert.evidence_data.confidence as number) ?? activeEvidenceAlert.confidence ?? null,
-                      captured_at: (activeEvidenceAlert.evidence_data.captured_at as string) || activeEvidenceAlert.created_at || new Date().toISOString(),
-                      metadata: activeEvidenceAlert.evidence_data,
-                    },
-                  ]
+                  {
+                    id: (activeEvidenceAlert.evidence_data.id as string) || `${activeEvidenceAlert.id}-ev-0`,
+                    alert_id: activeEvidenceAlert.id,
+                    evidence_type: (activeEvidenceAlert.evidence_data.evidence_type as string) || "FRAME",
+                    storage_ref: (activeEvidenceAlert.evidence_data.storage_ref as string) || "local://evidence-data",
+                    media_url: (activeEvidenceAlert.evidence_data.media_url as string) || null,
+                    confidence: (activeEvidenceAlert.evidence_data.confidence as number) ?? activeEvidenceAlert.confidence ?? null,
+                    captured_at: (activeEvidenceAlert.evidence_data.captured_at as string) || activeEvidenceAlert.created_at || new Date().toISOString(),
+                    metadata: activeEvidenceAlert.evidence_data,
+                  },
+                ]
                 : []
           }
           onClose={() => setActiveEvidenceAlert(null)}

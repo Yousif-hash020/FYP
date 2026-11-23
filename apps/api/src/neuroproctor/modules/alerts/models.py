@@ -29,7 +29,7 @@ class InvigilatorAlertRow(Base):
     institution_id: Mapped[UUID] = mapped_column(Uuid, nullable=False, index=True)
     exam_id: Mapped[UUID] = mapped_column(Uuid, nullable=False, index=True)
     attempt_id: Mapped[UUID] = mapped_column(Uuid, nullable=False, index=True)
-    student_id: Mapped[UUID] = mapped_column(Uuid, nullable=False, index=True)
+    student_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True, index=True)
     group_session_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True, index=True)
 
     severity: Mapped[str] = mapped_column(String(16), nullable=False)  # LOW, MEDIUM, HIGH, CRITICAL

@@ -90,10 +90,11 @@ class AlertEngine:
         # Mapping: student_id -> StudentTemporalState
         self._student_states: dict[UUID, StudentTemporalState] = {}
 
-    def get_or_create_state(self, student_id: UUID) -> StudentTemporalState:
-        if student_id not in self._student_states:
-            self._student_states[student_id] = StudentTemporalState(student_id=student_id)
-        return self._student_states[student_id]
+    def get_or_create_state(self, student_id: UUID | None) -> StudentTemporalState:
+        key = student_id or UUID("00000000-0000-0000-0000-000000000000")
+        if key not in self._student_states:
+            self._student_states[key] = StudentTemporalState(student_id=key)
+        return self._student_states[key]
 
     def reset_student_state(self, student_id: UUID) -> None:
         self._student_states.pop(student_id, None)

@@ -884,7 +884,7 @@ export default function AlertsCenter() {
                 <div className="flex flex-wrap items-center justify-between text-[11px] text-white/60 border-t border-white/10 pt-2 gap-2">
                   <div className="flex flex-wrap items-center gap-3">
                     <span>Observed: {formatTime(item.created_at)}</span>
-                    <span>Student: {item.student_number || item.student_id}</span>
+                    <span>Student: {item.student_number || item.student_id || "Room Observation (Unassigned)"}</span>
                     <span>Attempt: {item.attempt_id}</span>
                     {item.confidence !== undefined && item.confidence !== null && (
                       <span>Confidence: {(item.confidence * 100).toFixed(0)}%</span>

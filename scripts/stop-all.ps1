@@ -1,4 +1,4 @@
-﻿# NeuroProctor — Stop All Services (Gracefully terminate ports 8001, 8000, 5173)
+# NeuroProctor — Stop All Services (Gracefully terminate ports 8001, 8000, 5173)
 
 Write-Host "Gracefully stopping NeuroProctor services..." -ForegroundColor Yellow
 

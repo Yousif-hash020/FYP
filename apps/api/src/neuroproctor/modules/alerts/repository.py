@@ -213,12 +213,22 @@ class AlertRepository:
                             evidence = await self._load_evidence(tx, existing_by_source.id)
                             return decision, row_to_view(existing_by_source, history=history, evidence_refs=evidence)
 
+                    student_cond = (
+                        InvigilatorAlertRow.student_id.is_(None)
+                        if event.student_id is None
+                        else (InvigilatorAlertRow.student_id == event.student_id)
+                    )
                     active_alert_stmt = select(InvigilatorAlertRow).where(
                         InvigilatorAlertRow.institution_id == tx.principal.institution_id,
-                        InvigilatorAlertRow.student_id == event.student_id,
+                        student_cond,
                         InvigilatorAlertRow.alert_type == decision.alert_type,
                         InvigilatorAlertRow.status.in_(["NEW", "UNACKNOWLEDGED"]),
-                    ).order_by(desc(InvigilatorAlertRow.created_at)).limit(1)
+                    )
+                    if event.group_session_id:
+                        active_alert_stmt = active_alert_stmt.where(
+                            InvigilatorAlertRow.group_session_id == event.group_session_id
+                        )
+                    active_alert_stmt = active_alert_stmt.order_by(desc(InvigilatorAlertRow.created_at)).limit(1)
 
                     existing = (await tx.session.scalars(active_alert_stmt)).first()
 
@@ -335,7 +345,7 @@ class AlertRepository:
             institution_id=event.institution_id or UUID("00000000-0000-0000-0000-000000000001"),
             exam_id=exam_id,
             attempt_id=attempt_id,
-            student_id=event.student_id or uuid4(),
+            student_id=event.student_id,
             group_session_id=event.group_session_id,
             severity=decision.severity or "MEDIUM",
             alert_type=decision.alert_type or "SUSPICIOUS_OBSERVATION",

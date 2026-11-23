@@ -28,7 +28,7 @@ class ReadinessResponse(BaseModel):
 
 class FrameInferenceRequest(BaseModel):
     group_session_id: UUID
-    camera_source: Literal["laptop_webcam", "mobile_camera"]
+    camera_source: str = "station_camera"
     frame_base64: str = Field(min_length=20)
     timestamp_ms: float | None = None
     student_id: UUID | None = None

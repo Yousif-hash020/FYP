@@ -1,0 +1,188 @@
+{
+  "archive_timestamp": "2026-11-23T15:53:00+05:00",
+  "total_entries": 23,
+  "zip_archive": "data/test_archive\\test_files_archive.zip",
+  "zip_size_bytes": 27464545,
+  "entries": [
+    {
+      "path": "artifacts/ai_evaluation_results.json",
+      "archive_name": "artifacts\\ai_evaluation_results.json",
+      "size_bytes": 3958,
+      "sha256": "52ce7d0da6fbcd5e0347b31beef15f4589ca254ae6a21b32225a6659f971e846",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/correlation_bottleneck_report.json",
+      "archive_name": "artifacts\\correlation_bottleneck_report.json",
+      "size_bytes": 2307,
+      "sha256": "e31f98ffebd7dacf3b31811dee9ee30eadff123b35d8f0224526b6c10541dc66",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/endurance_stability_report.json",
+      "archive_name": "artifacts\\endurance_stability_report.json",
+      "size_bytes": 11087,
+      "sha256": "356006ecd73d37eb98a6d3c5bbf08bc40e80510d60312ebf7b72ebcbeb4c718d",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/latency_chromium_input.json",
+      "archive_name": "artifacts\\latency_chromium_input.json",
+      "size_bytes": 19900,
+      "sha256": "3ea2c4c55fc7d257837359998ceeb5f47732e416a012182730c1b21eec8a8021",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/latency_chromium_output.json",
+      "archive_name": "artifacts\\latency_chromium_output.json",
+      "size_bytes": 2248,
+      "sha256": "7edb1fc2641e0b58a91f4d6a10c523143c41d618e5fb1e5059b7ae8b4819ccfe",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/model_compatibility_evaluation.json",
+      "archive_name": "artifacts\\model_compatibility_evaluation.json",
+      "size_bytes": 4691,
+      "sha256": "a810e85ca0cf74882f79429c9b607be752a3650b3f8054ff530440ad86365c74",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/multicandidate_benchmark_results.json",
+      "archive_name": "artifacts\\multicandidate_benchmark_results.json",
+      "size_bytes": 4100,
+      "sha256": "fe51538a381c6ba564f23ca29ab64b28ac22962c244fac362e83c82a74ae49ea",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/privacy_and_data_leakage_audit.json",
+      "archive_name": "artifacts\\privacy_and_data_leakage_audit.json",
+      "size_bytes": 3189,
+      "sha256": "efb4ac6287ade5dd565627d870beadfe89fc3c6bc8a0ae75ece0eb3c867ef573",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/reconciliation_benchmark_results.json",
+      "archive_name": "artifacts\\reconciliation_benchmark_results.json",
+      "size_bytes": 2181,
+      "sha256": "11134de7612a34567ea7a233350e056fa4f7bfa16c1447844df04c9fe43ea983",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/test_single_face.jpg",
+      "archive_name": "artifacts\\test_single_face.jpg",
+      "size_bytes": 18241,
+      "sha256": "a24532244ac994ccf441df6011994b75c76c4b2b96576e20d5720a256ab8de35",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/trace_eval.db",
+      "archive_name": "artifacts\\trace_eval.db",
+      "size_bytes": 2112,
+      "sha256": "cc481a0dbcdffc680e983815cc0d65554d9783be0f9e8d399bb7b57934a78cb7",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/requirements_backup_before_gpu.txt",
+      "archive_name": "artifacts\\requirements_backup_before_gpu.txt",
+      "size_bytes": 5026,
+      "sha256": "e2f955cd33bf97cca187ba55ecead46eede73b749bc09acae6360b255b7bf8b8",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/neuroproctor_persistent.db.bak",
+      "archive_name": "artifacts\\neuroproctor_persistent.db.bak",
+      "size_bytes": 12439552,
+      "sha256": "c7ac2b33d95b3fae8ba151960bf03536090267e30ce2757a98386b05cfdec6b9",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/neuroproctor_persistent.db.bak_lifecycle_fix",
+      "archive_name": "artifacts\\neuroproctor_persistent.db.bak_lifecycle_fix",
+      "size_bytes": 14622720,
+      "sha256": "245dd72f609e670189db5208edd684b3d0cd22cc8a6727842abb5a4f4bf764fc",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/neuroproctor_persistent.db.bak_np_bug_20_reports",
+      "archive_name": "artifacts\\neuroproctor_persistent.db.bak_np_bug_20_reports",
+      "size_bytes": 12439552,
+      "sha256": "2f1dce264800aaa7a7cad694beb89987cb45387344753d534ea4e314b613ac7e",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/neuroproctor_persistent.db.bak_np_bug_22_23_24",
+      "archive_name": "artifacts\\neuroproctor_persistent.db.bak_np_bug_22_23_24",
+      "size_bytes": 14123008,
+      "sha256": "b89e1cebe2c06c3f1b4c9e6914141dad96fb0762f985287f55d56ed81835ecec",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/neuroproctor_persistent.db.bak_pre_0033",
+      "archive_name": "artifacts\\neuroproctor_persistent.db.bak_pre_0033",
+      "size_bytes": 7356416,
+      "sha256": "a1938b303edeb57a52edb7f7dae45cc2ff333e2ee1cfd3642298d2bd19607275",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/neuroproctor_persistent.db.bak_stage5_start",
+      "archive_name": "artifacts\\neuroproctor_persistent.db.bak_stage5_start",
+      "size_bytes": 8306688,
+      "sha256": "6a6be19946e75f5a4174e6b7e1720a66bdae8700cc7862386406a2a1a1fa23c6",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/university_students.db.bak_np_bug_22_23_24",
+      "archive_name": "artifacts\\university_students.db.bak_np_bug_22_23_24",
+      "size_bytes": 241664,
+      "sha256": "a37bc0fedf8739c600f927d8fbedc48a055d3f684d962bd8acf4475d1e71a10a",
+      "type": "file",
+      "status": "archived_in_zip"
+    },
+    {
+      "path": "artifacts/test-results",
+      "size_bytes": 20514502,
+      "type": "cache_directory",
+      "status": "purged_with_manifest_record"
+    },
+    {
+      "path": "artifacts/temp_cache",
+      "size_bytes": 0,
+      "type": "cache_directory",
+      "status": "purged_with_manifest_record"
+    },
+    {
+      "path": "artifacts/isolated_ort_test_env",
+      "size_bytes": 1044937417,
+      "type": "cache_directory",
+      "status": "purged_with_manifest_record"
+    },
+    {
+      "path": "artifacts/trivy-cache",
+      "size_bytes": 3024116371,
+      "type": "cache_directory",
+      "status": "purged_with_manifest_record"
+    }
+  ],
+  "database_integrity": {
+    "neuroproctor_persistent.db_intact": true,
+    "university_students.db_intact": true
+  }
+}

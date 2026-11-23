@@ -1,4 +1,4 @@
-﻿# NeuroProctor — Start All Services (AI Service 8001, Backend 8000, Frontend 5173)
+# NeuroProctor — Start All Services (AI Service 8001, Backend 8000, Frontend 5173)
 $ErrorActionPreference = "Stop"
 
 $FYP_ROOT = Resolve-Path (Join-Path $PSScriptRoot "..")

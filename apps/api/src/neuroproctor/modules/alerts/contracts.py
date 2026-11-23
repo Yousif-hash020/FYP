@@ -83,7 +83,7 @@ class InvigilatorAlert(StrictModel):
     institution_id: UUID
     exam_id: UUID
     attempt_id: UUID
-    student_id: UUID
+    student_id: UUID | None = None
     group_session_id: UUID | None = None
     student_name: str | None = None
     student_number: str | None = None
@@ -139,7 +139,7 @@ class CreateManualAlertRequest(StrictModel):
     group_session_id: UUID | None = None
     exam_id: UUID | None = None
     attempt_id: UUID | None = None
-    student_id: UUID
+    student_id: UUID | None = None
     severity: AlertSeverity = "MEDIUM"
     alert_type: str = "SUSPICIOUS_ACTIVITY"
     title: str = Field(min_length=3, max_length=120)
@@ -197,7 +197,7 @@ class UnifiedTelemetryEvent(StrictModel):
     group_session_id: UUID | None = None
     exam_id: UUID | None = None
     attempt_id: UUID | None = None
-    student_id: UUID
+    student_id: UUID | None = None
     event_type: str
     observed_at: datetime = Field(default_factory=now)
     confidence: float = Field(default=0.85, ge=0.0, le=1.0)
@@ -238,9 +238,7 @@ class UnifiedTelemetryEvent(StrictModel):
             try:
                 resolved_student_id = UUID(str(raw_student_id))
             except (ValueError, TypeError):
-                resolved_student_id = uuid4()
-        if resolved_student_id is None:
-            resolved_student_id = uuid4()
+                resolved_student_id = None
 
         raw_event_type = raw_data.get("event_type")
         events_list = raw_data.get("events") or []

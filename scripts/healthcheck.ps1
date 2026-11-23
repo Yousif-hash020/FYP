@@ -1,4 +1,4 @@
-﻿# NeuroProctor — System & AI Model Readiness Healthcheck
+# NeuroProctor — System & AI Model Readiness Healthcheck
 $ErrorActionPreference = "Continue"
 
 Write-Host "=================================================================" -ForegroundColor Cyan

@@ -672,14 +672,23 @@ class ReliableAlertIngestionQueue:
             institution_id=effective_inst_id,
         )
 
+        # Ensure room phone alerts strictly maintain student_id = None end-to-end
+        ev_type = str(item.alert_dict.get("event_type") or item.base_event_type or "").lower()
+        is_room_alert = (
+            ev_type in ("phone_detected_room", "room_phone", "room_phone_detected")
+            or item.alert_dict.get("event_type") == "phone_detected_room"
+            or (item.alert_dict.get("student_id") is None and "room" in ev_type)
+        )
+
         stud_id = None
-        if item.alert_dict.get("student_id"):
-            try:
-                stud_id = UUID(str(item.alert_dict["student_id"]))
-            except Exception:
-                pass
-        if not stud_id and item.req_student_id:
-            stud_id = item.req_student_id
+        if not is_room_alert:
+            if item.alert_dict.get("student_id"):
+                try:
+                    stud_id = UUID(str(item.alert_dict["student_id"]))
+                except Exception:
+                    pass
+            if not stud_id and item.req_student_id:
+                stud_id = item.req_student_id
 
         conf_val = float(item.alert_dict.get("confidence", 0.88))
         unified_ev = UnifiedTelemetryEvent.from_phase2_dict(
@@ -697,7 +706,7 @@ class ReliableAlertIngestionQueue:
                     "track_id": item.alert_dict.get("candidate_track_id"),
                     "scoring_policy_version": SCORING_POLICY_VERSION,
                     "score_contribution": item.alert_dict.get("score_contribution", 5),
-                    "roll_number": item.alert_dict.get("roll_number") or item.alert_dict.get("student_id"),
+                    "roll_number": None if is_room_alert else (item.alert_dict.get("roll_number") or item.alert_dict.get("student_id")),
                 },
             },
             institution_id=effective_inst_id,

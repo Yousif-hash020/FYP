@@ -37,6 +37,7 @@ MASTER_CODEX_PROMPT.md.md
 models/
 data/*.db
 data/backups/*.db
+data/test_archive/*.zip
 frontend/
 tests/postman/*.local.postman_environment.json
 tests/postman/postman_environment*.json

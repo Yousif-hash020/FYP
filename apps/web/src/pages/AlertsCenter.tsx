@@ -131,7 +131,7 @@ export default function AlertsCenter() {
   const [actionId, setActionId] = useState("");
   const [error, setError] = useState("");
   const [connection, setConnection] = useState<
-    "idle" | "connecting" | "live" | "reconnecting"
+    "idle" | "connecting" | "live" | "reconnecting" | "historical"
   >("idle");
 
   const filteredSessions = useMemo(() => {
@@ -164,6 +164,19 @@ export default function AlertsCenter() {
 
   const lastCatchUp = useRef(0);
   const alertGeneration = useRef(0);
+  const activeScopeRef = useRef<{
+    id: number;
+    examId: string;
+    selectedSessionId: string;
+    statusFilter: string;
+    status: string;
+  }>({
+    id: 0,
+    examId: "",
+    selectedSessionId: "",
+    statusFilter: "ALL",
+    status: "ALL",
+  });
   const assignedKey = [...assignedIds].sort().join(",");
 
   useEffect(() => {
@@ -203,20 +216,25 @@ export default function AlertsCenter() {
         }
         if (examQuery) {
           setExamId(examQuery);
+          setSelectedSessionId("");
           setMoreExams(result.items.length === 20);
           return;
         }
 
-        if (allSessions.length > 0 && !sessionQuery && !examQuery) {
-          setSelectedSessionId(allSessions[0].id);
-          setExamId(allSessions[0].exam_id);
-        } else {
+        if (allSessions.length === 0 && availableExams.length > 0) {
+          // Simple exam fallback when no group sessions exist
           setExamId((prev) => {
             if (prev && (isAdmin || invigilatorAllowed.has(prev))) return prev;
-            if (availableExams.length > 0) return availableExams[0].id;
-            return "";
+            return availableExams[0].id;
           });
+          setSelectedSessionId("");
+          setMoreExams(result.items.length === 20);
+          return;
         }
+
+        // When group sessions exist and no session/exam query is provided in the URL, remain in "ALL EXAMINATIONS" global scope
+        setSelectedSessionId("");
+        setExamId("");
         setMoreExams(result.items.length === 20);
       } catch (cause) {
         if (cancelled) return;
@@ -233,41 +251,96 @@ export default function AlertsCenter() {
   }, [assignments, examOffset, examQuery, isAdmin, sessionQuery]);
 
   const refreshAlerts = useCallback(async () => {
-    if (!examId || !assignedIds.has(examId)) return;
-    if (activeSession?.status === "SCHEDULED") {
+    // If a scheduled session is specifically selected, no monitoring alerts exist yet
+    if (selectedSessionId && activeSession?.status === "SCHEDULED") {
       setAlerts([]);
       setLoading(false);
       return;
     }
-    const stamp = ++alertGeneration.current;
+
+    const currentStamp = ++alertGeneration.current;
+    const currentScope = {
+      id: currentStamp,
+      examId,
+      selectedSessionId,
+      statusFilter,
+      status,
+    };
+    activeScopeRef.current = currentScope;
+
     setLoading(true);
     setError("");
+
     try {
-      const result = await listAlerts(examId, {
-        ...(status === "ALL" ? {} : { status }),
-        ...(selectedSessionId ? { groupSessionId: selectedSessionId } : {}),
-        limit: 200,
-      });
-      if (stamp === alertGeneration.current) setAlerts(result);
+      let result: InvigilatorAlert[] = [];
+      if (selectedSessionId) {
+        // Query specific group session alerts
+        result = await listAlerts(examId || undefined, {
+          groupSessionId: selectedSessionId,
+          group_session_id: selectedSessionId,
+          ...(status === "ALL" ? {} : { status }),
+          limit: 200,
+        });
+      } else if (examId) {
+        // Query specific exam alerts
+        result = await listAlerts(examId, {
+          ...(status === "ALL" ? {} : { status }),
+          limit: 200,
+        });
+      } else {
+        // Query all authorized alerts across all sessions
+        result = await listAlerts({
+          ...(status === "ALL" ? {} : { status }),
+          limit: 200,
+        });
+      }
+
+      // Drop responses that do not match the currently active scope (request race prevention)
+      if (activeScopeRef.current.id === currentStamp) {
+        // Filter by lifecycle status if in global scope with a lifecycle filter active
+        if (!selectedSessionId && statusFilter !== "ALL" && groupSessions.length > 0) {
+          const allowedSessionIds = new Set(filteredSessions.map((s) => s.id));
+          result = result.filter(
+            (item) => !item.group_session_id || allowedSessionIds.has(item.group_session_id)
+          );
+        }
+        setAlerts(result);
+      }
     } catch (cause) {
-      if (stamp === alertGeneration.current) setError(apiErrorMessage(cause));
+      if (activeScopeRef.current.id === currentStamp) {
+        setError(apiErrorMessage(cause));
+        // DO NOT wipe alerts on network error; retain previous data
+      }
     } finally {
-      if (stamp === alertGeneration.current) setLoading(false);
+      if (activeScopeRef.current.id === currentStamp) {
+        setLoading(false);
+      }
     }
-  }, [activeSession?.status, assignedKey, examId, selectedSessionId, status]);
+  }, [activeSession?.status, examId, filteredSessions, groupSessions, selectedSessionId, status, statusFilter]);
 
   useEffect(() => {
-    setAlerts([]);
+    if (examLoading) return;
     setError("");
-    setConnection("idle");
-    if (!examId || !assignedIds.has(examId)) return;
     void refreshAlerts();
-    setConnection("connecting");
 
+    // If viewing a completed or cancelled session, do NOT attempt an endless live connection
+    const isCompleted = selectedSessionId && (activeSession?.status === "COMPLETED" || activeSession?.status === "CANCELLED" || activeSession?.status === "CANCELED");
+    const isScheduled = selectedSessionId && activeSession?.status === "SCHEDULED";
+
+    if (isCompleted) {
+      setConnection("historical");
+      return;
+    }
+    if (isScheduled) {
+      setConnection("idle");
+      return;
+    }
+
+    setConnection("connecting");
     const close = subscribeToAlerts(
-      selectedSessionId ? { examId, groupSessionId: selectedSessionId } : examId,
+      selectedSessionId ? { examId: examId || undefined, groupSessionId: selectedSessionId } : (examId || {}),
       (incoming) => {
-        if (incoming.exam_id !== examId) return;
+        if (examId && incoming.exam_id !== examId) return;
         if (selectedSessionId && incoming.group_session_id && incoming.group_session_id !== selectedSessionId) {
           return;
         }
@@ -292,7 +365,7 @@ export default function AlertsCenter() {
       close();
       setConnection("idle");
     };
-  }, [assignedKey, examId, refreshAlerts, selectedSessionId]);
+  }, [activeSession?.status, examId, examLoading, refreshAlerts, selectedSessionId]);
 
 
   const visible = useMemo(() => {
@@ -370,7 +443,8 @@ export default function AlertsCenter() {
   };
 
   const moreThanOnePage = exams.length > 0 && examOffset > 0;
-  const selectedExamAllowed = Boolean(examId && (isAdmin || assignedIds.has(examId)));
+  const isScopeAllowed = !examId || isAdmin || assignedIds.has(examId);
+  const canRaiseManualAlert = Boolean((selectedSessionId || examId) && isScopeAllowed);
 
   return (
     <div className="space-y-6">
@@ -387,7 +461,7 @@ export default function AlertsCenter() {
             </p>
           </div>
         </div>
-        {selectedExamAllowed && (
+        {canRaiseManualAlert && (
           <button
             onClick={() => setShowManualModal(true)}
             className={primaryButton}
@@ -411,19 +485,17 @@ export default function AlertsCenter() {
             onChange={(event) => {
               const newStatus = event.target.value as any;
               setStatusFilter(newStatus);
-              const compatible = groupSessions.filter((s) => {
-                if (newStatus === "ALL") return true;
-                const st = s.status?.toUpperCase();
-                if (newStatus === "CANCELED") return st === "CANCELLED" || st === "CANCELED";
-                return st === newStatus;
-              });
-              if (compatible.length > 0) {
+              if (selectedSessionId) {
+                const compatible = groupSessions.filter((s) => {
+                  if (newStatus === "ALL") return true;
+                  const st = s.status?.toUpperCase();
+                  if (newStatus === "CANCELED") return st === "CANCELLED" || st === "CANCELED";
+                  return st === newStatus;
+                });
                 if (!compatible.some((s) => s.id === selectedSessionId)) {
-                  setSelectedSessionId(compatible[0].id);
-                  setExamId(compatible[0].exam_id);
+                  setSelectedSessionId("");
+                  setExamId("");
                 }
-              } else {
-                setSelectedSessionId("");
               }
             }}
           >
@@ -456,7 +528,7 @@ export default function AlertsCenter() {
           >
             {groupSessions.length > 0 ? (
               <>
-                <option value="">Select an examination session</option>
+                <option value="">ALL EXAMINATIONS {statusFilter !== "ALL" ? `(${statusFilter})` : "(All Lifecycle States)"}</option>
                 {filteredSessions.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.title} — {s.session_code} — {s.scheduled_start ? new Date(s.scheduled_start).toLocaleDateString() : "Date unassigned"} — {s.status}
@@ -465,7 +537,7 @@ export default function AlertsCenter() {
               </>
             ) : (
               <>
-                <option value="">{examLoading ? "Loading assigned exams…" : "Select an exam"}</option>
+                <option value="">ALL EXAMINATIONS (All Assigned Exams)</option>
                 {exams.map((exam) => (
                   <option key={exam.id} value={exam.id}>
                     {exam.title} — {exam.course}
@@ -480,7 +552,7 @@ export default function AlertsCenter() {
           <button
             className={button}
             onClick={() => void refreshAlerts()}
-            disabled={!selectedExamAllowed || loading}
+            disabled={!isScopeAllowed || loading}
           >
             <RefreshCw aria-hidden className="h-3.5 w-3.5" /> Refresh alerts
           </button>
@@ -499,7 +571,7 @@ export default function AlertsCenter() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Title, message, student number, or alert type"
-              disabled={!selectedExamAllowed}
+              disabled={!isScopeAllowed}
             />
           </span>
         </label>
@@ -518,6 +590,8 @@ export default function AlertsCenter() {
                   ? "bg-amber-400"
                   : connection === "reconnecting"
                   ? "bg-purple-400"
+                  : connection === "historical"
+                  ? "bg-sky-400"
                   : "bg-zinc-600"
               }`}
             />
@@ -527,6 +601,8 @@ export default function AlertsCenter() {
               ? "Connecting to live updates"
               : connection === "reconnecting"
               ? "Live updates reconnecting; refreshing saved alerts"
+              : connection === "historical"
+              ? "Completed Examination — Historical Alerts"
               : "Live updates disconnected"}
           </span>
         </div>
@@ -536,12 +612,46 @@ export default function AlertsCenter() {
             {examError}
           </p>
         )}
-        {error && (
-          <p role="alert" className="md:col-span-4 text-xs text-red-300 bg-red-950/40 p-2 border border-red-800">
-            {error}
+        {error && alerts.length > 0 && (
+          <p role="alert" className="md:col-span-4 text-xs text-amber-300 bg-amber-950/40 p-2.5 border border-amber-800 flex items-center justify-between gap-2">
+            <span>Showing previously loaded alerts. Refresh failed: {error}</span>
+            <button
+              type="button"
+              onClick={() => void refreshAlerts()}
+              className="underline hover:text-white font-bold ml-2"
+            >
+              Retry
+            </button>
+          </p>
+        )}
+        {error && alerts.length === 0 && (
+          <p role="alert" className="md:col-span-4 text-xs text-red-300 bg-red-950/40 p-2 border border-red-800 flex items-center justify-between gap-2">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => void refreshAlerts()}
+              className="underline hover:text-white font-bold ml-2"
+            >
+              Retry
+            </button>
           </p>
         )}
       </section>
+
+      {/* Completed Examination Historical Mode Banner */}
+      {activeSession?.status === "COMPLETED" && (
+        <div role="status" className="glass-panel p-4 border border-sky-500/30 bg-sky-950/20 text-sky-200 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+          <div className="flex items-center gap-2">
+            <History className="w-4 h-4 text-sky-400 shrink-0" />
+            <span>
+              <strong>Completed Examination — Historical Alerts Mode</strong> ({activeSession.title} — {activeSession.session_code})
+            </span>
+          </div>
+          <span className="text-white/60">
+            {alerts.length} historical record{alerts.length === 1 ? "" : "s"} archived
+          </span>
+        </div>
+      )}
 
       {/* Empty / Loading States */}
       {!examLoading && !examError && assignedIds.size === 0 && (
@@ -550,7 +660,7 @@ export default function AlertsCenter() {
           administrator if this is unexpected.
         </p>
       )}
-      {!examLoading && !examError && exams.length > 0 && !selectedExamAllowed && (
+      {!examLoading && !examError && exams.length > 0 && !isScopeAllowed && (
         <div role="status" className="glass-panel p-8 text-center text-white/60 font-mono text-xs border border-white/10 space-y-2">
           <ShieldAlert className="w-8 h-8 text-blue-400 mx-auto opacity-70" />
           <p className="font-bold text-white text-sm uppercase">Please Select an Examination</p>
@@ -620,13 +730,13 @@ export default function AlertsCenter() {
         </div>
       )}
 
-      {selectedExamAllowed && loading && activeSession?.status !== "SCHEDULED" && activeSession?.status !== "CANCELLED" && activeSession?.status !== "CANCELED" && (
+      {isScopeAllowed && loading && activeSession?.status !== "SCHEDULED" && activeSession?.status !== "CANCELLED" && activeSession?.status !== "CANCELED" && (
         <p role="status" className="text-sm text-white/70">
           Loading saved alerts…
         </p>
       )}
 
-      {selectedExamAllowed && !loading && visible.length === 0 && activeSession?.status !== "SCHEDULED" && activeSession?.status !== "CANCELLED" && activeSession?.status !== "CANCELED" && (
+      {isScopeAllowed && !loading && visible.length === 0 && activeSession?.status !== "SCHEDULED" && activeSession?.status !== "CANCELLED" && activeSession?.status !== "CANCELED" && (
         <div role="status" className="glass-panel p-6 text-sm text-white/80 space-y-1.5 border border-white/10">
           <p className="font-semibold text-emerald-300 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -635,7 +745,9 @@ export default function AlertsCenter() {
                 ? activeSession?.status === "COMPLETED"
                   ? "No archived incidents recorded for this completed session."
                   : "No alerts recorded for this session."
-                : "No saved alerts for this exam."
+                : examId
+                  ? "No saved alerts for this exam."
+                  : "No alerts recorded across all authorized examinations."
               : "No alerts match these filters."}
           </p>
           <p className="text-xs text-white/60">
@@ -647,7 +759,7 @@ export default function AlertsCenter() {
       )}
 
       {/* Alert Feed List */}
-      {selectedExamAllowed && visible.length > 0 && (
+      {isScopeAllowed && visible.length > 0 && (
         <ul className="space-y-4" aria-label="Exam alert list">
           {visible.map((item) => {
             const isTerminal = item.status === "RESOLVED" || item.status === "DISMISSED";

@@ -39,7 +39,7 @@ const Sidebar = ({ isOpen }) => {
     userRole === "university_admin" ||
     userRole === "exam_admin" ||
     userRole === "admin";
-  const isInvigilator =
+  const _isInvigilator =
     !isAdmin &&
     (hasRole(authorization, ["invigilator"]) || userRole === "invigilator");
 

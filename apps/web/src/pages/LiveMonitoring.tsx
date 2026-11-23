@@ -845,7 +845,8 @@ export default function LiveMonitoring() {
       setAiInferenceActive(false);
       setLaptopTelemetry(null);
       setMobileTelemetry(null);
-      setLiveAlerts([]);
+      setActiveAiAlert(null);
+      setLiveWarnings([]);
       if (laptopOverlayCanvasRef.current) {
         const ctx = laptopOverlayCanvasRef.current.getContext("2d");
         if (ctx) ctx.clearRect(0, 0, laptopOverlayCanvasRef.current.width, laptopOverlayCanvasRef.current.height);

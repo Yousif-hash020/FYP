@@ -81,6 +81,7 @@ export interface ParticipantDetail {
   compliance_score: number;
   total_events: number;
   critical_events: number;
+  face_enrolled?: boolean;
 }
 
 export interface AssignmentHistoryEntry {
@@ -117,6 +118,7 @@ export interface GroupSessionResponse {
   status: string;
   assignment_status: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
   decline_reason?: string;
+  cancellation_reason?: string;
   assigned_at?: string;
   responded_at?: string;
   acceptance_deadline?: string;
@@ -219,12 +221,20 @@ export async function getGroupSession(id: string): Promise<GroupSessionResponse>
 
 export async function respondToAssignment(
   sessionId: string,
-  action: "ACCEPT" | "DECLINE",
+  actionOrPayload: "ACCEPT" | "DECLINE" | { action?: "ACCEPT" | "DECLINE"; status?: string; decline_reason?: string },
   declineReason?: string
 ): Promise<GroupSessionResponse> {
+  let action: "ACCEPT" | "DECLINE" = "ACCEPT";
+  let reason = declineReason;
+  if (typeof actionOrPayload === "object") {
+    action = (actionOrPayload.action || (actionOrPayload.status === "ACCEPTED" ? "ACCEPT" : "DECLINE")) as "ACCEPT" | "DECLINE";
+    reason = actionOrPayload.decline_reason ?? declineReason;
+  } else {
+    action = actionOrPayload;
+  }
   const { data } = await httpClient.post<GroupSessionResponse>(
     `/group-sessions/${sessionId}/respond`,
-    { action, decline_reason: declineReason }
+    { action, decline_reason: reason }
   );
   return data;
 }

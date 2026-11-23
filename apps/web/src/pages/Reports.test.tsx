@@ -41,7 +41,7 @@ const report = {
   overturned_appeals_count: 0,
   distinction_notice: "AI observations are not findings of misconduct without human review.",
   generated_at: "2026-11-12T13:00:00Z",
-} as never;
+};
 
 function renderPage(role: "university_admin" | "reviewer") {
   const authorization = {
@@ -56,7 +56,7 @@ describe("reports", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(listExams).mockResolvedValue({ items: [exam] } as never);
-    vi.mocked(getExamSummary).mockResolvedValue(report);
+    vi.mocked(getExamSummary).mockResolvedValue(report as never);
   });
 
   it("loads a server report and distinguishes AI flags from human-verified outcomes", async () => {

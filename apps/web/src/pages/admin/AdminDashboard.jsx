@@ -23,7 +23,7 @@ import {
   Users,
   Video,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   listExams,
   listGroupSessions,
@@ -45,7 +45,7 @@ const fmt = (d) =>
     : "—";
 
 export default function AdminDashboard() {
-  const navigate = useNavigate();
+  const [nowTime] = useState(() => Date.now());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -123,7 +123,7 @@ export default function AdminDashboard() {
   const upcomingExams = exams.filter(
     (e) =>
       !e.scheduled_start ||
-      new Date(e.scheduled_start).getTime() >= Date.now(),
+      new Date(e.scheduled_start).getTime() >= nowTime,
   ).length;
 
   const recentActivity = sessions.slice(0, 5);

@@ -40,7 +40,6 @@ import {
   getUniversityRoster,
   reassignGroupSession,
   updateGroupSession,
-  updateGroupSessionSchedule,
   getSessionAttendance,
   manualReviewAttendance,
 } from "../../services/groupSessionService";
@@ -60,17 +59,8 @@ const fmt = (d) =>
       })
     : "—";
 
-const toInput = (d) => {
-  if (!d) return "";
-  const date = new Date(d);
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
-    date.getDate()
-  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-};
-
 export default function AdminSessions() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const initialTab = searchParams.get("tab") || "ALL";
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);

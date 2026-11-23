@@ -318,7 +318,7 @@ export default function Reports() {
         </div>
         <div className="flex items-center gap-3">
           <button className={button} onClick={() => void refreshAllData()} disabled={loadingExams || loadingDashboard}>
-            <RefreshCw aria-hidden={`h-4 w-4 ${loadingDashboard ? "animate-spin" : ""}`} /> Refresh Reports
+            <RefreshCw className={`h-4 w-4 ${loadingDashboard ? "animate-spin" : ""}`} aria-hidden="true" /> Refresh Reports
           </button>
         </div>
       </header>

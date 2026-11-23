@@ -71,6 +71,7 @@ export interface CandidateTelemetryDetail {
   writing_detected?: boolean;
   head_pitch: number;
   head_yaw: number;
+  head_roll?: number;
   gaze_direction: string;
   identity_status: string;
   identity_confidence: number;
@@ -141,10 +142,6 @@ export interface FrameInferenceTelemetry {
   pitch?: number;
   yaw?: number;
   device?: string;
-  alert_generated?: boolean;
-  anomaly_type?: string;
-  anomaly_severity?: string;
-  alert_id?: string;
   excluded_proctor_phone?: boolean;
   requires_human_review?: boolean;
   [key: string]: unknown;

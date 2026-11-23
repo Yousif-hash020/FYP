@@ -136,6 +136,7 @@ def create_app(
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         del application
         expiry_task = None
+        warmup_task = None
         try:
             async def _assignment_expiry_worker() -> None:
                 while True:
@@ -151,9 +152,21 @@ def create_app(
                     except Exception as ex_exp:
                         logging.getLogger("neuroproctor.lifecycle").debug("Periodic assignment expiry check error: %s", ex_exp)
 
+            async def _warmup_models_worker() -> None:
+                try:
+                    from neuroproctor.modules.ai_orchestrator.inference_service import CentralFaceAIService
+                    ai_svc = CentralFaceAIService.get_instance()
+                    await asyncio.to_thread(ai_svc.initialize_models)
+                    logging.getLogger("neuroproctor.ai").info("All AI models and university biometric templates pre-warmed on CUDA.")
+                except Exception as ex_warm:
+                    logging.getLogger("neuroproctor.ai").debug("Startup model warmup note: %s", ex_warm)
+
             expiry_task = asyncio.create_task(_assignment_expiry_worker())
+            warmup_task = asyncio.create_task(_warmup_models_worker())
             yield
         finally:
+            if warmup_task is not None and not warmup_task.done():
+                warmup_task.cancel()
             if expiry_task is not None:
                 expiry_task.cancel()
                 try:

@@ -681,6 +681,20 @@ async def run_frame_inference(
     )
 
 
+@router.post("/warmup")
+async def warmup_ai_models() -> dict[str, Any]:
+    """Warm up all 8 AI models and hydrate university biometric templates in GPU memory."""
+    ai_service = CentralFaceAIService.get_instance()
+    if not ai_service._is_initialized:
+        await asyncio.to_thread(ai_service.initialize_models)
+    return {
+        "status": "READY",
+        "initialized": ai_service._is_initialized,
+        "device": getattr(ai_service.adapter, "device", "unknown") if ai_service.adapter else "unknown",
+        "enrolled_templates": len(ai_service.adapter.enrolled_templates) if ai_service.adapter else 0,
+    }
+
+
 @router.get("/sessions/{group_session_id}/inference-metrics")
 async def get_session_inference_metrics(
     group_session_id: UUID,

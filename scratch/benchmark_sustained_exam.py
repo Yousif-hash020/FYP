@@ -103,14 +103,43 @@ async def main():
         )
     print("Warmup complete.")
 
-    num_cycles = 50
+    num_cycles = 300  # 300 frames for prolonged continuous multi-minute stress testing
+
+    # Helper function for rolling FPS windows
+    def compute_rolling_metrics(latencies_ms: list[float], window_sec: float):
+        # latencies in ms
+        window_ms = window_sec * 1000.0
+        rolling_fps_list = []
+        cum_time = 0.0
+        time_stamps = []
+        for l in latencies_ms:
+            cum_time += l
+            time_stamps.append(cum_time)
+
+        # Sliding window over time
+        start_idx = 0
+        for end_idx in range(len(time_stamps)):
+            while time_stamps[end_idx] - time_stamps[start_idx] > window_ms and start_idx < end_idx:
+                start_idx += 1
+            duration_s = (time_stamps[end_idx] - time_stamps[start_idx]) / 1000.0
+            count = end_idx - start_idx + 1
+            if duration_s >= min(1.0, window_sec * 0.5):
+                rolling_fps_list.append(count / duration_s)
+
+        if not rolling_fps_list:
+            return 0.0
+        return float(np.min(rolling_fps_list))
 
     # PHASE A: 1-Candidate Continuous Stream
-    print(f"\n[Phase A: 1-Candidate Continuous Stream ({num_cycles} frames)]...")
+    print(f"\n[Phase A: 1-Candidate Prolonged Stream ({num_cycles} frames)]...")
     latencies_1cand = []
     t_start_1 = time.perf_counter()
+    cpu_measurements_1 = []
 
     for idx in range(num_cycles):
+        if idx % 50 == 0:
+            cpu_measurements_1.append(psutil.cpu_percent(interval=None))
+            print(f"  ... 1-cand progress: {idx}/{num_cycles} frames (Elapsed: {time.perf_counter() - t_start_1:.1f}s)")
         t0 = time.perf_counter()
         res = await ai_service.submit_frame(
             group_session_id=session_uuid,
@@ -126,21 +155,27 @@ async def main():
     fps_1 = num_cycles / elapsed_1
     p95_1 = float(np.percentile(latencies_1cand, 95))
     p99_1 = float(np.percentile(latencies_1cand, 99))
-    min_rolling_fps_1 = float(1000.0 / np.percentile(latencies_1cand, 99))
+    min_5s_fps_1 = compute_rolling_metrics(latencies_1cand, 5.0)
+    min_30s_fps_1 = compute_rolling_metrics(latencies_1cand, 30.0)
 
-    print(f"  -> Processed: {num_cycles} frames in {elapsed_1:.2f}s")
+    print(f"  -> Exact Completed: {num_cycles} frames in {elapsed_1:.2f} seconds")
     print(f"  -> Average FPS: {fps_1:.2f} FPS")
     print(f"  -> Median Latency: {np.median(latencies_1cand):.2f} ms")
     print(f"  -> P95 Latency: {p95_1:.2f} ms")
     print(f"  -> P99 Latency: {p99_1:.2f} ms")
-    print(f"  -> Minimum Rolling FPS: {min_rolling_fps_1:.2f} FPS")
+    print(f"  -> Lowest 5-Second Rolling FPS: {min_5s_fps_1:.2f} FPS")
+    print(f"  -> Lowest 30-Second Rolling FPS: {min_30s_fps_1:.2f} FPS")
 
     # PHASE B: 3-Candidate Continuous Stream
     print(f"\n[Phase B: 3-Candidate Multi-Student Stream ({num_cycles} frames)]...")
     latencies_3cand = []
     t_start_3 = time.perf_counter()
+    cpu_measurements_3 = []
 
     for idx in range(num_cycles):
+        if idx % 50 == 0:
+            cpu_measurements_3.append(psutil.cpu_percent(interval=None))
+            print(f"  ... 3-cand progress: {idx}/{num_cycles} frames (Elapsed: {time.perf_counter() - t_start_3:.1f}s)")
         t0 = time.perf_counter()
         res = await ai_service.submit_frame(
             group_session_id=session_uuid,
@@ -156,14 +191,16 @@ async def main():
     fps_3 = num_cycles / elapsed_3
     p95_3 = float(np.percentile(latencies_3cand, 95))
     p99_3 = float(np.percentile(latencies_3cand, 99))
-    min_rolling_fps_3 = float(1000.0 / np.percentile(latencies_3cand, 99))
+    min_5s_fps_3 = compute_rolling_metrics(latencies_3cand, 5.0)
+    min_30s_fps_3 = compute_rolling_metrics(latencies_3cand, 30.0)
 
-    print(f"  -> Processed: {num_cycles} frames in {elapsed_3:.2f}s")
+    print(f"  -> Exact Completed: {num_cycles} frames in {elapsed_3:.2f} seconds")
     print(f"  -> Average FPS: {fps_3:.2f} FPS")
     print(f"  -> Median Latency: {np.median(latencies_3cand):.2f} ms")
     print(f"  -> P95 Latency: {p95_3:.2f} ms")
     print(f"  -> P99 Latency: {p99_3:.2f} ms")
-    print(f"  -> Minimum Rolling FPS: {min_rolling_fps_3:.2f} FPS")
+    print(f"  -> Lowest 5-Second Rolling FPS: {min_5s_fps_3:.2f} FPS")
+    print(f"  -> Lowest 30-Second Rolling FPS: {min_30s_fps_3:.2f} FPS")
 
     # Memory Check
     final_rss = process.memory_info().rss / (1024 * 1024)

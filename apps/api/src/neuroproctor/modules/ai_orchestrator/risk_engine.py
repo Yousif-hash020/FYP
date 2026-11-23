@@ -90,7 +90,7 @@ class CandidateRiskProfile:
     attendance_status: str = "PENDING_REVIEW"
     provisional_risk_score: int = 0
     max_score: int = 100
-    human_review_status: str = "NO FLAGGED EVENTS"
+    human_review_status: str = "LOW REVIEW PRIORITY"
     active_event_count: int = 0
     dismissed_event_count: int = 0
     resolved_event_count: int = 0
@@ -98,6 +98,17 @@ class CandidateRiskProfile:
     events: list[dict[str, Any]] = field(default_factory=list)
     last_updated_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     policy_version: str = SCORING_POLICY_VERSION
+
+    @property
+    def review_priority_band(self) -> str:
+        """Non-punitive operational triage priority band."""
+        if self.identity_status not in ("MATCH_VERIFIED", "VERIFIED") and self.provisional_risk_score == 0:
+            return "Insufficient Evidence / Not Assessable"
+        if self.provisional_risk_score >= 40:
+            return "High Review Priority"
+        if self.provisional_risk_score >= 20:
+            return "Review Recommended"
+        return "Low Review Priority"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -109,6 +120,7 @@ class CandidateRiskProfile:
             "attendance_status": self.attendance_status,
             "provisional_risk_score": self.provisional_risk_score,
             "max_score": self.max_score,
+            "review_priority_band": self.review_priority_band,
             "human_review_status": self.human_review_status,
             "active_event_count": self.active_event_count,
             "dismissed_event_count": self.dismissed_event_count,
@@ -185,6 +197,29 @@ class CandidateRiskEngine:
         # Compute point contribution under configured policy
         base_weight = self.weights.get(event_type, 5)
 
+        # Episode-level deduplication (NP-INTELLIGENCE-02 P0):
+        # Prevent rapid repetitive score inflation for the same ongoing behavioral episode
+        key = (sid_str, candidate_ident)
+        if candidate_ident and key in self._session_events:
+            existing_evs = self._session_events[key]
+            if event_id in existing_evs:
+                return existing_evs[event_id]
+
+            # Check for identical event within 12-second window
+            now_dt = datetime.now(UTC)
+            for ex_ev in reversed(list(existing_evs.values())):
+                if ex_ev.event_type == event_type and ex_ev.status != "DISMISSED":
+                    try:
+                        ex_ts = datetime.fromisoformat(ex_ev.timestamp)
+                        if (now_dt - ex_ts).total_seconds() < 12.0:
+                            logger.info(
+                                "Episode deduplication: skipped duplicate %s score contribution for candidate %s",
+                                event_type, candidate_ident
+                            )
+                            return ex_ev
+                    except Exception:
+                        pass
+
         event = CandidateRiskEvent(
             event_id=event_id,
             group_session_id=sid_str,
@@ -209,11 +244,85 @@ class CandidateRiskEngine:
             logger.info("Recorded unattributed room-level event %s in session %s", event_type, sid_str)
             return event
 
-        key = (sid_str, candidate_ident)
-        # Deduplicate by event_id
         self._session_events[key][event_id] = event
         logger.info("Recorded candidate event %s for %s in session %s (+%d pts)", event_type, candidate_ident, sid_str, base_weight)
         return event
+
+    def reconstruct_session_from_database(self, group_session_id: str) -> None:
+        """Durable state recovery: reconstructs candidate profiles, events and scores from database."""
+        sid_str = str(group_session_id)
+        try:
+            from uuid import UUID
+            from sqlalchemy import select
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.alerts.models import InvigilatorAlertRow
+            from neuroproctor.modules.demo_university.models import DemoSessionParticipantRow
+
+            try:
+                gs_uuid = UUID(sid_str)
+            except Exception:
+                return
+
+            with DatabaseManager.get_instance().session_scope() as session:
+                # 1. Hydrate candidate roster
+                parts = session.scalars(
+                    select(DemoSessionParticipantRow).where(DemoSessionParticipantRow.group_session_id == gs_uuid)
+                ).all()
+                for p in parts:
+                    self.register_candidate(
+                        group_session_id=sid_str,
+                        student_id=str(p.student_id),
+                        roll_number=str(p.student_number or p.student_id),
+                        student_name=p.student_name,
+                        identity_status="MATCH_VERIFIED" if p.verified_at else "PENDING_VERIFICATION",
+                        attendance_status=p.attendance_status or "PENDING_REVIEW",
+                    )
+
+                # 2. Hydrate persisted alerts
+                alerts = session.scalars(
+                    select(InvigilatorAlertRow)
+                    .where(InvigilatorAlertRow.group_session_id == gs_uuid)
+                    .order_by(InvigilatorAlertRow.created_at.asc())
+                ).all()
+
+                for a in alerts:
+                    pl = a.payload or {}
+                    sig = pl.get("signals", {}) if isinstance(pl, dict) else {}
+                    roll = sig.get("roll_number") or pl.get("roll_number") if isinstance(pl, dict) else None
+                    st_id = str(a.student_id) if a.student_id else None
+                    contrib = (
+                        sig.get("score_contribution")
+                        or (pl.get("score_contribution") if isinstance(pl, dict) else None)
+                        or self.weights.get(a.alert_type, 5)
+                    )
+
+                    event = CandidateRiskEvent(
+                        event_id=str(a.id),
+                        group_session_id=sid_str,
+                        student_id=st_id or str(roll or ""),
+                        roll_number=str(roll or st_id or ""),
+                        track_id=sig.get("track_id") or (pl.get("track_id") if isinstance(pl, dict) else None),
+                        event_type=a.alert_type,
+                        severity=a.severity,
+                        status=a.status,
+                        score_contribution=int(contrib),
+                        timestamp=a.created_at.isoformat() if a.created_at else datetime.now(UTC).isoformat(),
+                        duration_seconds=float(pl.get("duration_seconds", 0.0) if isinstance(pl, dict) else 0.0),
+                        details=a.message or a.title,
+                        evidence_ref=a.evidence_data.get("evidence_ref") if (a.evidence_data and isinstance(a.evidence_data, dict)) else None,
+                        signals=sig,
+                        is_persisted=True,
+                    )
+
+                    if a.alert_type == "phone_detected_room" or not roll or roll.startswith("Track-") or roll in ("Examination-Desk", "Unknown"):
+                        self._unattributed_events[sid_str][str(a.id)] = event
+                    else:
+                        key = (sid_str, str(roll))
+                        self._session_events[key][str(a.id)] = event
+
+                logger.info("Successfully reconstructed %d alerts for session %s from database", len(alerts), sid_str)
+        except Exception as exc:
+            logger.debug("Database reconstruction deferred for session %s: %s", sid_str, exc)
 
     def mark_event_persisted(self, group_session_id: str, event_id: str) -> None:
         sid_str = str(group_session_id)
@@ -224,14 +333,18 @@ class CandidateRiskEngine:
         if event_id in self._unattributed_events.get(sid_str, {}):
             self._unattributed_events[sid_str][event_id].is_persisted = True
 
-    def update_event_status(self, group_session_id: str, event_id: str, new_status: str) -> None:
+    def update_event_status(self, group_session_id: str, event_id: str, new_status: str, notes: str | None = None) -> None:
         sid_str = str(group_session_id)
         for (s, _), ev_map in self._session_events.items():
             if s == sid_str and event_id in ev_map:
                 ev_map[event_id].status = new_status
+                if notes:
+                    ev_map[event_id].details = f"{ev_map[event_id].details} (Review Note: {notes})"
                 return
         if event_id in self._unattributed_events.get(sid_str, {}):
             self._unattributed_events[sid_str][event_id].status = new_status
+            if notes:
+                self._unattributed_events[sid_str][event_id].details = f"{self._unattributed_events[sid_str][event_id].details} (Review Note: {notes})"
 
     def get_candidate_profile(self, group_session_id: str, candidate_ident: str) -> CandidateRiskProfile:
         sid_str = str(group_session_id)
@@ -280,15 +393,17 @@ class CandidateRiskEngine:
 
         capped_score = min(100, score)
 
-        # Human Review Status Label
-        if meta.get("identity_status") not in ("MATCH_VERIFIED", "VERIFIED"):
-            human_status = "INSUFFICIENT COVERAGE" if not all_events else "REVIEW NEEDED"
-        elif active_count == 0 and dismissed_count == 0 and resolved_count == 0:
-            human_status = "NO FLAGGED EVENTS"
-        elif active_count == 0 and (dismissed_count > 0 or resolved_count > 0):
-            human_status = "ALL OBSERVATIONS RESOLVED"
+        # Human Review Status Label (NP-INTELLIGENCE-02)
+        if meta.get("identity_status") not in ("MATCH_VERIFIED", "VERIFIED") and active_count == 0:
+            human_status = "INSUFFICIENT EVIDENCE / NOT ASSESSABLE"
+        elif active_count > 0:
+            human_status = "OBSERVATIONS PENDING REVIEW"
+        elif active_count == 0 and dismissed_count > 0 and resolved_count == 0:
+            human_status = "DISMISSED (BENIGN)"
+        elif active_count == 0 and resolved_count > 0:
+            human_status = "RESOLVED (INVIGILATOR REVIEW)"
         else:
-            human_status = "REVIEW NEEDED"
+            human_status = "LOW REVIEW PRIORITY"
 
         return CandidateRiskProfile(
             student_id=meta.get("student_id", candidate_ident),
@@ -311,7 +426,10 @@ class CandidateRiskEngine:
 
     def get_session_profiles(self, group_session_id: str) -> list[CandidateRiskProfile]:
         sid_str = str(group_session_id)
-        # Collect all candidates known in this session
+        # Automatic DB recovery if session is unhydrated
+        if not any(s == sid_str for (s, _) in self._session_events.keys()):
+            self.reconstruct_session_from_database(sid_str)
+
         candidates: set[str] = set()
         for (s, c) in self._candidate_metadata.keys():
             if s == sid_str:
@@ -325,6 +443,8 @@ class CandidateRiskEngine:
 
     def get_unattributed_events(self, group_session_id: str) -> list[dict[str, Any]]:
         sid_str = str(group_session_id)
+        if sid_str not in self._unattributed_events:
+            self.reconstruct_session_from_database(sid_str)
         evs = list(self._unattributed_events.get(sid_str, {}).values())
         return [ev.to_dict() for ev in sorted(evs, key=lambda x: x.timestamp, reverse=True)]
 
@@ -419,9 +539,30 @@ class ReliableAlertIngestionQueue:
             self.stats["total_enqueued"] += 1
             return True
         except asyncio.QueueFull:
+            sev = str(alert_dict.get("severity", "")).upper()
+            if sev in ("CRITICAL", "HIGH") or "phone" in base_event_type:
+                try:
+                    # Priority backpressure: drop oldest entry to preserve critical phone/identity alert
+                    _ = self._queue.get_nowait()
+                    self._queue.task_done()
+                    self._queue.put_nowait(item)
+                    self.stats["total_enqueued"] += 1
+                    logger.info("Prioritized urgent alert %s by evicting older queue entry.", event_id)
+                    return True
+                except Exception:
+                    pass
             self.stats["total_dropped_overflow"] += 1
             logger.warning("ReliableAlertIngestionQueue full! Dropped alert %s", event_id)
             return False
+
+    async def flush(self, timeout: float = 5.0) -> None:
+        """Waits until all pending queued alerts have been persisted."""
+        if not self._is_running:
+            return
+        try:
+            await asyncio.wait_for(self._queue.join(), timeout=timeout)
+        except Exception as exc:
+            logger.debug("Alert queue flush completed or timed out: %s", exc)
 
     async def _worker_loop(self) -> None:
         while self._is_running:
@@ -441,18 +582,20 @@ class ReliableAlertIngestionQueue:
                     str(item.alert_dict.get("event_id") or ""),
                 )
             except Exception as exc:
-                if item.retry_count < 3:
+                if item.retry_count < 5:
                     item.retry_count += 1
                     self.stats["total_retried"] += 1
-                    logger.warning("Alert persistence failed (%s); retry %d/3 in 0.5s", exc, item.retry_count)
-                    await asyncio.sleep(0.5)
+                    is_lock = "locked" in str(exc).lower() or "busy" in str(exc).lower()
+                    delay = min(2.0, (0.15 if is_lock else 0.3) * (2 ** (item.retry_count - 1)))
+                    logger.warning("Alert persistence failed (%s); retry %d/5 in %.2fs", exc, item.retry_count, delay)
+                    await asyncio.sleep(delay)
                     try:
                         self._queue.put_nowait(item)
                     except asyncio.QueueFull:
                         self.stats["total_failed"] += 1
                 else:
                     self.stats["total_failed"] += 1
-                    logger.error("Alert persistence permanently failed after 3 retries: %s", exc)
+                    logger.error("Alert persistence permanently failed after 5 retries: %s", exc)
             finally:
                 self._queue.task_done()
 

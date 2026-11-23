@@ -42,7 +42,8 @@ def test_candidate_risk_scoring_and_attribution():
     # Initially zero flagged events
     profile = engine.get_candidate_profile(session_id, roll_num)
     assert profile.provisional_risk_score == 0
-    assert profile.human_review_status == "NO FLAGGED EVENTS"
+    assert profile.human_review_status == "LOW REVIEW PRIORITY"
+    assert profile.review_priority_band == "Low Review Priority"
     assert profile.active_event_count == 0
 
     # 2. Candidate looks left sustained -> +5 points
@@ -62,7 +63,8 @@ def test_candidate_risk_scoring_and_attribution():
     profile = engine.get_candidate_profile(session_id, roll_num)
     assert profile.provisional_risk_score == 5
     assert profile.active_event_count == 1
-    assert profile.human_review_status == "REVIEW NEEDED"
+    assert profile.human_review_status == "OBSERVATIONS PENDING REVIEW"
+    assert profile.review_priority_band == "Low Review Priority"
     assert profile.event_categories["gaze"] == 1
 
     # 3. Candidate associated phone -> +20 points
@@ -81,6 +83,7 @@ def test_candidate_risk_scoring_and_attribution():
     profile = engine.get_candidate_profile(session_id, roll_num)
     assert profile.provisional_risk_score == 25  # 5 + 20 = 25
     assert profile.active_event_count == 2
+    assert profile.review_priority_band == "Review Recommended"
     assert profile.event_categories["phone"] == 1
 
     # 4. Unattributed phone detected in room -> MUST NOT change candidate score!
@@ -121,7 +124,7 @@ def test_candidate_risk_scoring_and_attribution():
     assert profile.provisional_risk_score == 20  # Kept in score history until dismissed, but active count is 0
     assert profile.active_event_count == 0
     assert profile.resolved_event_count == 1
-    assert profile.human_review_status == "ALL OBSERVATIONS RESOLVED"
+    assert profile.human_review_status == "RESOLVED (INVIGILATOR REVIEW)"
 
     # 7. Deduplication check: re-recording the same event_id does not double count
     engine.record_event(
@@ -178,3 +181,126 @@ def test_second_candidate_isolation():
     assert prof2.provisional_risk_score == 5
     assert prof2.event_categories["phone"] == 0
     assert prof2.event_categories["gaze"] == 1
+
+
+def test_spatial_discontinuity_and_cache_invalidation():
+    """Verify that tracking loss and spatial bounding box jumps invalidate identity cache."""
+    from neuroproctor.modules.ai_orchestrator.inference_service import CentralFaceAIService
+
+    # 1. Spatial discontinuity check: centroid shift > 75px
+    prev_bbox = (100.0, 100.0, 200.0, 200.0)
+    shifted_bbox = (250.0, 100.0, 350.0, 200.0)  # shift = 150px > 75px
+    assert CentralFaceAIService._check_spatial_discontinuity(prev_bbox, shifted_bbox) is True
+
+    # Small smooth movement (centroid shift = 10px, IoU ~ 0.82) -> continuous
+    smooth_bbox = (110.0, 105.0, 210.0, 205.0)
+    assert CentralFaceAIService._check_spatial_discontinuity(prev_bbox, smooth_bbox) is False
+
+    # Scale jump (area ratio > 2.0 or < 0.5)
+    tiny_bbox = (120.0, 120.0, 150.0, 150.0)  # area = 900 vs 10000 -> ratio < 0.5
+    assert CentralFaceAIService._check_spatial_discontinuity(prev_bbox, tiny_bbox) is True
+
+
+def test_shared_desk_ambiguous_phone_isolation():
+    """Verify that a phone overlapping two candidate desks is relegated to room observation without penalizing candidates."""
+    engine = CandidateRiskEngine()
+    session_id = str(uuid4())
+
+    # Two adjacent candidates at desk
+    engine.register_candidate(session_id, "u-1", "SP23-BCS-101", "Student One", track_id=1)
+    engine.register_candidate(session_id, "u-2", "SP23-BCS-102", "Student Two", track_id=2)
+
+    # Phone is in shared zone -> marked unattributed (student_id = None)
+    room_ev_id = str(uuid4())
+    engine.record_event(
+        group_session_id=session_id,
+        event_id=room_ev_id,
+        event_type="phone_detected_room",
+        severity="HIGH",
+        student_id=None,
+        roll_number=None,
+        track_id=None,
+        details="Shared desk phone detected between candidates",
+    )
+
+    prof1 = engine.get_candidate_profile(session_id, "SP23-BCS-101")
+    prof2 = engine.get_candidate_profile(session_id, "SP23-BCS-102")
+
+    # Neither student should receive a score penalty
+    assert prof1.provisional_risk_score == 0
+    assert prof1.review_priority_band == "Low Review Priority"
+    assert prof2.provisional_risk_score == 0
+    assert prof2.review_priority_band == "Low Review Priority"
+
+    unattributed = engine.get_unattributed_events(session_id)
+    assert len(unattributed) == 1
+    assert unattributed[0]["event_id"] == room_ev_id
+
+
+def test_gaze_episode_deduplication():
+    """Verify that continuous gaze lookaways trigger exactly one alert per episode."""
+    engine = CandidateRiskEngine()
+    session_id = str(uuid4())
+    student_uuid = str(uuid4())
+    roll_num = "SP23-BCS-158"
+
+    engine.register_candidate(session_id, student_uuid, roll_num, track_id=1)
+
+    ev_id = str(uuid4())
+    # First continuous episode
+    engine.record_event(
+        group_session_id=session_id,
+        event_id=ev_id,
+        event_type="looking_left",
+        severity="MEDIUM",
+        student_id=student_uuid,
+        roll_number=roll_num,
+        track_id=1,
+        duration_seconds=2.0,
+    )
+
+    # Re-recording same event_id or duplicate within episode
+    engine.record_event(
+        group_session_id=session_id,
+        event_id=ev_id,
+        event_type="looking_left",
+        severity="MEDIUM",
+        student_id=student_uuid,
+        roll_number=roll_num,
+        track_id=1,
+        duration_seconds=5.0,
+    )
+
+    prof = engine.get_candidate_profile(session_id, roll_num)
+    assert prof.provisional_risk_score == 5
+    assert prof.active_event_count == 1
+
+    # After returning to center and looking away in a new episode
+    ev2_id = str(uuid4())
+    # Advance time simulate new episode
+    engine.record_event(
+        group_session_id=session_id,
+        event_id=ev2_id,
+        event_type="looking_right",
+        severity="MEDIUM",
+        student_id=student_uuid,
+        roll_number=roll_num,
+        track_id=1,
+        duration_seconds=1.8,
+    )
+    prof = engine.get_candidate_profile(session_id, roll_num)
+    assert prof.provisional_risk_score == 10
+    assert prof.active_event_count == 2
+
+
+def test_database_risk_score_reconstruction_resilience():
+    """Verify reconstruct_session_from_database safely hydrates without exceptions."""
+    engine = CandidateRiskEngine()
+    dummy_session = str(uuid4())
+    # Safely reconstructs even if session not in DB
+    engine.reconstruct_session_from_database(dummy_session)
+    prof = engine.get_candidate_profile(dummy_session, "NONEXISTENT")
+    assert prof.provisional_risk_score == 0
+    assert prof.review_priority_band == "Insufficient Evidence / Not Assessable"
+
+

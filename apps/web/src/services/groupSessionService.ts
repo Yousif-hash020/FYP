@@ -563,6 +563,7 @@ export interface CandidateRiskProfile {
   identity_status: string;
   attendance_status: string;
   provisional_risk_score: number;
+  review_priority_band?: string;
   max_score: number;
   human_review_status: string;
   active_event_count: number;

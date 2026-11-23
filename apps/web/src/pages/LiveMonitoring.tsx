@@ -800,7 +800,7 @@ export default function LiveMonitoring() {
     setRiskActionSubmitting(true);
     setRiskActionError("");
     try {
-      await resolveAlert(eventId, reason || "Candidate verified compliant by invigilator");
+      await resolveAlert(eventId, reason || "Observation resolved non-violative by invigilator");
       await Promise.all([
         fetchCandidateRisk(activeSession.id),
         refreshPersistedAlerts(),
@@ -2519,7 +2519,7 @@ export default function LiveMonitoring() {
                                 <div className="flex items-center gap-1 flex-wrap max-w-xs">
                                   {activeEvents.length === 0 ? (
                                     <span className="text-[10px] text-emerald-400 flex items-center gap-1">
-                                      <CheckCircle2 className="w-3 h-3" /> Nominal Focus
+                                      <CheckCircle2 className="w-3 h-3" /> Low Review Priority
                                     </span>
                                   ) : (
                                     activeEvents.map((evt) => (
@@ -2541,16 +2541,24 @@ export default function LiveMonitoring() {
                               <td className="py-2 px-2 text-center">
                                 <div className="inline-flex items-center gap-1.5">
                                   <span className={`px-2 py-0.5 rounded text-xs font-black ${
-                                    isHigh
-                                      ? "bg-red-600 text-white animate-pulse"
-                                      : isMed
-                                        ? "bg-amber-500 text-black font-bold"
-                                        : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                                    p.review_priority_band === "Insufficient Evidence / Not Assessable"
+                                      ? "bg-white/10 text-white/50 border border-white/20"
+                                      : isHigh
+                                        ? "bg-red-600 text-white animate-pulse"
+                                        : isMed
+                                          ? "bg-amber-500 text-black font-bold"
+                                          : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
                                   }`}>
-                                    {p.provisional_risk_score}
+                                    {p.review_priority_band === "Insufficient Evidence / Not Assessable" ? "N/A" : p.provisional_risk_score}
                                   </span>
                                   <span className="text-[9px] text-white/50 uppercase font-bold">
-                                    {isHigh ? "High" : isMed ? "Review" : "Nominal"}
+                                    {p.review_priority_band === "Insufficient Evidence / Not Assessable"
+                                      ? "Unassessable"
+                                      : isHigh
+                                        ? "High Priority"
+                                        : isMed
+                                          ? "Review"
+                                          : "Low Priority"}
                                   </span>
                                 </div>
                               </td>
@@ -2801,7 +2809,7 @@ export default function LiveMonitoring() {
                             No Active Anomalies
                           </p>
                           <p className="text-[10px] text-white/40 font-mono max-w-[200px] mx-auto">
-                            All detected candidates verified and compliant with examination regulations.
+                            No active behavioral flags requiring invigilator review.
                           </p>
                         </div>
                       ) : (
@@ -3716,7 +3724,7 @@ export default function LiveMonitoring() {
                   {selectedRiskCandidate.provisional_risk_score} <span className="text-xs text-white/40 font-normal">/ {selectedRiskCandidate.max_score || 100}</span>
                 </div>
                 <div className="text-[9px] uppercase tracking-wider text-white/60 mt-0.5 font-bold">
-                  {selectedRiskCandidate.provisional_risk_score >= 40 ? "HIGH PRIORITY" : selectedRiskCandidate.provisional_risk_score >= 20 ? "ATTENTION NEEDED" : "NOMINAL COMPLIANCE"}
+                  {selectedRiskCandidate.review_priority_band || (selectedRiskCandidate.provisional_risk_score >= 40 ? "HIGH REVIEW PRIORITY" : selectedRiskCandidate.provisional_risk_score >= 20 ? "REVIEW RECOMMENDED" : "LOW REVIEW PRIORITY")}
                 </div>
               </div>
 
@@ -3910,10 +3918,10 @@ export default function LiveMonitoring() {
                               <button
                                 type="button"
                                 disabled={riskActionSubmitting}
-                                onClick={() => void handleResolveRiskEvent(evt.event_id, "Candidate verified compliant")}
+                                onClick={() => void handleResolveRiskEvent(evt.event_id, "Observation resolved non-violative by invigilator")}
                                 className="px-2.5 py-1 bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/50 text-emerald-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
                               >
-                                <Check className="w-3 h-3 text-emerald-400" /> Mark Compliant
+                                <Check className="w-3 h-3 text-emerald-400" /> Resolve / Non-Violative
                               </button>
                             </div>
                           )}

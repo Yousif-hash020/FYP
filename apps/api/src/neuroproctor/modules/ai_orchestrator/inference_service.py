@@ -27,6 +27,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import collections
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 import logging
@@ -196,6 +197,25 @@ class CentralFaceAIService:
     """Singleton managing warm AI model instances, frame queuing, and proctoring alert dispatch."""
 
     _instance: CentralFaceAIService | None = None
+
+    @staticmethod
+    def _check_spatial_discontinuity(prev_bbox: tuple[float, float, float, float], curr_bbox: tuple[float, float, float, float]) -> bool:
+        """Check for spatial discontinuity: centroid shift > 75px, IoU < 0.25, or scale jump."""
+        bx1, by1, bx2, by2 = curr_bbox
+        cx1, cy1, cx2, cy2 = prev_bbox
+        ixA, iyA = max(bx1, cx1), max(by1, cy1)
+        ixB, iyB = min(bx2, cx2), min(by2, cy2)
+        inter = max(0.0, ixB - ixA) * max(0.0, iyB - iyA)
+        area_curr = max(1.0, (bx2 - bx1) * (by2 - by1))
+        area_prev = max(1.0, (cx2 - cx1) * (cy2 - cy1))
+        iou = inter / (area_curr + area_prev - inter)
+
+        curr_cx, curr_cy = (bx1 + bx2) / 2.0, (by1 + by2) / 2.0
+        prev_cx, prev_cy = (cx1 + cx2) / 2.0, (cy1 + cy2) / 2.0
+        dist_shift = float(np.sqrt((curr_cx - prev_cx) ** 2 + (curr_cy - prev_cy) ** 2))
+        scale_ratio = area_curr / area_prev
+
+        return bool((dist_shift > 75.0 and iou < 0.25) or scale_ratio < 0.40 or scale_ratio > 2.5)
 
     def __init__(self) -> None:
         self.adapter: UnifiedFacialAIAdapter | None = None
@@ -528,6 +548,13 @@ class CentralFaceAIService:
         is_live_session = (session_status in ("LIVE", "IN_PROGRESS"))
         active_gallery, part_metadata = self._get_cached_session_gallery(req.group_session_id)
 
+        # Session cache isolation (NP-INTELLIGENCE-02 P0):
+        # Purge any stale verified tracks from different sessions to prevent identity leak
+        if req.group_session_id:
+            stale_track_keys = [k for k in self._track_verified_cache.keys() if k[0] != req.group_session_id]
+            for sk in stale_track_keys:
+                del self._track_verified_cache[sk]
+
         # 3. Candidate-Wise Behaviour Analysis (Item 3)
         candidate_observations: list[CandidateObservation] = []
         any_writing_in_frame = False
@@ -536,23 +563,74 @@ class CentralFaceAIService:
         # Identify candidate desk regions & associate answer sheet
         paper_bbox = sheet_res.paper_bbox if sheet_res.detected else None
 
-        for idx, tf in enumerate(tracked_faces):
+        # Pre-compute spatial candidate desk profiles for conservative global phone attribution
+        candidate_spatial_profiles = []
+        for c_idx, tf in enumerate(tracked_faces):
             fx1, fy1, fx2, fy2 = tf.bbox
-            fw = fx2 - fx1
-            fh = fy2 - fy1
-
-            # Candidate Desk ROI: Derived downwards and outwards from candidate face position
+            fw = max(1.0, fx2 - fx1)
+            fh = max(1.0, fy2 - fy1)
             desk_roi = (
                 max(0.0, fx1 - 1.20 * fw),
                 min(float(h_img), fy2),
                 min(float(w_img), fx2 + 1.20 * fw),
                 min(float(h_img), fy2 + 3.0 * fh),
             )
+            candidate_spatial_profiles.append({
+                "idx": c_idx,
+                "track_id": tf.track_id,
+                "bbox": tf.bbox,
+                "desk_roi": desk_roi,
+                "fcx": (fx1 + fx2) / 2.0,
+                "fcy": (fy1 + fy2) / 2.0,
+                "diag": np.sqrt(fw ** 2 + fh ** 2),
+            })
 
-            # Spatial association with answer sheet: Does paper overlap candidate desk ROI?
+        # Global, Conservative Mobile Phone Spatial Assignment (NP-INTELLIGENCE-02 P0):
+        # If a phone overlaps multiple candidates' desks (shared desk / close neighbors) -> AMBIGUOUS -> session-level room phone
+        # If a phone is in aisle / outside desks -> session-level room phone
+        # If exactly 1 candidate matches -> eligible for candidate attribution (verified upon identity confirmation)
+        candidate_attributed_phones: dict[int, list[Any]] = defaultdict(list)
+        unattributed_room_phones: list[Any] = []
+
+        for ph_item in detected_phones:
+            phone_box = ph_item[0] if (isinstance(ph_item, (tuple, list)) and len(ph_item) == 2 and isinstance(ph_item[0], (tuple, list, np.ndarray))) else ph_item
+            pbx1, pby1, pbx2, pby2 = phone_box.bbox if hasattr(phone_box, "bbox") else phone_box
+            pcx, pcy = (pbx1 + pbx2) / 2.0, (pby1 + pby2) / 2.0
+
+            matched_cands = []
+            for prof in candidate_spatial_profiles:
+                droi = prof["desk_roi"]
+                in_desk = (droi[0] <= pcx <= droi[2] and droi[1] <= pcy <= droi[3])
+                dist_norm = np.sqrt((pcx - prof["fcx"]) ** 2 + (pcy - prof["fcy"]) ** 2) / max(1.0, prof["diag"])
+                in_reach = dist_norm < 0.35
+                fbx1, fby1, fbx2, fby2 = prof["bbox"]
+                overlap = not (pbx2 < fbx1 or pbx1 > fbx2 or pby2 < fby1 or pby1 > fby2)
+                if in_desk or in_reach or overlap:
+                    matched_cands.append(prof["track_id"])
+
+            if len(matched_cands) == 1:
+                candidate_attributed_phones[matched_cands[0]].append(phone_box)
+            else:
+                # 0 candidates (aisle/corridor) or >= 2 candidates (shared desk ambiguity):
+                # Isolate as room observation: student_id = null, individual scores unaffected
+                unattributed_room_phones.append(phone_box)
+                if len(matched_cands) > 1:
+                    logger.info(
+                        "Shared-desk / close-proximity ambiguous phone detected near candidates %s; isolating as room observation.",
+                        matched_cands
+                    )
+
+        for idx, tf in enumerate(tracked_faces):
+            fx1, fy1, fx2, fy2 = tf.bbox
+            fw = max(1.0, fx2 - fx1)
+            fh = max(1.0, fy2 - fy1)
+            diag = np.sqrt(fw ** 2 + fh ** 2)
+
+            desk_roi = candidate_spatial_profiles[idx]["desk_roi"]
+
+            # Spatial association with answer sheet
             has_paper = False
             if sheet_res.detected and paper_bbox:
-                # Check bounding box intersection
                 px1, py1, px2, py2 = paper_bbox
                 ixA = max(desk_roi[0], px1)
                 iyA = max(desk_roi[1], py1)
@@ -570,7 +648,6 @@ class CentralFaceAIService:
             prev_cand_state = self._candidate_states.get(cand_state_key)
             now_ts = time.time()
 
-            # For multiple candidates, round-robin heavy pose/gaze inference across frames (maintain 20-30 FPS)
             should_run_detailed_pose = (
                 len(tracked_faces) <= 1
                 or prev_cand_state is None
@@ -605,58 +682,23 @@ class CentralFaceAIService:
                 pitch, yaw, roll = 0.0, 0.0, 0.0
                 raw_gaze = "FORWARD"
 
-            # Confident downward gaze direction classification (NP-BUG-14)
-            if raw_gaze in ("ANSWER_SHEET", "LOOKING_DOWN") or (pitch < -10.0 and abs(yaw) <= 28.0):
+            if raw_gaze in ("ANSWER_SHEET", "LOOKING_DOWN") or (pitch < -10.0 and abs(yaw) <= 20.0):
                 gaze_dir = "LOOKING_DOWN"
             elif raw_gaze in ("SCREEN", "FORWARD"):
                 gaze_dir = "SCREEN"
             else:
                 gaze_dir = raw_gaze
 
-            # Candidate Writing Posture Classification:
-            # Downward head pitch (< -8 deg) or downward gaze towards paper on desk
-            is_writing = (pitch < -8.0 or raw_gaze in ("ANSWER_SHEET", "LOOKING_DOWN")) and has_paper
+            # Calibrated Writing Posture Classification (NP-INTELLIGENCE-02 P0):
+            # Requires physical paper detected, significant downward pitch (<= -10 deg) or downward gaze,
+            # centered orientation (|yaw| <= 20 deg), positioned over desk ROI.
+            is_writing = (
+                has_paper
+                and (pitch <= -10.0 or raw_gaze in ("ANSWER_SHEET", "LOOKING_DOWN"))
+                and abs(yaw) <= 20.0
+            )
             if is_writing:
                 any_writing_in_frame = True
-
-            # Check if an unauthorized mobile phone is associated with this candidate (NP-BUG-12)
-            candidate_phone = False
-            for ph_item in detected_phones:
-                phone_box = ph_item[0] if (isinstance(ph_item, (tuple, list)) and len(ph_item) == 2 and isinstance(ph_item[0], (tuple, list, np.ndarray))) else ph_item
-                pbx1, pby1, pbx2, pby2 = phone_box.bbox if hasattr(phone_box, "bbox") else phone_box
-                pcx, pcy = (pbx1 + pbx2) / 2.0, (pby1 + pby2) / 2.0
-                # A. Inside candidate desk ROI
-                if (desk_roi[0] <= pcx <= desk_roi[2] and desk_roi[1] <= pcy <= desk_roi[3]):
-                    candidate_phone = True
-                    break
-                # B. Immediate hand-reach proximity to candidate face center
-                fcx, fcy = (fx1 + fx2) / 2.0, (fy1 + fy2) / 2.0
-                dist_norm = np.sqrt((pcx - fcx) ** 2 + (pcy - fcy) ** 2) / max(1.0, diag)
-                if dist_norm < 0.35:
-                    candidate_phone = True
-                    break
-                # C. Direct bounding box overlap with candidate face (holding phone to ear/face)
-                if not (pbx2 < fx1 or pbx1 > fx2 or pby2 < fy1 or pby1 > fy2):
-                    candidate_phone = True
-                    break
-
-            # Calculate individual suspicion score
-            c_suspicion = 0.0
-            behavior_state = "NORMAL_EXAMINATION_FOCUS"
-            requires_review = False
-
-            if candidate_phone:
-                behavior_state = "UNAUTHORIZED_PHONE_PROXIMITY"
-                c_suspicion = 85.0
-                requires_review = True
-            elif is_writing:
-                behavior_state = "NORMAL_WRITING_AT_DESK"
-                c_suspicion = 0.0
-                requires_review = False  # NEVER FLAG NORMAL WRITING
-            elif gaze_dir in ("LOOKING_LEFT", "LOOKING_RIGHT") and abs(yaw) > 28.0:
-                behavior_state = "PROTRACTED_OFFSCREEN_GAZE"
-                c_suspicion = 45.0
-                requires_review = True
 
             # Identity Verification: match against enrolled biometric templates
             id_status = "NOT_ENROLLED"
@@ -667,40 +709,64 @@ class CentralFaceAIService:
             canonical_roll = None
             best_sim = -1.0
 
-            # Multi-tiered track verification cache (NP-INTELLIGENCE-01)
-            # - MATCH_VERIFIED: 30.0s cache
-            # - INCONCLUSIVE / MISMATCH / NOT_ENROLLED: 3.0s cache (prevents frame-by-frame storm)
+            # Safe Identity Track Cache with Invalidation Safeguards (NP-INTELLIGENCE-02 P0)
+            # Invalidate immediately on tracking loss, track ID recycling, or spatial discontinuity
             track_cache_key = (req.group_session_id, tf.track_id) if req.group_session_id else None
             cached_track = self._track_verified_cache.get(track_cache_key) if track_cache_key else None
             is_cached_valid = False
+
             if cached_track is not None:
-                cached_age = now_ts - cached_track[0]
-                cached_status = cached_track[1]
-                if cached_status == "MATCH_VERIFIED" and cached_age < 30.0:
+                cached_age = now_ts - cached_track.get("timestamp", 0)
+                cached_status = cached_track.get("status")
+                last_fidx = cached_track.get("last_frame_idx", req.frame_idx)
+                cached_bbox = cached_track.get("last_bbox")
+
+                # 1. TTL Check (20s verified, 3s negative)
+                if cached_status == "MATCH_VERIFIED" and cached_age < 20.0:
                     is_cached_valid = True
                 elif cached_status in ("INCONCLUSIVE", "MISMATCH_ALERT", "NOT_ENROLLED", "UNAVAILABLE") and cached_age < 3.0:
                     is_cached_valid = True
 
+                # 2. Tracking Loss Guard: if track disappeared for > 8 frames, force re-verification
+                if is_cached_valid and (req.frame_idx - last_fidx > 8):
+                    is_cached_valid = False
+                    del self._track_verified_cache[track_cache_key]
+                    logger.info("Track %s was lost for %d frames; identity cache invalidated.", tf.track_id, req.frame_idx - last_fidx)
+
+                # 3. Spatial Discontinuity Guard: check IoU and centroid shift against track ID reuse / person substitution
+                if is_cached_valid and cached_bbox:
+                    if self._check_spatial_discontinuity(cached_bbox, tf.bbox):
+                        is_cached_valid = False
+                        del self._track_verified_cache[track_cache_key]
+                        logger.warning(
+                            "Track %s spatial discontinuity detected; identity cache invalidated to prevent roll-number inheritance.",
+                            tf.track_id
+                        )
+
             if is_cached_valid and cached_track:
-                _, cached_status, cached_roll, cached_uuid, cached_name, cached_sim = cached_track
-                id_status = cached_status
-                canonical_roll = cached_roll
-                matched_uuid = cached_uuid
-                matched_name = cached_name
-                best_sim = cached_sim
+                id_status = cached_track["status"]
+                canonical_roll = cached_track["roll_number"]
+                matched_uuid = cached_track["student_uuid"]
+                matched_name = cached_track["student_name"]
+                best_sim = cached_track["similarity"]
                 id_conf = round(best_sim, 3) if best_sim >= 0 else 0.0
-                if cached_status == "MATCH_VERIFIED":
+
+                # Update spatial continuity anchor
+                cached_track["last_bbox"] = tf.bbox
+                cached_track["last_frame_idx"] = req.frame_idx
+
+                if id_status == "MATCH_VERIFIED":
                     tf.verified = True
-                    tf.student_id = cached_roll
-                    setattr(tf, "student_uuid", cached_uuid)
-                    setattr(tf, "student_name", cached_name)
+                    tf.student_id = canonical_roll
+                    setattr(tf, "student_uuid", matched_uuid)
+                    setattr(tf, "student_name", matched_name)
                     id_reason = f"Biometric identity verified: {canonical_roll} (sim: {best_sim:.2f})"
-                elif cached_status == "MISMATCH_ALERT":
+                elif id_status == "MISMATCH_ALERT":
                     id_reason = f"Confirmed identity mismatch: similarity {best_sim:.2f}"
                 else:
-                    id_reason = f"Biometric verification: {cached_status.lower()}"
+                    id_reason = f"Biometric verification: {id_status.lower()}"
             elif active_gallery and hasattr(self.adapter, "verification"):
-                # Multi-candidate rate-limiting: at most 1 ArcFace verification per frame to avoid CPU/GPU contention
+                # Multi-candidate rate-limiting: at most 1 ArcFace verification per frame
                 should_run_arcface = (idx == (self._biometric_round_robin_idx % max(1, len(tracked_faces)))) or len(tracked_faces) <= 1
                 if should_run_arcface:
                     try:
@@ -733,9 +799,16 @@ class CentralFaceAIService:
                             id_conf = round(best_sim, 3)
                             id_reason = f"Biometric identity verified: {canonical_roll} (sim: {best_sim:.2f})"
                             if track_cache_key:
-                                self._track_verified_cache[track_cache_key] = (
-                                    now_ts, "MATCH_VERIFIED", canonical_roll, matched_uuid, matched_name, best_sim
-                                )
+                                self._track_verified_cache[track_cache_key] = {
+                                    "timestamp": now_ts,
+                                    "status": "MATCH_VERIFIED",
+                                    "roll_number": canonical_roll,
+                                    "student_uuid": matched_uuid,
+                                    "student_name": matched_name,
+                                    "similarity": best_sim,
+                                    "last_bbox": tf.bbox,
+                                    "last_frame_idx": req.frame_idx,
+                                }
                             # Record automatic face-verified attendance (only once per student in LIVE session)
                             if is_live_session and req.group_session_id and canonical_roll:
                                 att_key = (req.group_session_id, canonical_roll)
@@ -757,22 +830,29 @@ class CentralFaceAIService:
                             id_conf = round(best_sim, 3)
                             id_reason = f"Confirmed identity mismatch: similarity {best_sim:.2f} < {mismatch_thresh:.2f}"
                             if track_cache_key:
-                                self._track_verified_cache[track_cache_key] = (
-                                    now_ts, "MISMATCH_ALERT", canonical_roll, matched_uuid, matched_name, best_sim
-                                )
+                                self._track_verified_cache[track_cache_key] = {
+                                    "timestamp": now_ts,
+                                    "status": "MISMATCH_ALERT",
+                                    "roll_number": canonical_roll,
+                                    "student_uuid": matched_uuid,
+                                    "student_name": matched_name,
+                                    "similarity": best_sim,
+                                    "last_bbox": tf.bbox,
+                                    "last_frame_idx": req.frame_idx,
+                                }
                             if is_live_session:
                                 ev_id = str(uuid4())
                                 alert_payload = {
                                     "event_id": ev_id,
                                     "candidate_track_id": tf.track_id,
-                                    "student_id": tf.student_id or f"Track-{tf.track_id}",
+                                    "student_id": canonical_roll or f"Track-{tf.track_id}",
                                     "roll_number": canonical_roll,
                                     "group_session_id": str(req.group_session_id),
                                     "camera_source": req.camera_source,
                                     "event_type": "identity_mismatch",
                                     "severity": "HIGH",
-                                    "title": f"Identity Mismatch: Track #{tf.track_id}",
-                                    "message": f"Biometric face probe failed verification (similarity {best_sim:.2f} < {mismatch_thresh:.2f}). Requires invigilator review.",
+                                    "title": f"Biometric Mismatch: Track #{tf.track_id}",
+                                    "message": f"Candidate similarity {best_sim:.2f} is below mismatch threshold ({mismatch_thresh:.2f}).",
                                     "timestamp": datetime.now(UTC).isoformat(),
                                     "is_test_mode": is_test_mode,
                                     "score_contribution": 15,
@@ -806,22 +886,35 @@ class CentralFaceAIService:
                             id_conf = round(best_sim, 3) if best_sim >= 0 else 0.0
                             id_reason = f"Inconclusive face match: similarity {id_conf:.2f} (threshold: {prod_thresh:.2f})"
                             if track_cache_key:
-                                self._track_verified_cache[track_cache_key] = (
-                                    now_ts, "INCONCLUSIVE", None, None, None, best_sim
-                                )
+                                self._track_verified_cache[track_cache_key] = {
+                                    "timestamp": now_ts,
+                                    "status": "INCONCLUSIVE",
+                                    "roll_number": None,
+                                    "student_uuid": None,
+                                    "student_name": None,
+                                    "similarity": best_sim,
+                                    "last_bbox": tf.bbox,
+                                    "last_frame_idx": req.frame_idx,
+                                }
                     except Exception as ex_ver:
                         logger.debug("Biometric matching failed for track %s: %s", tf.track_id, ex_ver)
                         id_status = "UNAVAILABLE"
                         id_conf = 0.0
                         id_reason = "Face landmark extraction unavailable"
                         if track_cache_key:
-                            self._track_verified_cache[track_cache_key] = (
-                                now_ts, "UNAVAILABLE", None, None, None, -1.0
-                            )
+                            self._track_verified_cache[track_cache_key] = {
+                                "timestamp": now_ts,
+                                "status": "UNAVAILABLE",
+                                "roll_number": None,
+                                "student_uuid": None,
+                                "student_name": None,
+                                "similarity": -1.0,
+                                "last_bbox": tf.bbox,
+                                "last_frame_idx": req.frame_idx,
+                            }
                 else:
                     id_status = "PENDING_VERIFICATION"
                     id_conf = 0.0
-                    id_reason = "Biometric verification queued for next frame"
             elif not req.group_session_id:
                 id_status = "NOT_ENROLLED"
                 id_conf = 0.0
@@ -830,6 +923,43 @@ class CentralFaceAIService:
                 id_status = "NOT_ENROLLED"
                 id_conf = 0.0
                 id_reason = "No enrolled template in session"
+
+            # Conservative Phone Attribution Validation (NP-INTELLIGENCE-02 P0):
+            # A candidate is only attributed a mobile phone if:
+            # 1. Exactly one candidate desk/reach zone matched the phone
+            # 2. The candidate is reliably verified (MATCH_VERIFIED)
+            # If the candidate is unverified, reassign to room observations (student_id = None)
+            candidate_phone = False
+            assigned_phones = candidate_attributed_phones.get(tf.track_id, [])
+            if assigned_phones:
+                if id_status in ("MATCH_VERIFIED", "VERIFIED") and canonical_roll:
+                    candidate_phone = True
+                else:
+                    # Unverified candidate nearby: cannot attribute phone without verified identity
+                    unattributed_room_phones.extend(assigned_phones)
+                    logger.info(
+                        "Phone near unverified candidate track %s; assigned to room observation without individual penalty.",
+                        tf.track_id
+                    )
+
+            # Calculate individual suspicion score & behavioral state
+            c_suspicion = 0.0
+            behavior_state = "NORMAL_EXAMINATION_FOCUS"
+            requires_review = False
+
+            if candidate_phone:
+                # Valid independent phone observation: NEVER suppressed by writing posture
+                behavior_state = "UNAUTHORIZED_PHONE_PROXIMITY"
+                c_suspicion = 85.0
+                requires_review = True
+            elif is_writing:
+                behavior_state = "NORMAL_WRITING_AT_DESK"
+                c_suspicion = 0.0
+                requires_review = False  # NEVER FLAG NORMAL WRITING
+            elif gaze_dir in ("LOOKING_LEFT", "LOOKING_RIGHT") and abs(yaw) > 25.0:
+                behavior_state = "PROTRACTED_OFFSCREEN_GAZE"
+                c_suspicion = 45.0
+                requires_review = True
 
             cand_att_status = "PRESENT" if id_status in ("MATCH_VERIFIED", "VERIFIED") else "PENDING REVIEW"
             matched_person_box = None
@@ -879,7 +1009,7 @@ class CentralFaceAIService:
                 track_id=tf.track_id,
             )
 
-            # Candidate-Specific Left/Right Gaze Tracking & Analysis (NP-INTELLIGENCE-01 Phase 4)
+            # Candidate-Specific Left/Right Gaze Tracking & Analysis (NP-INTELLIGENCE-02 P0)
             gaze_timer_key = (req.group_session_id, req.camera_source, tf.track_id)
             if gaze_timer_key not in self._candidate_gaze_timers:
                 self._candidate_gaze_timers[gaze_timer_key] = {
@@ -888,6 +1018,10 @@ class CentralFaceAIService:
                     "dir_duration": 0.0,
                     "recent_lookaways": deque(maxlen=20),
                     "last_alert_ts": 0.0,
+                    "in_episode": False,
+                    "episode_id": None,
+                    "center_recovery_duration": 0.0,
+                    "last_repeated_alert_ts": 0.0,
                 }
             g_state = self._candidate_gaze_timers[gaze_timer_key]
             dt = max(0.01, min(0.5, now_ts - g_state["last_ts"]))
@@ -897,6 +1031,7 @@ class CentralFaceAIService:
             is_looking_right = (yaw > 25.0 or gaze_dir == "LOOKING_RIGHT") and not is_writing
 
             if is_looking_left:
+                g_state["center_recovery_duration"] = 0.0
                 if g_state["active_dir"] == "LOOKING_LEFT":
                     g_state["dir_duration"] += dt
                 else:
@@ -904,6 +1039,7 @@ class CentralFaceAIService:
                     g_state["dir_duration"] = dt
                     g_state["recent_lookaways"].append(now_ts)
             elif is_looking_right:
+                g_state["center_recovery_duration"] = 0.0
                 if g_state["active_dir"] == "LOOKING_RIGHT":
                     g_state["dir_duration"] += dt
                 else:
@@ -912,32 +1048,43 @@ class CentralFaceAIService:
                     g_state["recent_lookaways"].append(now_ts)
             else:
                 g_state["active_dir"] = "SCREEN" if not is_writing else "ANSWER_SHEET"
-                g_state["dir_duration"] = 0.0
+                g_state["center_recovery_duration"] += dt
+                # Center dwell requirement: candidate must look forward for >= 1.0s before resetting episode
+                if g_state["center_recovery_duration"] >= 1.0:
+                    g_state["in_episode"] = False
+                    g_state["dir_duration"] = 0.0
 
-            # Gaze Alert Evaluation (with writing context check and temporal hysteresis)
+            # Gaze Alert Evaluation (state machine with episode deduplication)
             gaze_alert_type = None
             gaze_alert_title = None
             gaze_alert_msg = None
             recent_shifts = [t for t in g_state["recent_lookaways"] if (now_ts - t) <= 15.0]
 
-            if is_live_session and (now_ts - g_state["last_alert_ts"] > 10.0):
+            if is_live_session:
                 student_disp = tf.student_id or f"Track #{tf.track_id}"
-                if is_looking_left and g_state["dir_duration"] >= 1.5:
-                    gaze_alert_type = "looking_left"
-                    gaze_alert_title = f"Sustained Lateral Gaze: {student_disp}"
-                    gaze_alert_msg = f"Candidate {student_disp} exhibited sustained off-screen left gaze ({g_state['dir_duration']:.1f}s, yaw: {yaw:.1f}°)."
-                elif is_looking_right and g_state["dir_duration"] >= 1.5:
-                    gaze_alert_type = "looking_right"
-                    gaze_alert_title = f"Sustained Lateral Gaze: {student_disp}"
-                    gaze_alert_msg = f"Candidate {student_disp} exhibited sustained off-screen right gaze ({g_state['dir_duration']:.1f}s, yaw: {yaw:.1f}°)."
-                elif len(recent_shifts) >= 3:
+                # If currently sustaining a lookaway >= 1.5s and not already in an active alert episode
+                if (is_looking_left or is_looking_right) and g_state["dir_duration"] >= 1.5:
+                    if not g_state.get("in_episode", False):
+                        g_state["in_episode"] = True
+                        ev_id = str(uuid4())
+                        g_state["episode_id"] = ev_id
+                        g_state["last_alert_ts"] = now_ts
+                        if is_looking_left:
+                            gaze_alert_type = "looking_left"
+                            gaze_alert_title = f"Sustained Lateral Gaze: {student_disp}"
+                            gaze_alert_msg = f"Candidate {student_disp} exhibited sustained off-screen left gaze ({g_state['dir_duration']:.1f}s, yaw: {yaw:.1f}°)."
+                        else:
+                            gaze_alert_type = "looking_right"
+                            gaze_alert_title = f"Sustained Lateral Gaze: {student_disp}"
+                            gaze_alert_msg = f"Candidate {student_disp} exhibited sustained off-screen right gaze ({g_state['dir_duration']:.1f}s, yaw: {yaw:.1f}°)."
+                elif len(recent_shifts) >= 3 and (now_ts - g_state.get("last_repeated_alert_ts", 0.0) > 15.0):
+                    g_state["last_repeated_alert_ts"] = now_ts
+                    ev_id = str(uuid4())
                     gaze_alert_type = "repeated_look_away"
                     gaze_alert_title = f"Repeated Gaze Aversion: {student_disp}"
                     gaze_alert_msg = f"Candidate {student_disp} made {len(recent_shifts)} alternating look-away glances within 15 seconds."
 
                 if gaze_alert_type:
-                    g_state["last_alert_ts"] = now_ts
-                    ev_id = str(uuid4())
                     g_alert = {
                         "event_id": ev_id,
                         "candidate_track_id": tf.track_id,
@@ -1106,7 +1253,7 @@ class CentralFaceAIService:
         # 5. Examination Area Mobile Phone Alert (Item 5)
         # In live examination monitoring, any phone visible in the camera field must trigger an alert.
         # If not associated with a specific candidate, store as an UNATTRIBUTED room observation (student_id = None).
-        if is_live_session and detected_phones and not any(c.associated_phone for c in candidate_observations):
+        if is_live_session and (unattributed_room_phones or (detected_phones and not any(c.associated_phone for c in candidate_observations))):
             ev_id = str(uuid4())
             p_alert = {
                 "event_id": ev_id,

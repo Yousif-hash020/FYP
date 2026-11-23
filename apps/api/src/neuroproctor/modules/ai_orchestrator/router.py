@@ -363,13 +363,19 @@ async def ask_session_intelligence(
 async def generate_invigilator_report(
     request: Request,
     session_code: str = Query(default="SESS-2026-001"),
+    student_id: UUID | None = Query(default=None),
+    student_number: str | None = Query(default=None),
     authorization: str | None = Header(default=None, alias="Authorization"),
     session_cookie: str | None = Cookie(default=None, alias="np_session"),
     orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
 ) -> FullInvigilatorReport:
     """Generate the authoritative 15-point examination intelligence report."""
     await _verify_session_authorization(request, session_code, authorization, session_cookie)
-    return await orchestrator.report_gen.generate_report_for_session(session_code)
+    return await orchestrator.report_gen.generate_report_for_session(
+        session_code,
+        student_id=student_id,
+        student_number=student_number,
+    )
 
 
 @router.get("/reports/{session_code}/csv", response_class=PlainTextResponse)
@@ -423,13 +429,18 @@ async def get_examination_session_summary(
 async def get_student_activity_summary(
     request: Request,
     session_code: str = Query(default="SESS-2026-001"),
+    student_id: UUID | None = Query(default=None),
+    student_number: str | None = Query(default=None),
     authorization: str | None = Header(default=None, alias="Authorization"),
     session_cookie: str | None = Cookie(default=None, alias="np_session"),
     orchestrator: CentralAIOrchestrator = Depends(get_orchestrator),
 ) -> StudentActivitySummaryReport:
     """Report 2: Student-wise activity summary."""
     await _verify_session_authorization(request, session_code, authorization, session_cookie)
-    return await orchestrator.report_gen.generate_student_activity_summary(session_code)
+    return await orchestrator.report_gen.generate_student_activity_summary(
+        session_code,
+        student_id_or_number=student_id or student_number,
+    )
 
 
 @router.post("/reports/suspicious-incidents", response_model=SuspiciousIncidentSummaryReport)

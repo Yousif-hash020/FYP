@@ -193,11 +193,34 @@ admin_items = [
             'pm.test("Report grounded in persistent DB", function () {',
             '    var rep = pm.response.json();',
             '    pm.expect(rep.session_code).to.eql("GS-8D040E98");',
-            '    pm.expect(rep.student_info.student_number).to.eql("SP23-BCS-158");',
+            '    pm.expect(rep.scope).to.eql("session_level");',
+            '    pm.expect(rep.registered_candidates_count).to.eql(3);',
+            '    pm.expect(rep.verified_attendance_count).to.eql(3);',
             '    pm.expect(rep.phone_detection.detected).to.be.true;',
             '    pm.expect(rep.phone_detection.incident_count).to.eql(4);',
-            '    pm.expect(rep.overall_compliance_score).to.eql(0.5);',
+            '    pm.expect(rep.overall_compliance_score === null || rep.overall_compliance_score === undefined).to.be.true;',
+            '    pm.expect(rep.compliance_assessment).to.include("Pending Human Review");',
             '    pm.expect(rep.human_review_status).to.eql("PENDING");',
+            '});'
+        ]
+    ),
+    make_req(
+        '09B - Admin Reports - Student Specific Report SP23-BCS-158',
+        'POST',
+        '/api/v1/ai/reports/generate?session_code=GS-8D040E98&student_number=SP23-BCS-158',
+        headers={'Cookie': 'np_session={{admin_session_token}}'},
+        tests=[
+            'pm.test("Status code is 200", function () {',
+            '    pm.response.to.have.status(200);',
+            '});',
+            'pm.test("Student specific report isolated", function () {',
+            '    var rep = pm.response.json();',
+            '    pm.expect(rep.session_code).to.eql("GS-8D040E98");',
+            '    pm.expect(rep.scope).to.eql("student_specific");',
+            '    pm.expect(rep.student_info.student_number).to.eql("SP23-BCS-158");',
+            '    pm.expect(rep.student_info.full_name).to.eql("Muhammade Yousaf");',
+            '    pm.expect(rep.overall_compliance_score === null || rep.overall_compliance_score === undefined).to.be.true;',
+            '    pm.expect(rep.compliance_assessment).to.include("Pending Human Review");',
             '});'
         ]
     ),
@@ -215,6 +238,8 @@ admin_items = [
             '    pm.expect(sum.total_events).to.eql(6);',
             '    pm.expect(sum.critical_events).to.eql(6);',
             '    pm.expect(sum.human_review_status).to.eql("PENDING");',
+            '    pm.expect(sum.overall_compliance_score === null || sum.overall_compliance_score === undefined).to.be.true;',
+            '    pm.expect(sum.compliance_assessment).to.include("Pending Human Review");',
             '});'
         ]
     ),

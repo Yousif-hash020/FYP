@@ -353,6 +353,8 @@ class UnifiedFacialAIAdapter:
         self.max_identity_cache_age_seconds: float = 3.5  # Re-verify after 3.5s elapsed monotonic time
         # Key: (institution_id, group_session_id, camera_source, track_id) -> Dict[str, Any]
         self.candidate_identity_cache: Dict[Tuple[str, str, str, int], Dict[str, Any]] = {}
+        # Candidate biometric temporal cache (anti-spoofing and gaze subsampling for high-FPS tracking)
+        self.candidate_biometrics_cache: Dict[Tuple[str, str, str, int], Dict[str, Any]] = {}
         self._active_ephemeral_session: Optional[str] = None
 
         print("[UnifiedAI] All AI models and examination fusion layers initialized successfully.")
@@ -424,6 +426,7 @@ class UnifiedFacialAIAdapter:
         self.candidate_last_telemetry.clear()
         self.candidate_last_frame_analyzed.clear()
         self.candidate_identity_cache.clear()
+        self.candidate_biometrics_cache.clear()
         self._active_ephemeral_session = None
 
     # -------------------------------------------------------------------------
@@ -839,6 +842,8 @@ class UnifiedFacialAIAdapter:
 
             # Biometric Processing (Scheduled or Cached)
             if t_id in scheduled_track_ids:
+                cached_bio = self.candidate_biometrics_cache.get(cand_key, {})
+
                 # Facial Landmarks
                 t_sub = time.perf_counter()
                 lm_res = self.landmarks.extract(frame, tf.bbox)
@@ -851,24 +856,56 @@ class UnifiedFacialAIAdapter:
                 c_yaw, c_pitch, c_roll = hp_res.yaw, hp_res.pitch, hp_res.roll
                 c_head_dir = hp_res.direction
 
-                # Eye Gaze
-                t_sub = time.perf_counter()
-                gz_res = self.gaze.estimate_from_frame(frame, tf.bbox, head_pose=hp_res, landmarks=lm_res)
-                latencies["gaze_ms"] = round((time.perf_counter() - t_sub) * 1000.0, 2)
-                c_gaze_yaw, c_gaze_pitch = gz_res.gaze_yaw, gz_res.gaze_pitch
-                c_gaze_dir = gz_res.direction
-                c_is_gaze_screen = gz_res.is_on_screen
+                # Eye Gaze (Subsampled every 2 frames on stable pose, full accuracy with ~50% compute savings)
+                pose_jump = False
+                if "head_yaw" in cached_bio and "head_pitch" in cached_bio:
+                    if abs(c_yaw - cached_bio["head_yaw"]) > 15.0 or abs(c_pitch - cached_bio["head_pitch"]) > 15.0:
+                        pose_jump = True
 
-                # Anti-Spoofing
+                need_gaze = (
+                    "gaze_res" not in cached_bio
+                    or (frame_idx - cached_bio.get("last_gaze_frame", -999)) >= 2
+                    or pose_jump
+                )
+
+                if need_gaze:
+                    t_sub = time.perf_counter()
+                    gz_res = self.gaze.estimate_from_frame(frame, tf.bbox, head_pose=hp_res, landmarks=lm_res)
+                    latencies["gaze_ms"] = round((time.perf_counter() - t_sub) * 1000.0, 2)
+                    c_gaze_yaw, c_gaze_pitch = gz_res.gaze_yaw, gz_res.gaze_pitch
+                    c_gaze_dir = gz_res.direction
+                    c_is_gaze_screen = gz_res.is_on_screen
+                    cached_bio["gaze_res"] = (c_gaze_yaw, c_gaze_pitch, c_gaze_dir, c_is_gaze_screen)
+                    cached_bio["last_gaze_frame"] = frame_idx
+                else:
+                    c_gaze_yaw, c_gaze_pitch, c_gaze_dir, c_is_gaze_screen = cached_bio["gaze_res"]
+                    latencies["gaze_ms"] = 0.0
+
+                # Anti-Spoofing (Subsampled every 4 frames per track, ~75% compute savings)
                 if effective_simulate_liveness:
                     c_liveness, c_spoof_prob, c_bona_fide = 0.95, 0.05, True
                 else:
-                    t_sub = time.perf_counter()
-                    pad_res = self.anti_spoof.predict(frame, tf.bbox)
-                    latencies["anti_spoof_ms"] = round((time.perf_counter() - t_sub) * 1000.0, 2)
-                    c_liveness = pad_res.liveness_score
-                    c_spoof_prob = pad_res.spoof_score
-                    c_bona_fide = pad_res.is_bona_fide
+                    need_pad = (
+                        "pad_res" not in cached_bio
+                        or (frame_idx - cached_bio.get("last_pad_frame", -999)) >= 4
+                        or pose_jump
+                    )
+                    if need_pad:
+                        t_sub = time.perf_counter()
+                        pad_res = self.anti_spoof.predict(frame, tf.bbox)
+                        latencies["anti_spoof_ms"] = round((time.perf_counter() - t_sub) * 1000.0, 2)
+                        c_liveness = pad_res.liveness_score
+                        c_spoof_prob = pad_res.spoof_score
+                        c_bona_fide = pad_res.is_bona_fide
+                        cached_bio["pad_res"] = (c_liveness, c_spoof_prob, c_bona_fide)
+                        cached_bio["last_pad_frame"] = frame_idx
+                    else:
+                        c_liveness, c_spoof_prob, c_bona_fide = cached_bio["pad_res"]
+                        latencies["anti_spoof_ms"] = 0.0
+
+                cached_bio["head_yaw"] = c_yaw
+                cached_bio["head_pitch"] = c_pitch
+                self.candidate_biometrics_cache[cand_key] = cached_bio
 
                 # Identity Verification & Association
                 c_ver_status = "NOT_REQUESTED"

@@ -51,7 +51,7 @@ class ProctoringDetector:
         person_model_path: Optional[str] = None,
         phone_model_path: Optional[str] = None,
         person_conf: float = 0.35,
-        phone_conf: float = 0.28,
+        phone_conf: float = 0.25,
         device: Optional[str] = None,
         use_onnx: bool = False,
         temporal_window_size: int = 5,
@@ -153,62 +153,64 @@ class ProctoringDetector:
             )[0]
             boxes = res.boxes
             if boxes is not None and len(boxes) > 0:
-                cls_ids = boxes.cls.cpu().numpy().astype(int)
-                confs = boxes.conf.cpu().numpy().astype(float)
-                xyxy = boxes.xyxy.cpu().numpy().astype(float)
-
-                for c, score, box in zip(cls_ids, confs, xyxy):
+                # Optimized single GPU-to-CPU tensor transfer: [N, 6] -> [x1, y1, x2, y2, conf, cls]
+                b_data = boxes.data.detach().cpu().numpy()
+                for row in b_data:
+                    x1, y1, x2, y2, score, c_val = row
+                    c = int(c_val)
                     if self.is_two_class:
                         if c == 0 and score >= self.person_conf:
-                            person_boxes.append((float(box[0]), float(box[1]), float(box[2]), float(box[3])))
+                            person_boxes.append((float(x1), float(y1), float(x2), float(y2)))
                             person_scores.append(float(score))
                         elif c == 1 and score >= self.phone_conf:
-                            raw_phone_boxes.append((box, score))
+                            raw_phone_boxes.append((np.array([x1, y1, x2, y2], dtype=float), float(score)))
                     else:
                         if c == 0 and score >= self.person_conf:
-                            person_boxes.append((float(box[0]), float(box[1]), float(box[2]), float(box[3])))
+                            person_boxes.append((float(x1), float(y1), float(x2), float(y2)))
                             person_scores.append(float(score))
                         elif c == 67 and score >= self.phone_conf:
-                            raw_phone_boxes.append((box, score))
+                            raw_phone_boxes.append((np.array([x1, y1, x2, y2], dtype=float), float(score)))
 
             if len(raw_phone_boxes) == 0 and getattr(self, "phone_model", None) is not None:
-                res_ph = self.phone_model.predict(frame, conf=self.phone_conf, verbose=False, device=self.device)[0]
+                fallback_conf = max(0.18, self.phone_conf - 0.05)
+                res_ph = self.phone_model.predict(frame, conf=fallback_conf, verbose=False, device=self.device)[0]
                 if res_ph.boxes is not None and len(res_ph.boxes) > 0:
-                    for b in res_ph.boxes:
-                        score = float(b.conf.item())
-                        box = b.xyxy[0].cpu().numpy().astype(float)
-                        raw_phone_boxes.append((box, score))
+                    b_ph_data = res_ph.boxes.data.detach().cpu().numpy()
+                    for row in b_ph_data:
+                        x1, y1, x2, y2, score, _ = row
+                        if score >= fallback_conf:
+                            raw_phone_boxes.append((np.array([x1, y1, x2, y2], dtype=float), float(score)))
 
         elif self.mode == "DUAL":
             res_p = self.person_model.predict(frame, conf=self.person_conf, verbose=False, device=self.device)[0]
             if res_p.boxes is not None and len(res_p.boxes) > 0:
-                for b in res_p.boxes:
-                    cls_id = int(b.cls.item())
-                    score = float(b.conf.item())
-                    box = b.xyxy[0].cpu().numpy().astype(float)
-                    if cls_id == 0 and score >= self.person_conf:
-                        person_boxes.append((float(box[0]), float(box[1]), float(box[2]), float(box[3])))
-                        person_scores.append(score)
+                b_p_data = res_p.boxes.data.detach().cpu().numpy()
+                for row in b_p_data:
+                    x1, y1, x2, y2, score, c_val = row
+                    if int(c_val) == 0 and score >= self.person_conf:
+                        person_boxes.append((float(x1), float(y1), float(x2), float(y2)))
+                        person_scores.append(float(score))
 
             res_ph = self.phone_model.predict(frame, conf=max(0.20, self.phone_conf - 0.05), verbose=False, device=self.device)[0]
             if res_ph.boxes is not None and len(res_ph.boxes) > 0:
-                for b in res_ph.boxes:
-                    score = float(b.conf.item())
-                    box = b.xyxy[0].cpu().numpy().astype(float)
-                    raw_phone_boxes.append((box, score))
+                b_ph_data = res_ph.boxes.data.detach().cpu().numpy()
+                for row in b_ph_data:
+                    x1, y1, x2, y2, score, _ = row
+                    if score >= max(0.20, self.phone_conf - 0.05):
+                        raw_phone_boxes.append((np.array([x1, y1, x2, y2], dtype=float), float(score)))
 
         else: # COCO
             res = self.model.predict(frame, conf=min(self.person_conf, self.phone_conf), verbose=False, device=self.device)[0]
             if res.boxes is not None and len(res.boxes) > 0:
-                for b in res.boxes:
-                    cls_id = int(b.cls.item())
-                    score = float(b.conf.item())
-                    box = b.xyxy[0].cpu().numpy().astype(float)
+                b_data = res.boxes.data.detach().cpu().numpy()
+                for row in b_data:
+                    x1, y1, x2, y2, score, c_val = row
+                    cls_id = int(c_val)
                     if cls_id == 0 and score >= self.person_conf:
-                        person_boxes.append((float(box[0]), float(box[1]), float(box[2]), float(box[3])))
-                        person_scores.append(score)
+                        person_boxes.append((float(x1), float(y1), float(x2), float(y2)))
+                        person_scores.append(float(score))
                     elif cls_id == 67 and score >= self.phone_conf:
-                        raw_phone_boxes.append((box, score))
+                        raw_phone_boxes.append((np.array([x1, y1, x2, y2], dtype=float), float(score)))
 
         # Spatial desk context filtering for mobile phone false positives
         phone_boxes = []
@@ -221,6 +223,14 @@ class ProctoringDetector:
 
             # Reject degenerate or fullscreen false alarms
             if w < 12 or h < 12 or area > (0.40 * im_w * im_h):
+                continue
+
+            # Suppress bottom border sliver artifacts (truncated shirt folds or desk cuts at frame boundary)
+            if y2 >= (im_h - 4) and (h < 28 or (w / max(1.0, h)) > 2.2):
+                continue
+
+            # Suppress extreme top border slivers (ceiling/light cuts)
+            if y1 <= 4 and (h < 24 or (w / max(1.0, h)) > 3.0):
                 continue
 
             phone_boxes.append((float(x1), float(y1), float(x2), float(y2)))

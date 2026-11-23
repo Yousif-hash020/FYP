@@ -50,13 +50,14 @@ export const AI15PointReportDocument: React.FC<AI15PointReportProps> = ({
     ? report.chronological_timeline
     : [];
 
-  const compliancePercent = report.overall_compliance_score !== undefined
+  const hasComplianceScore = report.overall_compliance_score !== undefined && report.overall_compliance_score !== null;
+  const compliancePercent = hasComplianceScore
     ? Math.round(
         report.overall_compliance_score > 1
           ? report.overall_compliance_score
           : report.overall_compliance_score * 100
       )
-    : 95;
+    : null;
 
   const reviewStatus = (report.human_review_status || "PENDING").toUpperCase();
 
@@ -124,18 +125,20 @@ export const AI15PointReportDocument: React.FC<AI15PointReportProps> = ({
             <div className="flex flex-col items-end gap-1.5">
               <div className="flex items-center gap-2 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded">
                 <span className="text-[10px] font-mono uppercase font-bold text-slate-500">
-                  Compliance Score
+                  {compliancePercent !== null ? "Compliance Score" : "Compliance Assessment"}
                 </span>
                 <span
-                  className={`text-lg font-mono font-black ${
-                    compliancePercent >= 90
+                  className={`text-sm sm:text-base font-mono font-black ${
+                    compliancePercent === null
+                      ? "text-amber-800"
+                      : compliancePercent >= 90
                       ? "text-emerald-700"
                       : compliancePercent >= 75
                       ? "text-amber-700"
                       : "text-rose-700"
                   }`}
                 >
-                  {compliancePercent}%
+                  {compliancePercent !== null ? `${compliancePercent}%` : (report.compliance_assessment || "Pending Human Review")}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -235,8 +238,8 @@ export const AI15PointReportDocument: React.FC<AI15PointReportProps> = ({
                 )}
               </div>
               <div className="mt-2 text-xs font-mono">
-                <div className="font-bold text-slate-900">{student.student_name || "Enrolled Candidate"}</div>
-                <div className="text-[11px] text-slate-600">{student.roll_number || "Roll number verified"}</div>
+                <div className="font-bold text-slate-900">{student.full_name || student.student_name || (report.scope === "session_level" ? "Cohort Biometric Ledger" : "Enrolled Candidate")}</div>
+                <div className="text-[11px] text-slate-600">{student.student_number || student.roll_number || (report.scope === "session_level" ? report.attendance_summary : "Roll number verified")}</div>
                 <div className="text-[10px] text-slate-500 mt-1">
                   ArcFace Match: {identity.mean_cosine_similarity ? `${Math.round(identity.mean_cosine_similarity * 100)}%` : "Verified template"}
                 </div>

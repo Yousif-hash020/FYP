@@ -105,6 +105,16 @@ class FullInvigilatorReport(BaseModel):
     session_code: str
     generated_at: datetime
     is_demo: bool = True
+    scope: Literal["session_level", "student_specific"] = "session_level"
+    registered_candidates_count: int = 0
+    verified_attendance_count: int = 0
+    attendance_summary: str = "Not recorded"
+    monitoring_coverage_percent: float | None = None
+    alert_severity_distribution: dict[str, int] = Field(default_factory=dict)
+    alert_category_distribution: dict[str, int] = Field(default_factory=dict)
+    evidence_limitations: str = (
+        "Preliminary automated AI observations require human adjudication before drawing academic integrity conclusions."
+    )
 
     # 1. Student Information
     student_info: StudentInfoSection
@@ -141,13 +151,14 @@ class FullInvigilatorReport(BaseModel):
 
     # 12. AI-Generated Summary
     ai_generated_summary: str
-    overall_compliance_score: float
+    overall_compliance_score: float | None = None
+    compliance_assessment: str = "Compliance Assessment: Pending Human Review"
 
     # 13. Invigilator Notes
     invigilator_notes: str | None = None
 
     # 14. Human Review Status
-    human_review_status: Literal["PENDING", "APPROVED", "FLAGGED", "DISMISSED", "ESCALATED"]
+    human_review_status: Literal["PENDING", "APPROVED", "FLAGGED", "DISMISSED", "ESCALATED"] = "PENDING"
 
     # 15. Final Human Decision
     final_human_decision: str | None = None
@@ -181,7 +192,11 @@ class ExaminationSessionSummaryReport(BaseModel):
     duration_minutes: int
     total_events: int
     critical_events: int
-    overall_compliance_score: float
+    overall_compliance_score: float | None = None
+    compliance_assessment: str = "Compliance Assessment: Pending Human Review"
+    registered_candidates_count: int = 0
+    verified_candidates_count: int = 0
+    attendance_summary: str = "Not recorded"
     human_review_status: str
     executive_summary: str
     evidence_count: int
@@ -206,6 +221,9 @@ class StudentActivitySummaryReport(BaseModel):
     program: str
     session_code: str
     exam_title: str
+    scope: str = "student_specific"
+    overall_compliance_score: float | None = None
+    compliance_assessment: str = "Compliance Assessment: Pending Human Review"
     biometric_identity_status: str
     tracking_rate_percent: float
     screen_focus_percent: float

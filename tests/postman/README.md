@@ -39,12 +39,14 @@ The Postman test collection covers three core pillars:
 ```text
 tests/postman/
 ├── NeuroProctor.postman_collection.json          # Postman Collection v2.1.0 (32 Requests)
-├── NeuroProctor.local.postman_environment.json  # Environment with active credentials & URLs
-├── NeuroProctor.local.postman_environment.json.example # Template environment
+├── NeuroProctor.local.postman_environment.json  # Local environment (git-ignored for security)
+├── NeuroProctor.local.postman_environment.json.example # Template environment with placeholders
 ├── generate_collection.py                       # Automated collection generator
 ├── run_newman.mjs                               # Node.js Newman automated runner
 └── README.md                                    # This documentation
 ```
+
+> **Security Note:** `NeuroProctor.local.postman_environment.json` is excluded from git tracking via `.gitignore` to prevent credential exposure. Use `NeuroProctor.local.postman_environment.json.example` as a template for your local testing environment or pass credentials via `NP_ADMIN_PASSWORD` and `NP_INVIG_PASSWORD` environment variables.
 
 ---
 

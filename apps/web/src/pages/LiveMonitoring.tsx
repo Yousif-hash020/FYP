@@ -150,13 +150,17 @@ function drawDetectionOverlay(
 
   if (!telemetry) return;
 
-  const srcW = (sourceEl as HTMLVideoElement)?.videoWidth || (sourceEl as HTMLCanvasElement)?.width || 640;
-  const srcH = (sourceEl as HTMLVideoElement)?.videoHeight || (sourceEl as HTMLCanvasElement)?.height || 480;
+  // Frame dimension synchronization: match canvas resolution to inference frame resolution for 1:1 pixel fidelity
+  const frameW = telemetry.frame_width || (sourceEl as HTMLVideoElement)?.videoWidth || (sourceEl as HTMLCanvasElement)?.width || 640;
+  const frameH = telemetry.frame_height || (sourceEl as HTMLVideoElement)?.videoHeight || (sourceEl as HTMLCanvasElement)?.height || 480;
 
-  const dstW = canvas.width;
-  const dstH = canvas.height;
-  const scaleX = dstW / (srcW || 640);
-  const scaleY = dstH / (srcH || 480);
+  if (canvas.width !== frameW || canvas.height !== frameH) {
+    canvas.width = frameW;
+    canvas.height = frameH;
+  }
+
+  const scaleX = 1.0;
+  const scaleY = 1.0;
 
   const candidates = telemetry.candidates || [];
   let objectsDrawn = 0;
@@ -171,13 +175,13 @@ function drawDetectionOverlay(
         const w = (dx2 - dx1) * scaleX;
         const h = (dy2 - dy1) * scaleY;
 
-        ctx.strokeStyle = cand.has_answer_sheet ? "rgba(34, 197, 94, 0.85)" : "rgba(234, 179, 8, 0.7)";
+        ctx.strokeStyle = cand.has_answer_sheet ? "rgba(34, 197, 94, 0.85)" : "rgba(234, 179, 8, 0.65)";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
         ctx.strokeRect(x, y, w, h);
         ctx.setLineDash([]);
 
-        ctx.fillStyle = cand.has_answer_sheet ? "rgba(34, 197, 94, 0.9)" : "rgba(234, 179, 8, 0.9)";
+        ctx.fillStyle = cand.has_answer_sheet ? "rgba(34, 197, 94, 0.9)" : "rgba(234, 179, 8, 0.85)";
         ctx.font = "bold 9px monospace";
         ctx.fillText(cand.has_answer_sheet ? "ANSWER SHEET DETECTED" : "DESK ZONE", x + 4, y + 12);
         objectsDrawn++;
@@ -185,7 +189,37 @@ function drawDetectionOverlay(
     }
   });
 
-  // 2. Draw Candidate Face Bounding Boxes
+  // 2. Draw Person Detection Bounding Boxes (Cyan / Blue: #06b6d4)
+  const detectedPersons = telemetry.detected_persons || [];
+  detectedPersons.forEach((personObj: any) => {
+    const bbox = personObj.bbox || personObj;
+    if (bbox && bbox.length === 4) {
+      const [px1, py1, px2, py2] = bbox;
+      const x = px1 * scaleX;
+      const y = py1 * scaleY;
+      const w = (px2 - px1) * scaleX;
+      const h = (py2 - py1) * scaleY;
+
+      ctx.strokeStyle = "rgba(6, 182, 212, 0.85)"; // Cyan #06b6d4
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([6, 3]); // Dashed border to distinguish body from face
+      ctx.strokeRect(x, y, w, h);
+      ctx.setLineDash([]);
+
+      const conf = personObj.confidence ? ` ${(personObj.confidence * 100).toFixed(0)}%` : "";
+      const label = personObj.label ? `${personObj.label}${conf}` : `PERSON${conf}`;
+      ctx.font = "bold 10px monospace";
+      const textWidth = ctx.measureText(label).width;
+
+      ctx.fillStyle = "rgba(6, 182, 212, 0.9)";
+      ctx.fillRect(x, Math.max(0, y - 18), textWidth + 8, 16);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(label, x + 4, Math.max(11, y - 6));
+      objectsDrawn++;
+    }
+  });
+
+  // 3. Draw Candidate Face Bounding Boxes (Green = Verified, Amber = Unknown/Pending, Red = Mismatch/Alert)
   candidates.forEach((cand) => {
     if (cand.face_bbox && cand.face_bbox.length === 4) {
       const [fx1, fy1, fx2, fy2] = cand.face_bbox;
@@ -200,7 +234,7 @@ function drawDetectionOverlay(
       // RED (#EF4444): Phone object detection or confirmed identity mismatch requiring review
       // GREY (#94A3B8): AI unavailable, no valid face observation or insufficient evidence
       let boxColor = "#f59e0b"; // Default Amber (Pending/Unknown)
-      let headerLabel = `[UNKNOWN FACE] [UNVERIFIED] [ATTENDANCE: PENDING REVIEW]`;
+      let headerLabel = `UNKNOWN FACE | UNVERIFIED`;
 
       const idStatus = (cand.identity_status || "PENDING").toUpperCase();
 
@@ -212,7 +246,7 @@ function drawDetectionOverlay(
         headerLabel = `[CANDIDATE #${cand.track_id}] [MISMATCH ALERT]`;
       } else if (idStatus.includes("CONFLICT")) {
         boxColor = "#ef4444";
-        headerLabel = `[${cand.candidate_id || "STUDENT"}] [CONFLICT] [ATTENDANCE: REVIEW REQUIRED]`;
+        headerLabel = `[${cand.candidate_id || "STUDENT"}] [CONFLICT]`;
       } else if (cand.suspicion_score > 60) {
         boxColor = "#ef4444";
         headerLabel = `CANDIDATE #${cand.track_id} | HIGH RISK`;
@@ -267,7 +301,7 @@ function drawDetectionOverlay(
     }
   });
 
-  // 3. Draw Detected Mobile Phone Bounding Boxes (NP-BUG-12)
+  // 4. Draw Detected Mobile Phone Bounding Boxes (Distinct Bright Orange: #f97316)
   if (telemetry.detected_phones && Array.isArray(telemetry.detected_phones)) {
     telemetry.detected_phones.forEach((phoneObj: any) => {
       const bbox = phoneObj.bbox || phoneObj;
@@ -278,34 +312,34 @@ function drawDetectionOverlay(
         const w = (px2 - px1) * scaleX;
         const h = (py2 - py1) * scaleY;
 
-        ctx.strokeStyle = "#ef4444";
+        ctx.strokeStyle = "#f97316"; // Bright Orange #f97316
         ctx.lineWidth = 2.5;
         ctx.strokeRect(x, y, w, h);
 
         const conf = phoneObj.confidence ? ` ${(phoneObj.confidence * 100).toFixed(0)}%` : "";
         const label = `MOBILE PHONE${conf}`;
-        ctx.font = "bold 9px monospace";
+        ctx.font = "bold 10px monospace";
         const textWidth = ctx.measureText(label).width;
 
-        ctx.fillStyle = "rgba(239, 68, 68, 0.9)";
-        ctx.fillRect(x, Math.max(0, y - 16), textWidth + 8, 15);
+        ctx.fillStyle = "rgba(249, 115, 22, 0.95)";
+        ctx.fillRect(x, Math.max(0, y - 18), textWidth + 8, 16);
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(label, x + 4, Math.max(10, y - 5));
+        ctx.fillText(label, x + 4, Math.max(11, y - 6));
         objectsDrawn++;
       }
     });
   }
 
-  // 4. Authorized phone badge
+  // 5. Authorized phone badge (if phone present in hall but excluded from cheating alert)
   if ((telemetry.phones_in_hall ?? 0) > 0 && (telemetry.phones_associated_with_candidates ?? 0) === 0) {
     ctx.fillStyle = "rgba(59, 130, 246, 0.85)";
-    ctx.fillRect(10, dstH - 30, 220, 20);
+    ctx.fillRect(10, canvas.height - 30, 220, 20);
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 10px monospace";
-    ctx.fillText("INVIGILATOR PHONE (EXCLUDED)", 16, dstH - 16);
+    ctx.fillText("INVIGILATOR PHONE (EXCLUDED)", 16, canvas.height - 16);
   }
 
-  // 4. No detections message
+  // 6. No detections message
   if (objectsDrawn === 0) {
     ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
     ctx.fillRect(12, 12, 250, 22);
@@ -1279,7 +1313,7 @@ export default function LiveMonitoring() {
       } finally {
         inferenceBusy = false;
       }
-    }, 1800);
+    }, 60);
 
     return () => clearInterval(samplingInterval);
   }, [aiInferenceActive, activeSession, groupSessions, stationCameraActive, mobileStreamActive, recordedModeActive]);
@@ -1817,20 +1851,20 @@ export default function LiveMonitoring() {
                       autoPlay
                       playsInline
                       muted
-                      className={`w-full h-full object-cover ${stationCameraActive && !recordedModeActive ? "block" : "hidden"}`}
+                      className={`w-full h-full object-contain ${stationCameraActive && !recordedModeActive ? "block" : "hidden"}`}
                     />
                     <canvas
                       ref={recordedCanvasRef}
                       width={640}
                       height={480}
-                      className={`w-full h-full object-cover ${recordedModeActive ? "block" : "hidden"}`}
+                      className={`w-full h-full object-contain ${recordedModeActive ? "block" : "hidden"}`}
                     />
                     {/* Live Detection Overlay Canvas */}
                     <canvas
                       ref={laptopOverlayCanvasRef}
                       width={640}
                       height={480}
-                      className="absolute inset-0 pointer-events-none w-full h-full object-cover"
+                      className="absolute inset-0 pointer-events-none w-full h-full object-contain"
                     />
 
                     {!stationCameraActive && !recordedModeActive && (

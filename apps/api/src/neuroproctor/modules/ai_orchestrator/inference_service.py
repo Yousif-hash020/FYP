@@ -78,6 +78,7 @@ class CandidateObservation:
     observation_age_seconds: float = 0.0
     student_uuid: str | None = None
     student_name: str | None = None
+    person_bbox: tuple[float, float, float, float] | None = None
 
     @property
     def writing_detected(self) -> bool:
@@ -98,6 +99,7 @@ class CandidateObservation:
             "student_uuid": self.student_uuid,
             "student_name": self.student_name,
             "face_bbox": [round(c, 1) for c in self.face_bbox],
+            "person_bbox": [round(c, 1) for c in self.person_bbox] if self.person_bbox else None,
             "desk_roi": [round(c, 1) for c in self.desk_roi],
             "has_answer_sheet": self.has_answer_sheet,
             "is_writing": self.is_writing,
@@ -460,27 +462,58 @@ class CentralFaceAIService:
         # C. Answer Sheet Detection
         sheet_res = await asyncio.to_thread(self.adapter.detect_answer_sheet, frame)
         # D. Object Detection (Person & Mobile Phone)
-        detected_phones: list[tuple[float, float, float, float]] = []
+        detected_phones: list[tuple[tuple[float, float, float, float], float]] = []
+        raw_person_boxes: list[tuple[float, float, float, float]] = []
+        raw_person_scores: list[float] = []
+
         if hasattr(self.adapter, "object_detector") and self.adapter.object_detector:
             obj_res = await asyncio.to_thread(self.adapter.object_detector.detect, frame)
-            if obj_res and getattr(obj_res, "phone_boxes", None):
-                for i, pbox in enumerate(obj_res.phone_boxes):
-                    score = obj_res.phone_scores[i] if i < len(obj_res.phone_scores) else 1.0
-                    if score >= 0.25:
-                        detected_phones.append(pbox)
+            if obj_res:
+                if getattr(obj_res, "person_boxes", None):
+                    raw_person_boxes = list(obj_res.person_boxes)
+                    raw_person_scores = list(obj_res.person_scores)
+                if getattr(obj_res, "phone_boxes", None):
+                    for i, pbox in enumerate(obj_res.phone_boxes):
+                        score = obj_res.phone_scores[i] if i < len(obj_res.phone_scores) else 1.0
+                        if score >= 0.20:
+                            detected_phones.append((pbox, float(score)))
         elif hasattr(self.adapter, "detect_objects"):
             objs = self.adapter.detect_objects(frame)
             for o in objs:
-                if getattr(o, "label", None) == "mobile_phone":
-                    detected_phones.append(getattr(o, "bbox", (0.0, 0.0, 0.0, 0.0)))
+                lbl = getattr(o, "label", None)
+                bx = getattr(o, "bbox", (0.0, 0.0, 0.0, 0.0))
+                sc = getattr(o, "confidence", 0.85)
+                if lbl == "mobile_phone" and sc >= 0.20:
+                    detected_phones.append((bx, float(sc)))
+                elif lbl == "person":
+                    raw_person_boxes.append(bx)
+                    raw_person_scores.append(float(sc))
         elif hasattr(self.adapter, "detect_phone"):
             has_p, p_cnt, p_bxs = self.adapter.detect_phone(frame)
             if has_p and p_bxs:
-                detected_phones.extend(p_bxs)
+                for bx in p_bxs:
+                    detected_phones.append((bx, 0.85))
 
-        latency_ms = (time.perf_counter() - t_start) * 1000.0
+        # Build detected_persons with candidate track ID linking
+        detected_persons: list[dict[str, Any]] = []
+        for i, pbox in enumerate(raw_person_boxes):
+            score = raw_person_scores[i] if i < len(raw_person_scores) else 0.85
+            px1, py1, px2, py2 = pbox
+            matched_tid = None
+            for tf in tracked_faces:
+                fx1, fy1, fx2, fy2 = tf.bbox
+                fcx, fcy = (fx1 + fx2) / 2.0, (fy1 + fy2) / 2.0
+                if px1 <= fcx <= px2 and py1 <= fcy <= py2:
+                    matched_tid = tf.track_id
+                    break
+            detected_persons.append({
+                "bbox": [round(float(v), 1) for v in pbox],
+                "confidence": round(float(score), 2),
+                "track_id": matched_tid,
+                "label": f"PERSON #{matched_tid}" if matched_tid is not None else f"PERSON #{i+1}",
+            })
+
         self.stats.total_frames_processed += 1
-        self.stats.latencies_ms.append(latency_ms)
 
         # Retrieve cached session state and gallery
         session_status, resolved_exam_id, resolved_inst_id = self._get_cached_session_info(req.group_session_id)
@@ -553,7 +586,8 @@ class CentralFaceAIService:
 
             # Check if an unauthorized mobile phone is associated with this candidate (NP-BUG-12)
             candidate_phone = False
-            for phone_box in detected_phones:
+            for ph_item in detected_phones:
+                phone_box = ph_item[0] if (isinstance(ph_item, (tuple, list)) and len(ph_item) == 2 and isinstance(ph_item[0], (tuple, list, np.ndarray))) else ph_item
                 pbx1, pby1, pbx2, pby2 = phone_box.bbox if hasattr(phone_box, "bbox") else phone_box
                 pcx, pcy = (pbx1 + pbx2) / 2.0, (pby1 + pby2) / 2.0
                 # A. Inside candidate desk ROI
@@ -709,12 +743,20 @@ class CentralFaceAIService:
                 id_reason = "No enrolled template in session"
 
             cand_att_status = "PRESENT" if id_status in ("MATCH_VERIFIED", "VERIFIED") else "PENDING REVIEW"
+            matched_person_box = None
+            fcx, fcy = (fx1 + fx2) / 2.0, (fy1 + fy2) / 2.0
+            for pbox in raw_person_boxes:
+                if pbox[0] <= fcx <= pbox[2] and pbox[1] <= fcy <= pbox[3]:
+                    matched_person_box = (float(pbox[0]), float(pbox[1]), float(pbox[2]), float(pbox[3]))
+                    break
+
             obs = CandidateObservation(
                 track_id=tf.track_id,
                 candidate_id=tf.student_id or (str(req.student_id) if len(tracked_faces) == 1 and req.student_id else f"Track-{tf.track_id}"),
                 student_uuid=getattr(tf, "student_uuid", None),
                 student_name=getattr(tf, "student_name", None),
                 face_bbox=tf.bbox,
+                person_bbox=matched_person_box,
                 desk_roi=desk_roi,
                 has_answer_sheet=has_paper,
                 is_writing=is_writing,
@@ -858,17 +900,20 @@ class CentralFaceAIService:
             overall_state = "ACTIVE_PROCTOR_REVIEW_REQUIRED"
 
         phone_objs = []
-        for i, pbox in enumerate(detected_phones):
-            bx = pbox.bbox if hasattr(pbox, "bbox") else pbox
-            score = 0.85
-            if hasattr(self.adapter, "object_detector") and self.adapter.object_detector:
-                scores = getattr(obj_res, "phone_scores", [])
-                if i < len(scores):
-                    score = float(scores[i])
+        for ph_item in detected_phones:
+            if isinstance(ph_item, (tuple, list)) and len(ph_item) == 2 and isinstance(ph_item[0], (tuple, list, np.ndarray)):
+                ph_box, score = ph_item
+            else:
+                ph_box, score = ph_item, 0.85
+            bx = ph_box.bbox if hasattr(ph_box, "bbox") else ph_box
             phone_objs.append({
                 "bbox": [round(float(v), 1) for v in bx],
                 "confidence": round(float(score), 2),
+                "label": "MOBILE PHONE",
             })
+
+        latency_ms = (time.perf_counter() - t_start) * 1000.0
+        self.stats.latencies_ms.append(latency_ms)
 
         has_alerts = len(generated_alerts) > 0
         output = {
@@ -877,9 +922,14 @@ class CentralFaceAIService:
             "group_session_id": str(req.group_session_id),
             "frame_idx": req.frame_idx,
             "latency_ms": round(latency_ms, 2),
+            "frame_width": w_img,
+            "frame_height": h_img,
             "total_candidates_detected": len(tracked_faces),
             "candidates": [c.to_dict() for c in candidate_observations],
+            "detected_persons": detected_persons,
+            "person_count": len(detected_persons),
             "detected_phones": phone_objs,
+            "phone_count": len(phone_objs),
             "answer_sheet_detected": sheet_res.detected,
             "paper_confidence": round(sheet_res.confidence, 3),
             "any_writing_posture": any_writing_in_frame,

@@ -53,10 +53,18 @@ export interface ClaimPairingResponse {
   ice_servers?: Array<{ urls: string }>;
 }
 
+export interface DetectedObject {
+  bbox: [number, number, number, number];
+  confidence: number;
+  label?: string;
+  track_id?: number | null;
+}
+
 export interface CandidateTelemetryDetail {
   track_id: number;
   candidate_id: string | null;
   face_bbox: number[];
+  person_bbox?: number[] | null;
   desk_roi: number[];
   has_answer_sheet: boolean;
   is_writing: boolean;
@@ -81,13 +89,18 @@ export interface FrameInferenceTelemetry {
   group_session_id: string;
   frame_idx: number;
   latency_ms: number;
+  frame_width?: number;
+  frame_height?: number;
   total_candidates_detected: number;
   candidates: CandidateTelemetryDetail[];
+  detected_persons?: DetectedObject[];
+  person_count?: number;
   answer_sheet_detected?: boolean;
   paper_confidence?: number;
   any_writing_posture?: boolean;
   phones_in_hall?: number;
-  detected_phones?: Array<{ bbox: [number, number, number, number]; confidence: number }>;
+  detected_phones?: DetectedObject[];
+  phone_count?: number;
   phones_associated_with_candidates?: number;
   authorized_phone_excluded?: boolean;
   overall_state?: string;

@@ -1620,10 +1620,18 @@ export default function LiveMonitoring() {
 
     const runLoop = async () => {
       if (!active) return;
-      await sampleFrame();
+      const loopStart = performance.now();
+      try {
+        await sampleFrame();
+      } catch (loopErr) {
+        console.error("Frame loop sampling error:", loopErr);
+      }
       if (active) {
-        // Dynamic adaptive pacing: 5ms gap ensures the browser UI thread can breathe at 60 FPS while inference achieves 18–25 FPS
-        scheduledTimer = setTimeout(runLoop, 5);
+        const elapsed = performance.now() - loopStart;
+        // Dynamic adaptive pacing: target 15-18 FPS (interval ~60ms) with at least 25ms of idle time
+        // to prevent CPU/event loop saturation and preserve Windows Desktop Window Manager (DWM) responsiveness.
+        const delay = Math.max(25, 60 - Math.round(elapsed));
+        scheduledTimer = setTimeout(runLoop, delay);
       }
     };
 

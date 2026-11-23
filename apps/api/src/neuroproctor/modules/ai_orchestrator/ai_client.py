@@ -19,7 +19,7 @@ def get_ai_http_client() -> httpx.AsyncClient:
     if _client is None or _client.is_closed:
         _client = httpx.AsyncClient(
             base_url=AI_SERVICE_BASE_URL,
-            timeout=httpx.Timeout(4.0, connect=1.0),
+            timeout=httpx.Timeout(10.0, connect=2.0),
             limits=httpx.Limits(max_keepalive_connections=10, max_connections=20),
         )
     return _client

@@ -154,10 +154,21 @@ def create_app(
 
             async def _warmup_models_worker() -> None:
                 try:
+                    from neuroproctor.modules.ai_orchestrator.ai_client import check_ai_service_ready
+                    for _ in range(3):
+                        ai_ready = await check_ai_service_ready()
+                        if ai_ready and ai_ready.get("status") == "READY":
+                            logging.getLogger("neuroproctor.ai").info(
+                                "Dedicated AI inference service on Port 8001 is READY. "
+                                "Skipping backend in-process GPU model pre-warming to conserve VRAM."
+                            )
+                            return
+                        await asyncio.sleep(1.0)
+
                     from neuroproctor.modules.ai_orchestrator.inference_service import CentralFaceAIService
                     ai_svc = CentralFaceAIService.get_instance()
                     await asyncio.to_thread(ai_svc.initialize_models)
-                    logging.getLogger("neuroproctor.ai").info("All AI models and university biometric templates pre-warmed on CUDA.")
+                    logging.getLogger("neuroproctor.ai").info("All AI models and university biometric templates pre-warmed on CUDA (standalone mode).")
                 except Exception as ex_warm:
                     logging.getLogger("neuroproctor.ai").debug("Startup model warmup note: %s", ex_warm)
 

@@ -472,12 +472,14 @@ class CentralFaceAIService:
                 "alert_generated": False,
             }
 
-        # 1. Low-Level Computer Vision Pipeline (Concurrent Feature Extraction)
-        dets, obj_res, sheet_res = await asyncio.gather(
-            asyncio.to_thread(self.adapter.detector.detect, frame),
-            asyncio.to_thread(self.adapter.object_detector.detect, frame) if (hasattr(self.adapter, "object_detector") and self.adapter.object_detector) else asyncio.sleep(0, result=None),
-            asyncio.to_thread(self.adapter.detect_answer_sheet, frame),
+        # 1. Low-Level Computer Vision Pipeline (Sequential Feature Extraction to avoid CUDA thread contention)
+        dets = await asyncio.to_thread(self.adapter.detector.detect, frame)
+        obj_res = (
+            await asyncio.to_thread(self.adapter.object_detector.detect, frame)
+            if (hasattr(self.adapter, "object_detector") and self.adapter.object_detector)
+            else None
         )
+        sheet_res = await asyncio.to_thread(self.adapter.detect_answer_sheet, frame)
 
         # B. Multi-Frame Tracker (Assign stable track IDs strictly isolated per session and camera stream)
         tracker_key = (req.group_session_id, req.camera_source)

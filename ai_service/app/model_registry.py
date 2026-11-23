@@ -43,13 +43,12 @@ class ModelRegistry:
         logger.info("Initializing authoritative NeuroProctor AI models on %s from %s...", self.device, self.models_dir)
         try:
             t0 = time.perf_counter()
-            self.adapter = UnifiedFacialAIAdapter(
-                models_dir=str(self.models_dir),
-                enable_answer_sheet=True,
-                enable_temporal_fusion=True,
-                simulate_liveness=False,
-                device=self.device,
-            )
+            # Reuse CentralFaceAIService singleton so exactly ONE model instance exists in ai_service
+            from neuroproctor.modules.ai_orchestrator.inference_service import CentralFaceAIService
+            face_svc = CentralFaceAIService.get_instance()
+            if not face_svc._is_initialized or face_svc.adapter is None:
+                face_svc.initialize_models()
+            self.adapter = face_svc.adapter
 
             # Warm-up pass to compile CUDA kernels and compute component latencies
             import numpy as np

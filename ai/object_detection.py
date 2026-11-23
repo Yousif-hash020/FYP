@@ -51,7 +51,7 @@ class ProctoringDetector:
         person_model_path: Optional[str] = None,
         phone_model_path: Optional[str] = None,
         person_conf: float = 0.35,
-        phone_conf: float = 0.25,
+        phone_conf: float = 0.20,
         device: Optional[str] = None,
         use_onnx: bool = False,
         temporal_window_size: int = 5,
@@ -102,6 +102,10 @@ class ProctoringDetector:
                 self.phone_model = YOLO(self.phone_model_path)
             else:
                 self.phone_model = None
+            if self.person_model_path and Path(self.person_model_path).exists():
+                self.coco_model = YOLO(self.person_model_path)
+            else:
+                self.coco_model = None
         elif self.person_model_path and self.phone_model_path and Path(self.person_model_path).exists() and Path(self.phone_model_path).exists():
             self.mode = "DUAL"
             self.model_name = f"{Path(self.person_model_path).name} + {Path(self.phone_model_path).name}"
@@ -181,6 +185,17 @@ class ProctoringDetector:
                         if score >= fallback_conf:
                             raw_phone_boxes.append((np.array([x1, y1, x2, y2], dtype=float), float(score)))
 
+            # Secondary fallback: COCO cell phone (class 67)
+            if len(raw_phone_boxes) == 0 and getattr(self, "coco_model", None) is not None:
+                fallback_conf = max(0.18, self.phone_conf - 0.05)
+                res_coco = self.coco_model.predict(frame, conf=fallback_conf, verbose=False, device=self.device)[0]
+                if res_coco.boxes is not None and len(res_coco.boxes) > 0:
+                    b_coco_data = res_coco.boxes.data.detach().cpu().numpy()
+                    for row in b_coco_data:
+                        x1, y1, x2, y2, score, c_val = row
+                        if int(c_val) == 67 and score >= fallback_conf:
+                            raw_phone_boxes.append((np.array([x1, y1, x2, y2], dtype=float), float(score)))
+
         elif self.mode == "DUAL":
             res_p = self.person_model.predict(frame, conf=self.person_conf, verbose=False, device=self.device)[0]
             if res_p.boxes is not None and len(res_p.boxes) > 0:
@@ -191,12 +206,12 @@ class ProctoringDetector:
                         person_boxes.append((float(x1), float(y1), float(x2), float(y2)))
                         person_scores.append(float(score))
 
-            res_ph = self.phone_model.predict(frame, conf=max(0.20, self.phone_conf - 0.05), verbose=False, device=self.device)[0]
+            res_ph = self.phone_model.predict(frame, conf=max(0.18, self.phone_conf - 0.05), verbose=False, device=self.device)[0]
             if res_ph.boxes is not None and len(res_ph.boxes) > 0:
                 b_ph_data = res_ph.boxes.data.detach().cpu().numpy()
                 for row in b_ph_data:
                     x1, y1, x2, y2, score, _ = row
-                    if score >= max(0.20, self.phone_conf - 0.05):
+                    if score >= max(0.18, self.phone_conf - 0.05):
                         raw_phone_boxes.append((np.array([x1, y1, x2, y2], dtype=float), float(score)))
 
         else: # COCO
@@ -221,16 +236,14 @@ class ProctoringDetector:
             h = y2 - y1
             area = w * h
 
-            # Reject degenerate or fullscreen false alarms
-            if w < 12 or h < 12 or area > (0.40 * im_w * im_h):
+            # Reject true degenerate noise or whole-screen boxes (must be reasonable aspect and area)
+            if w < 8 or h < 8 or area > (0.65 * im_w * im_h):
                 continue
 
-            # Suppress bottom border sliver artifacts (truncated shirt folds or desk cuts at frame boundary)
-            if y2 >= (im_h - 4) and (h < 28 or (w / max(1.0, h)) > 2.2):
+            # Only reject extreme 1D slivers right on the outer boundary (e.g. edge cutoffs < 6px thickness)
+            if y2 >= (im_h - 2) and h < 8 and (w / max(1.0, h)) > 4.5:
                 continue
-
-            # Suppress extreme top border slivers (ceiling/light cuts)
-            if y1 <= 4 and (h < 24 or (w / max(1.0, h)) > 3.0):
+            if y1 <= 2 and h < 8 and (w / max(1.0, h)) > 4.5:
                 continue
 
             phone_boxes.append((float(x1), float(y1), float(x2), float(y2)))

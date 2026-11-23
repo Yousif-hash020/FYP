@@ -675,6 +675,20 @@ async def run_frame_inference(
             400,
         )
 
+    # Check if dedicated AI service (Port 8001) is active
+    from neuroproctor.modules.ai_orchestrator.ai_client import call_ai_service_infer
+    remote_res = await call_ai_service_infer({
+        "group_session_id": str(body.group_session_id),
+        "camera_source": body.camera_source,
+        "frame_base64": body.frame_base64,
+        "timestamp_ms": body.timestamp_ms,
+        "student_id": str(body.student_id) if body.student_id else None,
+        "exam_id": str(body.exam_id) if body.exam_id else None,
+        "institution_id": str(eff_institution_id) if eff_institution_id else None,
+    })
+    if remote_res is not None:
+        return remote_res
+
     ai_service = CentralFaceAIService.get_instance()
     alert_repo = getattr(request.app.state, "alert_repository", None)
 
@@ -693,6 +707,17 @@ async def run_frame_inference(
 @router.post("/warmup")
 async def warmup_ai_models() -> dict[str, Any]:
     """Warm up all 8 AI models and hydrate university biometric templates in GPU memory."""
+    from neuroproctor.modules.ai_orchestrator.ai_client import check_ai_service_ready
+    remote_ready = await check_ai_service_ready()
+    if remote_ready and remote_ready.get("status") == "READY":
+        return {
+            "status": "READY",
+            "initialized": True,
+            "device": remote_ready.get("device", "cuda"),
+            "enrolled_templates": remote_ready.get("enrolled_templates", 8),
+            "service_mode": "ai_service_port_8001",
+        }
+
     ai_service = CentralFaceAIService.get_instance()
     if not ai_service._is_initialized:
         await asyncio.to_thread(ai_service.initialize_models)
@@ -701,6 +726,7 @@ async def warmup_ai_models() -> dict[str, Any]:
         "initialized": ai_service._is_initialized,
         "device": getattr(ai_service.adapter, "device", "unknown") if ai_service.adapter else "unknown",
         "enrolled_templates": len(ai_service.adapter.enrolled_templates) if ai_service.adapter else 0,
+        "service_mode": "in_process_fallback",
     }
 
 

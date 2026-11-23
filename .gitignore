@@ -35,6 +35,9 @@ model-bundles/**/*.pth
 MASTER_CODEX_PROMPT.md.md
 .local_ai_staging/
 models/
+data/*.db
+data/backups/*.db
+frontend/
 tests/postman/*.local.postman_environment.json
 tests/postman/postman_environment*.json
 !tests/postman/*.example

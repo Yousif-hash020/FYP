@@ -268,14 +268,22 @@ class CandidateRiskEngine:
                 parts = session.scalars(
                     select(DemoSessionParticipantRow).where(DemoSessionParticipantRow.group_session_id == gs_uuid)
                 ).all()
+                student_id_to_roll: dict[str, str] = {}
                 for p in parts:
+                    st_id_str = str(p.student_id)
+                    roll_str = str(getattr(p, "student_number", None) or p.student_id)
+                    student_id_to_roll[st_id_str] = roll_str
+                    is_verified = (
+                        getattr(p, "verified_at", None) is not None
+                        or str(getattr(p, "attendance_status", "")).upper() in ("PRESENT", "VERIFIED")
+                    )
                     self.register_candidate(
                         group_session_id=sid_str,
-                        student_id=str(p.student_id),
-                        roll_number=str(p.student_number or p.student_id),
-                        student_name=p.student_name,
-                        identity_status="MATCH_VERIFIED" if p.verified_at else "PENDING_VERIFICATION",
-                        attendance_status=p.attendance_status or "PENDING_REVIEW",
+                        student_id=st_id_str,
+                        roll_number=roll_str,
+                        student_name=getattr(p, "student_name", None),
+                        identity_status="MATCH_VERIFIED" if is_verified else "PENDING_VERIFICATION",
+                        attendance_status=str(getattr(p, "attendance_status", None) or "PENDING_REVIEW"),
                     )
 
                 # 2. Hydrate persisted alerts
@@ -288,8 +296,11 @@ class CandidateRiskEngine:
                 for a in alerts:
                     pl = a.payload or {}
                     sig = pl.get("signals", {}) if isinstance(pl, dict) else {}
-                    roll = sig.get("roll_number") or pl.get("roll_number") if isinstance(pl, dict) else None
                     st_id = str(a.student_id) if a.student_id else None
+                    roll = sig.get("roll_number") or (pl.get("roll_number") if isinstance(pl, dict) else None)
+                    if not roll and st_id and st_id in student_id_to_roll:
+                        roll = student_id_to_roll[st_id]
+
                     contrib = (
                         sig.get("score_contribution")
                         or (pl.get("score_contribution") if isinstance(pl, dict) else None)
@@ -481,6 +492,7 @@ class ReliableAlertIngestionQueue:
 
     def __init__(self, maxsize: int = 150) -> None:
         self._queue: asyncio.Queue[AlertQueueItem] = asyncio.Queue(maxsize=maxsize)
+        self._spillover_buffer: list[AlertQueueItem] = []
         self._worker_task: asyncio.Task | None = None
         self._is_running = False
         self._seen_event_ids: set[str] = set()
@@ -493,9 +505,13 @@ class ReliableAlertIngestionQueue:
         }
 
     def start(self) -> None:
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return  # No running event loop (e.g. sync unit test or pre-event-loop setup)
         if self._worker_task is None or self._worker_task.done():
             self._is_running = True
-            self._worker_task = asyncio.create_task(self._worker_loop())
+            self._worker_task = loop.create_task(self._worker_loop())
             logger.info("ReliableAlertIngestionQueue background worker started.")
 
     def enqueue(
@@ -539,26 +555,26 @@ class ReliableAlertIngestionQueue:
             self.stats["total_enqueued"] += 1
             return True
         except asyncio.QueueFull:
-            sev = str(alert_dict.get("severity", "")).upper()
-            if sev in ("CRITICAL", "HIGH") or "phone" in base_event_type:
-                try:
-                    # Priority backpressure: drop oldest entry to preserve critical phone/identity alert
-                    _ = self._queue.get_nowait()
-                    self._queue.task_done()
-                    self._queue.put_nowait(item)
-                    self.stats["total_enqueued"] += 1
-                    logger.info("Prioritized urgent alert %s by evicting older queue entry.", event_id)
-                    return True
-                except Exception:
-                    pass
+            # Buffer in spillover rather than silently dropping confirmed evidentiary events
+            if len(self._spillover_buffer) < 500:
+                self._spillover_buffer.append(item)
+                self.stats["total_enqueued"] += 1
+                logger.info("ReliableAlertIngestionQueue queued event %s in spillover buffer.", event_id)
+                return True
             self.stats["total_dropped_overflow"] += 1
-            logger.warning("ReliableAlertIngestionQueue full! Dropped alert %s", event_id)
+            logger.error("ReliableAlertIngestionQueue capacity exhausted! Dropped alert %s", event_id)
             return False
 
     async def flush(self, timeout: float = 5.0) -> None:
         """Waits until all pending queued alerts have been persisted."""
         if not self._is_running:
             return
+        # Drain spillover buffer into queue if room exists
+        while self._spillover_buffer and not self._queue.full():
+            try:
+                self._queue.put_nowait(self._spillover_buffer.pop(0))
+            except Exception:
+                break
         try:
             await asyncio.wait_for(self._queue.join(), timeout=timeout)
         except Exception as exc:
@@ -566,6 +582,13 @@ class ReliableAlertIngestionQueue:
 
     async def _worker_loop(self) -> None:
         while self._is_running:
+            # Drain from spillover buffer into main queue when room is available
+            while self._spillover_buffer and self._queue.qsize() < 100:
+                try:
+                    self._queue.put_nowait(self._spillover_buffer.pop(0))
+                except Exception:
+                    break
+
             try:
                 item = await self._queue.get()
             except asyncio.CancelledError:
@@ -592,7 +615,7 @@ class ReliableAlertIngestionQueue:
                     try:
                         self._queue.put_nowait(item)
                     except asyncio.QueueFull:
-                        self.stats["total_failed"] += 1
+                        self._spillover_buffer.append(item)
                 else:
                     self.stats["total_failed"] += 1
                     logger.error("Alert persistence permanently failed after 5 retries: %s", exc)
@@ -612,7 +635,23 @@ class ReliableAlertIngestionQueue:
         if is_test_fixture:
             return
 
-        # 2. Asynchronously encode JPEG evidence if not already encoded
+        # 2. Strict Session Lifecycle Guard: No alerts persisted before LIVE or after COMPLETED
+        if not is_test_fixture and item.req_group_session_id:
+            try:
+                from neuroproctor.modules.demo_university.persistence import DatabaseManager
+                from neuroproctor.modules.demo_university.models import DemoGroupSessionRow
+                from sqlalchemy import select
+                with DatabaseManager.get_instance().session_scope() as session:
+                    gs = session.scalar(
+                        select(DemoGroupSessionRow).where(DemoGroupSessionRow.id == item.req_group_session_id)
+                    )
+                    if gs and str(gs.status).upper() not in ("LIVE", "IN_PROGRESS"):
+                        logger.info("Suppressed alert persistence for non-LIVE session %s (status=%s)", item.req_group_session_id, gs.status)
+                        return
+            except Exception as e:
+                logger.debug("Session lifecycle guard check: %s", e)
+
+        # 3. Asynchronously encode JPEG evidence if not already encoded
         ev_snapshot = item.alert_dict.get("evidence_snapshot")
         if not ev_snapshot and item.raw_frame is not None:
             loop = asyncio.get_running_loop()

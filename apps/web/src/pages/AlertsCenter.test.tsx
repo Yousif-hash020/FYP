@@ -232,4 +232,20 @@ describe("NP-ALERTS-04 alert persistence, scope contracts, and race prevention",
     expect(screen.getByText("The attempt disconnected.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
+
+  it("clears old-scope alerts when switching to a new session", async () => {
+    vi.mocked(listGroupSessions).mockResolvedValue([liveSession, completedSessionZeroAlerts] as never);
+    vi.mocked(listAlerts)
+      .mockResolvedValueOnce([alert] as never)
+      .mockResolvedValueOnce([] as never);
+
+    renderPage();
+    expect(await screen.findByText("The attempt disconnected.")).toBeInTheDocument();
+
+    const examSelect = screen.getByRole("combobox", { name: "Assigned exam" });
+    fireEvent.change(examSelect, { target: { value: "session-comp-zero" } });
+
+    expect(await screen.findByText("No archived incidents recorded for this completed session.")).toBeInTheDocument();
+    expect(screen.queryByText("The attempt disconnected.")).not.toBeInTheDocument();
+  });
 });

@@ -177,6 +177,12 @@ export default function AlertsCenter() {
     statusFilter: "ALL",
     status: "ALL",
   });
+  const loadedScopeRef = useRef<{
+    examId: string;
+    selectedSessionId: string;
+    statusFilter: string;
+    status: string;
+  } | null>(null);
   const assignedKey = [...assignedIds].sort().join(",");
 
   useEffect(() => {
@@ -254,6 +260,12 @@ export default function AlertsCenter() {
     // If a scheduled session is specifically selected, no monitoring alerts exist yet
     if (selectedSessionId && activeSession?.status === "SCHEDULED") {
       setAlerts([]);
+      loadedScopeRef.current = {
+        examId,
+        selectedSessionId,
+        statusFilter,
+        status,
+      };
       setLoading(false);
       return;
     }
@@ -267,6 +279,16 @@ export default function AlertsCenter() {
       status,
     };
     activeScopeRef.current = currentScope;
+
+    const isScopeChange =
+      loadedScopeRef.current !== null &&
+      (loadedScopeRef.current.examId !== examId ||
+        loadedScopeRef.current.selectedSessionId !== selectedSessionId ||
+        loadedScopeRef.current.statusFilter !== statusFilter);
+
+    if (isScopeChange) {
+      setAlerts([]);
+    }
 
     setLoading(true);
     setError("");
@@ -305,11 +327,21 @@ export default function AlertsCenter() {
           );
         }
         setAlerts(result);
+        loadedScopeRef.current = {
+          examId,
+          selectedSessionId,
+          statusFilter,
+          status,
+        };
       }
     } catch (cause) {
       if (activeScopeRef.current.id === currentStamp) {
         setError(apiErrorMessage(cause));
-        // DO NOT wipe alerts on network error; retain previous data
+        // If scope change failed, ensure stale alerts from old scope are not displayed
+        if (isScopeChange) {
+          setAlerts([]);
+        }
+        // Otherwise on same-scope refresh failure, retain previously loaded alerts
       }
     } finally {
       if (activeScopeRef.current.id === currentStamp) {

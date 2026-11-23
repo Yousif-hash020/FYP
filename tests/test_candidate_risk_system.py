@@ -304,3 +304,76 @@ def test_database_risk_score_reconstruction_resilience():
     assert prof.review_priority_band == "Insufficient Evidence / Not Assessable"
 
 
+def test_database_risk_score_reconstruction_real_persistent_db():
+    """Verify durable state recovery from authentic session GS-8D040E98 in persistent DB."""
+    engine = CandidateRiskEngine()
+    sid_str = "4d346cd45d034b66ad59b423665d7ec5"
+    engine.reconstruct_session_from_database(sid_str)
+    profiles = engine.get_session_profiles(sid_str)
+
+    # 3 enrolled candidates in the persistent database
+    assert len(profiles) == 3
+    rolls = {p.roll_number for p in profiles}
+    assert "SP23-BCS-158" in rolls
+    assert "SP23-BCS-183" in rolls
+    assert "SP23-BCS-156" in rolls
+
+    # Candidate 158 is present
+    p158 = next(p for p in profiles if p.roll_number == "SP23-BCS-158")
+    assert p158.student_name == "Muhammade Yousaf"
+    assert p158.human_review_status == "LOW REVIEW PRIORITY"
+
+    # 6 historical alerts preserved as session observations
+    unattributed = engine.get_unattributed_events(sid_str)
+    assert len(unattributed) == 6
+    types = {u["event_type"] for u in unattributed}
+    assert "PHONE_DETECTED" in types
+    assert "IDENTITY_MISMATCH" in types
+
+
+def test_reliable_alert_ingestion_queue_spillover():
+    """Verify that backpressure does not silently discard confirmed events, but buffers them in spillover."""
+    queue = ReliableAlertIngestionQueue(maxsize=2)
+    session_id = uuid4()
+
+    # Create dummy items
+    success1 = queue.enqueue(
+        alert_repo=None,
+        group_session_id=session_id,
+        camera_source="laptop_webcam",
+        exam_id=None,
+        institution_id=None,
+        student_id=None,
+        alert_dict={"event_id": "ev-1", "severity": "HIGH"},
+        base_event_type="phone_detected",
+    )
+    success2 = queue.enqueue(
+        alert_repo=None,
+        group_session_id=session_id,
+        camera_source="laptop_webcam",
+        exam_id=None,
+        institution_id=None,
+        student_id=None,
+        alert_dict={"event_id": "ev-2", "severity": "HIGH"},
+        base_event_type="phone_detected",
+    )
+    # 3rd item overflows queue maxsize=2
+    success3 = queue.enqueue(
+        alert_repo=None,
+        group_session_id=session_id,
+        camera_source="laptop_webcam",
+        exam_id=None,
+        institution_id=None,
+        student_id=None,
+        alert_dict={"event_id": "ev-3", "severity": "HIGH"},
+        base_event_type="phone_detected",
+    )
+
+    assert success1 is True
+    assert success2 is True
+    assert success3 is True
+    assert len(queue._spillover_buffer) == 1
+    assert queue._spillover_buffer[0].alert_dict["event_id"] == "ev-3"
+    assert queue.stats["total_dropped_overflow"] == 0
+
+

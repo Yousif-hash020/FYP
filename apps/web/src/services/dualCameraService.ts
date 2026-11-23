@@ -104,6 +104,8 @@ export interface FrameInferenceTelemetry {
   phone_count?: number;
   phones_associated_with_candidates?: number;
   authorized_phone_excluded?: boolean;
+  candidate_risk_profiles?: any[];
+  unattributed_room_observations?: any[];
   overall_state?: string;
   alert_generated?: boolean;
   alert_id?: string;

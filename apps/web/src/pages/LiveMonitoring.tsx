@@ -51,10 +51,14 @@ import {
   finishGroupSession,
   getSessionAttendance,
   manualReviewAttendance,
+  getSessionCandidateRisk,
   type GroupSessionResponse,
   type ParticipantDetail,
   type SessionAttendanceSummary,
   type StudentAttendanceItem,
+  type CandidateRiskProfile,
+  type CandidateRiskEvent,
+  type SessionCandidateRiskSummary,
 } from "../services/groupSessionService";
 import { getAIDiagnostics, type AIDiagnostics } from "../services/aiService";
 import {
@@ -62,6 +66,8 @@ import {
   listAlerts,
   acknowledgeAlert,
   startAlertReview,
+  resolveAlert,
+  dismissAlert,
   type AlertSeverity,
 } from "../services/alertsService";
 import {
@@ -701,7 +707,7 @@ export default function LiveMonitoring() {
   }, [refreshPersistedAlerts]);
 
   // Invigilator Live Attendance Panel State (NP-FEATURE-21)
-  const [rightPanelTab, setRightPanelTab] = useState<"warnings" | "attendance">("warnings");
+  const [rightPanelTab, setRightPanelTab] = useState<"warnings" | "attendance" | "candidate_risk">("warnings");
   const [liveAttendance, setLiveAttendance] = useState<SessionAttendanceSummary | null>(null);
   const [liveAttendanceLoading, setLiveAttendanceLoading] = useState(false);
   const [manualReviewTarget, setManualReviewTarget] = useState<StudentAttendanceItem | null>(null);
@@ -709,6 +715,17 @@ export default function LiveMonitoring() {
   const [manualReviewReason, setManualReviewReason] = useState("");
   const [manualReviewSubmitting, setManualReviewSubmitting] = useState(false);
   const [manualReviewError, setManualReviewError] = useState("");
+
+  // Candidate Risk & Scoring Management (NP-INTELLIGENCE-01)
+  const [candidateRiskProfiles, setCandidateRiskProfiles] = useState<CandidateRiskProfile[]>([]);
+  const [unattributedRoomEvents, setUnattributedRoomEvents] = useState<CandidateRiskEvent[]>([]);
+  const [selectedRiskCandidate, setSelectedRiskCandidate] = useState<CandidateRiskProfile | null>(null);
+  const [riskModalOpen, setRiskModalOpen] = useState(false);
+  const [riskActionSubmitting, setRiskActionSubmitting] = useState(false);
+  const [dismissReasonInput, setDismissReasonInput] = useState("");
+  const [dismissingEventId, setDismissingEventId] = useState<string | null>(null);
+  const [riskActionError, setRiskActionError] = useState("");
+  const [candidateRiskLoading, setCandidateRiskLoading] = useState(false);
 
   const fetchLiveAttendance = useCallback(async (sessionId: string) => {
     try {
@@ -722,14 +739,78 @@ export default function LiveMonitoring() {
     }
   }, []);
 
+  const fetchCandidateRisk = useCallback(async (sessionId: string) => {
+    try {
+      setCandidateRiskLoading(true);
+      const summary = await getSessionCandidateRisk(sessionId);
+      if (summary && summary.profiles) {
+        setCandidateRiskProfiles(summary.profiles);
+        setUnattributedRoomEvents(summary.unattributed_room_observations || []);
+      }
+    } catch (e) {
+      console.warn("Failed to load candidate risk profiles:", e);
+    } finally {
+      setCandidateRiskLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!activeSession?.id) return;
     void fetchLiveAttendance(activeSession.id);
+    void fetchCandidateRisk(activeSession.id);
     const interval = setInterval(() => {
       void fetchLiveAttendance(activeSession.id);
+      void fetchCandidateRisk(activeSession.id);
     }, 4000);
     return () => clearInterval(interval);
-  }, [activeSession?.id, fetchLiveAttendance]);
+  }, [activeSession?.id, fetchLiveAttendance, fetchCandidateRisk]);
+
+  useEffect(() => {
+    if (selectedRiskCandidate) {
+      const updated = candidateRiskProfiles.find(
+        (p) => p.student_id === selectedRiskCandidate.student_id || p.roll_number === selectedRiskCandidate.roll_number
+      );
+      if (updated) {
+        setSelectedRiskCandidate(updated);
+      }
+    }
+  }, [candidateRiskProfiles]);
+
+  const handleDismissRiskEvent = async (eventId: string, reason: string) => {
+    if (!eventId || !activeSession?.id) return;
+    setRiskActionSubmitting(true);
+    setRiskActionError("");
+    try {
+      await dismissAlert(eventId, reason || "False positive observed by invigilator");
+      setDismissingEventId(null);
+      setDismissReasonInput("");
+      await Promise.all([
+        fetchCandidateRisk(activeSession.id),
+        refreshPersistedAlerts(),
+      ]);
+    } catch (err: any) {
+      setRiskActionError(err?.response?.data?.message || err?.message || "Failed to dismiss observation.");
+    } finally {
+      setRiskActionSubmitting(false);
+    }
+  };
+
+  const handleResolveRiskEvent = async (eventId: string, reason: string) => {
+    if (!eventId || !activeSession?.id) return;
+    setRiskActionSubmitting(true);
+    setRiskActionError("");
+    try {
+      await resolveAlert(eventId, reason || "Candidate verified compliant by invigilator");
+      await Promise.all([
+        fetchCandidateRisk(activeSession.id),
+        refreshPersistedAlerts(),
+      ]);
+    } catch (err: any) {
+      setRiskActionError(err?.response?.data?.message || err?.message || "Failed to resolve observation.");
+    } finally {
+      setRiskActionSubmitting(false);
+    }
+  };
 
   const handleInvigilatorManualReview = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -764,6 +845,12 @@ export default function LiveMonitoring() {
     // Suppress production live alerts if session is not LIVE
     if (!recordedModeActive && activeSession?.status !== "LIVE") {
       return;
+    }
+    if (telem.candidate_risk_profiles && Array.isArray(telem.candidate_risk_profiles)) {
+      setCandidateRiskProfiles(telem.candidate_risk_profiles);
+    }
+    if (telem.unattributed_room_observations && Array.isArray(telem.unattributed_room_observations)) {
+      setUnattributedRoomEvents(telem.unattributed_room_observations);
     }
     if (telem.generated_alerts && telem.generated_alerts.length > 0) {
       const nowStr = new Date().toLocaleTimeString();
@@ -2329,6 +2416,186 @@ export default function LiveMonitoring() {
                 </div>
               </div>
 
+              {/* CANDIDATE RISK & PROVISIONAL DECISION SUPPORT PANEL (NP-INTELLIGENCE-01) */}
+              <div className="glass-panel p-4 border-white/20 bg-black/75 rounded-xl space-y-3 font-mono text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-white/10 gap-2">
+                  <div className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-purple-400" />
+                    <div>
+                      <h3 className="font-bold text-white text-xs uppercase tracking-wider">
+                        Candidate Risk & Provisional Decision Support
+                      </h3>
+                      <p className="text-[10px] text-white/50">
+                        Evidence-Driven · Non-Punitive Triage · Gaze & Device Attribution
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 bg-white/5 border border-white/10 text-[10px] text-white/70 rounded">
+                      Monitored: {candidateRiskProfiles.length}
+                    </span>
+                    <span className="px-2 py-0.5 bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-300 rounded font-bold">
+                      Attention: {candidateRiskProfiles.filter(p => p.provisional_risk_score >= 20).length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (activeSession?.id) void fetchCandidateRisk(activeSession.id);
+                      }}
+                      className="p-1 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white rounded border border-white/10"
+                      title="Refresh Candidate Risk"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Candidate Grid / Table */}
+                {candidateRiskProfiles.length === 0 ? (
+                  <div className="py-8 text-center text-white/40 border border-dashed border-white/10 rounded-lg">
+                    {candidateRiskLoading ? "Analyzing candidates..." : "Awaiting candidate detection or session start. All student observations will be aggregated here in real-time."}
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-[11px] border-collapse">
+                      <thead>
+                        <tr className="border-b border-white/10 text-white/50 uppercase text-[9px] tracking-wider">
+                          <th className="py-1.5 px-2">Candidate</th>
+                          <th className="py-1.5 px-2">Identity & Biometrics</th>
+                          <th className="py-1.5 px-2">Attendance</th>
+                          <th className="py-1.5 px-2">Active Behavior Flags</th>
+                          <th className="py-1.5 px-2 text-center">Review Priority Score</th>
+                          <th className="py-1.5 px-2 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/5">
+                        {candidateRiskProfiles.map((p) => {
+                          const isHigh = p.provisional_risk_score >= 40;
+                          const isMed = p.provisional_risk_score >= 20 && p.provisional_risk_score < 40;
+                          const activeEvents = p.events ? p.events.filter(e => e.status !== "DISMISSED" && e.status !== "RESOLVED") : [];
+
+                          return (
+                            <tr
+                              key={p.student_id || p.roll_number}
+                              className={`hover:bg-white/5 transition-colors ${
+                                isHigh ? "bg-red-950/20" : isMed ? "bg-amber-950/10" : ""
+                              }`}
+                            >
+                              <td className="py-2 px-2">
+                                <div className="font-bold text-white flex items-center gap-1.5">
+                                  <span>{p.roll_number}</span>
+                                  {p.track_id !== undefined && p.track_id !== null && (
+                                    <span className="text-[9px] text-white/40 font-normal">#{p.track_id}</span>
+                                  )}
+                                </div>
+                                <div className="text-[10px] text-white/50 truncate max-w-[140px]">
+                                  {p.student_name || "Enrolled Student"}
+                                </div>
+                              </td>
+
+                              <td className="py-2 px-2">
+                                <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase inline-flex items-center gap-1 ${
+                                  p.identity_status === "VERIFIED"
+                                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                                    : p.identity_status === "MISMATCH"
+                                      ? "bg-red-500/20 text-red-300 border border-red-500/40"
+                                      : "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                                }`}>
+                                  <ShieldCheck className="w-3 h-3" /> {p.identity_status}
+                                </span>
+                              </td>
+
+                              <td className="py-2 px-2">
+                                <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                                  p.attendance_status === "PRESENT"
+                                    ? "text-emerald-400 bg-emerald-500/10"
+                                    : "text-amber-400 bg-amber-500/10"
+                                }`}>
+                                  {p.attendance_status}
+                                </span>
+                              </td>
+
+                              <td className="py-2 px-2">
+                                <div className="flex items-center gap-1 flex-wrap max-w-xs">
+                                  {activeEvents.length === 0 ? (
+                                    <span className="text-[10px] text-emerald-400 flex items-center gap-1">
+                                      <CheckCircle2 className="w-3 h-3" /> Nominal Focus
+                                    </span>
+                                  ) : (
+                                    activeEvents.map((evt) => (
+                                      <span
+                                        key={evt.event_id}
+                                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border ${
+                                          evt.event_type.includes("phone")
+                                            ? "bg-red-500/20 border-red-400 text-red-300"
+                                            : "bg-amber-500/20 border-amber-400 text-amber-300"
+                                        }`}
+                                      >
+                                        {evt.event_type.replace(/_/g, " ")}
+                                      </span>
+                                    ))
+                                  )}
+                                </div>
+                              </td>
+
+                              <td className="py-2 px-2 text-center">
+                                <div className="inline-flex items-center gap-1.5">
+                                  <span className={`px-2 py-0.5 rounded text-xs font-black ${
+                                    isHigh
+                                      ? "bg-red-600 text-white animate-pulse"
+                                      : isMed
+                                        ? "bg-amber-500 text-black font-bold"
+                                        : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                                  }`}>
+                                    {p.provisional_risk_score}
+                                  </span>
+                                  <span className="text-[9px] text-white/50 uppercase font-bold">
+                                    {isHigh ? "High" : isMed ? "Review" : "Nominal"}
+                                  </span>
+                                </div>
+                              </td>
+
+                              <td className="py-2 px-2 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedRiskCandidate(p);
+                                    setRiskModalOpen(true);
+                                  }}
+                                  className="px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded inline-flex items-center gap-1"
+                                >
+                                  <Eye className="w-3 h-3 text-blue-400" /> Evidence & Score
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {/* Unattributed Room Observations Banner */}
+                {unattributedRoomEvents.length > 0 && (
+                  <div className="p-2.5 bg-purple-950/30 border border-purple-500/40 rounded flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Smartphone className="w-4 h-4 text-purple-400 shrink-0" />
+                      <div>
+                        <span className="text-purple-300 font-bold uppercase text-[10px]">
+                          Unattributed Room Observations ({unattributedRoomEvents.length}):
+                        </span>{" "}
+                        <span className="text-white/70 text-[10px]">
+                          {unattributedRoomEvents.map(e => e.event_type.replace(/_/g, " ")).join(", ")}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="px-2 py-0.5 bg-purple-500/20 text-purple-300 border border-purple-400/50 text-[9px] rounded uppercase font-bold shrink-0">
+                      Isolated: Student ID = null
+                    </span>
+                  </div>
+                )}
+              </div>
+
               {/* System Specs & Biometric Safety Statement */}
               <div className="p-3 bg-white/5 border border-white/10 rounded font-mono text-[11px] text-white/60 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-4 flex-wrap">
@@ -2358,7 +2625,7 @@ export default function LiveMonitoring() {
                     <button
                       type="button"
                       onClick={() => setRightPanelTab("warnings")}
-                      className={`px-3 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${rightPanelTab === "warnings"
+                      className={`px-2.5 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${rightPanelTab === "warnings"
                         ? "bg-red-600/40 text-red-200 border border-red-500/50"
                         : "text-white/50 hover:text-white"
                         }`}
@@ -2371,7 +2638,7 @@ export default function LiveMonitoring() {
                     <button
                       type="button"
                       onClick={() => setRightPanelTab("attendance")}
-                      className={`px-3 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${rightPanelTab === "attendance"
+                      className={`px-2.5 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${rightPanelTab === "attendance"
                         ? "bg-emerald-600/40 text-emerald-200 border border-emerald-500/50"
                         : "text-white/50 hover:text-white"
                         }`}
@@ -2382,6 +2649,19 @@ export default function LiveMonitoring() {
                           {liveAttendance.present_count}/{liveAttendance.total_registered}
                         </span>
                       )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRightPanelTab("candidate_risk")}
+                      className={`px-2.5 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center gap-1.5 ${rightPanelTab === "candidate_risk"
+                        ? "bg-purple-600/40 text-purple-200 border border-purple-500/50"
+                        : "text-white/50 hover:text-white"
+                        }`}
+                    >
+                      <Shield className="w-3.5 h-3.5" /> Risk
+                      <span className="px-1 py-0.2 bg-purple-600/50 text-[9px] rounded font-bold">
+                        {candidateRiskProfiles.filter((p) => p.provisional_risk_score >= 20).length}
+                      </span>
                     </button>
                   </div>
 
@@ -2630,15 +2910,15 @@ export default function LiveMonitoring() {
                     {/* Alerts Center Navigation Link */}
                     <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono">
                       <span className="text-white/40">Historical Examination Audit:</span>
-                      <a
-                        href={`/app/alerts?session=${activeSession?.session_code || activeSession?.id || ""}`}
+                      <Link
+                        to={`/app/alerts?session=${activeSession?.session_code || activeSession?.id || ""}`}
                         className="text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1"
                       >
                         Open Alerts Center <ExternalLink className="w-3 h-3" />
-                      </a>
+                      </Link>
                     </div>
                   </>
-                ) : (
+                ) : rightPanelTab === "attendance" ? (
                   <div className="space-y-3 flex-1 flex flex-col font-mono text-xs">
                     {/* Attendance KPIs */}
                     <div className="grid grid-cols-4 gap-1.5 text-center">
@@ -2763,126 +3043,111 @@ export default function LiveMonitoring() {
                       </div>
                     </div>
                   </div>
-                )}
-
-                {/* Warning Cards List */}
-                <div className="space-y-2.5 overflow-y-auto max-h-[520px] pr-1 flex-1">
-                  {displayedWarnings.length === 0 ? (
-                    <div className="py-14 text-center space-y-2 border border-dashed border-white/10 rounded-lg">
-                      <CheckCircle2 className="w-8 h-8 text-emerald-400/50 mx-auto" />
-                      <p className="text-xs font-mono uppercase text-white/60 font-bold">
-                        No Active Anomalies
-                      </p>
-                      <p className="text-[10px] text-white/40 font-mono max-w-[200px] mx-auto">
-                        All detected candidates verified and compliant with examination regulations.
-                      </p>
-                    </div>
-                  ) : (
-                    displayedWarnings.map((warn) => {
-                      const isRed =
-                        warn.severity === "CRITICAL" ||
-                        warn.severity === "HIGH" ||
-                        warn.type.toLowerCase().includes("phone") ||
-                        warn.type.toLowerCase().includes("mismatch");
-                      const isAmber =
-                        warn.severity === "MEDIUM" ||
-                        warn.type.toLowerCase().includes("unverified") ||
-                        warn.type.toLowerCase().includes("inconclusive") ||
-                        warn.type.toLowerCase().includes("not_enrolled");
-                      const isAcknowledged =
-                        warn.status === "ACKNOWLEDGED" ||
-                        warn.status === "RESOLVED" ||
-                        warn.status === "DISMISSED";
-
-                      return (
-                        <div
-                          key={warn.id}
-                          className={`p-3 rounded-lg border transition-all text-xs font-mono space-y-2 ${isRed
-                            ? "bg-red-950/30 border-red-500/60 shadow-[0_0_15px_rgba(239,68,68,0.15)]"
-                            : isAmber
-                              ? "bg-amber-950/25 border-amber-500/60"
-                              : "bg-white/5 border-white/15"
-                            } ${isAcknowledged ? "opacity-75" : ""}`}
-                        >
-                          {/* Card Header */}
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span
-                                className={`px-1.5 py-0.5 text-[9px] font-black uppercase rounded ${isRed
-                                  ? "bg-red-600 text-white"
-                                  : isAmber
-                                    ? "bg-amber-500 text-black font-bold"
-                                    : "bg-white/20 text-white"
-                                  }`}
-                              >
-                                {warn.severity}
-                              </span>
-                              <span className="text-[11px] font-bold text-white uppercase tracking-tight">
-                                {warn.title}
-                              </span>
-                            </div>
-
-                            {warn.isTestMode && (
-                              <span className="px-1.5 py-0.5 bg-purple-500/20 border border-purple-400 text-purple-300 text-[8px] rounded uppercase font-bold shrink-0">
-                                TEST MODE
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Card Message */}
-                          <p className="text-[11px] text-white/80 leading-relaxed">
-                            {warn.message}
-                          </p>
-
-                          {/* Metadata Row */}
-                          <div className="flex items-center justify-between text-[10px] text-white/50 pt-1 border-t border-white/10 flex-wrap gap-1">
-                            <span className="flex items-center gap-1">
-                              <Camera className="w-3 h-3 text-white/40" />
-                              {warn.cameraSource}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-white/40" />
-                              {warn.timestamp}
-                            </span>
-                          </div>
-
-                          {/* Actions Row */}
-                          <div className="flex items-center justify-between pt-1 gap-2">
-                            {isAcknowledged ? (
-                              <span className="text-emerald-400 text-[10px] font-bold flex items-center gap-1">
-                                <CheckCircle2 className="w-3 h-3" /> {warn.status}
-                              </span>
-                            ) : (
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  onClick={() => void handleAcknowledgeWarning(warn)}
-                                  disabled={alertAcknowledgingId === warn.id}
-                                  className="px-2 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded flex items-center gap-1"
-                                >
-                                  <Check className="w-3 h-3 text-emerald-400" /> Acknowledge
-                                </button>
-                                <button
-                                  onClick={() => void handleStartReviewWarning(warn)}
-                                  disabled={alertAcknowledgingId === warn.id}
-                                  className="px-2 py-1 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 text-[10px] font-bold uppercase rounded"
-                                >
-                                  Review
-                                </button>
-                              </div>
-                            )}
-
-                            <button
-                              onClick={() => handleInspectWarningEvidence(warn)}
-                              className="px-2 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
-                            >
-                              <Eye className="w-3 h-3" /> Evidence
-                            </button>
-                          </div>
+                ) : (
+                  <div className="space-y-3 flex-1 flex flex-col font-mono text-xs">
+                    {/* Candidate Risk Summary Bar */}
+                    <div className="grid grid-cols-3 gap-1.5 text-center">
+                      <div className="p-1.5 bg-white/5 border border-white/10 rounded">
+                        <div className="text-[9px] text-white/40 uppercase">Monitored</div>
+                        <div className="text-sm font-bold text-white">{candidateRiskProfiles.length}</div>
+                      </div>
+                      <div className="p-1.5 bg-amber-500/10 border border-amber-500/30 rounded">
+                        <div className="text-[9px] text-amber-400 uppercase">Attention</div>
+                        <div className="text-sm font-bold text-amber-300">
+                          {candidateRiskProfiles.filter((p) => p.provisional_risk_score >= 20 && p.provisional_risk_score < 40).length}
                         </div>
-                      );
-                    })
-                  )}
-                </div>
+                      </div>
+                      <div className="p-1.5 bg-red-500/10 border border-red-500/30 rounded">
+                        <div className="text-[9px] text-red-400 uppercase">High Priority</div>
+                        <div className="text-sm font-bold text-red-300">
+                          {candidateRiskProfiles.filter((p) => p.provisional_risk_score >= 40).length}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Candidate Risk Cards List */}
+                    <div className="space-y-2 overflow-y-auto max-h-[460px] pr-1 flex-1">
+                      {candidateRiskProfiles.length === 0 ? (
+                        <div className="p-6 text-center text-white/30 text-xs border border-dashed border-white/10 rounded">
+                          {candidateRiskLoading ? "Analyzing candidates..." : "No candidate risk profiles currently loaded."}
+                        </div>
+                      ) : (
+                        [...candidateRiskProfiles]
+                          .sort((a, b) => b.provisional_risk_score - a.provisional_risk_score)
+                          .map((profile) => {
+                            const isHigh = profile.provisional_risk_score >= 40;
+                            const isMed = profile.provisional_risk_score >= 20 && profile.provisional_risk_score < 40;
+                            return (
+                              <div
+                                key={profile.student_id || profile.roll_number}
+                                className={`p-2.5 rounded border space-y-1.5 transition-all ${
+                                  isHigh
+                                    ? "bg-red-950/30 border-red-500/60"
+                                    : isMed
+                                      ? "bg-amber-950/20 border-amber-500/50"
+                                      : "bg-white/5 border-white/10"
+                                }`}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-bold text-white">{profile.roll_number}</span>
+                                    {profile.track_id !== undefined && profile.track_id !== null && (
+                                      <span className="text-[9px] text-white/50">#{profile.track_id}</span>
+                                    )}
+                                  </div>
+                                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                                    isHigh
+                                      ? "bg-red-600 text-white"
+                                      : isMed
+                                        ? "bg-amber-500 text-black font-bold"
+                                        : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                                  }`}>
+                                    Score: {profile.provisional_risk_score}
+                                  </span>
+                                </div>
+
+                                <div className="flex items-center justify-between text-[10px] text-white/60">
+                                  <span>ID: {profile.identity_status}</span>
+                                  <span>Att: {profile.attendance_status}</span>
+                                  <span>Events: {profile.events?.length || 0}</span>
+                                </div>
+
+                                <div className="pt-1 flex justify-end">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedRiskCandidate(profile);
+                                      setRiskModalOpen(true);
+                                    }}
+                                    className="px-2 py-0.5 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400 text-blue-200 text-[9px] font-bold uppercase rounded flex items-center gap-1"
+                                  >
+                                    <Eye className="w-3 h-3" /> Inspect Evidence
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })
+                      )}
+
+                      {/* Unattributed Room Observations */}
+                      {unattributedRoomEvents.length > 0 && (
+                        <div className="p-2.5 bg-purple-950/30 border border-purple-500/40 rounded space-y-1">
+                          <div className="flex items-center justify-between text-[10px] font-bold text-purple-300">
+                            <span className="flex items-center gap-1">
+                              <Smartphone className="w-3 h-3" /> Room Observations ({unattributedRoomEvents.length})
+                            </span>
+                            <span className="text-[9px] bg-purple-500/20 border border-purple-400 px-1 py-0.2 rounded">
+                              Student ID = null
+                            </span>
+                          </div>
+                          <p className="text-[9px] text-purple-200/70">
+                            Unattributed room/aisle events. Individual student scores are not penalized.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </aside>
             </div>
           </div>
@@ -3380,6 +3645,302 @@ export default function LiveMonitoring() {
                 className="px-4 py-2 bg-red-600/30 hover:bg-red-600/50 border border-red-500 text-red-200 text-xs font-mono font-bold uppercase rounded"
               >
                 Confirm & Log Violation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          MODAL: CANDIDATE RISK & EVIDENCE DETAIL (NP-INTELLIGENCE-01)
+      ====================================================================== */}
+      {riskModalOpen && selectedRiskCandidate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+          <div className="glass-panel w-full max-w-4xl p-6 border-white/20 space-y-5 rounded-xl max-h-[92vh] flex flex-col overflow-hidden">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className={`p-2 rounded-lg ${
+                  selectedRiskCandidate.provisional_risk_score >= 40
+                    ? "bg-red-500/20 border border-red-500/50 text-red-300"
+                    : selectedRiskCandidate.provisional_risk_score >= 20
+                      ? "bg-amber-500/20 border border-amber-500/50 text-amber-300"
+                      : "bg-emerald-500/20 border border-emerald-500/50 text-emerald-300"
+                }`}>
+                  <ShieldAlert className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-base font-bold font-mono text-white tracking-wide">
+                      {selectedRiskCandidate.roll_number}
+                    </h3>
+                    <span className="text-xs text-white/60">
+                      ({selectedRiskCandidate.student_name || "Enrolled Candidate"})
+                    </span>
+                    {selectedRiskCandidate.track_id !== undefined && selectedRiskCandidate.track_id !== null && (
+                      <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400 text-blue-300 text-[10px] font-mono font-bold rounded">
+                        Camera Track #{selectedRiskCandidate.track_id}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] font-mono text-white/50">
+                    Provisional Examination Risk Assessment & Observation Timeline
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setRiskModalOpen(false);
+                  setDismissingEventId(null);
+                  setDismissReasonInput("");
+                  setRiskActionError("");
+                }}
+                className="text-white/60 hover:text-white p-1 rounded-lg hover:bg-white/10"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Score & Category Breakdown Summary */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 shrink-0">
+              <div className="p-3 bg-white/5 border border-white/10 rounded-lg text-center font-mono">
+                <div className="text-[10px] uppercase text-white/50 font-bold">Provisional Score</div>
+                <div className={`text-2xl font-black mt-1 ${
+                  selectedRiskCandidate.provisional_risk_score >= 40
+                    ? "text-red-400"
+                    : selectedRiskCandidate.provisional_risk_score >= 20
+                      ? "text-amber-400"
+                      : "text-emerald-400"
+                }`}>
+                  {selectedRiskCandidate.provisional_risk_score} <span className="text-xs text-white/40 font-normal">/ {selectedRiskCandidate.max_score || 100}</span>
+                </div>
+                <div className="text-[9px] uppercase tracking-wider text-white/60 mt-0.5 font-bold">
+                  {selectedRiskCandidate.provisional_risk_score >= 40 ? "HIGH PRIORITY" : selectedRiskCandidate.provisional_risk_score >= 20 ? "ATTENTION NEEDED" : "NOMINAL COMPLIANCE"}
+                </div>
+              </div>
+
+              <div className="p-3 bg-white/5 border border-white/10 rounded-lg text-center font-mono">
+                <div className="text-[10px] uppercase text-white/50 font-bold">Identity Verification</div>
+                <div className="mt-1">
+                  <span className={`px-2 py-0.5 text-xs font-bold rounded uppercase ${
+                    selectedRiskCandidate.identity_status === "VERIFIED"
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                      : selectedRiskCandidate.identity_status === "MISMATCH"
+                        ? "bg-red-500/20 text-red-300 border border-red-500/40"
+                        : "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                  }`}>
+                    {selectedRiskCandidate.identity_status}
+                  </span>
+                </div>
+                <div className="text-[9px] text-white/50 mt-1 font-sans">
+                  ArcFace 512D Biometric Embeddings
+                </div>
+              </div>
+
+              <div className="p-3 bg-white/5 border border-white/10 rounded-lg text-center font-mono">
+                <div className="text-[10px] uppercase text-white/50 font-bold">Attendance Record</div>
+                <div className="mt-1">
+                  <span className={`px-2 py-0.5 text-xs font-bold rounded uppercase ${
+                    selectedRiskCandidate.attendance_status === "PRESENT"
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                      : "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                  }`}>
+                    {selectedRiskCandidate.attendance_status}
+                  </span>
+                </div>
+                <div className="text-[9px] text-white/50 mt-1 font-sans">
+                  Invigilator Session Verified
+                </div>
+              </div>
+
+              <div className="p-3 bg-white/5 border border-white/10 rounded-lg text-center font-mono">
+                <div className="text-[10px] uppercase text-white/50 font-bold">Active Events</div>
+                <div className="text-xl font-bold text-white mt-1">
+                  {selectedRiskCandidate.active_event_count ?? (selectedRiskCandidate.events ? selectedRiskCandidate.events.filter(e => e.status !== "DISMISSED" && e.status !== "RESOLVED").length : 0)}
+                </div>
+                <div className="text-[9px] text-white/50 mt-0.5 font-sans">
+                  {selectedRiskCandidate.dismissed_event_count ?? (selectedRiskCandidate.events ? selectedRiskCandidate.events.filter(e => e.status === "DISMISSED").length : 0)} dismissed · {selectedRiskCandidate.resolved_event_count ?? (selectedRiskCandidate.events ? selectedRiskCandidate.events.filter(e => e.status === "RESOLVED").length : 0)} resolved
+                </div>
+              </div>
+            </div>
+
+            {/* Non-punitive decision support banner */}
+            <div className="p-2.5 bg-blue-950/30 border border-blue-500/30 rounded-lg text-[11px] font-mono text-blue-200 flex items-center gap-2 shrink-0">
+              <Info className="w-4 h-4 text-blue-400 shrink-0" />
+              <span>
+                <strong>Decision-Support Notice:</strong> Provisional risk scores assist invigilator triage. AI observations do not constitute disciplinary proof. Invigilators must review evidence and dismiss benign occurrences.
+              </span>
+            </div>
+
+            {riskActionError && (
+              <div className="p-2 bg-red-900/40 border border-red-500 text-red-200 text-xs font-mono rounded shrink-0">
+                {riskActionError}
+              </div>
+            )}
+
+            {/* Observation Events Timeline */}
+            <div className="space-y-3 overflow-y-auto pr-1 flex-1">
+              <h4 className="text-xs font-mono uppercase font-bold text-white/70 flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-blue-400" /> Candidate Observation Timeline ({selectedRiskCandidate.events ? selectedRiskCandidate.events.length : 0})
+              </h4>
+
+              {(!selectedRiskCandidate.events || selectedRiskCandidate.events.length === 0) ? (
+                <div className="py-10 text-center border border-dashed border-white/10 rounded-lg text-white/40 font-mono text-xs">
+                  No behavioral flags or observations recorded for this candidate.
+                </div>
+              ) : (
+                selectedRiskCandidate.events.map((evt) => {
+                  const isDismissed = evt.status === "DISMISSED";
+                  const isResolved = evt.status === "RESOLVED";
+                  const isAck = isDismissed || isResolved;
+                  const isUrgent = evt.severity === "CRITICAL" || evt.severity === "HIGH" || evt.event_type.includes("phone");
+
+                  return (
+                    <div
+                      key={evt.event_id}
+                      className={`p-3.5 rounded-lg border text-xs font-mono space-y-2 transition-all ${
+                        isDismissed
+                          ? "bg-white/5 border-white/10 opacity-60"
+                          : isResolved
+                            ? "bg-emerald-950/20 border-emerald-500/30"
+                            : isUrgent
+                              ? "bg-red-950/30 border-red-500/50"
+                              : "bg-amber-950/20 border-amber-500/40"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
+                            isDismissed
+                              ? "bg-white/20 text-white"
+                              : isResolved
+                                ? "bg-emerald-600 text-white"
+                                : isUrgent
+                                  ? "bg-red-600 text-white"
+                                  : "bg-amber-500 text-black font-bold"
+                          }`}>
+                            {evt.severity}
+                          </span>
+                          <span className="font-bold text-white uppercase">
+                            {evt.event_type.replace(/_/g, " ")}
+                          </span>
+                          <span className="text-[10px] text-white/40">
+                            {evt.timestamp ? new Date(evt.timestamp).toLocaleTimeString() : "Recent"}
+                          </span>
+                          {evt.status && (
+                            <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase border ${
+                              isDismissed
+                                ? "bg-zinc-800 border-zinc-600 text-zinc-300"
+                                : isResolved
+                                  ? "bg-emerald-900/50 border-emerald-500 text-emerald-300"
+                                  : "bg-amber-900/50 border-amber-500 text-amber-300"
+                            }`}>
+                              Status: {evt.status}
+                            </span>
+                          )}
+                        </div>
+
+                        {evt.status === "DISMISSED" && (
+                          <span className="text-[10px] text-emerald-400 font-bold uppercase flex items-center gap-1">
+                            <Check className="w-3 h-3" /> Score Discounted
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-[11px] text-white/80 leading-relaxed">
+                        {evt.description || `Automated observation recorded by NeuroProctor vision pipeline.`}
+                      </p>
+
+                      {evt.evidence_snapshot && (
+                        <div className="pt-2">
+                          <span className="text-[10px] text-white/50 block mb-1">Visual Evidence:</span>
+                          <img
+                            src={evt.evidence_snapshot.startsWith("data:") ? evt.evidence_snapshot : `data:image/jpeg;base64,${evt.evidence_snapshot}`}
+                            alt="Observation Evidence"
+                            className="max-h-40 rounded border border-white/20 object-contain bg-black"
+                          />
+                        </div>
+                      )}
+
+                      {/* Event Action Controls */}
+                      {!isAck && (
+                        <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 flex-wrap">
+                          {dismissingEventId === evt.event_id ? (
+                            <div className="flex items-center gap-2 w-full pt-1">
+                              <input
+                                type="text"
+                                placeholder="Dismissal reason (e.g. Looked at blackboard / dropped pencil)"
+                                value={dismissReasonInput}
+                                onChange={(e) => setDismissReasonInput(e.target.value)}
+                                className="bg-black/80 border border-white/30 text-white text-xs px-2.5 py-1.5 rounded flex-1 font-mono"
+                              />
+                              <button
+                                type="button"
+                                disabled={riskActionSubmitting}
+                                onClick={() => void handleDismissRiskEvent(evt.event_id, dismissReasonInput)}
+                                className="px-3 py-1.5 bg-zinc-700 hover:bg-zinc-600 text-white text-[10px] font-bold uppercase rounded"
+                              >
+                                {riskActionSubmitting ? "..." : "Confirm Dismiss"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDismissingEventId(null);
+                                  setDismissReasonInput("");
+                                }}
+                                className="px-2 py-1.5 text-white/60 hover:text-white text-[10px]"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={riskActionSubmitting}
+                                onClick={() => {
+                                  setDismissingEventId(evt.event_id);
+                                  setDismissReasonInput("");
+                                }}
+                                className="px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                              >
+                                <EyeOff className="w-3 h-3 text-amber-400" /> Dismiss (False Positive)
+                              </button>
+                              <button
+                                type="button"
+                                disabled={riskActionSubmitting}
+                                onClick={() => void handleResolveRiskEvent(evt.event_id, "Candidate verified compliant")}
+                                className="px-2.5 py-1 bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/50 text-emerald-200 text-[10px] font-bold uppercase rounded flex items-center gap-1"
+                              >
+                                <Check className="w-3 h-3 text-emerald-400" /> Mark Compliant
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex items-center justify-between pt-3 border-t border-white/10 shrink-0 font-mono text-xs">
+              <span className="text-white/40">
+                Policy Version: {selectedRiskCandidate.policy_version || "np-intelligence-v1"}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setRiskModalOpen(false);
+                  setDismissingEventId(null);
+                  setDismissReasonInput("");
+                  setRiskActionError("");
+                }}
+                className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs uppercase font-mono font-bold rounded"
+              >
+                Close Profile
               </button>
             </div>
           </div>

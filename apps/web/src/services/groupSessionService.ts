@@ -534,3 +534,61 @@ export async function manualReviewAttendance(
   );
   return data;
 }
+
+export interface CandidateRiskEvent {
+  event_id: string;
+  group_session_id: string;
+  student_id: string;
+  roll_number: string;
+  track_id: number | null;
+  event_type: string;
+  severity: string;
+  status: string;
+  score_contribution: number;
+  timestamp: string;
+  duration_seconds: number;
+  details: string;
+  description?: string;
+  evidence_ref?: string | null;
+  evidence_snapshot?: string | null;
+  signals?: Record<string, any>;
+  is_persisted?: boolean;
+}
+
+export interface CandidateRiskProfile {
+  student_id: string;
+  roll_number: string;
+  student_name?: string | null;
+  track_id?: number | null;
+  identity_status: string;
+  attendance_status: string;
+  provisional_risk_score: number;
+  max_score: number;
+  human_review_status: string;
+  active_event_count: number;
+  dismissed_event_count: number;
+  resolved_event_count: number;
+  event_categories: Record<string, number>;
+  events: CandidateRiskEvent[];
+  last_updated_at: string;
+  policy_version: string;
+}
+
+export interface SessionCandidateRiskSummary {
+  status: string;
+  group_session_id: string;
+  session_identifier: string;
+  profiles: CandidateRiskProfile[];
+  total_candidates: number;
+  unattributed_room_observations: CandidateRiskEvent[];
+  policy_version: string;
+}
+
+export async function getSessionCandidateRisk(
+  sessionId: string
+): Promise<SessionCandidateRiskSummary> {
+  const { data } = await httpClient.get<SessionCandidateRiskSummary>(
+    `/group-sessions/${sessionId}/candidate-risk`
+  );
+  return data;
+}

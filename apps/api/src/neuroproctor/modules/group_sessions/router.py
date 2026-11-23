@@ -426,3 +426,34 @@ async def manual_review_attendance(
         reviewer_role=role,
     )
 
+
+@router.get("/{session_id}/candidate-risk")
+async def get_group_session_candidate_risk(
+    session_id: str,
+    session: CurrentSession = None,
+    request: Request = None,
+    service: Service = None,
+) -> dict[str, Any]:
+    """Retrieve candidate review-priority scores and flag breakdowns for this session."""
+    from neuroproctor.modules.ai_orchestrator.risk_engine import CandidateRiskEngine
+    engine = CandidateRiskEngine.get_instance()
+    target_uuid = session_id
+    try:
+        UUID(session_id)
+    except ValueError:
+        gs = service.get_by_code(session.institution_id, session_id)
+        if gs:
+            target_uuid = str(gs.id)
+
+    profiles = [p.to_dict() for p in engine.get_session_profiles(target_uuid)]
+    unattributed = engine.get_unattributed_events(target_uuid)
+    return {
+        "status": "SUCCESS",
+        "group_session_id": target_uuid,
+        "session_identifier": session_id,
+        "profiles": profiles,
+        "total_candidates": len(profiles),
+        "unattributed_room_observations": unattributed,
+        "policy_version": "v1.0-preliminary",
+    }
+

@@ -45,6 +45,10 @@ from neuroproctor.modules.alerts.contracts import (
     UnifiedTelemetryEvent,
 )
 from neuroproctor.modules.alerts.repository import AlertRepository
+from neuroproctor.modules.ai_orchestrator.risk_engine import (
+    CandidateRiskEngine,
+    ReliableAlertIngestionQueue,
+)
 
 logger = logging.getLogger("neuroproctor.ai.inference")
 
@@ -212,6 +216,10 @@ class CentralFaceAIService:
         self._track_verified_cache: dict[tuple[UUID, int], tuple[float, str, str | None, str | None, float]] = {}
         # Attendance recorded set: (group_session_id, roll_number)
         self._attendance_recorded: set[tuple[UUID, str]] = set()
+        # Candidate temporal gaze timers: (group_session_id, camera_source, track_id) -> state dict
+        self._candidate_gaze_timers: dict[tuple[UUID, CameraSource, int], dict[str, Any]] = {}
+        # Frame counter for round-robin biometric extraction
+        self._biometric_round_robin_idx: int = 0
 
     def _get_cached_session_info(self, group_session_id: UUID | None) -> tuple[str, UUID | None, UUID | None]:
         if not group_session_id:
@@ -407,7 +415,6 @@ class CentralFaceAIService:
     ) -> dict[str, Any]:
         """Executes candidate-wise computer vision analysis with context-aware suppression."""
         if alert_repo is None:
-            from neuroproctor.modules.alerts.repository import AlertRepository
             alert_repo = AlertRepository()
 
         if not self._is_initialized or self.adapter is None:
@@ -573,9 +580,8 @@ class CentralFaceAIService:
 
             if should_run_detailed_pose:
                 try:
-                    lm_res = self.adapter.landmarks.extract(frame, tf.bbox)
                     hp_res = self.adapter.head_pose.estimate(frame, tf.bbox)
-                    gz_res = self.adapter.gaze.estimate_from_frame(frame, tf.bbox, head_pose=hp_res, landmarks=lm_res)
+                    gz_res = self.adapter.gaze.estimate_from_frame(frame, tf.bbox, head_pose=hp_res, landmarks=None)
                     pitch = float(hp_res.pitch)
                     yaw = float(hp_res.yaw)
                     roll = float(hp_res.roll)
@@ -652,116 +658,170 @@ class CentralFaceAIService:
                 c_suspicion = 45.0
                 requires_review = True
 
-            # Identity Verification: match against enrolled biometric templates (NP-BUG-16, Requirements 10 & 11)
+            # Identity Verification: match against enrolled biometric templates
             id_status = "NOT_ENROLLED"
             id_conf = 0.0
             id_reason = "No enrolled reference biometric template in session"
             matched_uuid = None
             matched_name = None
+            canonical_roll = None
+            best_sim = -1.0
 
-            # Check track verification cache to avoid re-extracting ArcFace ONNX on every frame
+            # Multi-tiered track verification cache (NP-INTELLIGENCE-01)
+            # - MATCH_VERIFIED: 30.0s cache
+            # - INCONCLUSIVE / MISMATCH / NOT_ENROLLED: 3.0s cache (prevents frame-by-frame storm)
             track_cache_key = (req.group_session_id, tf.track_id) if req.group_session_id else None
             cached_track = self._track_verified_cache.get(track_cache_key) if track_cache_key else None
-            is_cached_valid = cached_track is not None and (time.time() - cached_track[0] < 15.0)
+            is_cached_valid = False
+            if cached_track is not None:
+                cached_age = now_ts - cached_track[0]
+                cached_status = cached_track[1]
+                if cached_status == "MATCH_VERIFIED" and cached_age < 30.0:
+                    is_cached_valid = True
+                elif cached_status in ("INCONCLUSIVE", "MISMATCH_ALERT", "NOT_ENROLLED", "UNAVAILABLE") and cached_age < 3.0:
+                    is_cached_valid = True
 
             if is_cached_valid and cached_track:
-                _, cached_roll, cached_uuid, cached_name, cached_sim = cached_track
-                tf.verified = True
-                tf.student_id = cached_roll
-                setattr(tf, "student_uuid", cached_uuid)
-                setattr(tf, "student_name", cached_name)
-                matched_id = cached_roll
+                _, cached_status, cached_roll, cached_uuid, cached_name, cached_sim = cached_track
+                id_status = cached_status
+                canonical_roll = cached_roll
                 matched_uuid = cached_uuid
                 matched_name = cached_name
-                canonical_roll = cached_roll
                 best_sim = cached_sim
-                id_status = "MATCH_VERIFIED"
-                id_conf = round(best_sim, 3)
-                id_reason = f"Biometric identity verified: {canonical_roll} (sim: {best_sim:.2f})"
+                id_conf = round(best_sim, 3) if best_sim >= 0 else 0.0
+                if cached_status == "MATCH_VERIFIED":
+                    tf.verified = True
+                    tf.student_id = cached_roll
+                    setattr(tf, "student_uuid", cached_uuid)
+                    setattr(tf, "student_name", cached_name)
+                    id_reason = f"Biometric identity verified: {canonical_roll} (sim: {best_sim:.2f})"
+                elif cached_status == "MISMATCH_ALERT":
+                    id_reason = f"Confirmed identity mismatch: similarity {best_sim:.2f}"
+                else:
+                    id_reason = f"Biometric verification: {cached_status.lower()}"
             elif active_gallery and hasattr(self.adapter, "verification"):
-                try:
-                    from ai.face_recognition import align_face_112
-                    aligned_probe = align_face_112(frame, tf.landmarks)
-                    probe_emb = self.adapter.verification.extract_embedding(aligned_probe, input_color_format="BGR")
-                    best_sim = -1.0
-                    matched_id = None
-                    for sid, tmpl in active_gallery.items():
-                        sim = float(np.dot(probe_emb, tmpl))
-                        # Prefer canonical roll numbers over internal UUIDs when similarities are identical
-                        if sim > best_sim or (abs(sim - best_sim) < 1e-6 and "-" in str(sid) and len(str(sid)) < 30):
-                            best_sim = sim
-                            matched_id = sid
+                # Multi-candidate rate-limiting: at most 1 ArcFace verification per frame to avoid CPU/GPU contention
+                should_run_arcface = (idx == (self._biometric_round_robin_idx % max(1, len(tracked_faces)))) or len(tracked_faces) <= 1
+                if should_run_arcface:
+                    try:
+                        from ai.face_recognition import align_face_112
+                        aligned_probe = align_face_112(frame, tf.landmarks)
+                        probe_emb = self.adapter.verification.extract_embedding(aligned_probe, input_color_format="BGR")
+                        best_sim = -1.0
+                        matched_id = None
+                        for sid, tmpl in active_gallery.items():
+                            sim = float(np.dot(probe_emb, tmpl))
+                            if sim > best_sim or (abs(sim - best_sim) < 1e-6 and "-" in str(sid) and len(str(sid)) < 30):
+                                best_sim = sim
+                                matched_id = sid
 
-                    prod_thresh = getattr(self.adapter, "production_threshold", 0.35)
-                    mismatch_thresh = getattr(self.adapter, "mismatch_threshold", 0.25)
+                        prod_thresh = getattr(self.adapter, "production_threshold", 0.35)
+                        mismatch_thresh = getattr(self.adapter, "mismatch_threshold", 0.25)
 
-                    matched_meta = part_metadata.get(matched_id, {})
-                    matched_uuid = matched_meta.get("student_uuid")
-                    matched_name = matched_meta.get("student_name")
-                    canonical_roll = matched_meta.get("roll_number") or matched_id
+                        matched_meta = part_metadata.get(matched_id, {})
+                        matched_uuid = matched_meta.get("student_uuid")
+                        matched_name = matched_meta.get("student_name")
+                        canonical_roll = matched_meta.get("roll_number") or matched_id
 
-                    if best_sim >= prod_thresh:
-                        tf.verified = True
-                        tf.student_id = canonical_roll
-                        setattr(tf, "student_uuid", matched_uuid)
-                        setattr(tf, "student_name", matched_name)
-                        tf.similarity_history.append(best_sim)
-                        id_status = "MATCH_VERIFIED"
-                        id_conf = round(best_sim, 3)
-                        id_reason = f"Biometric identity verified: {canonical_roll} (sim: {best_sim:.2f})"
+                        if best_sim >= prod_thresh:
+                            tf.verified = True
+                            tf.student_id = canonical_roll
+                            setattr(tf, "student_uuid", matched_uuid)
+                            setattr(tf, "student_name", matched_name)
+                            tf.similarity_history.append(best_sim)
+                            id_status = "MATCH_VERIFIED"
+                            id_conf = round(best_sim, 3)
+                            id_reason = f"Biometric identity verified: {canonical_roll} (sim: {best_sim:.2f})"
+                            if track_cache_key:
+                                self._track_verified_cache[track_cache_key] = (
+                                    now_ts, "MATCH_VERIFIED", canonical_roll, matched_uuid, matched_name, best_sim
+                                )
+                            # Record automatic face-verified attendance (only once per student in LIVE session)
+                            if is_live_session and req.group_session_id and canonical_roll:
+                                att_key = (req.group_session_id, canonical_roll)
+                                if att_key not in self._attendance_recorded:
+                                    try:
+                                        from neuroproctor.modules.group_sessions.service import GroupSessionService
+                                        GroupSessionService.record_face_verification_attendance(
+                                            group_session_id=req.group_session_id,
+                                            matched_identifier=canonical_roll,
+                                            confidence=best_sim,
+                                            camera_source=req.camera_source,
+                                            track_id=tf.track_id,
+                                        )
+                                        self._attendance_recorded.add(att_key)
+                                    except Exception as exc_att:
+                                        logger.debug("Biometric attendance record deferred: %s", exc_att)
+                        elif matched_id is not None and best_sim < mismatch_thresh:
+                            id_status = "MISMATCH_ALERT"
+                            id_conf = round(best_sim, 3)
+                            id_reason = f"Confirmed identity mismatch: similarity {best_sim:.2f} < {mismatch_thresh:.2f}"
+                            if track_cache_key:
+                                self._track_verified_cache[track_cache_key] = (
+                                    now_ts, "MISMATCH_ALERT", canonical_roll, matched_uuid, matched_name, best_sim
+                                )
+                            if is_live_session:
+                                ev_id = str(uuid4())
+                                alert_payload = {
+                                    "event_id": ev_id,
+                                    "candidate_track_id": tf.track_id,
+                                    "student_id": tf.student_id or f"Track-{tf.track_id}",
+                                    "roll_number": canonical_roll,
+                                    "group_session_id": str(req.group_session_id),
+                                    "camera_source": req.camera_source,
+                                    "event_type": "identity_mismatch",
+                                    "severity": "HIGH",
+                                    "title": f"Identity Mismatch: Track #{tf.track_id}",
+                                    "message": f"Biometric face probe failed verification (similarity {best_sim:.2f} < {mismatch_thresh:.2f}). Requires invigilator review.",
+                                    "timestamp": datetime.now(UTC).isoformat(),
+                                    "is_test_mode": is_test_mode,
+                                    "score_contribution": 15,
+                                }
+                                generated_alerts.append(alert_payload)
+                                self.stats.suspicious_alert_count += 1
+                                CandidateRiskEngine.get_instance().record_event(
+                                    group_session_id=str(req.group_session_id),
+                                    event_id=ev_id,
+                                    event_type="identity_mismatch",
+                                    severity="HIGH",
+                                    student_id=str(matched_uuid or canonical_roll or f"Track-{tf.track_id}"),
+                                    roll_number=canonical_roll,
+                                    track_id=tf.track_id,
+                                    details=alert_payload["message"],
+                                )
+                                if alert_repo:
+                                    ReliableAlertIngestionQueue.get_instance().enqueue(
+                                        alert_repo=alert_repo,
+                                        group_session_id=req.group_session_id,
+                                        camera_source=req.camera_source,
+                                        exam_id=resolved_exam_id,
+                                        institution_id=resolved_inst_id,
+                                        student_id=UUID(str(matched_uuid)) if matched_uuid else None,
+                                        alert_dict=alert_payload,
+                                        base_event_type="identity_mismatch",
+                                        frame=frame,
+                                    )
+                        else:
+                            id_status = "INCONCLUSIVE"
+                            id_conf = round(best_sim, 3) if best_sim >= 0 else 0.0
+                            id_reason = f"Inconclusive face match: similarity {id_conf:.2f} (threshold: {prod_thresh:.2f})"
+                            if track_cache_key:
+                                self._track_verified_cache[track_cache_key] = (
+                                    now_ts, "INCONCLUSIVE", None, None, None, best_sim
+                                )
+                    except Exception as ex_ver:
+                        logger.debug("Biometric matching failed for track %s: %s", tf.track_id, ex_ver)
+                        id_status = "UNAVAILABLE"
+                        id_conf = 0.0
+                        id_reason = "Face landmark extraction unavailable"
                         if track_cache_key:
                             self._track_verified_cache[track_cache_key] = (
-                                time.time(), canonical_roll, matched_uuid, matched_name, best_sim
+                                now_ts, "UNAVAILABLE", None, None, None, -1.0
                             )
-                        # NP-FEATURE-21: Record automatic face-verified attendance (only once per student in LIVE session)
-                        if is_live_session and req.group_session_id and canonical_roll:
-                            att_key = (req.group_session_id, canonical_roll)
-                            if att_key not in self._attendance_recorded:
-                                try:
-                                    from neuroproctor.modules.group_sessions.service import GroupSessionService
-                                    GroupSessionService.record_face_verification_attendance(
-                                        group_session_id=req.group_session_id,
-                                        matched_identifier=canonical_roll,
-                                        confidence=best_sim,
-                                        camera_source=req.camera_source,
-                                        track_id=tf.track_id,
-                                    )
-                                    self._attendance_recorded.add(att_key)
-                                except Exception as exc_att:
-                                    logger.debug("Biometric attendance record deferred: %s", exc_att)
-                    elif matched_id is not None and best_sim < mismatch_thresh:
-                        id_status = "MISMATCH_ALERT"
-                        id_conf = round(best_sim, 3)
-                        id_reason = f"Confirmed identity mismatch: similarity {best_sim:.2f} < {mismatch_thresh:.2f}"
-                        if is_live_session:
-                            ev_b64 = self._encode_evidence_frame(frame)
-                            alert_payload = {
-                                "event_id": str(uuid4()),
-                                "candidate_track_id": tf.track_id,
-                                "student_id": tf.student_id or f"Track-{tf.track_id}",
-                                "group_session_id": str(req.group_session_id),
-                                "camera_source": req.camera_source,
-                                "event_type": "identity_mismatch",
-                                "severity": "HIGH",
-                                "title": f"Identity Mismatch: Track #{tf.track_id}",
-                                "message": f"Biometric face probe failed verification (similarity {best_sim:.2f} < {mismatch_thresh:.2f}). Requires invigilator review.",
-                                "evidence_snapshot": ev_b64,
-                                "timestamp": datetime.now(UTC).isoformat(),
-                                "is_test_mode": is_test_mode,
-                            }
-                            generated_alerts.append(alert_payload)
-                            self.stats.suspicious_alert_count += 1
-                            if alert_repo:
-                                asyncio.create_task(self._ingest_alert(alert_repo, req, alert_payload, "identity_mismatch"))
-                    else:
-                        id_status = "INCONCLUSIVE"
-                        id_conf = round(best_sim, 3) if best_sim >= 0 else 0.0
-                        id_reason = f"Inconclusive face match: similarity {id_conf:.2f} (threshold: {prod_thresh:.2f})"
-                except Exception as ex_ver:
-                    logger.debug("Biometric matching failed for track %s: %s", tf.track_id, ex_ver)
-                    id_status = "UNAVAILABLE"
+                else:
+                    id_status = "PENDING_VERIFICATION"
                     id_conf = 0.0
-                    id_reason = "Face landmark extraction unavailable"
+                    id_reason = "Biometric verification queued for next frame"
             elif not req.group_session_id:
                 id_status = "NOT_ENROLLED"
                 id_conf = 0.0
@@ -808,28 +868,162 @@ class CentralFaceAIService:
             )
             candidate_observations.append(obs)
 
-            # Generate individual alert if severe violation detected during live examination
+            # Register Candidate in Session Risk Profile Engine
+            CandidateRiskEngine.get_instance().register_candidate(
+                group_session_id=str(req.group_session_id),
+                student_id=str(getattr(tf, "student_uuid", None) or obs.candidate_id),
+                roll_number=str(tf.student_id or obs.candidate_id),
+                student_name=getattr(tf, "student_name", None),
+                identity_status=id_status,
+                attendance_status=cand_att_status,
+                track_id=tf.track_id,
+            )
+
+            # Candidate-Specific Left/Right Gaze Tracking & Analysis (NP-INTELLIGENCE-01 Phase 4)
+            gaze_timer_key = (req.group_session_id, req.camera_source, tf.track_id)
+            if gaze_timer_key not in self._candidate_gaze_timers:
+                self._candidate_gaze_timers[gaze_timer_key] = {
+                    "last_ts": now_ts,
+                    "active_dir": "SCREEN",
+                    "dir_duration": 0.0,
+                    "recent_lookaways": deque(maxlen=20),
+                    "last_alert_ts": 0.0,
+                }
+            g_state = self._candidate_gaze_timers[gaze_timer_key]
+            dt = max(0.01, min(0.5, now_ts - g_state["last_ts"]))
+            g_state["last_ts"] = now_ts
+
+            is_looking_left = (yaw < -25.0 or gaze_dir == "LOOKING_LEFT") and not is_writing
+            is_looking_right = (yaw > 25.0 or gaze_dir == "LOOKING_RIGHT") and not is_writing
+
+            if is_looking_left:
+                if g_state["active_dir"] == "LOOKING_LEFT":
+                    g_state["dir_duration"] += dt
+                else:
+                    g_state["active_dir"] = "LOOKING_LEFT"
+                    g_state["dir_duration"] = dt
+                    g_state["recent_lookaways"].append(now_ts)
+            elif is_looking_right:
+                if g_state["active_dir"] == "LOOKING_RIGHT":
+                    g_state["dir_duration"] += dt
+                else:
+                    g_state["active_dir"] = "LOOKING_RIGHT"
+                    g_state["dir_duration"] = dt
+                    g_state["recent_lookaways"].append(now_ts)
+            else:
+                g_state["active_dir"] = "SCREEN" if not is_writing else "ANSWER_SHEET"
+                g_state["dir_duration"] = 0.0
+
+            # Gaze Alert Evaluation (with writing context check and temporal hysteresis)
+            gaze_alert_type = None
+            gaze_alert_title = None
+            gaze_alert_msg = None
+            recent_shifts = [t for t in g_state["recent_lookaways"] if (now_ts - t) <= 15.0]
+
+            if is_live_session and (now_ts - g_state["last_alert_ts"] > 10.0):
+                student_disp = tf.student_id or f"Track #{tf.track_id}"
+                if is_looking_left and g_state["dir_duration"] >= 1.5:
+                    gaze_alert_type = "looking_left"
+                    gaze_alert_title = f"Sustained Lateral Gaze: {student_disp}"
+                    gaze_alert_msg = f"Candidate {student_disp} exhibited sustained off-screen left gaze ({g_state['dir_duration']:.1f}s, yaw: {yaw:.1f}°)."
+                elif is_looking_right and g_state["dir_duration"] >= 1.5:
+                    gaze_alert_type = "looking_right"
+                    gaze_alert_title = f"Sustained Lateral Gaze: {student_disp}"
+                    gaze_alert_msg = f"Candidate {student_disp} exhibited sustained off-screen right gaze ({g_state['dir_duration']:.1f}s, yaw: {yaw:.1f}°)."
+                elif len(recent_shifts) >= 3:
+                    gaze_alert_type = "repeated_look_away"
+                    gaze_alert_title = f"Repeated Gaze Aversion: {student_disp}"
+                    gaze_alert_msg = f"Candidate {student_disp} made {len(recent_shifts)} alternating look-away glances within 15 seconds."
+
+                if gaze_alert_type:
+                    g_state["last_alert_ts"] = now_ts
+                    ev_id = str(uuid4())
+                    g_alert = {
+                        "event_id": ev_id,
+                        "candidate_track_id": tf.track_id,
+                        "student_id": tf.student_id or f"Track-{tf.track_id}",
+                        "roll_number": tf.student_id,
+                        "group_session_id": str(req.group_session_id),
+                        "camera_source": req.camera_source,
+                        "event_type": gaze_alert_type,
+                        "severity": "MEDIUM",
+                        "title": gaze_alert_title,
+                        "message": gaze_alert_msg,
+                        "timestamp": datetime.now(UTC).isoformat(),
+                        "is_test_mode": is_test_mode,
+                        "score_contribution": 5,
+                    }
+                    generated_alerts.append(g_alert)
+                    self.stats.suspicious_alert_count += 1
+                    CandidateRiskEngine.get_instance().record_event(
+                        group_session_id=str(req.group_session_id),
+                        event_id=ev_id,
+                        event_type=gaze_alert_type,
+                        severity="MEDIUM",
+                        student_id=str(getattr(tf, "student_uuid", None) or tf.student_id or f"Track-{tf.track_id}"),
+                        roll_number=tf.student_id,
+                        track_id=tf.track_id,
+                        duration_seconds=g_state["dir_duration"],
+                        details=gaze_alert_msg,
+                    )
+                    if alert_repo:
+                        ReliableAlertIngestionQueue.get_instance().enqueue(
+                            alert_repo=alert_repo,
+                            group_session_id=req.group_session_id,
+                            camera_source=req.camera_source,
+                            exam_id=resolved_exam_id,
+                            institution_id=resolved_inst_id,
+                            student_id=UUID(str(getattr(tf, "student_uuid", None))) if getattr(tf, "student_uuid", None) else None,
+                            alert_dict=g_alert,
+                            base_event_type="sustained_offscreen_gaze",
+                            frame=frame,
+                        )
+
+            # Generate individual candidate phone alert if detected inside candidate desk/lap zone
             if candidate_phone and is_live_session:
-                # Capture evidence
-                ev_b64 = self._encode_evidence_frame(frame)
+                ev_id = str(uuid4())
+                student_disp = tf.student_id or f"Track #{tf.track_id}"
                 alert_payload = {
-                    "event_id": str(uuid4()),
+                    "event_id": ev_id,
                     "candidate_track_id": tf.track_id,
                     "student_id": obs.candidate_id,
+                    "roll_number": tf.student_id,
                     "group_session_id": str(req.group_session_id),
                     "camera_source": req.camera_source,
                     "event_type": "phone_detected_candidate",
                     "severity": "CRITICAL",
-                    "title": f"Unauthorized Phone in Candidate Zone (Track #{tf.track_id})",
-                    "message": f"Suspicious mobile device detected in Candidate #{tf.track_id}'s desk workspace.",
-                    "evidence_snapshot": ev_b64,
+                    "title": f"Unauthorized Phone in Candidate Zone ({student_disp})",
+                    "message": f"Suspicious mobile device detected in Candidate {student_disp}'s desk workspace.",
                     "timestamp": datetime.now(UTC).isoformat(),
                     "is_test_mode": is_test_mode,
+                    "score_contribution": 20,
                 }
                 generated_alerts.append(alert_payload)
                 self.stats.suspicious_alert_count += 1
+                CandidateRiskEngine.get_instance().record_event(
+                    group_session_id=str(req.group_session_id),
+                    event_id=ev_id,
+                    event_type="phone_detected_candidate",
+                    severity="CRITICAL",
+                    student_id=str(getattr(tf, "student_uuid", None) or obs.candidate_id),
+                    roll_number=tf.student_id,
+                    track_id=tf.track_id,
+                    details=alert_payload["message"],
+                )
                 if alert_repo:
-                    asyncio.create_task(self._ingest_alert(alert_repo, req, alert_payload, "phone_detected"))
+                    ReliableAlertIngestionQueue.get_instance().enqueue(
+                        alert_repo=alert_repo,
+                        group_session_id=req.group_session_id,
+                        camera_source=req.camera_source,
+                        exam_id=resolved_exam_id,
+                        institution_id=resolved_inst_id,
+                        student_id=UUID(str(getattr(tf, "student_uuid", None))) if getattr(tf, "student_uuid", None) else None,
+                        alert_dict=alert_payload,
+                        base_event_type="phone_detected",
+                        frame=frame,
+                    )
+
+        self._biometric_round_robin_idx += 1
 
         # Simultaneous candidate conflict detection (NP-FEATURE-21)
         if len(candidate_observations) > 1 and req.group_session_id and is_live_session:
@@ -873,9 +1067,9 @@ class CentralFaceAIService:
                     min_fw = min(b1[2] - b1[0], b2[2] - b2[0])
                     # If two faces are intimate (< 0.60 * face width), flag unexpected second person at same desk
                     if face_dist < 0.60 * min_fw:
-                        ev_b64 = self._encode_evidence_frame(frame)
+                        ev_id = str(uuid4())
                         alert_payload = {
-                            "event_id": str(uuid4()),
+                            "event_id": ev_id,
                             "candidate_track_id": tracked_faces[i].track_id,
                             "group_session_id": str(req.group_session_id),
                             "camera_source": req.camera_source,
@@ -883,37 +1077,76 @@ class CentralFaceAIService:
                             "severity": "HIGH",
                             "title": "Unexpected Person in Candidate Immediate Zone",
                             "message": f"Multiple persons detected in intimate proximity at desk {tracked_faces[i].track_id}. Requires invigilator review.",
-                            "evidence_snapshot": ev_b64,
                             "timestamp": datetime.now(UTC).isoformat(),
+                            "score_contribution": 10,
                         }
                         generated_alerts.append(alert_payload)
                         self.stats.suspicious_alert_count += 1
+                        CandidateRiskEngine.get_instance().record_event(
+                            group_session_id=str(req.group_session_id),
+                            event_id=ev_id,
+                            event_type="unexpected_person_in_candidate_zone",
+                            severity="HIGH",
+                            track_id=tracked_faces[i].track_id,
+                            details=alert_payload["message"],
+                        )
                         if alert_repo:
-                            asyncio.create_task(self._ingest_alert(alert_repo, req, alert_payload, "multiple_faces"))
+                            ReliableAlertIngestionQueue.get_instance().enqueue(
+                                alert_repo=alert_repo,
+                                group_session_id=req.group_session_id,
+                                camera_source=req.camera_source,
+                                exam_id=resolved_exam_id,
+                                institution_id=resolved_inst_id,
+                                student_id=None,
+                                alert_dict=alert_payload,
+                                base_event_type="multiple_faces",
+                                frame=frame,
+                            )
 
         # 5. Examination Area Mobile Phone Alert (Item 5)
-        # In live examination monitoring, any phone visible in the camera field must trigger an alert
+        # In live examination monitoring, any phone visible in the camera field must trigger an alert.
+        # If not associated with a specific candidate, store as an UNATTRIBUTED room observation (student_id = None).
         if is_live_session and detected_phones and not any(c.associated_phone for c in candidate_observations):
-            ev_b64 = self._encode_evidence_frame(frame)
-            first_c = candidate_observations[0] if candidate_observations else None
+            ev_id = str(uuid4())
             p_alert = {
-                "event_id": str(uuid4()),
-                "candidate_track_id": first_c.track_id if first_c else 0,
-                "student_id": (first_c.candidate_id if first_c else "Examination-Desk"),
+                "event_id": ev_id,
+                "candidate_track_id": None,
+                "student_id": None,
+                "roll_number": None,
                 "group_session_id": str(req.group_session_id),
                 "camera_source": req.camera_source,
-                "event_type": "phone_detected",
-                "severity": "CRITICAL",
-                "title": "Unauthorized Mobile Phone Detected in Examination Area",
-                "message": "A mobile device was detected in the active examination monitoring feed.",
-                "evidence_snapshot": ev_b64,
+                "event_type": "phone_detected_room",
+                "severity": "HIGH",
+                "title": "Unauthorized Mobile Phone in Examination Area (Unassigned)",
+                "message": "A mobile device was detected in the active examination area, not attributed to a specific candidate.",
                 "timestamp": datetime.now(UTC).isoformat(),
                 "is_test_mode": is_test_mode,
+                "score_contribution": 0,
             }
             generated_alerts.append(p_alert)
             self.stats.suspicious_alert_count += 1
+            CandidateRiskEngine.get_instance().record_event(
+                group_session_id=str(req.group_session_id),
+                event_id=ev_id,
+                event_type="phone_detected_room",
+                severity="HIGH",
+                student_id=None,
+                roll_number=None,
+                track_id=None,
+                details=p_alert["message"],
+            )
             if alert_repo:
-                asyncio.create_task(self._ingest_alert(alert_repo, req, p_alert, "phone_detected"))
+                ReliableAlertIngestionQueue.get_instance().enqueue(
+                    alert_repo=alert_repo,
+                    group_session_id=req.group_session_id,
+                    camera_source=req.camera_source,
+                    exam_id=resolved_exam_id,
+                    institution_id=resolved_inst_id,
+                    student_id=None,
+                    alert_dict=p_alert,
+                    base_event_type="phone_detected",
+                    frame=frame,
+                )
 
         # Suppress alerts if session is not yet LIVE
         if not is_live_session:
@@ -974,6 +1207,8 @@ class CentralFaceAIService:
             "generated_alerts": generated_alerts,
             "benchmark": self.stats.to_dict(),
             "execution_providers": self.adapter.get_execution_providers() if hasattr(self.adapter, "get_execution_providers") else {},
+            "candidate_risk_profiles": [p.to_dict() for p in CandidateRiskEngine.get_instance().get_session_profiles(str(req.group_session_id))],
+            "unattributed_room_observations": CandidateRiskEngine.get_instance().get_unattributed_events(str(req.group_session_id)),
         }
 
         self._last_processed_telemetry[req.group_session_id] = output

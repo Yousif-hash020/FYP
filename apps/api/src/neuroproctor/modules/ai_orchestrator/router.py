@@ -48,6 +48,7 @@ logger = logging.getLogger(__name__)
 # Singletons
 _orchestrator: CentralAIOrchestrator | None = None
 _lms_service: LMSService | None = None
+_session_inst_cache: dict[UUID, tuple[float, UUID]] = {}
 
 
 def get_orchestrator() -> CentralAIOrchestrator:
@@ -642,22 +643,28 @@ async def run_frame_inference(
         raise ApiError("INVALID_FRAME", f"Base64 image decoding failed: {e}", 400)
 
     # Production Session Isolation:
-    # Validate required authorized institution/session context and fail closed when missing or invalid
-    from neuroproctor.modules.demo_university.persistence import DatabaseManager
-    from neuroproctor.modules.demo_university.models import DemoGroupSessionRow
-
+    # Validate required authorized institution/session context using fast cache to avoid DB locking per frame
     eff_institution_id = body.institution_id
-    db = DatabaseManager.get_instance()
-    with db.session_scope() as db_session:
-        session_row = db_session.get(DemoGroupSessionRow, body.group_session_id)
-        if session_row is None:
-            raise ApiError(
-                "SESSION_NOT_FOUND",
-                f"Group session '{body.group_session_id}' not found in active examination directory.",
-                404,
-            )
-        if eff_institution_id is None:
-            eff_institution_id = session_row.institution_id
+    if eff_institution_id is None:
+        now_ts = time.time()
+        cached = _session_inst_cache.get(body.group_session_id)
+        if cached and (now_ts - cached[0] < 15.0):
+            eff_institution_id = cached[1]
+        else:
+            from neuroproctor.modules.demo_university.persistence import DatabaseManager
+            from neuroproctor.modules.demo_university.models import DemoGroupSessionRow
+            db = DatabaseManager.get_instance()
+            with db.session_scope() as db_session:
+                session_row = db_session.get(DemoGroupSessionRow, body.group_session_id)
+                if session_row is None:
+                    raise ApiError(
+                        "SESSION_NOT_FOUND",
+                        f"Group session '{body.group_session_id}' not found in active examination directory.",
+                        404,
+                    )
+                eff_institution_id = session_row.institution_id
+                if eff_institution_id:
+                    _session_inst_cache[body.group_session_id] = (now_ts, eff_institution_id)
 
     if not eff_institution_id:
         raise ApiError(
@@ -701,6 +708,34 @@ async def get_session_inference_metrics(
 ) -> dict[str, Any]:
     """Retrieve real-time AI inference performance metrics, queue statistics, and telemetry state."""
     ai_service = CentralFaceAIService.get_instance()
+    last_telem = ai_service.get_session_telemetry(group_session_id)
+    return {
+        "group_session_id": str(group_session_id),
+        "benchmark": ai_service.stats.to_dict(),
+        "has_active_telemetry": last_telem is not None,
+        "last_telemetry_timestamp": last_telem.get("timestamp_ms") if last_telem else None,
+        "execution_providers": ai_service.adapter.get_execution_providers() if ai_service.adapter and hasattr(ai_service.adapter, "get_execution_providers") else {},
+    }
+
+
+@router.get("/sessions/{group_session_id}/candidate-risk")
+async def get_session_candidate_risk(
+    group_session_id: UUID,
+) -> dict[str, Any]:
+    """Retrieve candidate-specific provisional review-priority scores and behavior flag breakdowns."""
+    from neuroproctor.modules.ai_orchestrator.risk_engine import CandidateRiskEngine
+    engine = CandidateRiskEngine.get_instance()
+    sid_str = str(group_session_id)
+    profiles = [p.to_dict() for p in engine.get_session_profiles(sid_str)]
+    unattributed = engine.get_unattributed_events(sid_str)
+    return {
+        "status": "SUCCESS",
+        "group_session_id": sid_str,
+        "profiles": profiles,
+        "total_candidates": len(profiles),
+        "unattributed_room_observations": unattributed,
+        "policy_version": "v1.0-preliminary",
+    }
     return {
         "group_session_id": str(group_session_id),
         "benchmark": ai_service.stats.to_dict(),

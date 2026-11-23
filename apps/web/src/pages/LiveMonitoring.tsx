@@ -562,6 +562,9 @@ export default function LiveMonitoring() {
   } | null>(null);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
   const [liveWarnings, setLiveWarnings] = useState<LiveAlertWarning[]>([]);
+  const [sessionHistoryAlerts, setSessionHistoryAlerts] = useState<LiveAlertWarning[]>([]);
+  const [warningsViewMode, setWarningsViewMode] = useState<"LIVE_FEED" | "SESSION_HISTORY">("LIVE_FEED");
+  const lastSuccessfulInferenceTimeRef = useRef<number>(0);
   const [alertFilter, setAlertFilter] = useState<"ALL" | "CRITICAL" | "HIGH" | "MEDIUM" | "RESOLVED">("ALL");
   const [panelSoundMuted, setPanelSoundMuted] = useState(true);
   const [alertAcknowledgingId, setAlertAcknowledgingId] = useState<string | null>(null);
@@ -572,41 +575,52 @@ export default function LiveMonitoring() {
     return () => clearInterval(timer);
   }, []);
 
-  // Real-Time Persistent Live Alerts Synchronization (NP-BUG-16)
+  // Real-Time Persistent Session Alert History Synchronization (Current Session Only)
   const refreshPersistedAlerts = useCallback(async () => {
     if (!activeSession?.id) return;
     try {
-      const remoteAlerts = await listAlerts({ groupSessionId: activeSession.id });
+      const remoteAlerts = await listAlerts({
+        groupSessionId: activeSession.id,
+        group_session_id: activeSession.id,
+      });
       if (Array.isArray(remoteAlerts)) {
-        setLiveWarnings((prev) => {
-          const map = new Map<string, LiveAlertWarning>();
-          prev.forEach((item) => map.set(item.id, item));
-          remoteAlerts.forEach((ra) => {
-            const evRef = ra.evidence_refs?.[0]?.storage_ref || (ra.evidence_data as any)?.storage_ref;
-            map.set(ra.id, {
-              id: ra.id,
-              alertId: ra.id,
-              type: ra.alert_type,
-              severity: ra.severity,
-              title: ra.title,
-              message: ra.message,
-              cameraSource: "Session Proctor Feed",
-              timestamp: ra.created_at ? new Date(ra.created_at).toLocaleTimeString() : new Date().toLocaleTimeString(),
-              evidenceBase64: evRef && evRef.startsWith("data:") ? evRef.split(",")[1] : null,
-              candidateTrackId: undefined,
-              studentId: ra.student_id,
-              isTestMode: false,
-              status: ra.status as any,
-              isPersisted: true,
-            });
-          });
-          return Array.from(map.values()).sort((a, b) => (b.timestamp > a.timestamp ? 1 : -1));
+        const historyItems: LiveAlertWarning[] = remoteAlerts.map((ra) => {
+          const evRef = ra.evidence_refs?.[0]?.storage_ref || (ra.evidence_data as any)?.storage_ref;
+          return {
+            id: ra.id,
+            alertId: ra.id,
+            type: ra.alert_type,
+            severity: ra.severity,
+            title: ra.title,
+            message: ra.message,
+            cameraSource: "Session Proctor Feed",
+            timestamp: ra.created_at ? new Date(ra.created_at).toLocaleTimeString() : new Date().toLocaleTimeString(),
+            evidenceBase64: evRef && evRef.startsWith("data:") ? evRef.split(",")[1] : null,
+            candidateTrackId: undefined,
+            studentId: ra.student_id,
+            isTestMode: false,
+            status: ra.status as any,
+            isPersisted: true,
+          };
         });
+        setSessionHistoryAlerts(historyItems.sort((a, b) => (b.timestamp > a.timestamp ? 1 : -1)));
       }
     } catch {
       // non-blocking
     }
   }, [activeSession?.id]);
+
+  // Clean state isolation on examination session switch
+  useEffect(() => {
+    setLiveWarnings([]);
+    setActiveAiAlert(null);
+    setSessionHistoryAlerts([]);
+    droppedFramesCountRef.current = 0;
+    latestLaptopTelemetryRef.current = null;
+    detectorFramesWindowRef.current = [];
+    cameraFramesWindowRef.current = [];
+    void refreshPersistedAlerts();
+  }, [activeSession?.id, refreshPersistedAlerts]);
 
   // Real Camera FPS Measurement (via requestVideoFrameCallback or requestAnimationFrame)
   useEffect(() => {
@@ -808,12 +822,18 @@ export default function LiveMonitoring() {
       setLiveWarnings((prev) =>
         prev.map((item) => (item.id === warn.id ? { ...item, status: "ACKNOWLEDGED" } : item))
       );
+      setSessionHistoryAlerts((prev) =>
+        prev.map((item) => (item.id === warn.id ? { ...item, status: "ACKNOWLEDGED" } : item))
+      );
       if (activeAiAlert?.alertId === warn.alertId) {
         setActiveAiAlert(null);
       }
     } catch (err) {
       console.warn("Failed to acknowledge alert on backend, updating locally:", err);
       setLiveWarnings((prev) =>
+        prev.map((item) => (item.id === warn.id ? { ...item, status: "ACKNOWLEDGED" } : item))
+      );
+      setSessionHistoryAlerts((prev) =>
         prev.map((item) => (item.id === warn.id ? { ...item, status: "ACKNOWLEDGED" } : item))
       );
     } finally {
@@ -830,9 +850,15 @@ export default function LiveMonitoring() {
       setLiveWarnings((prev) =>
         prev.map((item) => (item.id === warn.id ? { ...item, status: "UNDER_REVIEW" } : item))
       );
+      setSessionHistoryAlerts((prev) =>
+        prev.map((item) => (item.id === warn.id ? { ...item, status: "UNDER_REVIEW" } : item))
+      );
     } catch (err) {
       console.warn("Failed to set alert review status on backend, updating locally:", err);
       setLiveWarnings((prev) =>
+        prev.map((item) => (item.id === warn.id ? { ...item, status: "UNDER_REVIEW" } : item))
+      );
+      setSessionHistoryAlerts((prev) =>
         prev.map((item) => (item.id === warn.id ? { ...item, status: "UNDER_REVIEW" } : item))
       );
     } finally {
@@ -859,7 +885,8 @@ export default function LiveMonitoring() {
   };
 
   const displayedWarnings = useMemo(() => {
-    return liveWarnings.filter((w) => {
+    const sourceList = warningsViewMode === "LIVE_FEED" ? liveWarnings : sessionHistoryAlerts;
+    return sourceList.filter((w) => {
       const sev = (w.severity || "").toUpperCase();
       const st = (w.status || "").toUpperCase();
       if (alertFilter === "CRITICAL") {
@@ -876,7 +903,7 @@ export default function LiveMonitoring() {
       }
       return true;
     });
-  }, [liveWarnings, alertFilter]);
+  }, [liveWarnings, sessionHistoryAlerts, warningsViewMode, alertFilter]);
 
   // Recorded synthetic candidate frame render loop
   useEffect(() => {
@@ -1417,6 +1444,7 @@ export default function LiveMonitoring() {
                 timestamp_ms: Date.now(),
               });
 
+              lastSuccessfulInferenceTimeRef.current = Date.now();
               detectorFramesWindowRef.current.push(performance.now());
               latestLaptopTelemetryRef.current = telemetry;
 
@@ -1476,6 +1504,7 @@ export default function LiveMonitoring() {
               timestamp_ms: Date.now(),
             });
 
+            lastSuccessfulInferenceTimeRef.current = Date.now();
             latestMobileTelemetryRef.current = telemetry;
             if (mobileOverlayCanvasRef.current) {
               drawDetectionOverlay(
@@ -1496,13 +1525,22 @@ export default function LiveMonitoring() {
       }
     };
 
-    const intervalId = setInterval(() => {
-      void sampleFrame();
-    }, 75);
+    let scheduledTimer: NodeJS.Timeout | null = null;
+
+    const runLoop = async () => {
+      if (!active) return;
+      await sampleFrame();
+      if (active) {
+        // Dynamic adaptive pacing: 5ms gap ensures the browser UI thread can breathe at 60 FPS while inference achieves 18–25 FPS
+        scheduledTimer = setTimeout(runLoop, 5);
+      }
+    };
+
+    runLoop();
 
     return () => {
       active = false;
-      clearInterval(intervalId);
+      if (scheduledTimer) clearTimeout(scheduledTimer);
     };
   }, [aiInferenceActive, activeSession, groupSessions, stationCameraActive, mobileStreamActive, recordedModeActive, processTelemetryAlerts]);
 
@@ -2371,21 +2409,73 @@ export default function LiveMonitoring() {
                 {rightPanelTab === "warnings" ? (
                   <>
                     {/* Live Connection & Ingestion Indicator */}
-                    <div className="flex items-center justify-between px-2.5 py-1.5 bg-emerald-950/20 rounded border border-emerald-500/30 text-[10px] font-mono">
+                    <div className="flex items-center justify-between px-2.5 py-1.5 bg-white/5 rounded border border-white/10 text-[10px] font-mono">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                        <span className="text-emerald-400 font-bold uppercase tracking-wider">● Connected</span>
-                        <span className="text-white/40">· Receiving Live Alerts</span>
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            (stationCameraActive || recordedModeActive) && (currentTime - lastSuccessfulInferenceTimeRef.current < 4000)
+                              ? "bg-emerald-400 animate-ping"
+                              : (stationCameraActive || recordedModeActive)
+                                ? "bg-amber-400 animate-pulse"
+                                : "bg-white/30"
+                          }`}
+                        />
+                        <span
+                          className={`font-bold uppercase tracking-wider ${
+                            (stationCameraActive || recordedModeActive) && (currentTime - lastSuccessfulInferenceTimeRef.current < 4000)
+                              ? "text-emerald-400"
+                              : (stationCameraActive || recordedModeActive)
+                                ? "text-amber-400"
+                                : "text-white/40"
+                          }`}
+                        >
+                          {(stationCameraActive || recordedModeActive) && (currentTime - lastSuccessfulInferenceTimeRef.current < 4000)
+                            ? "● Connected"
+                            : (stationCameraActive || recordedModeActive)
+                              ? "◌ Awaiting Frames"
+                              : "○ Ingestion Offline"}
+                        </span>
+                        <span className="text-white/40">·</span>
+                        <span className="text-white/50">
+                          {warningsViewMode === "LIVE_FEED" ? "Live Stream Events" : "Session Audit Record"}
+                        </span>
                       </div>
                       <span className="text-white/50 text-[9px]">
-                        {lastAlertReceivedAt ? `Latest: ${lastAlertReceivedAt}` : "Monitoring active"}
+                        {lastAlertReceivedAt ? `Event: ${lastAlertReceivedAt}` : "No alerts"}
                       </span>
+                    </div>
+
+                    {/* Feed Mode Switcher: NEW LIVE ALERTS vs CURRENT SESSION HISTORY */}
+                    <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded border border-white/10 text-[10px] font-mono">
+                      <button
+                        type="button"
+                        onClick={() => setWarningsViewMode("LIVE_FEED")}
+                        className={`flex-1 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-1.5 ${
+                          warningsViewMode === "LIVE_FEED"
+                            ? "bg-red-600/40 text-white border border-red-500/50 shadow"
+                            : "text-white/50 hover:text-white"
+                        }`}
+                      >
+                        <Radio className="w-3 h-3 text-red-400" /> New Live Alerts ({liveWarnings.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setWarningsViewMode("SESSION_HISTORY")}
+                        className={`flex-1 py-1 rounded uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-1.5 ${
+                          warningsViewMode === "SESSION_HISTORY"
+                            ? "bg-blue-600/40 text-white border border-blue-500/50 shadow"
+                            : "text-white/50 hover:text-white"
+                        }`}
+                      >
+                        <Clock className="w-3 h-3 text-blue-400" /> Session History ({sessionHistoryAlerts.length})
+                      </button>
                     </div>
 
                     {/* Filter Tabs */}
                     <div className="flex items-center gap-1 bg-white/5 p-1 rounded border border-white/10 text-[10px] font-mono">
                       {(["ALL", "CRITICAL", "HIGH", "MEDIUM", "RESOLVED"] as const).map((tab) => {
-                        const count = liveWarnings.filter((w) => {
+                        const activeList = warningsViewMode === "LIVE_FEED" ? liveWarnings : sessionHistoryAlerts;
+                        const count = activeList.filter((w) => {
                           const sev = (w.severity || "").toUpperCase();
                           const st = (w.status || "").toUpperCase();
                           if (tab === "ALL") return true;
@@ -2535,6 +2625,17 @@ export default function LiveMonitoring() {
                           );
                         })
                       )}
+                    </div>
+
+                    {/* Alerts Center Navigation Link */}
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-white/40">Historical Examination Audit:</span>
+                      <a
+                        href={`/app/alerts?session=${activeSession?.session_code || activeSession?.id || ""}`}
+                        className="text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1"
+                      >
+                        Open Alerts Center <ExternalLink className="w-3 h-3" />
+                      </a>
                     </div>
                   </>
                 ) : (

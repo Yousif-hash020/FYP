@@ -445,9 +445,13 @@ class CentralFaceAIService:
                 "alert_generated": False,
             }
 
-        # 1. Low-Level Computer Vision Pipeline
-        # A. Face Detections
-        dets = await asyncio.to_thread(self.adapter.detector.detect, frame)
+        # 1. Low-Level Computer Vision Pipeline (Concurrent Feature Extraction)
+        dets, obj_res, sheet_res = await asyncio.gather(
+            asyncio.to_thread(self.adapter.detector.detect, frame),
+            asyncio.to_thread(self.adapter.object_detector.detect, frame) if (hasattr(self.adapter, "object_detector") and self.adapter.object_detector) else asyncio.sleep(0, result=None),
+            asyncio.to_thread(self.adapter.detect_answer_sheet, frame),
+        )
+
         # B. Multi-Frame Tracker (Assign stable track IDs strictly isolated per session and camera stream)
         tracker_key = (req.group_session_id, req.camera_source)
         if tracker_key not in self._session_trackers:
@@ -459,24 +463,21 @@ class CentralFaceAIService:
             frame.shape,
             timestamp_ms=req.timestamp_ms,
         )
-        # C. Answer Sheet Detection
-        sheet_res = await asyncio.to_thread(self.adapter.detect_answer_sheet, frame)
-        # D. Object Detection (Person & Mobile Phone)
+
+        # D. Object Detection (Person & Mobile Phone extraction)
         detected_phones: list[tuple[tuple[float, float, float, float], float]] = []
         raw_person_boxes: list[tuple[float, float, float, float]] = []
         raw_person_scores: list[float] = []
 
-        if hasattr(self.adapter, "object_detector") and self.adapter.object_detector:
-            obj_res = await asyncio.to_thread(self.adapter.object_detector.detect, frame)
-            if obj_res:
-                if getattr(obj_res, "person_boxes", None):
-                    raw_person_boxes = list(obj_res.person_boxes)
-                    raw_person_scores = list(obj_res.person_scores)
-                if getattr(obj_res, "phone_boxes", None):
-                    for i, pbox in enumerate(obj_res.phone_boxes):
-                        score = obj_res.phone_scores[i] if i < len(obj_res.phone_scores) else 1.0
-                        if score >= 0.20:
-                            detected_phones.append((pbox, float(score)))
+        if obj_res:
+            if getattr(obj_res, "person_boxes", None):
+                raw_person_boxes = list(obj_res.person_boxes)
+                raw_person_scores = list(obj_res.person_scores)
+            if getattr(obj_res, "phone_boxes", None):
+                for i, pbox in enumerate(obj_res.phone_boxes):
+                    score = obj_res.phone_scores[i] if i < len(obj_res.phone_scores) else 1.0
+                    if score >= 0.20:
+                        detected_phones.append((pbox, float(score)))
         elif hasattr(self.adapter, "detect_objects"):
             objs = self.adapter.detect_objects(frame)
             for o in objs:
@@ -751,7 +752,7 @@ class CentralFaceAIService:
                             generated_alerts.append(alert_payload)
                             self.stats.suspicious_alert_count += 1
                             if alert_repo:
-                                await self._ingest_alert(alert_repo, req, alert_payload, "identity_mismatch")
+                                asyncio.create_task(self._ingest_alert(alert_repo, req, alert_payload, "identity_mismatch"))
                     else:
                         id_status = "INCONCLUSIVE"
                         id_conf = round(best_sim, 3) if best_sim >= 0 else 0.0
@@ -828,7 +829,7 @@ class CentralFaceAIService:
                 generated_alerts.append(alert_payload)
                 self.stats.suspicious_alert_count += 1
                 if alert_repo:
-                    await self._ingest_alert(alert_repo, req, alert_payload, "phone_detected")
+                    asyncio.create_task(self._ingest_alert(alert_repo, req, alert_payload, "phone_detected"))
 
         # Simultaneous candidate conflict detection (NP-FEATURE-21)
         if len(candidate_observations) > 1 and req.group_session_id and is_live_session:
@@ -888,7 +889,7 @@ class CentralFaceAIService:
                         generated_alerts.append(alert_payload)
                         self.stats.suspicious_alert_count += 1
                         if alert_repo:
-                            await self._ingest_alert(alert_repo, req, alert_payload, "multiple_faces")
+                            asyncio.create_task(self._ingest_alert(alert_repo, req, alert_payload, "multiple_faces"))
 
         # 5. Examination Area Mobile Phone Alert (Item 5)
         # In live examination monitoring, any phone visible in the camera field must trigger an alert
@@ -912,7 +913,7 @@ class CentralFaceAIService:
             generated_alerts.append(p_alert)
             self.stats.suspicious_alert_count += 1
             if alert_repo:
-                await self._ingest_alert(alert_repo, req, p_alert, "phone_detected")
+                asyncio.create_task(self._ingest_alert(alert_repo, req, p_alert, "phone_detected"))
 
         # Suppress alerts if session is not yet LIVE
         if not is_live_session:

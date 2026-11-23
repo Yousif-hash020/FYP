@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { useEffect } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AuthContext } from "../context/AuthContext";
 import { listExams, type Exam } from "../services/examService";
@@ -58,17 +59,19 @@ it("limits the grid to four viewers and releases them when advancing pages", asy
     limit: 20,
   });
   render(
-    <AuthContext.Provider
-      value={{
-        authorization: {
-          assignments: [
-            { role: "invigilator", scope_type: "exam", scope_id: exam.id },
-          ],
-        },
-      }}
-    >
-      <LiveMonitoring />
-    </AuthContext.Provider>,
+    <MemoryRouter>
+      <AuthContext.Provider
+        value={{
+          authorization: {
+            assignments: [
+              { role: "invigilator", scope_type: "exam", scope_id: exam.id },
+            ],
+          },
+        }}
+      >
+        <LiveMonitoring />
+      </AuthContext.Provider>
+    </MemoryRouter>,
   );
   await screen.findByRole(
     "option",
@@ -109,9 +112,11 @@ it("does not list or open attempts for an exam outside the current assignment", 
     limit: 20,
   });
   render(
-    <AuthContext.Provider value={{ authorization: { assignments: [] } }}>
-      <LiveMonitoring />
-    </AuthContext.Provider>,
+    <MemoryRouter>
+      <AuthContext.Provider value={{ authorization: { assignments: [] } }}>
+        <LiveMonitoring />
+      </AuthContext.Provider>
+    </MemoryRouter>,
   );
   await waitFor(() => expect(listExams).toHaveBeenCalled(), { timeout: 5000 });
   expect(

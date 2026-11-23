@@ -69,12 +69,16 @@ export type InvigilatorAlert = {
 
 export type AlertFilters = {
   examId?: string;
+  exam_id?: string;
   groupSessionId?: string;
+  group_session_id?: string;
   studentId?: string;
+  student_id?: string;
   status?: AlertStatus;
   severity?: AlertSeverity;
   source?: AlertSource;
   alertType?: string;
+  alert_type?: string;
   since?: string;
   limit?: number;
 };
@@ -133,7 +137,14 @@ export async function listAlerts(
     ).data;
   }
 
-  const queryParams = examIdOrFilters || {};
+  const rawParams = (examIdOrFilters || {}) as Record<string, any>;
+  const queryParams: Record<string, any> = { ...rawParams };
+  if (queryParams.groupSessionId && !queryParams.group_session_id) {
+    queryParams.group_session_id = queryParams.groupSessionId;
+  }
+  if (queryParams.group_session_id && !queryParams.groupSessionId) {
+    queryParams.groupSessionId = queryParams.group_session_id;
+  }
   return (
     await httpClient.get<InvigilatorAlert[]>("/alerts", {
       params: queryParams,

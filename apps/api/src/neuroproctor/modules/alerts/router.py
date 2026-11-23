@@ -168,6 +168,7 @@ async def list_all_alerts(
     current: Current,
     repo: Repository,
     group_session_id: Annotated[UUID | None, Query()] = None,
+    groupSessionId: Annotated[UUID | None, Query(alias="groupSessionId")] = None,
     exam_id: Annotated[UUID | None, Query()] = None,
     student_id: Annotated[UUID | None, Query()] = None,
     status: Annotated[AlertStatus | None, Query()] = None,
@@ -178,8 +179,9 @@ async def list_all_alerts(
     limit: int = Query(default=50, ge=1, le=200),
 ) -> list[InvigilatorAlert]:
     """Retrieve filtered alert history across sessions, students, severities, and lifecycle states."""
+    effective_session_id = group_session_id or groupSessionId
     query = AlertQuery(
-        group_session_id=group_session_id,
+        group_session_id=effective_session_id,
         exam_id=exam_id,
         student_id=student_id,
         status=status,

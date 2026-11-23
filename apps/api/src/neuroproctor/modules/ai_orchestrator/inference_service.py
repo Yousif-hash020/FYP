@@ -557,16 +557,44 @@ class CentralFaceAIService:
             elif sheet_res.detected and len(tracked_faces) == 1:
                 has_paper = True
 
-            # Individual Head Pose & Gaze Estimation
-            try:
-                lm_res = self.adapter.landmarks.extract(frame, tf.bbox)
-                hp_res = self.adapter.head_pose.estimate(frame, tf.bbox)
-                gz_res = self.adapter.gaze.estimate_from_frame(frame, tf.bbox, head_pose=hp_res, landmarks=lm_res)
-                pitch = float(hp_res.pitch)
-                yaw = float(hp_res.yaw)
-                roll = float(hp_res.roll)
-                raw_gaze = str(gz_res.direction)
-            except Exception:
+            # Individual Head Pose & Gaze Estimation with multi-candidate round-robin optimization
+            cand_state_key = (req.group_session_id, req.camera_source, tf.track_id)
+            prev_cand_state = self._candidate_states.get(cand_state_key)
+            now_ts = time.time()
+
+            # For multiple candidates, round-robin heavy pose/gaze inference across frames (maintain 20-30 FPS)
+            should_run_detailed_pose = (
+                len(tracked_faces) <= 1
+                or prev_cand_state is None
+                or (req.frame_idx % len(tracked_faces) == idx)
+                or (now_ts - prev_cand_state.get("timestamp", 0) > 0.35)
+            )
+
+            if should_run_detailed_pose:
+                try:
+                    lm_res = self.adapter.landmarks.extract(frame, tf.bbox)
+                    hp_res = self.adapter.head_pose.estimate(frame, tf.bbox)
+                    gz_res = self.adapter.gaze.estimate_from_frame(frame, tf.bbox, head_pose=hp_res, landmarks=lm_res)
+                    pitch = float(hp_res.pitch)
+                    yaw = float(hp_res.yaw)
+                    roll = float(hp_res.roll)
+                    raw_gaze = str(gz_res.direction)
+                    self._candidate_states[cand_state_key] = {
+                        "timestamp": now_ts,
+                        "pitch": pitch,
+                        "yaw": yaw,
+                        "roll": roll,
+                        "raw_gaze": raw_gaze,
+                    }
+                except Exception:
+                    pitch, yaw, roll = 0.0, 0.0, 0.0
+                    raw_gaze = "FORWARD"
+            elif prev_cand_state is not None:
+                pitch = float(prev_cand_state.get("pitch", 0.0))
+                yaw = float(prev_cand_state.get("yaw", 0.0))
+                roll = float(prev_cand_state.get("roll", 0.0))
+                raw_gaze = str(prev_cand_state.get("raw_gaze", "FORWARD"))
+            else:
                 pitch, yaw, roll = 0.0, 0.0, 0.0
                 raw_gaze = "FORWARD"
 

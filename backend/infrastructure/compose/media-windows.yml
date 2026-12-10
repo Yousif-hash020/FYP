@@ -1,0 +1,16 @@
+# Local Windows host API/native RTC only; merge after compose.yml + media.yml.
+# Run scripts/prepare_windows_media.py first. Never use this on a public host.
+services:
+  livekit:
+    volumes: !override
+      - ../../artifacts/media/livekit-windows.yaml:/etc/livekit/development.yaml:ro
+    ports: !override
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "${NEUROPROCTOR_LOCAL_MEDIA_IP:?prepare Windows media}:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+      - "${NEUROPROCTOR_LOCAL_MEDIA_IP:?prepare Windows media}:7882:7882/udp"
+      - "127.0.0.1:3478:3478/udp"
+      - "${NEUROPROCTOR_LOCAL_MEDIA_IP:?prepare Windows media}:3478:3478/udp"
+      - "127.0.0.1:30000-30049:30000-30049/udp"
+      - "${NEUROPROCTOR_LOCAL_MEDIA_IP:?prepare Windows media}:30000-30049:30000-30049/udp"

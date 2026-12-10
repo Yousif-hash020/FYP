@@ -1,0 +1,11 @@
+# ADR 009: Assigned live viewers and policy-gated requests
+
+Date: 2026-10-12. Status: implemented for focused local software scope.
+
+The monitoring console uses the existing cookie-authenticated private SFU gateway. Each visible viewer requests an invigilator capability for one attempt; it cannot publish, administer rooms or receive another attempt's streams. Existing server assignment checks, two-second reauthorization and the independent expiry/removal guard remain authoritative. The UI bounds the grid to four visible viewers and disposes hidden, removed and unmounted viewers. Grant rotation and transient recovery are bounded; terminal authority denials stop the viewer. Camera/screen previews are muted, and microphone listening is an explicit selection for one tile.
+
+Request metadata belongs to Attempts. `attempts_live_requests` has tenant/attempt and actor foreign keys, forced tenant RLS, immutable request content and a single permitted acknowledgement transition. Runtime SQL permissions allow only SELECT/INSERT and UPDATE of acknowledged_at. The existing tenant write lock serializes creation, quotas, acknowledgements and authority changes. Public routes additionally enforce current owner or exact assigned invigilator access, ACTIVE/current policy acknowledgement, exam deadline and the default-disabled `live_requests_allowed` policy. All mutations require the current session and CSRF.
+
+Commands are idempotent per attempt/actor with a payload hash. Bodies contain at most 500 printable characters; each attempt permits at most100 requests. Audit rows record actions and attempt identifiers, not message content. Acknowledging receipt keeps identity_verification=NOT_PERFORMED. Request metadata does not acquire biometric data, record media or produce AI decisions.
+
+Verification follows the user's focused-testing instruction: controller/grid/request tests, real request/tenant/CSRF checks in PostgreSQL, one real two-student SFU/UI isolation/revocation smoke, strict typing, production build and scoped security scanning. Desktop/mobile screenshots use mocked API data for layout only. No fresh full-regression, physical-hardware, native-mobile, throughput/capacity or comprehensive WCAG claim follows from this checkpoint.

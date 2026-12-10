@@ -1,0 +1,15 @@
+# Backend AI integration
+
+Current update: 2026-10-28. The integration remains incomplete and all detectors remain disabled.
+
+`CameraAuthority` is a private application-owned job boundary. It uses the actual initiating identity session, rechecks assigned invigilator/attempt policy, resolves room and student publisher from owning media repositories, resolves the camera SID from bounded SFU metadata, and checks current camera-recording permission. Both viewer and publisher grants must remain valid. The original publisher must have an active durable media-guard connection. No synthetic principal or staff impersonation is introduced.
+
+A worker receives a subscribe-only JWT lasting at most 30 seconds and no longer than the source grants/recording. Its identity is registered with the independent media-removal guard because JWT expiry alone does not disconnect RTC. Session logout, grant revocation, policy/attempt changes or source disconnect deny subsequent processing/publication. Jobs are process-local, limited to two, and do not resume across restarts. No public worker launch/token route or automatic application dispatch is enabled.
+
+Migration 0026 adds a nullable, immutable server-owned `worker_id` to observation sessions. Old sessions remain untrusted raw metadata. Public request/response models omit the binding and cannot append to protected streams. Writes use the authorization write transaction and lock session progression; concurrent identical-PTS submissions produce one receipt. Dashboard and temporal consumers use `worker_only=true` with camera source. The initial private publication policy admits only empty NOT_ANALYZED results; positive or analyzed claims are rejected with MODEL_NOT_QUALIFIED.
+
+Three current PostgreSQL authority scenarios passed for source disconnect, viewer revocation and owner logout, with public-write denial, foreign/student job denial, concurrent-PTS serialization and late-publication rejection. Their SFU HTTP metadata is an explicit test double, not real RTC evidence. Separately, an earlier native RTC-to-PostgreSQL test passed, but later SFU recreation failed and the final native revision has not passed. The temporal database case verifies untrusted browser detections generate zero signals; deliberate operator-seeded fixtures still verify rule/persistence behavior without claiming qualified inference.
+
+Migration upgrade/downgrade/upgrade was rehearsed on disposable databases. The local development database advanced 0025 -> 0026 after a 329,302-byte private pg_dump backup and archive-directory validation; tracked row counts were unchanged. This backup was not fully restored in this increment. Existing production model acceptance, authentication and RLS remain in use. Complete event/evidence review integration is not accepted.
+
+Final scoped checks also passed: module-boundary test (1 case) and strict Mypy on the four camera authority/scope/control/signing files with silent dependency following. No whole-project typecheck claim is made.

@@ -1,1 +1,0 @@
-"""Attempts contract tests."""

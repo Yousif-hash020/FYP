@@ -1,0 +1,1051 @@
+{
+  "$defs": {
+    "ActiveModel": {
+      "additionalProperties": false,
+      "properties": {
+        "task": {
+          "enum": [
+            "person_objects",
+            "face_verification",
+            "presentation_attack",
+            "pose",
+            "audio"
+          ],
+          "title": "Task",
+          "type": "string"
+        },
+        "model_revision": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Revision"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "analysis_status": {
+          "enum": [
+            "AI_CONTRACT_ONLY",
+            "ACCEPTED_METADATA_RUNTIME_UNVERIFIED"
+          ],
+          "title": "Analysis Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task",
+        "model_revision",
+        "revision",
+        "analysis_status"
+      ],
+      "title": "ActiveModel",
+      "type": "object"
+    },
+    "AnalysisRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "format": "uuid",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "attempt_id": {
+          "format": "uuid",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "recording_id": {
+          "format": "uuid",
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "policy_version": {
+          "minimum": 1,
+          "title": "Policy Version",
+          "type": "integer"
+        },
+        "task": {
+          "enum": [
+            "person_objects",
+            "face_verification",
+            "presentation_attack",
+            "pose",
+            "audio"
+          ],
+          "title": "Task",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "camera",
+            "microphone",
+            "screen_share"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "model_revision": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Revision"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "deadline": {
+          "format": "date-time",
+          "title": "Deadline",
+          "type": "string"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/FrameReference"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Frames",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "institution_id",
+        "attempt_id",
+        "recording_id",
+        "policy_version",
+        "task",
+        "source",
+        "captured_at",
+        "deadline",
+        "frames"
+      ],
+      "title": "AnalysisRequest",
+      "type": "object"
+    },
+    "DeploymentCommand": {
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "format": "uuid",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "model_revision": {
+          "format": "uuid",
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "expected_revision": {
+          "minimum": 0,
+          "title": "Expected Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "command_id",
+        "model_revision",
+        "expected_revision"
+      ],
+      "title": "DeploymentCommand",
+      "type": "object"
+    },
+    "EvaluationPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "format": "uuid",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "task": {
+          "enum": [
+            "person_objects",
+            "face_verification",
+            "presentation_attack",
+            "pose",
+            "audio"
+          ],
+          "title": "Task",
+          "type": "string"
+        },
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/MetricGate"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Requirements",
+          "type": "array"
+        },
+        "minimum_samples": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Minimum Samples",
+          "type": "integer"
+        },
+        "rights_review_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Rights Review Sha256",
+          "type": "string"
+        },
+        "approval_basis_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Approval Basis Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command_id",
+        "task",
+        "requirements",
+        "minimum_samples",
+        "rights_review_sha256",
+        "approval_basis_sha256"
+      ],
+      "title": "EvaluationPolicy",
+      "type": "object"
+    },
+    "EvaluationReport": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "model_revision": {
+          "format": "uuid",
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Manifest Sha256",
+          "type": "string"
+        },
+        "artifact_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Artifact Sha256",
+          "type": "string"
+        },
+        "issued_at": {
+          "format": "date-time",
+          "title": "Issued At",
+          "type": "string"
+        },
+        "kind": {
+          "const": "INDEPENDENT_EVALUATION",
+          "title": "Kind",
+          "type": "string"
+        },
+        "gate_id": {
+          "format": "uuid",
+          "title": "Gate Id",
+          "type": "string"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "run_started_at": {
+          "format": "date-time",
+          "title": "Run Started At",
+          "type": "string"
+        },
+        "run_completed_at": {
+          "format": "date-time",
+          "title": "Run Completed At",
+          "type": "string"
+        },
+        "config_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Sha256",
+          "type": "string"
+        },
+        "heldout_dataset_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Heldout Dataset Sha256",
+          "type": "string"
+        },
+        "split_audit_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Split Audit Sha256",
+          "type": "string"
+        },
+        "rights_evidence_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Rights Evidence Sha256",
+          "type": "string"
+        },
+        "evaluation_artifact_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Evaluation Artifact Sha256",
+          "type": "string"
+        },
+        "sample_count": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Sample Count",
+          "type": "integer"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "maxProperties": 16,
+          "minProperties": 1,
+          "title": "Metrics",
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "institution_id",
+        "model_revision",
+        "manifest_sha256",
+        "artifact_sha256",
+        "issued_at",
+        "kind",
+        "gate_id",
+        "run_id",
+        "run_started_at",
+        "run_completed_at",
+        "config_sha256",
+        "heldout_dataset_sha256",
+        "split_audit_sha256",
+        "rights_evidence_sha256",
+        "evaluation_artifact_sha256",
+        "sample_count",
+        "metrics"
+      ],
+      "title": "EvaluationReport",
+      "type": "object"
+    },
+    "FrameReference": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "format": "uuid",
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "pts": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Pts",
+          "type": "integer"
+        },
+        "timebase": {
+          "$ref": "#/$defs/Timebase"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "pts",
+        "timebase",
+        "sha256"
+      ],
+      "title": "FrameReference",
+      "type": "object"
+    },
+    "GateRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "policy": {
+          "$ref": "#/$defs/EvaluationPolicy"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "policy",
+        "created_at"
+      ],
+      "title": "GateRecord",
+      "type": "object"
+    },
+    "GovernanceCommand": {
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "format": "uuid",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "expected_decision_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Decision Id"
+        },
+        "validation_report_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Validation Report Id"
+        },
+        "evaluation_report_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evaluation Report Id"
+        },
+        "approval_basis_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Approval Basis Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command_id",
+        "approval_basis_sha256"
+      ],
+      "title": "GovernanceCommand",
+      "type": "object"
+    },
+    "GovernanceRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "model_revision": {
+          "format": "uuid",
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "APPROVE",
+            "REVOKE"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "actor_id": {
+          "format": "uuid",
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "model_revision",
+        "action",
+        "actor_id",
+        "created_at"
+      ],
+      "title": "GovernanceRecord",
+      "type": "object"
+    },
+    "MetricGate": {
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "title": "Metric",
+          "type": "string"
+        },
+        "comparison": {
+          "enum": [
+            "gte",
+            "lte"
+          ],
+          "title": "Comparison",
+          "type": "string"
+        },
+        "threshold": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "required": [
+        "metric",
+        "comparison",
+        "threshold"
+      ],
+      "title": "MetricGate",
+      "type": "object"
+    },
+    "ModelManifest": {
+      "additionalProperties": false,
+      "description": "A manifest describes a quarantined artifact; it does not confer approval.",
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "revision": {
+          "format": "uuid",
+          "title": "Revision",
+          "type": "string"
+        },
+        "task": {
+          "enum": [
+            "person_objects",
+            "face_verification",
+            "presentation_attack",
+            "pose",
+            "audio"
+          ],
+          "title": "Task",
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "onnx",
+            "safetensors"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "artifact_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Artifact Sha256",
+          "type": "string"
+        },
+        "artifact_bytes": {
+          "maximum": 268435456,
+          "minimum": 1,
+          "title": "Artifact Bytes",
+          "type": "integer"
+        },
+        "config_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Sha256",
+          "type": "string"
+        },
+        "dataset_manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Dataset Manifest Sha256",
+          "type": "string"
+        },
+        "license_expression": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9 .()+-]+$",
+          "title": "License Expression",
+          "type": "string"
+        },
+        "provenance_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Provenance Sha256",
+          "type": "string"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Labels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "revision",
+        "task",
+        "format",
+        "artifact_sha256",
+        "artifact_bytes",
+        "config_sha256",
+        "dataset_manifest_sha256",
+        "license_expression",
+        "provenance_sha256",
+        "labels"
+      ],
+      "title": "ModelManifest",
+      "type": "object"
+    },
+    "ModelRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "quarantine_id": {
+          "format": "uuid",
+          "title": "Quarantine Id",
+          "type": "string"
+        },
+        "manifest": {
+          "$ref": "#/$defs/ModelManifest"
+        },
+        "manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Manifest Sha256",
+          "type": "string"
+        },
+        "created_by": {
+          "format": "uuid",
+          "title": "Created By",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "QUARANTINED",
+            "AI_MODEL_ACCEPTED",
+            "REVOKED"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "institution_id",
+        "quarantine_id",
+        "manifest",
+        "manifest_sha256",
+        "created_by",
+        "created_at",
+        "status"
+      ],
+      "title": "ModelRecord",
+      "type": "object"
+    },
+    "NotAnalyzed": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "format": "uuid",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "attempt_id": {
+          "format": "uuid",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "recording_id": {
+          "format": "uuid",
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "task": {
+          "enum": [
+            "person_objects",
+            "face_verification",
+            "presentation_attack",
+            "pose",
+            "audio"
+          ],
+          "title": "Task",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "camera",
+            "microphone",
+            "screen_share"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "model_revision": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Revision"
+        },
+        "status": {
+          "const": "NOT_ANALYZED",
+          "default": "NOT_ANALYZED",
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "MODEL_NOT_CONFIGURED",
+            "MODEL_RUNTIME_UNAVAILABLE"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/FrameReference"
+          },
+          "title": "Frames",
+          "type": "array"
+        }
+      },
+      "required": [
+        "request_id",
+        "institution_id",
+        "attempt_id",
+        "recording_id",
+        "task",
+        "source",
+        "model_revision",
+        "reason",
+        "captured_at",
+        "frames"
+      ],
+      "title": "NotAnalyzed",
+      "type": "object"
+    },
+    "QuarantinedBundle": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "state": {
+          "const": "QUARANTINED",
+          "default": "QUARANTINED",
+          "title": "State",
+          "type": "string"
+        },
+        "format_validation": {
+          "const": "NOT_PERFORMED",
+          "default": "NOT_PERFORMED",
+          "title": "Format Validation",
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "title": "Manifest Sha256",
+          "type": "string"
+        },
+        "manifest": {
+          "$ref": "#/$defs/ModelManifest"
+        }
+      },
+      "required": [
+        "id",
+        "manifest_sha256",
+        "manifest"
+      ],
+      "title": "QuarantinedBundle",
+      "type": "object"
+    },
+    "RegisterModel": {
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "format": "uuid",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "quarantine_id": {
+          "format": "uuid",
+          "title": "Quarantine Id",
+          "type": "string"
+        },
+        "manifest": {
+          "$ref": "#/$defs/ModelManifest"
+        }
+      },
+      "required": [
+        "command_id",
+        "quarantine_id",
+        "manifest"
+      ],
+      "title": "RegisterModel",
+      "type": "object"
+    },
+    "SubmitReport": {
+      "additionalProperties": false,
+      "properties": {
+        "report": {
+          "discriminator": {
+            "mapping": {
+              "INDEPENDENT_EVALUATION": "#/$defs/EvaluationReport",
+              "STRUCTURAL_VALIDATION": "#/$defs/ValidationReport"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ValidationReport"
+            },
+            {
+              "$ref": "#/$defs/EvaluationReport"
+            }
+          ],
+          "title": "Report"
+        },
+        "signature": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Signature",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report",
+        "signature"
+      ],
+      "title": "SubmitReport",
+      "type": "object"
+    },
+    "Timebase": {
+      "additionalProperties": false,
+      "properties": {
+        "numerator": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Numerator",
+          "type": "integer"
+        },
+        "denominator": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Denominator",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "title": "Timebase",
+      "type": "object"
+    },
+    "ValidationReport": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "model_revision": {
+          "format": "uuid",
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Manifest Sha256",
+          "type": "string"
+        },
+        "artifact_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Artifact Sha256",
+          "type": "string"
+        },
+        "issued_at": {
+          "format": "date-time",
+          "title": "Issued At",
+          "type": "string"
+        },
+        "kind": {
+          "const": "STRUCTURAL_VALIDATION",
+          "title": "Kind",
+          "type": "string"
+        },
+        "quarantine_id": {
+          "format": "uuid",
+          "title": "Quarantine Id",
+          "type": "string"
+        },
+        "validator_version": {
+          "const": "safe-structure.v1",
+          "title": "Validator Version",
+          "type": "string"
+        },
+        "format": {
+          "const": "safetensors",
+          "title": "Format",
+          "type": "string"
+        },
+        "structural_receipt_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Structural Receipt Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "institution_id",
+        "model_revision",
+        "manifest_sha256",
+        "artifact_sha256",
+        "issued_at",
+        "kind",
+        "quarantine_id",
+        "validator_version",
+        "format",
+        "structural_receipt_sha256"
+      ],
+      "title": "ValidationReport",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/AnalysisRequest"
+    },
+    {
+      "$ref": "#/$defs/NotAnalyzed"
+    },
+    {
+      "$ref": "#/$defs/ModelManifest"
+    },
+    {
+      "$ref": "#/$defs/QuarantinedBundle"
+    },
+    {
+      "$ref": "#/$defs/RegisterModel"
+    },
+    {
+      "$ref": "#/$defs/ModelRecord"
+    },
+    {
+      "$ref": "#/$defs/EvaluationPolicy"
+    },
+    {
+      "$ref": "#/$defs/GateRecord"
+    },
+    {
+      "$ref": "#/$defs/SubmitReport"
+    },
+    {
+      "$ref": "#/$defs/GovernanceCommand"
+    },
+    {
+      "$ref": "#/$defs/GovernanceRecord"
+    },
+    {
+      "$ref": "#/$defs/DeploymentCommand"
+    },
+    {
+      "$ref": "#/$defs/ActiveModel"
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NeuroProctor private AI v1 contracts"
+}

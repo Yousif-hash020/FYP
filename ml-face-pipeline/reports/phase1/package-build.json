@@ -1,9 +1,0 @@
-{
-  "path": ".local/package/neuroproctor_face_pipeline-0.1.0-py3-none-any.whl",
-  "bytes": 28542,
-  "sha256": "221e1dfccb0405703aefb1518d91edada7d634759453cc6f8544cf15ad0cd713",
-  "import_smoke": "wheel-imports-pass",
-  "contains_vendor_license": true,
-  "contains_biometric_media_or_weights": false,
-  "dependencies_installed": false
-}

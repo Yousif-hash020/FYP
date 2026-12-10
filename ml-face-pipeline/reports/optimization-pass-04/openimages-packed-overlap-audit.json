@@ -1,6 +1,0 @@
-{
-  "packed_LFW_images_checked": 13233,
-  "exact_overlaps": 0,
-  "packed_source_sha256": "f0f046b07a3c59cc2bdaa218000948efc5c841b61e0e728022bd6274c3f5a69e",
-  "scope": "Adds packedLFW to individual cachedJPEG/PNG checks; transformed/cropped near-duplicates, rawotherarchives, video and identity/upstream exposure remain unproven"
-}

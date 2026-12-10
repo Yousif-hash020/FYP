@@ -1,9 +1,0 @@
-{
-  "status": "ALREADY_OPENED_BENCHMARK_DIAGNOSTIC",
-  "test_tuning": false,
-  "candidate": "one published 2DFAN4 preset, no crop/heatmap parameter grid",
-  "normalization": "GT eye centers36:42 vs42:48",
-  "failure": "NME>.1 or unavailable",
-  "criterion": "NME<=.08, failure<=.1; meeting on opened data cannot qualify fresh full68 accuracy",
-  "source": "same507 COFW native68 human test labels as v1"
-}

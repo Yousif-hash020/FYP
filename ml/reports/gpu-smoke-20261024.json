@@ -1,5 +1,0 @@
-{
-  "status": "GPU_SMOKE_BLOCKED",
-  "reason": "GPU is busy; defer probe without stopping other services",
-  "training_performed": false
-}

@@ -1,9 +1,0 @@
-{
-  "input_size": 640,
-  "threshold": 0.5,
-  "development_f1": 0.7414330218068537,
-  "selection": "Maximum all-valid-face development F1; no holdout inference before freezing",
-  "development_report": "wider-development.json",
-  "selection_sha256": "54530ac698fa8eff11163ee656e2a960f95b440f454c98d200b99c35c8b3a166",
-  "runtime_maximum_detections": 32
-}

@@ -1,8 +1,0 @@
-{
-  "primary": "Frozen pitch5/yaw20/roll20 profile, unchanged weights/crop/signs",
-  "control": "Previous v0.3 research head profile pitch10/yaw20/roll20, same weights/crop/signs",
-  "frozen_before_any_BIWI_model_inference": true,
-  "purpose": "Paired domain-generalization diagnostic, not test-driven model or threshold selection",
-  "primary_configuration_will_not_change_after_final": true,
-  "no_extra_GPU_calls": true
-}

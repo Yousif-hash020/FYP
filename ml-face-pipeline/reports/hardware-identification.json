@@ -1,9 +1,0 @@
-{
-  "client_date": "2026-10-30",
-  "manufacturer": "ASUSTeK COMPUTER INC.",
-  "computer_model": "ASUS TUF Gaming F15 FX506LI_FX506LI",
-  "cpu_name": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
-  "physical_cores": 4,
-  "logical_processors": 8,
-  "source": "Get-CimInstance Win32_ComputerSystem and Win32_Processor; observed in this task"
-}

@@ -1,3 +1,0 @@
-# PAD qualification
-
-MiniFASNetV2 exact original checkpoint remains available and executes in the original CPU/CUDA functional regressions. No admitted subject/device/source-disjoint bona-fide/print/display/replay protocol is available. The retained OULU-NPU institutional-access blocker is not bypassed. No access forms or emails were sent. APCER, BPCER, ACER and unknown-attack performance remain null, not zero. No human face crop, generated image or single screen score is relabeled as an attack benchmark. STATUS EVALUATION_INCOMPLETE; application DISABLED. Broader attack immunity is not inferred. No new PAD training or automatic verdict was added.

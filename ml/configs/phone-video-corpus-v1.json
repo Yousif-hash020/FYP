@@ -1,9 +1,0 @@
-{
-  "schema_version": "1",
-  "label": "mobile_phone",
-  "media_kind": "real_video",
-  "readiness": "NO_AUTHORIZED_GROUPED_VIDEO_CORPUS",
-  "independence_status": "NOT_VERIFIED",
-  "excluded_groups": {},
-  "videos": []
-}

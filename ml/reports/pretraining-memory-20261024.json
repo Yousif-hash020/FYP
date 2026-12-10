@@ -1,8 +1,0 @@
-{
-  "free_bytes_after_cuda_context": 3454795776,
-  "total_bytes": 4294639616,
-  "allocated": 0,
-  "reserved": 0,
-  "selected_pilot_budget_mib": 2048,
-  "headroom_required_mib": 256
-}

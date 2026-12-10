@@ -1,7 +1,0 @@
-# Updated model export/package manifest
-
-Original YuNet ONNX, dlib predictor and MiniFASNet weights remain unchanged with hashes in model_cards/artifacts.json. SFace is now acquired and evaluated with exact expected hash; no model weights are trained. The new CUDA FP32 fixed960 export is `.local/yunet-cuda-fp32-independent-960.pt`, 249857 bytes, SHA `e8340b5aca5089d1965b4c57ce3323a7579bdc216943a1f5fb70d9e820dc28df`. Save/reload maximum output error is 0.0; original-coordinate CPU/OpenCV/CUDA parity at640/960 is tested. Its inputs are fixed NCHW1x3x960x960 BGR float32 0..255, outputs original raw heads. Python letterbox/decoding/NMS is outside the export. CPU portability of the frozen CUDA artifact is untested; fallback reconstructs the native graph. Prior exports are preserved.
-
-Updated wheel: .local/package/neuroproctor_face_pipeline-0.2.0-py3-none-any.whl. Final hash/bytes/target-install evidence is in independent-v1/package-build.json. It contains source and the vendored Apache license, no checkpoints/media/embeddings. Optional evaluation requirements include the isolated HDF5 reader; no backend/CUDA framework reinstall occurred. Source and model checksums are re-sealed at handover. No positive inference service or feature flag was deployed.
-
-Additional export check: CUDA save/reload outputs also match exactly (maximum absolute error0.0 for every raw head) on a public neutral image and a seeded uniform0..255 input. Exact artifact hash and input identifiers are preserved in independent-v1/export-parity.json.

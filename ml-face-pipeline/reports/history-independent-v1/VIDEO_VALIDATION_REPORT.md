@@ -1,5 +1,0 @@
-# Independent video validation
-
-Actual machine: ASUS TUF Gaming F15 FX506LI, i5-10300H, ~32 GiB RAM, GTX 1650 Ti 4 GiB, driver 617.42, torch 2.9.1+cu126. Neural weights were not trained or modified. All application flags remain unchanged.
-
-The publisher's independent Person08 video is separate from head development/holdout people. 180 distinct decoded frames were reused across four measured conditions, followed by two 60-frame instance streams and a short repeated-frame memory loop. These are not 180x4 independent labeled examples. No audio/camera capture occurred. Head/eye angle truth is absent for this clip, so directional accuracy is assessed only on the labeled image cohorts. Source hash, quality counts, timings and device/fallback evidence are preserved in `independent-v1/gpu-benchmark.json`. Some high-resolution frames fail heuristic quality or produce multiple detections; these are not silently discarded. No natural temporal-calibration or paced stream acceptance is claimed. See GPU_PERFORMANCE_BENCHMARK.md for real rates/limits and the phase1 archive for earlier Sania diagnostics.

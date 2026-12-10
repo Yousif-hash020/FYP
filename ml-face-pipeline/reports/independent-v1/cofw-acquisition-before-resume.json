@@ -1,5 +1,0 @@
-{
-  "status": "FAILED",
-  "charged_bytes": 3735893,
-  "error": "RemoteProtocolError: peer closed connection without sending complete message body (received 195840 bytes, expected 524288)"
-}
